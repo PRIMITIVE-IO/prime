@@ -1,0 +1,48 @@
+function PrimeFactorizer(N:Number):Array {
+	var factorArr:Array = new Array();
+	if (IsPrime(N) == false) {
+		factorArr = Fermat(N);
+		if (IsPrime(factorArr[0]) == false) {
+			factorArr.splice(0,1,PrimeFactorizer(factorArr[0]));
+		}
+		if(IsPrime(factorArr[factorArr.length-1]) == false){
+			factorArr.splice(factorArr.length-1,1,PrimeFactorizer(factorArr[factorArr.length-1]));
+		}
+	}
+	else {
+		return [N];
+	}
+	return factorArr;
+}
+
+function Fermat(N:Number):Array {
+	if (N % 2 == 0) {
+		return [N*.5, 2];
+	}
+	var a:Number = Math.ceil(Math.sqrt(N));
+	var b2:Number = a * a - N;
+	while (Math.sqrt(b2) % 1 != 0) {
+		a++;
+		b2 = a * a - N;
+	}
+	return [a - Math.sqrt(b2), a + Math.sqrt(b2)];
+}
+
+function IsPrime(N:Number):Boolean {
+	if(N == 1 || N == 2){
+		return true;
+	}
+	if (N % 2 == 0) {
+		return false;
+	}
+	var TestNum:int = 3;
+	var testLimit = N;
+	while (testLimit > TestNum) {
+		if (N % TestNum == 0) {
+			return false;
+		}
+		testLimit = N / TestNum;
+		TestNum +=  2;
+	}
+	return true;
+}

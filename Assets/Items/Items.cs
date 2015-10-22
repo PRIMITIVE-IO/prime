@@ -1,0 +1,205 @@
+﻿using UnityEngine;
+using System.Collections;
+
+/* Static class for procedurally generating GameObjects and Scripts;
+*/
+
+public static class Items {
+
+    public static Link NewLink(bool baseL) {
+        GameObject linkGO = new GameObject();
+        linkGO.tag = "LINK";
+        linkGO.name = linkGO.tag;
+
+        // add link;
+        Link newLink = (Link)linkGO.AddComponent<Link>();
+        AddMesh(linkGO, (Polygon)newLink);
+        newLink.baseL = baseL;
+
+        newLink.rend = linkGO.GetComponent<Renderer>();
+        newLink.rend.material.color = Settings.linkOffColor;
+        
+
+        return newLink;
+    }
+
+    public static Ring NewRing() {
+        GameObject ringGO = new GameObject();
+        ringGO.tag = "RING";
+        ringGO.name = ringGO.tag;
+
+        // add link;
+        Ring newRing = (Ring)ringGO.AddComponent<Ring>();
+        AddMesh(ringGO, (Polygon)newRing);
+
+        newRing.rend = newRing.GetComponent<Renderer>();
+        newRing.GetComponent<Renderer>().material.color = Settings.linkOffColor;
+
+        return newRing;
+    }
+
+    public static Waypoint NewWaypoint(bool inpRet, string passName) {
+        GameObject wpGO = new GameObject();
+        wpGO.tag = "WAYPOINT";
+        wpGO.name = passName;
+        Waypoint newWP = wpGO.AddComponent<Waypoint>();
+        if (inpRet) {
+            newWP.DrawHandles();
+            newWP.DrawName(passName);
+        }
+        return newWP;
+    }
+
+    public static DataCont NewData(int passNum) {
+        // create VAR;
+        GameObject dataGO = new GameObject();
+        dataGO.tag = "DATA";
+        dataGO.name = dataGO.tag + passNum.ToString();
+        DataCont dataContScript = (DataCont)dataGO.AddComponent<DataCont>();
+        dataContScript.SetDec(passNum);
+        dataContScript.Toggle(false, 0);
+        return dataContScript;
+    }
+
+    public static ArrayCont NewArray() {
+        GameObject arrayGO = new GameObject();
+        arrayGO.tag = "ARRAY";
+        arrayGO.name = "Array";
+        ArrayCont arrayCont = (ArrayCont)arrayGO.AddComponent<ArrayCont>();
+        arrayCont.Toggle(false, 0);
+        return arrayCont;
+    }
+
+    public static FunctCont NewFunctCont(string name, bool baseFC) {
+        // create Function Container;
+        GameObject functContGO = new GameObject();
+        functContGO.tag = "FUNCTCONT";
+        functContGO.name = name;
+        FunctCont functCont = functContGO.AddComponent<FunctCont>();
+
+        functCont.baseFC = baseFC;
+        functCont.AddIO();
+        return functCont;
+    }
+
+    public static Function NewFunct(string functName, bool baseF) {
+        GameObject newGO = new GameObject();
+        newGO.tag = "FUNCT";
+        newGO.name = functName;
+        switch (functName) {
+            case "IO":
+                newGO.AddComponent<IOFunct>();
+                break;
+            case "ADD":
+                newGO.AddComponent<AddFunct>();
+                break;
+            case "MULT":
+                newGO.AddComponent<MultFunct>();
+                break;
+            case "MOD":
+                newGO.AddComponent<ModFunct>();
+                break;
+            case "COMP":
+                newGO.AddComponent<Comparative>();
+                break;
+            case "HOLD":
+                newGO.AddComponent<HoldingCont>();
+                break;
+            case "CALL":
+                newGO.AddComponent<CallFunct>();
+                break;
+            default:
+                break;
+        }
+        Function newF = (Function)newGO.transform.GetComponent<Function>();
+        newF.baseF = baseF;
+        newF.DrawBase();
+        newF.DrawMachinery();
+        newF.StartCoroutine(newF.SetState(1, 0));
+        return newF;
+    }
+
+    public static OBJ NewObj(string passName) {
+        GameObject newObjGO = new GameObject();
+        newObjGO.name = passName;
+        newObjGO.tag = "OBJECT";        
+        OBJ newObj = (OBJ)newObjGO.AddComponent<OBJ>();
+        return newObj;
+    }
+
+    public static Polygon NewPoly() {
+        GameObject newPolyGO = new GameObject();
+        newPolyGO.tag = "POLYGON";
+        newPolyGO.name = "Polygon";
+        
+        Polygon newPoly = (Polygon)newPolyGO.AddComponent<Polygon>();
+        AddMesh(newPolyGO, newPoly);
+        newPoly.rend = newPolyGO.GetComponent<Renderer>();
+
+        return newPoly;
+    }
+
+    static void AddMesh(GameObject passItemGO, Polygon basePoly) {
+        // add mesh;
+        MeshFilter filter = passItemGO.AddComponent(typeof(MeshFilter)) as MeshFilter;
+        Mesh msh = new Mesh();
+        filter.mesh = msh;
+        passItemGO.AddComponent(typeof(MeshRenderer));
+        passItemGO.transform.GetComponent<Renderer>().material = Settings.mainMat;
+
+        // add collider;
+        MeshCollider col = (MeshCollider)passItemGO.AddComponent(typeof(MeshCollider));
+        col.sharedMesh = msh;
+
+        basePoly.meshFilter = filter;
+        basePoly.meshCollider = col;
+
+
+    }
+
+    public static TypogenicText NewText(string passText, int passState, int fontT, float fontSize, TTextAlignment align, bool outline) {
+        GameObject textBox = new GameObject();
+        textBox.tag = "TEXT";
+        textBox.name = "TextBox";
+        GameObject text = new GameObject();
+        text.name = "TypoText:" + passText;
+        TypogenicText tt = text.AddComponent<TypogenicText>();
+        tt.Alignment = align;
+        tt.Text = passText;
+        if (fontT == 0) {
+            tt.Font = Settings.mainFont;
+            if (outline) {
+                text.GetComponent<Renderer>().material = Settings.mainFontMatO;
+            }
+            else {
+                text.GetComponent<Renderer>().material = Settings.mainFontMat;
+            }
+            tt.Size = fontSize * Settings.mainSizeMult;
+        }
+        else {
+            tt.Font = Settings.secFont;
+            if (outline) {
+                text.GetComponent<Renderer>().material = Settings.secFontMatO;
+            }
+            else {
+                text.GetComponent<Renderer>().material = Settings.secFontMat;
+            }
+            tt.Size = fontSize * Settings.secSizeMult;
+        }
+
+        tt.SetState(passState);
+
+        tt.transform.Rotate(Vector3.right, 90f);
+        tt.transform.Translate(Vector3.up * fontSize * .05f);
+        text.transform.parent = textBox.transform;
+        return tt;
+    }
+
+    public static BoundingBox NewBoundingBox() {
+        GameObject boundingGO = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        boundingGO.name = "BoundingBox";
+        BoundingBox bounding = boundingGO.AddComponent<BoundingBox>();
+        return bounding;
+
+    }
+}

@@ -1,0 +1,128 @@
+﻿using UnityEngine;
+using System.Collections;
+
+public class Comparer : MonoBehaviour {
+
+    // Persistent Objs;
+    public Ring ring1;
+    public Ring ring2;
+    public Polygon eqBack;
+    public Polygon topEq;
+    public Polygon botEq;
+
+    Vector2[] eqAng = new Vector2[3] { new Vector2(0f, 0f), new Vector2(-30f, 30f), new Vector2(30f, -30f) };
+
+    int answer;
+    float LW = 1f;
+
+    public void DrawComparer(float x1, float x2) {
+        // <=>;
+        Vector3[] skinL = new Vector3[6];
+        float wid = 7f;
+        float hei = 4f;
+        skinL[0] = new Vector3(wid, 0f, -hei);
+        skinL[1] = new Vector3(-x1, 0f, 0f);
+        skinL[2] = new Vector3(wid, 0f, hei);
+        skinL[3] = new Vector3(-wid, 0f, hei);
+        skinL[4] = new Vector3(x1, 0f, 0f);
+        skinL[5] = new Vector3(-wid, 0f, -hei);
+
+        int[] indList = new int[12] { 0, 2, 1, 0, 3, 2, 0, 5, 3, 3, 5, 4 };
+
+        eqBack = Items.NewPoly();
+        eqBack.Draw3DPoly(skinL, indList);
+        eqBack.transform.parent = transform;
+        eqBack.transform.Translate(Vector3.left * x2);
+
+        // ()   ();
+        ring1 = Items.NewRing();        
+        ring1.transform.parent = transform;
+        ring1.transform.Translate(Vector3.left * x2 * 2f);
+
+        ring2 = Items.NewRing();
+        ring2.transform.parent = transform;
+
+        // draw =;
+        float equalR = 2.5f;
+        float equalS = 1f;
+
+        topEq = Items.NewPoly();
+        Vector3[] pts = new Vector3[2] { new Vector3(-equalR, 0f, equalS), new Vector3(equalR, 0f, equalS) };
+        topEq.DrawLine(pts, LW, false);
+        topEq.transform.parent = transform;
+        topEq.transform.Translate(Vector3.left * x2);
+
+        botEq = Items.NewPoly();
+        pts = new Vector3[2] { new Vector3(-equalR, 0f, -equalS), new Vector3(equalR, 0f, -equalS) };
+        botEq.DrawLine(pts, LW, false);
+        botEq.transform.parent = transform;
+        botEq.transform.Translate(Vector3.left * x2);
+
+    }
+
+    public int Compare(Trit trit1, Trit trit2) {
+        int ret = 0;
+        if (trit1.state > trit2.state) {
+            ret = -1;
+        }
+        else if (trit2.state > trit1.state) {
+            ret = 1;
+        }
+        else if (trit1.state == 1 && trit2.state == 1) {
+            ret = 2;
+        }
+
+        LightComp(ret);
+
+        return ret;
+    }
+
+    void LightComp(int passState) {
+        int disCD = 20;
+        switch (passState) {
+            case -1:
+                StartCoroutine(ring1.Discharge(ring1.rend, disCD));
+                break;
+            case 1:
+                StartCoroutine(ring2.Discharge(ring2.rend, disCD));
+                break;
+            case 2:
+                StartCoroutine(ring1.Discharge(ring1.rend, disCD));
+                StartCoroutine(ring2.Discharge(ring2.rend, disCD));
+                StartCoroutine(Discharge(eqBack.rend, disCD));
+                break;
+            default:
+                break;
+
+        }
+    }
+
+    public void SetEq(int passState) {
+        answer = passState;
+        int angVect = answer;
+        if (answer == -1) {
+            angVect = 2;
+        }
+        topEq.transform.Rotate(Vector3.up, eqAng[angVect].x);
+        botEq.transform.Rotate(Vector3.up, eqAng[angVect].y);
+    }
+
+    // ANIMATION Functions;
+    IEnumerator Discharge(Renderer rend, int passCD) {
+        rend.material.color = Settings.onColor;
+
+        for (int ii = passCD; ii > 0; ii++) {
+            Discharger(rend, (float)(passCD - ii) / passCD);
+            yield return new WaitForFixedUpdate();
+        }
+
+        Discharger(rend, 1f);
+
+    }
+
+    void Discharger(Renderer rend, float derp) {
+        rend.material.color = Color.Lerp(rend.material.color, Settings.dimColor, derp);
+
+    }
+
+}
