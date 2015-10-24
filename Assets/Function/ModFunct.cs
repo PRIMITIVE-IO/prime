@@ -5,8 +5,7 @@ public class ModFunct : Function {
     
     Ring ring2;
     Ring ring1;
-
-
+    
     // Multiplying Vars;    
     DataCont data1;
     DataCont data2;
@@ -111,23 +110,20 @@ public class ModFunct : Function {
         base.DrawMachinery();
     }
 
-    public override bool Solve() {
-        if (!base.Solve()) {
-            return false;
-        }
-
+    public override void Solve() {
         // start adding function -> AND and SET and CARRY;
         data1 = (DataCont)inputWPs[0].passenger;
         data2 = (DataCont)inputWPs[1].passenger;
 
         OpList[0].material.color = outlineColorList[2];
-
-        return true;
-
     }
 
     // Animation Functions;
     void Checker(int passCD) {
+        if (data1) {
+
+        }
+
         if (checkLevel == data2.tritArr.Count - 1) {
             // last bit in Checking process -> V2 is base 2 -> merge;
             return;

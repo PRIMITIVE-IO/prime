@@ -82,7 +82,7 @@ public class CallFunct : Function {
 
     // ACTION Functions;
     public void PreLinkTo(FunctCont passReceiver) {
-        // link this to receiver FunctionContain at attach WP and create route;
+        // link this to receiver FunctionContain's IO and create route;
         receiver = passReceiver;
         receiver.ioFunct.CallerList.Add(this);
 
@@ -100,22 +100,25 @@ public class CallFunct : Function {
         float wpSpacer = 3f;
 
         // create inputs of size numInputs in receiver IOFunct;
+        int count = 0;
         foreach (Waypoint wp in recIO.inputWPs) {
-            mtPos = new Vector3(0f,0f,-varD1-wpSpacer*recIO.inputWPs.IndexOf(wp));
-            newWP = Items.NewWaypoint(true, wp.labelText.Text.ToString());
-            AddWaypoint(newWP, mtPos, "I");
-            newWP.Show(true, !baseF, false);
+            if (count > 0) {
+                mtPos = new Vector3(0f, 0f, -varD1 - wpSpacer * recIO.inputWPs.IndexOf(wp));
+                newWP = Items.NewWaypoint(true, wp.labelText.Text.ToString());
+                AddWaypoint(newWP, mtPos, "I");
+                newWP.Show(true, !baseF, false);
 
-            sendLink = Items.NewLink(baseF);
-            sendLink.transform.parent = transform;
-            sendLinks.Add(sendLink);
-            routeLinks.Add(sendLink);
-            sendLink.myCaller = this;
+                sendLink = Items.NewLink(baseF);
+                sendLink.transform.parent = transform;
+                sendLinks.Add(sendLink);
+                routeLinks.Add(sendLink);
+                sendLink.myCaller = this;
+            }
+            count++;
         }
 
         if (name != "SYSIO") {
-            // get inputs from top IO and create routes to receiver IO;
-            RequestInputs();
+            // create routes to receiver IO;
             OBJ parentOBJ = GetIOFunct().parentFunctCont.parentObj;
             if (GetIOFunct().parentFunctCont.parentMem == receiver.parentMem || parentOBJ != receiver.parentObj) {
                 // this Call links to other IO in same mem or to other external IO on other OBJ;
@@ -137,7 +140,7 @@ public class CallFunct : Function {
                     conduitWP.pairCond.pairMemTrans = receiver.transform;
                 }
 
-                if (escapeWP == null) {
+                if (!escapeWP) {
                     // create escape route WP;
                     escapeWP = Items.NewWaypoint(false, "Escape" + name.ToString());
                     escapeWP.bundleRoutes = true;
@@ -183,7 +186,7 @@ public class CallFunct : Function {
         IOFunct recIO = receiver.ioFunct;
         int count = 0;
         foreach (Link sendLink in sendLinks) {
-            sendLink.LinkAB(this, inputWPs[count], recIO, recIO.inputWPs[count]);
+            sendLink.LinkAB(this, inputWPs[count], recIO, recIO.inputWPs[count+1]);
             foreach (Waypoint rouWP in routingWPs) {
                 sendLink.AddWaypoint(rouWP, sendLink.waypoints.Count - 1); // add route WPs inside of Caller;
             }
@@ -208,11 +211,11 @@ public class CallFunct : Function {
         reqUpd = true;
     }
 
-    public override bool Solve() {
+    public override void Solve() {
         if (sent && name != "SYSIO") {
             // return data has arrived -> return to parent funciton;
             Return();
-            return true;
+            return;
         }
 
         StartCoroutine(SetState(2, Settings.countDown));
@@ -226,6 +229,7 @@ public class CallFunct : Function {
         }
 
         // Relink to new clone of receiver;
+        receiver.ioFunct.CallerList.Remove(this);
         receiver = myFC;
         EstablishLink();
         UpdateRoute();
@@ -245,7 +249,6 @@ public class CallFunct : Function {
         totalInp = 1;
         sent = true;
         StartCoroutine(Cycle());
-        return true;
     }
 
     public override Function Clone(FunctCont cloneFuncCont) {
@@ -254,13 +257,19 @@ public class CallFunct : Function {
         // link clone to base receiver;
         cloneCall.conduitWP = conduitWP;
         cloneCall.PreLinkTo(receiver);
+        cloneCall.EstablishConnection(cloneCall.returnTo, cloneCall.returnToWP);
 
         return cloneCall;
     }
 
     public override void Select(bool select) {
         if (receiver) {
-            receiver.ioFunct.Select(select); // also select receiver IO;
+            if (select) {
+                receiver.ioFunct.StartCoroutine(receiver.ioFunct.SetState(2, Settings.countDown / 2));
+            }
+            else {
+                receiver.ioFunct.StartCoroutine(receiver.ioFunct.SetState(1, Settings.countDown / 2));
+            }
         }
         base.Select(select);
     }
@@ -291,13 +300,17 @@ public class CallFunct : Function {
     public void LinkABbyName(string objB, string functB) {
         // Links function by findint host object by name and function by name;
         Main main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
-        FunctCont receiver = null;
+        FunctCont findReceiver = null;
         foreach (OBJ obj in main.OBJarr) {
             if (obj.name == objB) {
                 foreach (FunctCont functC in obj.pubMem.functionList) {
                     if (functC.name == functB) {
-                        receiver = functC;
-                        label.Text = obj.name.ToString()+"."+functC.name.ToString();
+                        findReceiver = functC;
+                        string callLabel = "";
+                        if(obj.name != GetIOFunct().parentFunctCont.parentObj.name) {
+                            callLabel += obj.name.ToString()+".";
+                        }
+                        label.Text = callLabel + functC.name.ToString();                        
                         label.SetState(1);
                         break;
                     }
@@ -305,10 +318,10 @@ public class CallFunct : Function {
                 break;
             }
         }
-        if (!receiver) {
+        if (!findReceiver) {
             return;
         }
-        PreLinkTo(receiver);
+        PreLinkTo(findReceiver);
         EstablishConnection(returnTo, returnToWP);
         EstablishLink();
     }

@@ -95,44 +95,9 @@ public class Function : MonoBehaviour {
         varList.Clear();
     }
 
-    public virtual bool Solve() {
+    public virtual void Solve() {
         // used by functions (exception: holding cont);
         // each Solve() has own procedure;
-        // base Solve() ensures that solve is possible (not currently animating) and only called once;
-
-        // determine last resolve request;
-        bool lastResolveReq = false;
-        foreach (DataCont dataScript in varList) {
-            if (dataScript.resolveF) {
-                if (varList.IndexOf(dataScript) < varList.Count - 1) {
-                    return false; // only allow last resolve thru;
-                }
-                else {
-                    lastResolveReq = true;
-                }
-            }
-        }
-
-        // determine if all vars have been exploded;
-        bool resolve = false;
-        if (!lastResolveReq) {
-            // on first call ->;
-            StartCoroutine(SetState(2, 0));
-
-            // expand all vars and waypoints in funct;
-            foreach (Waypoint tempWay in inputWPs) {
-                tempWay.Explode(true, Settings.countDown);
-            }
-            foreach (DataCont dataScript in varList) {
-                if (!dataScript.exp) {
-                    dataScript.Toggle(true, Settings.countDown);
-                    dataScript.resolveF = this;
-                    resolve = true;
-                }
-            }
-        }
-
-        return !resolve;
     }
 
     protected virtual void AutoDestroy() {
@@ -280,11 +245,10 @@ public class Function : MonoBehaviour {
             // only highlight if base function;
             StartCoroutine(SetState(newState, Settings.countDown));
 
-            if (name != "IO") {
+            if (name != "IO" && name != "COMP") {
                 // (De)ativate and blink each input link in function;
                 foreach (Waypoint way in inputWPs) {
                     if (way.labelText && way.myReceiveLink) {
-                        way.myReceiveLink.gameObject.SetActive(select);
                         way.labelText.enabled = select;
                         way.myReceiveLink.waypoints[0].labelText.enabled = select;
                         if (select) {
@@ -295,8 +259,6 @@ public class Function : MonoBehaviour {
                         else {
                             StartCoroutine(way.myReceiveLink.SetState(1, 0));
                             way.myReceiveLink.transform.localPosition = new Vector3(way.myReceiveLink.transform.localPosition.x, 0f, way.myReceiveLink.transform.localPosition.z);
-
-                            //way.myReceiveLink.gameObject.SetActive(false);
                         }
                     }
                 }

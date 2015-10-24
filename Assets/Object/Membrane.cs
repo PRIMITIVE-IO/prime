@@ -365,14 +365,14 @@ public class Membrane : MonoBehaviour {
             closestPerimWPInd = nextWP;
         }
 
-        /*
+        
         if (passTrans.GetComponent<Waypoint>()) {
              passTrans.GetComponent<Waypoint>().closestPerimWPInd = closestPerimWPInd;
         }
         else {
              passTrans.GetComponent<FunctCont>().ioFunct.closestPerimWPInd = closestPerimWPInd;
         }
-        */
+        
         return closestPerimWPInd;
     }
 

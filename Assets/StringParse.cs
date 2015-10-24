@@ -53,13 +53,22 @@ public static class StringParse {
     }
 
     public static string[] ParseFunctParam(string functString) {
-        string[] retArr = new string[4];
-        for (int ii = 0; ii < 4; ii++) {
+        string[] retArr = new string[3];
+        for (int ii = 0; ii < 3; ii++) {
             retArr[ii]= TextBeforeChar(functString, ",");
             functString = TextAfterChar(functString, ",");
         }
 
         return retArr;
+    }
+
+    public static bool OnlyNumbers(string passString) {
+        foreach(char s in passString.ToCharArray()) {
+            if(!s.ToString().Equals("0") && !s.ToString().Equals("1") && !s.ToString().Equals("2") && !s.ToString().Equals("3") && !s.ToString().Equals("4") && !s.ToString().Equals("5") && !s.ToString().Equals("6") && !s.ToString().Equals("7") && !s.ToString().Equals("8") && !s.ToString().Equals("9")) {
+                return false;
+            }
+        }
+        return true;
     }
 
     

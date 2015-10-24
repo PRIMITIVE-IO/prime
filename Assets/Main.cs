@@ -58,7 +58,7 @@ public class Main : MonoBehaviour {
     float objRPad = 100f;
     float largestObjR = 0f;
 
-    string loadFile = "Test.txt";
+    string loadFile = "Test3.txt";
 
     // INIT Functions;
     void Awake() {
@@ -93,12 +93,6 @@ public class Main : MonoBehaviour {
         }
         sysIO.UpdateRoute();
 
-        // Delay 2;
-        yield return new WaitForEndOfFrame();
-
-        foreach (OBJ obj2 in OBJarr) {
-            obj2.pubMem.StartCoroutine(obj2.pubMem.Fan(0)); // re-fan;
-        }
     }
 
     void LoadFromXML() {
@@ -403,6 +397,7 @@ public class Main : MonoBehaviour {
         newSysIO.Hold = true; // hold solve until vars have been added;
         newSysIO.name = "SYSIO";
         newSysIO.transform.parent = transform;
+        newSysIO.returnWP.Show(true, !baseF, false);
         return newSysIO;
     }
 

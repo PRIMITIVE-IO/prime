@@ -6,10 +6,8 @@ public struct FunctParam {
     // Parameters required to build a function;
     public string name;
     public int parentInd;
-    public string addType;
     public int wpInd;
-    public FunctParam(string passName, int passParentInd, string passAddType, int passWPInd) {
-        addType = passAddType;
+    public FunctParam(string passName, int passParentInd, int passWPInd) {
         name = passName;
         parentInd = passParentInd;
         wpInd = passWPInd;
@@ -44,7 +42,6 @@ public class FunctCont : MonoBehaviour {
 
     // Calibration vars;
     float stackD = 3f;
-    float firstFunctDrop = 15f;
 
     // INIT Functions;
     void Start() {
@@ -100,7 +97,7 @@ public class FunctCont : MonoBehaviour {
         string[] functLine;
         while (functBlock.Contains(",")) {
             functLine = StringParse.ParseFunctParam(StringParse.FirstLine(functBlock));
-            loadList.Add(new FunctParam(functLine[0], int.Parse(functLine[1]), functLine[2], int.Parse(functLine[3])));
+            loadList.Add(new FunctParam(functLine[0], int.Parse(functLine[1]), int.Parse(functLine[2])));
             functBlock = StringParse.ChopLine(functBlock);
         }
 
@@ -109,25 +106,16 @@ public class FunctCont : MonoBehaviour {
 
     void LoadFunction(List<FunctParam> loadList) {
         foreach (FunctParam loadF in loadList) {
-            if (loadF.addType == "U") {
-                // create and add function to parent function at waypoint type Return;
-                AddFunct(Items.NewFunct(loadF.name, baseFC), SubFunctList[loadF.parentInd], SubFunctList[loadF.parentInd].returnWP);
+            if (StringParse.OnlyNumbers(loadF.name)) {
+                // Add a data container with a value to specified waypoint;
+                AddData(Items.NewData(int.Parse(loadF.name)), SubFunctList[loadF.parentInd], SubFunctList[loadF.parentInd].inputWPs[loadF.wpInd]);
+
             }
-            else if (loadF.addType == "I") {
+            else {
                 // create and add function to parent function at waypoint type Input;
                 AddFunct(Items.NewFunct(loadF.name, baseFC), SubFunctList[loadF.parentInd], SubFunctList[loadF.parentInd].inputWPs[loadF.wpInd]);
             }
-            else if (loadF.addType == "O") {
-                // create and add function to parent function at waypoint type Route;
-                AddFunct(Items.NewFunct(loadF.name, baseFC), SubFunctList[loadF.parentInd], SubFunctList[loadF.parentInd].routingWPs[loadF.wpInd]);
-            }
-            else if (loadF.addType == "Data") {
-                // Add a data container with a value to specified waypoint;
-                AddData(Items.NewData(int.Parse(loadF.name)), SubFunctList[loadF.parentInd], SubFunctList[loadF.parentInd].inputWPs[loadF.wpInd]);
-            }
         }
-        // on load -> comb all of the sub functions;
-        Comb();
 
     }
 
@@ -149,7 +137,7 @@ public class FunctCont : MonoBehaviour {
         foreach (Function funct in SubFunctList) {
             funct.Clone(newFunctC);
         }
-        newFunctC.Comb();
+
         newFunctC.ShowAll(exp);
 
         // find all comparatives and create paths;
@@ -157,7 +145,7 @@ public class FunctCont : MonoBehaviour {
             if (funct2.name == "COMP") {
                 Comparative testComp = (Comparative)funct2;
                 foreach (Link path in testComp.paths) {
-                    StartCoroutine(path.UpdateLink());
+                    path.StartCoroutine(path.UpdateLink());
                 }
             }
         }
@@ -172,62 +160,10 @@ public class FunctCont : MonoBehaviour {
         return newFunctC;
     }
 
-    void Comb() {
-        // go through function list and space out accordingly;
-        foreach (Function funct in SubFunctList) {
-            switch (funct.name) {
-                case "IO":
-                    // space top child down - create link;
-                    Function topFunct = (Function)ioFunct.inputs[0].transform.GetComponent<Function>();
-                    topFunct.transform.localPosition = new Vector3(0f, 0f, -firstFunctDrop);
-                    topFunct.localHomePos = topFunct.transform.localPosition;
-
-                    // add link;
-                    Link newLink = Items.NewLink(baseFC);
-                    topFunct.returnLink = newLink;
-                    newLink.Blocked = true;
-                    if (topFunct.name == "ADD" || topFunct.name == "MULT" || topFunct.name == "MOD") {
-                        newLink.LinkAB(topFunct, topFunct.inputWPs[0], ioFunct, ioFunct.returnWP);
-                    }
-                    else if (topFunct.name == "COMP") {
-                        newLink.LinkAB(topFunct, topFunct.returnWP, ioFunct, ioFunct.returnWP);
-                    }
-
-                    if (baseFC) {
-                        newLink.gameObject.SetActive(false);  // hide links at base level;
-                    }
-                    break;
-                case "COMP":
-                    // comb comp inputs so they don't interfere;
-                    Comparative compF = (Comparative)funct;
-                    foreach (Function child in compF.inputs) {
-                        // go through each of the existing feeder functions;
-                        foreach (Waypoint rout in compF.routingWPs) {
-                            if (child.returnToWP == rout) {
-                                child.transform.Translate(Vector3.back * 10f, Space.Self);
-                                child.localHomePos = child.transform.localPosition;
-                            }
-                        }
-                    }
-
-                    // establish path links;
-                    foreach (Link link in compF.paths) {
-                        link.StartCoroutine(link.UpdateLink());
-                        if (baseFC) {
-                            link.gameObject.SetActive(false); // hide links at base level;
-                        }
-                    }
-                    break;
-                default:
-                    break;
-            }
-        }
-    }
-
     public void AddFunct(Function passFunct, Function attachTo, Waypoint attachWP) {
         SubFunctList.Add(passFunct);
         passFunct.transform.rotation = transform.rotation;
-        
+
         if (passFunct.name == "CALL") {
             // attach and wait for IOLink to establish connection;
             passFunct.AttachTo(attachTo, attachWP);
@@ -312,7 +248,7 @@ public class FunctCont : MonoBehaviour {
                 }
                 else {
                     // set to collapsed possition;
-                    Vector3 ioRouPos = ioFunct.routingWPs[0].transform.position;
+                    Vector3 ioRouPos = ioFunct.inputWPs[0].transform.position;
                     funct.transform.position = Vector3.Lerp(funct.transform.position, new Vector3(ioRouPos.x, ioRouPos.y, ioRouPos.z), lerp);
                 }
             }
@@ -332,7 +268,7 @@ public class FunctCont : MonoBehaviour {
 
         // update IO input links;
         foreach (Link link in ioFunct.InpLinks) {
-            StartCoroutine(link.UpdateLink());
+            link.StartCoroutine(link.UpdateLink());
         }
 
         // update all call function routes to other IO's

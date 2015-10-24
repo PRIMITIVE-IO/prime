@@ -17,10 +17,9 @@ public class HoldingCont : Function {
     }
 
     // ACTION Functions;
-    public override bool Solve() {
+    public override void Solve() {
         // do nothing;
         // only send var when asked;
-        return true;
     }
 
     // UPDATE;

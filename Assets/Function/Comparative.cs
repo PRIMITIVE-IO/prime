@@ -40,6 +40,8 @@ public class Comparative : Function {
         y4 = y2 - y3;
         x3 = x1 * 2f;
 
+        float dropD = 10f;
+
         // add waypoints;
         AddWaypoint(Items.NewWaypoint(true, "U"), Vector3.zero, "U"); // point for return Var;
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(-x3, 0f, y1), "I"); // point for LHS Comp;
@@ -47,7 +49,12 @@ public class Comparative : Function {
 
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-x1, 0f, y1), "O"); // point for LHS path;
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(x1, 0f, y1), "O"); // point for RHS path;
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(0f, 0f, y2), "O"); // point for EQUAL path;
+
+        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(-x1, 0f, y1 - dropD), "I"); // point for LHS input;
+        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(x1, 0f, y1 - dropD), "I"); // point for RHS input;
+        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, y2 - dropD), "I"); // point for Equal input;
+
+        totalInp = 2;
 
         returnWP.Show(true, false, true);
     }
@@ -77,7 +84,7 @@ public class Comparative : Function {
         cube.Draw3DPoly(skinCube, indList);
         backModels.Add(cube.rend);
         cube.transform.parent = transform;
-        cube.transform.localScale = new Vector3((y2+LW)/y2, 1f, (y2+LW)/y2);
+        cube.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
         cube.transform.Translate(Vector3.back * LW * .5f);
 
         // draw outer ( > < ) outline and back;
@@ -110,7 +117,7 @@ public class Comparative : Function {
         backModels.Add(flatBase.rend);
         flatBase.transform.parent = transform;
         flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
-        flatBase.transform.Translate(Vector3.right*LW);
+        flatBase.transform.Translate(Vector3.right * LW);
         flatBase.transform.Translate(Vector3.back * LW * .5f);
 
         // more points;
@@ -167,11 +174,7 @@ public class Comparative : Function {
     }
 
     // ACTION Functions;
-    public override bool Solve() {
-        if (!base.Solve()) {
-            return false;
-        }
-
+    public override void Solve() {
         // set up two data's to be compared;
         data1 = (DataCont)varList[0];
         data2 = (DataCont)varList[1];
@@ -182,7 +185,6 @@ public class Comparative : Function {
 
         // start compare animation;
         Comparer(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
-        return true;
     }
 
     public override void Return() {
@@ -210,7 +212,9 @@ public class Comparative : Function {
         linkCont.Blocked = true; // block path to be opened later;
 
         linkCont.LinkAB(returningFunct, passWay, this, returnToWP);
-        returnToWP.SetToReceive(0);
+        if (returnToWP.hasHandles) {
+            returnToWP.SetToReceive(0);
+        }
         linkCont.haveComp = this;
         linkCont.AddWaypoint(returningFunct.returnToWP, 1); // add route WP;
         paths.Add(linkCont);
@@ -246,8 +250,30 @@ public class Comparative : Function {
 
         // raise level of Comparer;
         compTrit1 = data1.tritArr[compLevel];
-        compTrit2 = data2.tritArr[compLevel];        
+        compTrit2 = data2.tritArr[compLevel];
         StartCoroutine(Rise(passCD));
+    }
+
+    public override void Select(bool select) {
+        base.Select(select);
+
+        Waypoint way;
+        for (int ii = 0; ii <= 1; ii++) {
+            way = inputWPs[ii];
+            if (way.labelText && way.myReceiveLink) {
+                way.labelText.enabled = select;
+                way.myReceiveLink.waypoints[0].labelText.enabled = select;
+                if (select) {
+                    StartCoroutine(way.myReceiveLink.SetState(2, Settings.countDown));
+                    way.myReceiveLink.StartCoroutine(way.myReceiveLink.Blink(Settings.countDown));
+                    way.myReceiveLink.transform.localPosition = new Vector3(way.myReceiveLink.transform.localPosition.x, 1f, way.myReceiveLink.transform.localPosition.z);
+                }
+                else {
+                    StartCoroutine(way.myReceiveLink.SetState(1, 0));
+                    way.myReceiveLink.transform.localPosition = new Vector3(way.myReceiveLink.transform.localPosition.x, 0f, way.myReceiveLink.transform.localPosition.z);
+                }
+            }
+        }
     }
 
     // ANIMATION Functions;

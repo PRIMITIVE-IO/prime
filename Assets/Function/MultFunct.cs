@@ -84,11 +84,7 @@ public class MultFunct : Function {
     }
 
     // Action Functions;
-    public override bool Solve() {
-        if (!base.Solve()) {
-            return false;
-        }
-
+    public override void Solve() {
         // start checking var 2;
         data1 = (DataCont)varList[0];
         data2 = (DataCont)varList[1];
@@ -100,7 +96,6 @@ public class MultFunct : Function {
         checkTrit = data2.tritArr[checkLevel];
 
         Checker(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
-        return true;
     }
 
     // Animation Functions;
@@ -118,14 +113,17 @@ public class MultFunct : Function {
             Vector3 homePos = localHomePos;
             AddFunct newAdd = (AddFunct)Items.NewFunct("ADD", false);
             newAdd.AttachTo(returnTo, returnToWP);
-            Link newLink = Items.NewLink(false);
+            Link newLink = Items.NewLink(baseF);
             newLink.LinkAB(newAdd, newAdd.returnWP, returnTo, returnToWP);
-            newLink.UpdateLink();
+            newLink.StartCoroutine(newLink.UpdateLink());
             newAdd.returnLink = newLink;
 
             AttachTo(newAdd, newAdd.inputWPs[0]);
+            if (!returnLink) {
+                returnLink = Items.NewLink(baseF);
+            }
             returnLink.LinkAB(this, returnWP, returnTo, returnToWP);
-            returnLink.UpdateLink();
+            returnLink.StartCoroutine(returnLink.UpdateLink());
             localHomePos = new Vector3(0f, sep, 0f);
 
             MultFunct newMult = (MultFunct)Items.NewFunct("MULT", false);
@@ -133,7 +131,7 @@ public class MultFunct : Function {
             newMult.transform.position = transform.position;
             Link newLink2 = Items.NewLink(false);
             newLink2.LinkAB(newMult, newMult.returnWP, newMult.returnTo, newMult.returnToWP);
-            newLink2.UpdateLink();
+            newLink2.StartCoroutine(newLink2.UpdateLink());
             newMult.returnLink = newLink2;
 
             newAdd.localHomePos = homePos;

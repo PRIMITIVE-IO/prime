@@ -53,10 +53,11 @@ public class Link : Polygon {
         }
 
         // set up beginning state;
-        endWP.SetToReceive(0);
-        //StartCoroutine(SetState(1, 0));
+        if (endWP.hasHandles) {
+            endWP.SetToReceive(0);
+        }
 
-        if (passA.name != "SYSIO" && passB.name != "SYSIO" && passA.name != "NUCLEUS" && passB.name != "NUCLEUS") {
+        if (passA.name != "SYSIO" && passB.name != "SYSIO" && passA.name != "NUCLEUS" && passB.name != "NUCLEUS" && passA.GetIOFunct().parentFunctCont && passB.GetIOFunct().parentFunctCont) {
             // link does not belong to sysIO or nucleus;
             if (passA.GetIOFunct().parentFunctCont.parentObj != passB.GetIOFunct().parentFunctCont.parentObj) {
                 // this links two object -> subject to external updates;
@@ -105,7 +106,8 @@ public class Link : Polygon {
                 DrawLine(lerpPts, LW, false);
             }
             else {
-                DrawTube(lerpPts, LW * .5f, false);
+                DrawLine(lerpPts, LW, false);
+                //DrawTube(lerpPts, LW * .5f, false);
             }
 
             SendingVar.transform.localPosition = lerpPts[0];
@@ -160,19 +162,14 @@ public class Link : Polygon {
         // thread link up through waypoints in each parent function until top IO reached;
         // always add next WP to position 1 as thread is moving from end -> start;
         if (passFunct.name == "IO") {
-            // add drop route waypoint on IO;
-            AddWaypoint(passFunct.routingWPs[0], 1);
-
-            StartCoroutine(UpdateLink());
-
             return;
         }
         else if (passFunct.name == "COMP") {
             int wayIndx = passFunct.inputWPs.IndexOf(waypoints[1]);
-            if (wayIndx == 0) {
+            if (wayIndx == 0 || wayIndx == 2) {
                 AddWaypoint(passFunct.routingWPs[0], 1); //LHS link needs to go through LHS path and then to 0;
             }
-            else if (wayIndx == 1) {
+            else if (wayIndx == 1 || wayIndx == 3) {
                 AddWaypoint(passFunct.routingWPs[1], 1); //RHS link needs to go through RHS path and then to 0;
             }
             AddWaypoint(passFunct.returnWP, 1);
@@ -204,7 +201,7 @@ public class Link : Polygon {
         offVectors.Clear();
         startWP = null;
         endWP = null;
-
+        gameObject.SetActive(false);
         Destroy(gameObject);
     }
 
@@ -245,7 +242,8 @@ public class Link : Polygon {
                 DrawLine(lerpPts, LW, false);
             }
             else {
-                DrawTube(lerpPts, LW * .5f, false);
+                DrawLine(lerpPts, LW, false);
+                //DrawTube(lerpPts, LW * .5f, false);
             }
 
             yield return new WaitForFixedUpdate();
@@ -256,7 +254,8 @@ public class Link : Polygon {
             DrawLine(localPts, LW, false);
         }
         else {
-            DrawTube(localPts, LW * .5f, false);
+            DrawLine(localPts, LW, false);
+            //DrawTube(localPts, LW * .5f, false);
         }
     }
 
@@ -365,7 +364,8 @@ public class Link : Polygon {
                     DrawLine(GlobalToLocal(transform, ListToArray(offVectors)), LW, false);
                 }
                 else {
-                    DrawTube(GlobalToLocal(transform, ListToArray(offVectors)), LW * .5f, false);
+                    DrawLine(GlobalToLocal(transform, ListToArray(offVectors)), LW, false);
+                    //DrawTube(GlobalToLocal(transform, ListToArray(offVectors)), LW * .5f, false);
                 }
 
                 // fix - > updates WPs again after link has been initialized;
@@ -378,6 +378,5 @@ public class Link : Polygon {
             }
         }
     }
-
 
 }

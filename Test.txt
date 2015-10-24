@@ -1,6 +1,6 @@
 Object:Test;
 Nucleus:Var0,1,;
 Function:Mult,P,;
-MULT,0,U,0,;
+MULT,0,0,;
 /Function;
 /Object;

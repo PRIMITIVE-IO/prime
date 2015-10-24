@@ -57,7 +57,7 @@ public class Waypoint : MonoBehaviour {
     public float bigR = Settings.tritD + 1f;
     float LW = 1f;
     Color[] colorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.onColor };
-    Vector2[] angArr = new Vector2[3] { new Vector2(-90f, 180f), new Vector2(-45f - 90f, 45f), new Vector2(180f, -90f) };
+    Vector2[] angArr = new Vector2[3] { new Vector2(90f, 180f), new Vector2(-45f - 90f, 45f), new Vector2(0f, -90f) };
     float[] orientations = new float[2] { 90f + 45f, 90f }; // label orientations;
     TTextAlignment[] alignments = new TTextAlignment[2] { TTextAlignment.Left, TTextAlignment.Right };
 
@@ -84,27 +84,21 @@ public class Waypoint : MonoBehaviour {
         lt.transform.Rotate(0, 0, 0);
         popUp.transform.localScale = new Vector3(1f, 0.1f, 1f);
         popUp.transform.Rotate(0, 0, 0);
-        popUp.SetActive(false); 
+        popUp.SetActive(false);
     }
-    Vector3 Qwerp(Vector3 a, Vector3 b, float t) {
-        if (t > 1)
-            return b;
-        else {
-            float v = -t * (t - 1);
-            return a + v * b;
-        }
-    }
+
     IEnumerator Rise(int passCD) {
         // animate;		
         Vector3 bScale = new Vector3(100f, 0.1f, 100f);
         Vector3 sScale = popUp.transform.localScale;
         for (int ii = passCD; ii > 0; ii--) {
             popUp.transform.rotation = Quaternion.Euler(0, 0, 0);
-            popUp.transform.localScale = Qwerp(sScale, bScale, (float)(passCD - ii) / passCD);
+            popUp.transform.localScale = Vector3.Lerp(sScale, bScale, (float)(passCD - ii) / passCD);
             yield return new WaitForFixedUpdate();
         }
         popUp.SetActive(false);
     }
+
     public void StartPopUp(string text) {
         popUp.SetActive(true);
         popUp.transform.GetChild(0).GetChild(0).GetComponent<TypogenicText>().Text = text;
@@ -171,13 +165,27 @@ public class Waypoint : MonoBehaviour {
             if (parentFunct.name == "SYSIO") {
                 Debug.Log(dataCont.labelText.Text.ToString());
             }
-            if (parentFunct.varList.Count == parentFunct.totalInp && !parentFunct.Hold) {
-                parentFunct.Solve(); // Solve;
+            if (parentFunct.name == "COMP" && parentFunct.inputWPs[0].passenger && parentFunct.inputWPs[1].passenger && !parentFunct.Hold && (this == parentFunct.inputWPs[0] || this == parentFunct.inputWPs[1])) {
+                parentFunct.inputWPs[0].passenger.Toggle(true, Settings.countDown);
+                parentFunct.inputWPs[1].passenger.Toggle(true, Settings.countDown);
+                StartCoroutine(DelaySolveCall(Settings.countDown));
+            }
+            else if (parentFunct.name != "COMP" && parentFunct.varList.Count == parentFunct.totalInp && !parentFunct.Hold) {
+                if (parentFunct.name != "IO" && parentFunct.name != "CALL") {
+                    foreach (Vector vec in parentFunct.varList) {
+                        vec.Toggle(true, Settings.countDown);
+                    }
+                    StartCoroutine(DelaySolveCall(Settings.countDown));
+                }
+                else {
+                    parentFunct.Solve(); // Solve immediately for IO;
+                }
             }
             else {
                 dataCont.Toggle(false, Settings.countDown); // Hide;
             }
         }
+
 
         // start animations to "catch";
         StartCoroutine(SetState(2, passCD));
@@ -185,7 +193,18 @@ public class Waypoint : MonoBehaviour {
         StartCoroutine(SetSize(smallR, passCD));
 
         //pop a circle up that displays what was just received.		
-        StartPopUp(dataCont.labelText.Text.ToString());
+        //StartPopUp(dataCont.labelText.Text.ToString());
+    }
+
+    IEnumerator DelaySolveCall(int passCD) {
+        parentFunct.StartCoroutine(parentFunct.SetState(2, 0));
+
+        for (int ii = passCD; ii > 0; ii--) {
+            yield return new WaitForFixedUpdate();
+        }
+
+        //on complete;
+        parentFunct.Solve();
     }
 
     public void MoveTo(Vector3 moveTo) {
@@ -195,7 +214,9 @@ public class Waypoint : MonoBehaviour {
             if (link.myCaller) {
                 link.myCaller.UpdateRoute();
             }
-            StartCoroutine(link.UpdateLink());
+            if (link) {
+                link.StartCoroutine(link.UpdateLink());
+            }
         }
     }
 

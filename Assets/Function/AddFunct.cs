@@ -146,11 +146,7 @@ public class AddFunct : Function {
     }
 
     // ACTION Functions;
-    public override bool Solve() {
-        if (!base.Solve()) {
-            return false;
-        }
-
+    public override void Solve() {
         // start adding function -> AND and SET and CARRY;
         data1 = (DataCont)inputWPs[0].passenger;
         data2 = (DataCont)inputWPs[1].passenger;
@@ -163,7 +159,6 @@ public class AddFunct : Function {
         adderTrit2 = data2.tritArr[adderLevel];
 
         Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
-        return true;
     }
 
     void Adder(int passCD) {
