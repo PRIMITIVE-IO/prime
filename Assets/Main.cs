@@ -91,7 +91,6 @@ public class Main : MonoBehaviour {
         foreach (Waypoint inpWP in sysIO.inputWPs) {
             inpWP.AddName(); // load typo labels;
         }
-        sysIO.UpdateRoute();
 
     }
 
@@ -366,7 +365,7 @@ public class Main : MonoBehaviour {
         // look through all collapsed objects and determine if default min radius is priv || priv + pub;
         float testR;
         foreach (OBJ obj in OBJarr) {
-            if (obj.pubMem.allColapse && obj.privMem.allColapse) {
+            if (obj.pubMem.AllCollapse() && obj.privMem.AllCollapse()) {
                 testR = obj.pubMem.memR + objRPad;
                 if (testR > minObjR) {
                     minObjR = testR;

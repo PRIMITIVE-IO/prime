@@ -29,7 +29,7 @@ public class DataCont : Vector {
         // create label;
         labelText = Items.NewText("", 1, 0, 20f, TTextAlignment.Center, false);
         labelText.transform.parent.parent = transform;
-        labelText.enabled = false;
+        labelText.gameObject.SetActive(false);
     }
 
     // ACTION Functions;
@@ -147,7 +147,7 @@ public class DataCont : Vector {
         foreach (Trit trit in tritArr) {
             trit.gameObject.SetActive(true); // all trits active on start;
         }
-        labelText.enabled = true;
+        labelText.gameObject.SetActive(true);
 
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
@@ -193,7 +193,7 @@ public class DataCont : Vector {
         }
 
         // switch off label;
-        labelText.enabled = false;
+        labelText.gameObject.SetActive(false);
         
         if (resendL) {
             // start SendAB if link is waiting;
@@ -217,6 +217,9 @@ public class DataCont : Vector {
         string retString = "";
         for (int ii = dataArr.Count - 1; ii >= 0; ii--) {
             retString += dataArr[ii].ToString();
+        }
+        if (retString.Equals("")) {
+            retString = "0";
         }
         return new FloatPt(retString, pointPos);
     }

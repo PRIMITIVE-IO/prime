@@ -21,11 +21,11 @@ public static class StringParse {
     }
 
     public static string Block(string passS, string start, string upTo) {
-        return passS.Substring(passS.IndexOf(start), passS.IndexOf(upTo)-passS.IndexOf(start));
+        return passS.Substring(passS.IndexOf(start), passS.IndexOf(upTo) - passS.IndexOf(start));
     }
 
     public static string ChopBlock(string passS, string upTo) {
-        return passS.Substring(passS.IndexOf(upTo)+upTo.Length, passS.Length - passS.IndexOf(upTo)-upTo.Length);
+        return passS.Substring(passS.IndexOf(upTo) + upTo.Length, passS.Length - passS.IndexOf(upTo) - upTo.Length);
     }
 
     public static string GetLine(string passS, string tag) {
@@ -55,7 +55,7 @@ public static class StringParse {
     public static string[] ParseFunctParam(string functString) {
         string[] retArr = new string[3];
         for (int ii = 0; ii < 3; ii++) {
-            retArr[ii]= TextBeforeChar(functString, ",");
+            retArr[ii] = TextBeforeChar(functString, ",");
             functString = TextAfterChar(functString, ",");
         }
 
@@ -63,13 +63,13 @@ public static class StringParse {
     }
 
     public static bool OnlyNumbers(string passString) {
-        foreach(char s in passString.ToCharArray()) {
-            if(!s.ToString().Equals("0") && !s.ToString().Equals("1") && !s.ToString().Equals("2") && !s.ToString().Equals("3") && !s.ToString().Equals("4") && !s.ToString().Equals("5") && !s.ToString().Equals("6") && !s.ToString().Equals("7") && !s.ToString().Equals("8") && !s.ToString().Equals("9")) {
+        foreach (char s in passString.ToCharArray()) {
+            if (!s.ToString().Equals("-") && !s.ToString().Equals("0") && !s.ToString().Equals("1") && !s.ToString().Equals("2") && !s.ToString().Equals("3") && !s.ToString().Equals("4") && !s.ToString().Equals("5") && !s.ToString().Equals("6") && !s.ToString().Equals("7") && !s.ToString().Equals("8") && !s.ToString().Equals("9")) {
                 return false;
             }
         }
         return true;
     }
 
-    
+
 }

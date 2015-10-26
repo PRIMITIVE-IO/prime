@@ -30,6 +30,7 @@ public class Comparative : Function {
 
     // INIT Functions;
     void Awake() {
+        backType = 1;
         x1 = varD1 * .5f * Mathf.Sqrt(2f);
         y1 = -varD1 * .5f * Mathf.Sqrt(2f);
         y2 = -varD1 * Mathf.Sqrt(2f);
@@ -261,8 +262,8 @@ public class Comparative : Function {
         for (int ii = 0; ii <= 1; ii++) {
             way = inputWPs[ii];
             if (way.labelText && way.myReceiveLink) {
-                way.labelText.enabled = select;
-                way.myReceiveLink.waypoints[0].labelText.enabled = select;
+                way.labelText.gameObject.SetActive(select);
+                way.myReceiveLink.waypoints[0].labelText.gameObject.SetActive(select);
                 if (select) {
                     StartCoroutine(way.myReceiveLink.SetState(2, Settings.countDown));
                     way.myReceiveLink.StartCoroutine(way.myReceiveLink.Blink(Settings.countDown));

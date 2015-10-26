@@ -25,6 +25,7 @@ public class IOFunct : Function {
 
     // INIT Functions;
     void Awake() {
+        backType = 0;
         // drop route WP;
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -inR-5f), "I");
         totalInp = 0;
@@ -65,30 +66,6 @@ public class IOFunct : Function {
         parentFunctCont.GetFCH();
     }
 
-    public override void DrawBase() {
-        // draw circ and ring ();
-        // circ;
-        Polygon circ = Items.NewPoly();
-        circ.DrawCirc(inR, 1f);
-        circ.transform.parent = transform;
-        backModels.Add(circ.rend);
-
-        // ring;
-        Polygon ring = Items.NewPoly();
-        if (baseF) {
-            ring.DrawRing(inR + LW, inR, 1f);
-        }
-        else {
-            Vector3[] ptCirc = new Vector3[36];
-            for (int ii = 0; ii < 36; ii++) {
-                ptCirc[ii] = new Vector3(inR * Mathf.Sin(2f * ii * Mathf.PI / 36), 0f, inR * Mathf.Cos(2f * ii * Mathf.PI / 36));
-            }
-            ring.DrawTube(ptCirc, LW * .5f, true);
-        }
-        ring.transform.parent = transform;
-        outlineModels.Add(ring.rend);
-    }
-
     public override void DrawMachinery() {
         // draw flippers and place in containers;
         ioFlipL = new GameObject();
@@ -115,7 +92,7 @@ public class IOFunct : Function {
         if (parentFunctCont.parentFC) {
             parentFunctCont.parentFC.FunctStack.Remove(parentFunctCont);
             if (parentFunctCont.parentFC.FunctStack.Count == 0) {
-                parentFunctCont.parentFC.StartCoroutine(parentFunctCont.parentFC.Explode(false, true, Settings.countDown));
+                parentFunctCont.parentFC.Explode(false, true, Settings.countDown);
             }
         }
     }
@@ -143,7 +120,7 @@ public class IOFunct : Function {
         if (select) {
             // explode if collapsed / collapse if exploded;
             newState = 2;
-            parentFunctCont.StartCoroutine(parentFunctCont.Explode(!parentFunctCont.exp, true, Settings.countDown));
+            parentFunctCont.Explode(!parentFunctCont.exp, true, Settings.countDown);
         }
 
         if (baseF) {
@@ -151,7 +128,7 @@ public class IOFunct : Function {
             if (returnWP.myReceiveLink) {
                 StartCoroutine(returnWP.myReceiveLink.SetState(newState, Settings.countDown));
             }
-            returnWP.labelText.enabled = select;
+            returnWP.labelText.gameObject.SetActive(true);
             if (select) {
                 StartCoroutine(returnWP.myReceiveLink.Blink(Settings.countDown));
             }
@@ -163,7 +140,7 @@ public class IOFunct : Function {
 
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
-            Expander(1f / ii);
+            Expander((float)(passCD - ii) / passCD);
             yield return new WaitForFixedUpdate();
         }
 
@@ -262,7 +239,7 @@ public class IOFunct : Function {
         // move return wp to top of inp wp stack;
         if (inputWPs.Count > 1) {
             Vector3 toPos = inputWPs[inputWPs.Count - 1].transform.localPosition;
-            returnWP.MoveTo(Vector3.Lerp(returnWP.transform.localPosition, new Vector3(toPos.x, toPos.y, toPos.z + 5f), lerp));
+            returnWP.MoveTo(Vector3.Lerp(returnWP.transform.localPosition, new Vector3(0f, 0f, toPos.z + 5f), lerp));
             returnWP.myReceiveLink.StartCoroutine(returnWP.myReceiveLink.UpdateLink());
         }
 

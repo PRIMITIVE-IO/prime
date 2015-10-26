@@ -48,7 +48,7 @@ public class OBJ : MonoBehaviour {
         // create label;
         label = Items.NewText(name, 1, 0, 25f, TTextAlignment.Center, true);
         label.transform.parent.parent = transform;
-        label.enabled = false;
+        label.gameObject.SetActive(false);
     }
 
     void Start() {
@@ -83,10 +83,10 @@ public class OBJ : MonoBehaviour {
         }
 
         foreach (FunctCont fC in pubMem.functionList) {
-            fC.StartCoroutine(fC.Explode(false, true, 0));
+            fC.Explode(false, true, 0);
         }
         foreach (FunctCont fC2 in privMem.functionList) {
-            fC2.StartCoroutine(fC2.Explode(false, true, 0));
+            fC2.Explode(false, true, 0);
         }
 
         pubMem.StartCoroutine(pubMem.Fan(0));

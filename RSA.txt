@@ -62,7 +62,7 @@ Nucleus:;
 Function:ModExp,P,;
 COMP,0,0,;
 COMP,1,2,;
-MOD,2,I,0,;
+MOD,2,0,;
 CALL,2,4,;
 CALL,2,3,;
 0,1,1,;

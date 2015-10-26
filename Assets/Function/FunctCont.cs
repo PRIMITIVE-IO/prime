@@ -35,10 +35,12 @@ public class FunctCont : MonoBehaviour {
     public bool exp = false; // functionC is collapsed or exploded;
     public bool baseFC;
     float H; // height of function (z);
+    bool hDet = false;
 
     // Animation vars;    
     float currLerp = 0f; // reference for LFC function;
     int currCD = 0;
+    Coroutine Exploding;
 
     // Calibration vars;
     float stackD = 3f;
@@ -109,7 +111,6 @@ public class FunctCont : MonoBehaviour {
             if (StringParse.OnlyNumbers(loadF.name)) {
                 // Add a data container with a value to specified waypoint;
                 AddData(Items.NewData(int.Parse(loadF.name)), SubFunctList[loadF.parentInd], SubFunctList[loadF.parentInd].inputWPs[loadF.wpInd]);
-
             }
             else {
                 // create and add function to parent function at waypoint type Input;
@@ -152,7 +153,7 @@ public class FunctCont : MonoBehaviour {
 
         // set explosion state based on base fC;
         newFunctC.ioFunct.StartCoroutine(newFunctC.ioFunct.ExpandInps(false, 0));
-        newFunctC.StartCoroutine(newFunctC.Explode(exp, false, 0));
+        newFunctC.Explode(exp, false, 0);
 
         // animate the stacked position of clone;
         StartCoroutine(StackExpand(Settings.countDown));
@@ -199,33 +200,43 @@ public class FunctCont : MonoBehaviour {
         ioFunct.StartCoroutine(ioFunct.SetState(state, passCD));
     }
 
-    public IEnumerator Explode(bool passExp, bool upMem, int passCD) {
+    public void Explode(bool passExp, bool upMem, int passCD) {
         exp = passExp;
         currCD = passCD;
         if (exp) {
             ShowAll(true); // show on explode;
-            parentMem.allColapse = false;
-        }
-        else {
-            parentMem.CheckAllCollapse();
         }
 
         // explode all sub functions;
         foreach (Function funct in SubFunctList) {
-            funct.StartCoroutine(funct.Explode(passExp, passCD));
+            funct.Explode(passExp, passCD);
         }
 
         // check if mem needs updating and perform update on inputs / explode stack fC's
         if (ioFunct && upMem) {
             ioFunct.StartCoroutine(ioFunct.ExpandInps(passExp, passCD));
             foreach (FunctCont fc in FunctStack) {
-                fc.StartCoroutine(fc.Explode(passExp, upMem, passCD));
+                fc.Explode(passExp, upMem, passCD);
             }
             parentMem.StartCoroutine(parentMem.Fan(passCD));
         }
 
+
+        if (passCD > 0) {
+            Exploding = StartCoroutine(IExplode(passCD));
+        }
+        else {
+            Exploder(1f);
+            if (!exp) {
+                ShowAll(false); // hide on collapse;            
+            }
+        }
+
+    }
+
+    IEnumerator IExplode(int passCD) {
         // animate;
-        for (int ii = passCD; ii > 0; ii--) {
+        for (int ii = passCD; ii > 1; ii--) {
             Exploder(1f / ii);
             yield return new WaitForFixedUpdate();
         }
@@ -271,10 +282,6 @@ public class FunctCont : MonoBehaviour {
             link.StartCoroutine(link.UpdateLink());
         }
 
-        // update all call function routes to other IO's
-        foreach (CallFunct callF in ioFunct.CallerList) {
-            callF.UpdateRoute();
-        }
     }
 
     IEnumerator StackExpand(int passCD) {
@@ -323,40 +330,37 @@ public class FunctCont : MonoBehaviour {
     public float GetFCH() {
         // Gets accurate H info;
         // save current exp and CD -> then fully explode;
+        if (hDet) {
+            return H;
+        }
+        if (Exploding != null) {
+            StopCoroutine(Exploding);
+        }
         bool currExp = exp;
         int storeCD = currCD;
         float storeLerp = currLerp;
-        StartCoroutine(Explode(true, false, 0));
+        Explode(true, false, 0);
 
-        // save current orientation then set to 0;
-        Quaternion curr = transform.rotation;
-        transform.rotation = Quaternion.Euler(Vector3.zero);
-
-        // create bounds for exploded functionC centered at io position;
-        Bounds bounds = new Bounds(ioFunct.transform.position, Vector3.zero);
-        Bounds prevB;
-        foreach (Function funct in SubFunctList) {
-            prevB = bounds;
-            if (funct.boundingBox) {
-                bounds.Encapsulate(funct.boundingBox.rend.bounds);
+        float zH = 0f;
+        Vector3 temp;
+        foreach (Function f in SubFunctList) {
+            if (f.name != "IO") {
+                temp = ioFunct.transform.InverseTransformPoint(f.transform.position);
+                if (temp.z < zH) {
+                    zH = temp.z;
+                }
             }
-            bounds.Encapsulate(prevB);
         }
-
-        // reset orientation;
-        transform.rotation = curr;
 
         // if function was mid animation -> continue animation / else fully set;
-        if (storeCD > 0) {
-            Exploder(storeLerp);
-            StartCoroutine(Explode(currExp, false, storeCD));
-        }
-        else {
-            StartCoroutine(Explode(currExp, false, 0));
-        }
+        Exploder(storeLerp);
+        Explode(currExp, false, storeCD);
 
-        H = bounds.size.z + 10f; // add the hight of the stowed function return WP;
+        H = Mathf.Abs(zH) + 15f; // add the hight of the lowestWP;
+        hDet = true;
 
         return H;
+
     }
+
 }

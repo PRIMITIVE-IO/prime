@@ -16,55 +16,11 @@ public class MultFunct : Function {
 
     // INIT Functions;
     void Awake() {
+        backType = 2;
         Waypoint retWay = Items.NewWaypoint(true, "U");
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
         returnWP = retWay;
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
-    }
-
-    public override void DrawBase() {
-        // skeleton vars;
-        float varD1 = Settings.varD1;
-        float functW = varD1 / 3f;
-        float y1 = -functW / Mathf.Sqrt(3f);
-        float x1 = functW;
-        float y2 = -varD1;
-
-        // draw back and outline <=);
-        Polygon outline = Items.NewPoly();
-
-        float prct = .5f;
-        int side = (int)(36 * prct);
-
-        Vector3[] skinList = new Vector3[5 + side];
-        skinList[0] = Vector3.zero;
-        skinList[1] = new Vector3(-x1, 0f, y1);
-        skinList[2] = new Vector3(-x1, 0f, y2);
-
-        for (int ii = side - 1; ii >= 0; ii--) {
-            skinList[3 + side - 1 - ii] = outline.VectArc(x1, ii * 360f / side, prct, prct * .5f * 360f + 360f / side * .5f * .5f, 0f, y2);
-        }
-
-        skinList[3 + side] = new Vector3(x1, 0f, y2);
-        skinList[4 + side] = new Vector3(x1, 0f, y1);
-
-        // draw outline;
-        if (baseF) {
-            outline.DrawLine(skinList, LW, true);
-        }
-        else {
-            outline.DrawTube(skinList, LW * .5f, true);
-        }
-        outline.transform.parent = transform;
-        outlineModels.Add(outline.rend);
-
-        // draw back;
-        Polygon flatBase = Items.NewPoly();
-        flatBase.Draw3DPoly(skinList, flatBase.Delauny2D(skinList));
-        backModels.Add(flatBase.rend);
-        flatBase.transform.parent = transform;
-        flatBase.transform.localScale = new Vector3((varD1 - LW) / varD1, 0f, .9792f);
-        flatBase.transform.Translate(Vector3.back * LW * .5f);
     }
 
     public override void DrawMachinery() {

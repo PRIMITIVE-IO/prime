@@ -39,6 +39,7 @@ public class Function : MonoBehaviour {
     public int state = 1;
     public bool shown = true;
     public bool exp = true;
+    public int backType;
 
     // Calibration Vars;
     protected float LW = .5f;
@@ -51,9 +52,35 @@ public class Function : MonoBehaviour {
     List<Bounds> boundList;
     int totalC = 0;
 
+    Coroutine Exploding;
+
     // INIT Functions;
     public virtual void DrawBase() {
-        // gets overridden;
+        // gets overridden by Hold;
+        Back back = new Back();
+        if (backType == 0) {
+            back.DrawBackCirc(baseF);
+        }
+        else if (backType == 2) {
+            back.DrawBackTwo(baseF);
+        }
+
+
+        foreach (Polygon outline in back.outlines) {
+            outline.transform.parent = transform;
+            outlineModels.Add(outline.rend);
+        }
+
+        foreach (Polygon flatBase in back.flatBases) {
+            flatBase.transform.parent = transform;
+            backModels.Add(flatBase.rend);
+        }
+
+        if (backType == 2) {
+            backModels[0].transform.localScale = new Vector3((Settings.varD1 - LW) / Settings.varD1, 0f, .9792f);
+            backModels[0].transform.Translate(Vector3.back * LW * .5f);
+        }
+
     }
 
     public virtual void DrawMachinery() {
@@ -174,7 +201,7 @@ public class Function : MonoBehaviour {
         AttachTo(ret, wp);
 
         // Connect to top level inputs;
-        EstablishConnection(ret,wp);
+        EstablishConnection(ret, wp);
     }
 
     public void EstablishConnection(Function ret, Waypoint wp) {
@@ -245,12 +272,12 @@ public class Function : MonoBehaviour {
             // only highlight if base function;
             StartCoroutine(SetState(newState, Settings.countDown));
 
-            if (name != "IO" && name != "COMP") {
+            if (name != "IO") {
                 // (De)ativate and blink each input link in function;
                 foreach (Waypoint way in inputWPs) {
                     if (way.labelText && way.myReceiveLink) {
-                        way.labelText.enabled = select;
-                        way.myReceiveLink.waypoints[0].labelText.enabled = select;
+                        way.labelText.gameObject.SetActive(select);
+                        way.myReceiveLink.waypoints[0].labelText.gameObject.SetActive(select);
                         if (select) {
                             StartCoroutine(way.myReceiveLink.SetState(2, Settings.countDown));
                             way.myReceiveLink.StartCoroutine(way.myReceiveLink.Blink(Settings.countDown));
@@ -311,9 +338,17 @@ public class Function : MonoBehaviour {
         }
     }
 
-    public IEnumerator Explode(bool passExp, int passCD) {
+    public void Explode(bool passExp, int passCD) {
         exp = passExp;
+        if (passCD > 0) {
+            Exploding = StartCoroutine(IExplode(passCD));
+        }
+        else {
+            Exploder(1f);
+        }
+    }
 
+    IEnumerator IExplode(int passCD) {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
             Exploder(1f / ii);

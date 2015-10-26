@@ -30,9 +30,8 @@ public class Waypoint : MonoBehaviour {
     public Waypoint pairCond; // if conduit -> pair conduit;
     public Membrane parentMem; // if conduit/escape/perim -> parent mem;
     public Function myFunct; // if escape -> function that is;
-    public int perimInd = -1; // position of conduit/escape in mem perimeter;
+    public int perimInd = -1; // position of conduit/escape in mem perimeter || position of perimWP;
     public Transform pairMemTrans;
-    public int closestPerimWPInd;
 
     public string wayName;   // placeholder for name while initializing;
 
@@ -132,7 +131,7 @@ public class Waypoint : MonoBehaviour {
             labelText.transform.parent.parent = transform;
             labelText.transform.parent.localPosition = new Vector3(0f, 1f, 0f);
             labelText.transform.parent.localEulerAngles = Vector3.zero;
-            labelText.enabled = labelShown;
+            labelText.gameObject.SetActive(labelShown);
             OrientName(nameOrient);
         }
     }
@@ -210,14 +209,11 @@ public class Waypoint : MonoBehaviour {
     public void MoveTo(Vector3 moveTo) {
         // Special move function so that every time WP is moved the corresponding routes and links are updated;
         transform.localPosition = moveTo;
-        foreach (Link link in refLinks) {
-            if (link.myCaller) {
-                link.myCaller.UpdateRoute();
+        for (int ii = 0; ii< refLinks.Count; ii++) {
+            if (refLinks[ii]) {
+                refLinks[ii].StartCoroutine(refLinks[ii].UpdateLink());
             }
-            if (link) {
-                link.StartCoroutine(link.UpdateLink());
-            }
-        }
+        }        
     }
 
     public void Show(bool pointShow, bool handShow, bool labelShow) {
@@ -233,7 +229,7 @@ public class Waypoint : MonoBehaviour {
         // show/hide label;
         labelShown = labelShow;
         if (labelText) {
-            labelText.enabled = labelShown;
+            labelText.gameObject.SetActive(labelShown);
         }
     }
 

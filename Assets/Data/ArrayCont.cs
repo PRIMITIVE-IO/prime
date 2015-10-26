@@ -18,7 +18,7 @@ public class ArrayCont : Vector {
     void Awake() {
         labelText = Items.NewText("", 1, 0, 20f, TTextAlignment.Left, false);
         labelText.transform.parent.parent = transform;
-        labelText.enabled = false;
+        labelText.gameObject.SetActive(false);
     }
 
     // ACTION Functions;

@@ -12,6 +12,10 @@ public class HoldingCont : Function {
         returnWP = retWay;
     }
 
+    public override void DrawBase() {
+        
+    }
+
     public override void DrawMachinery() {
         
     }
