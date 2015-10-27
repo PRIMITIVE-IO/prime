@@ -6,6 +6,7 @@ public class Comparative : Function {
 
     // Persistent Objects;
     Comparer comparer;
+    Link[] paths = new Link[3];
 
     // Comparing Vars;
     DataCont data1;
@@ -55,7 +56,17 @@ public class Comparative : Function {
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, y2 - dropD), "I"); // point for Equal input;
 
         totalInp = 2;
+        
+        Link newPath;
+        for(int ii = 0; ii<3; ii++) {
+            newPath = Items.NewLink(baseF);
+            newPath.LinkAB(this, inputWPs[ii + 2], this, returnWP);
+            paths[ii] = newPath;
+        }        
 
+        paths[0].AddWaypoint(routingWPs[0],1);
+        paths[1].AddWaypoint(routingWPs[1],1);
+        
         returnWP.Show(true, false, true);
     }
 

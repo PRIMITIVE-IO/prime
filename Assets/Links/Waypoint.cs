@@ -33,9 +33,9 @@ public class Waypoint : MonoBehaviour {
     public Function myFunct; // if escape -> function that is;
     public int perimInd = -1; // position of conduit/escape in mem perimeter || position of perimWP;
     public Waypoint pairMemWP;
-    public bool escRight = true;
     public OBJ centObj;
     public bool bendFor;
+    public bool escUp = true;
 
     public string wayName;   // placeholder for name while initializing;
 
@@ -218,6 +218,16 @@ public class Waypoint : MonoBehaviour {
                 refLinks[ii].StartCoroutine(refLinks[ii].UpdateLink());
             }
         }        
+    }
+
+    public void MoveToPos(Vector3 moveTo) {
+        // Special move function so that every time WP is moved the corresponding routes and links are updated;
+        transform.position = moveTo;
+        for (int ii = 0; ii < refLinks.Count; ii++) {
+            if (refLinks[ii]) {
+                refLinks[ii].StartCoroutine(refLinks[ii].UpdateLink());
+            }
+        }
     }
 
     public void Show(bool pointShow, bool handShow, bool labelShow) {

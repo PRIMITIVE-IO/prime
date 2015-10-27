@@ -10,6 +10,7 @@ public class IOFunct : Function {
     public FunctCont parentFunctCont;
     public List<Link> InpLinks = new List<Link>();  // links feeding into function;
     public List<CallFunct> CallerList = new List<CallFunct>(); // list of call functions referencing this;
+    Link centRetLink;
     
     // State Vars;
     bool open = true;
@@ -44,6 +45,10 @@ public class IOFunct : Function {
         routingWPs[0].bundleRoutes = true;
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR+5f), "O");
         routingWPs[1].bundleRoutes = true;
+
+
+        centRetLink = Items.NewLink(baseF);
+        centRetLink.LinkAB(this, inputWPs[0], this, returnWP);
 
     }
 

@@ -410,6 +410,7 @@ public class Main : MonoBehaviour {
     void HighlightIOs(IOFunct passIO, int passState) {
         if (passIO.GetIOFunct()) {
             passIO.GetIOFunct().StartCoroutine(passIO.GetIOFunct().SetState(passState, Settings.countDown));
+
             CallFunct tempCall;
             foreach (Function subF in passIO.GetIOFunct().parentFunctCont.SubFunctList) {
                 if (subF.name == "CALL") {

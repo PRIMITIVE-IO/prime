@@ -21,6 +21,7 @@ public class CallFunct : Function {
     // Internal
     Polygon spinner;
     float spinRot = 0f;
+    bool intRnl = false;
 
     // state vars;
     bool sent = false;
@@ -45,6 +46,12 @@ public class CallFunct : Function {
         Waypoint sideWP = Items.NewWaypoint(false, "O");
         sideWP.bundleRoutes = true;
         AddWaypoint(sideWP, new Vector3(varD1, 0f, -varD1 * .5f), "O");
+
+        // internal side routing wp;
+        Waypoint sideWP2 = Items.NewWaypoint(false, "O");
+        sideWP.bundleRoutes = true;
+        AddWaypoint(sideWP2, new Vector3(varD1, 0f, -varD1 * .5f), "O");
+
 
         // dummy iWP;
         AddWaypoint(Items.NewWaypoint(true, "I"), Vector3.zero, "I");
@@ -93,7 +100,6 @@ public class CallFunct : Function {
         receiveLink = Items.NewLink(baseF);
         receiveLink.transform.parent = transform;
         routeLinks.Add(receiveLink);
-        receiveLink.myCaller = this;
         receiveLink.sendL = false;
 
         // Send Link(s);
@@ -115,7 +121,6 @@ public class CallFunct : Function {
                 sendLink.transform.parent = transform;
                 sendLinks.Add(sendLink);
                 routeLinks.Add(sendLink);
-                sendLink.myCaller = this;
             }
             count++;
         }
@@ -139,7 +144,7 @@ public class CallFunct : Function {
                     routeSeq.Insert(0, conduitWP);
 
                 }
-    
+
                 // create escape route WP;
                 escapeWP = Items.NewWaypoint(false, "Escape" + name.ToString());
                 escapeWP.bundleRoutes = true;
@@ -150,15 +155,14 @@ public class CallFunct : Function {
                 escapeWP.centObj = parentOBJ;
                 escapeWP.bendFor = true;
                 if (GetIOFunct().transform.InverseTransformPoint(transform.position).x < 0f) {
-                    escapeWP.escRight = false;
                     Mirror();
-
                 }
                 routeSeq.Insert(0, escapeWP);
 
             }
             else {
                 // create internal route;
+                intRnl = true;
                 // create escape route WP;
                 escapeWP = Items.NewWaypoint(false, "Escape" + name.ToString());
                 escapeWP.bundleRoutes = true;
@@ -174,11 +178,9 @@ public class CallFunct : Function {
                 escapeWP.transform.parent = escapeWP.parentMem.transform;
                 escapeWP.centObj = parentOBJ;
                 escapeWP.bendFor = true;
+                escapeWP.escUp = false;
 
                 routeSeq.Insert(0, escapeWP);
-
-
-
             }
         }
         else {
@@ -207,8 +209,13 @@ public class CallFunct : Function {
 
         // Link receiveLink;
         receiveLink.LinkAB(receiver.ioFunct, receiver.ioFunct.returnWP, this, returnWP);
-        foreach (Waypoint rouWP in routingWPs) {
-            receiveLink.AddWaypoint(rouWP, 1); // add route WPs inside of Caller (in reverse);
+
+        receiveLink.AddWaypoint(routingWPs[0], 1); // add route WPs inside of Caller (in reverse);
+        if (!intRnl) {
+            receiveLink.AddWaypoint(routingWPs[1], 1);
+                }
+        else {
+            receiveLink.AddWaypoint(routingWPs[2], 1);
         }
 
         // Link sendLink(s);
@@ -216,8 +223,13 @@ public class CallFunct : Function {
         int count = 0;
         foreach (Link sendLink in sendLinks) {
             sendLink.LinkAB(this, inputWPs[count], recIO, recIO.inputWPs[count + 1]);
-            foreach (Waypoint rouWP in routingWPs) {
-                sendLink.AddWaypoint(rouWP, sendLink.waypoints.Count - 1); // add route WPs inside of Caller;
+
+            sendLink.AddWaypoint(routingWPs[0], sendLink.waypoints.Count - 1); // add route WPs inside of Caller;
+            if (!intRnl) {
+                sendLink.AddWaypoint(routingWPs[1], sendLink.waypoints.Count - 1);
+            }
+            else {
+                sendLink.AddWaypoint(routingWPs[2], sendLink.waypoints.Count - 1);
             }
             count++;
         }
@@ -318,9 +330,6 @@ public class CallFunct : Function {
         GetIOFunct().parentFunctCont.parentMem.callFuncts.Remove(this);
         escapeWP.AutoDestroy();
         receiver.ioFunct.CallerList.Remove(this);
-        foreach (Link link in routeLinks) {
-            link.myCaller = null;
-        }
         base.AutoDestroy();
     }
 
@@ -391,6 +400,13 @@ public class CallFunct : Function {
             else {
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, Vector3.zero, lerp));
             }
+        }
+
+        if (exp) {
+            routingWPs[2].MoveTo(Vector3.Lerp(routingWPs[2].transform.localPosition, routingWPs[2].homePos, lerp));
+        }
+        else {
+            routingWPs[2].MoveTo(Vector3.Lerp(routingWPs[2].transform.localPosition, new Vector3(0f,0f,-varD1*.5f), lerp));
         }
     }
 

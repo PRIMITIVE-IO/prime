@@ -7,11 +7,11 @@ public class Link : Polygon {
     // Persistent Objects;
     // Waypoints;
     public List<Waypoint> waypoints = new List<Waypoint>(); // waypoints that link is anchored to;
-    List<Vector3> wayVectors = new List<Vector3>(); // trailing positions of waypoints;
+    List<Vector3> wayVectors = new List<Vector3>(); // trailing localPositions (normalized to Start) of waypoints;
     List<float> offsetRs = new List<float>(); // offset radius values for each waypoint;
     List<Vector3> offVectors = new List<Vector3>(); // actual route of link based on offsets;
-    List<int> curveIndices = new List<int>(); // locations of curve start;
-    List<Vector3> final = new List<Vector3>();
+    List<int> curveIndices = new List<int>(); // locations of curve start points;
+    List<Vector3> final = new List<Vector3>(); // final list of vectors to be drawn;
     Waypoint startWP;
     Waypoint endWP;
     int oldWPCount = 0;
@@ -21,8 +21,6 @@ public class Link : Polygon {
     Vector SendingVar;
 
     // Special cases;
-    public Comparative haveComp; // if link is path in Comp;
-    public CallFunct myCaller; // if link is path from Caller to IO;
     public List<OBJ> objRef = new List<OBJ>(); // list of objects that are referencing this as extLink;
 
     // State Vars;
@@ -60,25 +58,34 @@ public class Link : Polygon {
             endWP.SetToReceive(0);
         }
 
-        if (passA.name != "SYSIO" && passB.name != "SYSIO" && passA.name != "NUCLEUS" && passB.name != "NUCLEUS" && passA.GetIOFunct().parentFunctCont && passB.GetIOFunct().parentFunctCont) {
-            // link does not belong to sysIO or nucleus;
-            if (passA.GetIOFunct().parentFunctCont.parentObj != passB.GetIOFunct().parentFunctCont.parentObj) {
-                // this links two object -> subject to external updates;
-                passA.GetIOFunct().parentFunctCont.parentObj.extLinks.Add(this);
-                passB.GetIOFunct().parentFunctCont.parentObj.extLinks.Add(this);
-                objRef.Add(passA.GetIOFunct().parentFunctCont.parentObj);
-                objRef.Add(passB.GetIOFunct().parentFunctCont.parentObj);
+        if (passA.GetIOFunct()) {
+            if (passA.name != "SYSIO" && passB.name != "SYSIO" && passA.name != "NUCLEUS" && passB.name != "NUCLEUS" && passA.GetIOFunct().parentFunctCont && passB.GetIOFunct().parentFunctCont) {
+                // link does not belong to sysIO or nucleus;
+                if (passA.GetIOFunct().parentFunctCont.parentObj != passB.GetIOFunct().parentFunctCont.parentObj) {
+                    // this links two object -> subject to external updates;
+                    passA.GetIOFunct().parentFunctCont.parentObj.extLinks.Add(this);
+                    objRef.Add(passA.GetIOFunct().parentFunctCont.parentObj);
+                    passB.GetIOFunct().parentFunctCont.parentObj.extLinks.Add(this);
+                    objRef.Add(passB.GetIOFunct().parentFunctCont.parentObj);
+
+                }
+                else if (passA.GetIOFunct().parentFunctCont.parentMem != passB.GetIOFunct().parentFunctCont.parentMem) {
+                    // this links two membranes -> subject to external updates;
+                    passA.GetIOFunct().parentFunctCont.parentObj.extLinks.Add(this);
+                    objRef.Add(passA.GetIOFunct().parentFunctCont.parentObj);
+
+                }
             }
-        }
-        else {
-            // either send or recieve link to sysIO -> subject to external updates;
-            if (passA.name == "SYSIO") {
-                passB.GetIOFunct().parentFunctCont.parentObj.extLinks.Add(this);
-                objRef.Add(passB.GetIOFunct().parentFunctCont.parentObj);
-            }
-            else if (passB.name == "SYSIO") {
-                passA.GetIOFunct().parentFunctCont.parentObj.extLinks.Add(this);
-                objRef.Add(passA.GetIOFunct().parentFunctCont.parentObj);
+            else {
+                // either send or recieve link to sysIO -> subject to external updates;
+                if (passA.name == "SYSIO") {
+                    passB.GetIOFunct().parentFunctCont.parentObj.extLinks.Add(this);
+                    objRef.Add(passB.GetIOFunct().parentFunctCont.parentObj);
+                }
+                else if (passB.name == "SYSIO") {
+                    passA.GetIOFunct().parentFunctCont.parentObj.extLinks.Add(this);
+                    objRef.Add(passA.GetIOFunct().parentFunctCont.parentObj);
+                }
             }
         }
     }
@@ -105,7 +112,7 @@ public class Link : Polygon {
         Vector3[] lerpPts;
         for (int ii = 1; ii < passCD; ii++) {
             InsertCurves();
-            lerpPts = LerpLine(GlobalToLocal(transform, ListToArray(final)), (float)ii / passCD, 0f);
+            lerpPts = LerpLine(ListToArray(final), (float)ii / passCD, 0f);
             if (baseL) {
                 DrawLine(lerpPts, LW, false);
             }
@@ -123,17 +130,13 @@ public class Link : Polygon {
         endWP.Show(true, true, false);
         endWP.ReceiveData(SendingVar, Settings.countDown);
 
-        if (haveComp) {
-            haveComp.StartCoroutine(haveComp.SetState(0, Settings.countDown));
-        }
-
         AutoDestroy();
     }
 
     public void AddWaypoint(Waypoint passWay, int index) {
         // insert new WP route pt in link -> create corresponding Vector data pts for route;
         waypoints.Insert(index, passWay);
-        wayVectors.Insert(index, passWay.transform.position);
+        wayVectors.Insert(index, transform.InverseTransformPoint(passWay.transform.position));
         float offset = 0f;
         if (index > 0 && index < waypoints.Count - 1 && !passWay.bundleRoutes) {
             // middle WP - not bundled -> create offset multiple of index position;
@@ -196,9 +199,7 @@ public class Link : Polygon {
         foreach (OBJ obj in objRef) {
             obj.extLinks.Remove(this);
         }
-        if (myCaller) {
-            myCaller.routeLinks.Remove(this);
-        }
+
         waypoints.Clear();
         wayVectors.Clear();
         offsetRs.Clear();
@@ -240,7 +241,7 @@ public class Link : Polygon {
         // animate: line filling from 0 to 1;
         Vector3[] lerpPts;
         InsertCurves();
-        Vector3[] localPts = GlobalToLocal(transform, ListToArray(final));
+        Vector3[] localPts = ListToArray(final);
         for (int ii = passCD; ii >= 1; ii--) {
             lerpPts = LerpLine(localPts, 0f, (float)ii / passCD);
             if (baseL) {
@@ -274,11 +275,13 @@ public class Link : Polygon {
         // check if distance has changed
         bool upLinks = false;
         bool[] upList = new bool[waypoints.Count];
+        Vector3 GTLpt;
         for (int jj = 0; jj < waypoints.Count; jj++) {
-            if (Vector3.Distance(waypoints[jj].transform.position, wayVectors[jj]) > .01f) {
+            GTLpt = transform.InverseTransformPoint(waypoints[jj].transform.position);
+            if (Vector3.Distance(GTLpt, wayVectors[jj]) > .01f) {
                 // mark changed WP;
                 upLinks = true;
-                wayVectors[jj] = waypoints[jj].transform.position;
+                wayVectors[jj] = GTLpt;
                 upList[jj] = true;
             }
             else {
@@ -293,7 +296,7 @@ public class Link : Polygon {
         }
 
         // update offset vectors;
-        offVectors[0] = startWP.transform.position;
+        offVectors[0] = transform.InverseTransformPoint(startWP.transform.position);
         for (int ii = 1; ii < waypoints.Count - 1; ii++) {
             if (upList[ii] && offsetRs[ii] > 0f) {
                 offVectors[ii] = Tangent(offsetRs[ii], wayVectors[ii - 1], wayVectors[ii], wayVectors[ii + 1]); // if bundled;
@@ -303,7 +306,7 @@ public class Link : Polygon {
             }
         }
 
-        offVectors[offVectors.Count - 1] = endWP.transform.position;
+        offVectors[offVectors.Count - 1] = transform.InverseTransformPoint(endWP.transform.position);
         return upLinks;
     }
 
@@ -403,7 +406,7 @@ public class Link : Polygon {
         }
         List<Vector3> tpCurve;
         foreach (int ii in curveIndices) {
-            tpCurve = ThreePtCurve(offVectors[ii], offVectors[ii + aS], waypoints[ii].centObj.transform.position);
+            tpCurve = ThreePtCurve(offVectors[ii], offVectors[ii + aS], transform.InverseTransformPoint(waypoints[ii].centObj.transform.position));
             if (!sendL) {
                 tpCurve.Reverse();
             }
@@ -414,18 +417,19 @@ public class Link : Polygon {
 
     void PerformUpdateLink() {
         if (gameObject.activeInHierarchy) {
+            transform.position = startWP.transform.position;
+            transform.rotation = startWP.transform.rotation;
             if (SetTargets()) {
                 // only move links if waypoint positions have changed;
-                transform.position = startWP.transform.position;
-                transform.rotation = startWP.transform.rotation;
+                
 
                 InsertCurves();
 
                 if (baseL) {
-                    DrawLine(GlobalToLocal(transform, ListToArray(final)), LW, false);
+                    DrawLine(ListToArray(final), LW, false);
                 }
                 else {
-                    DrawLine(GlobalToLocal(transform, ListToArray(final)), LW, false);
+                    DrawLine(ListToArray(final), LW, false);
                     //DrawTube(GlobalToLocal(transform, ListToArray(final)), LW * .5f, false);
                 }
 

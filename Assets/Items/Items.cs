@@ -147,12 +147,14 @@ public static class Items {
         passItemGO.AddComponent(typeof(MeshRenderer));
         passItemGO.transform.GetComponent<Renderer>().material = Settings.mainMat;
 
+        // ..... mesh colliders are creating invalid geometry when scaled to zero...;
+        // ..... "cleaning the mesh failed"...;
         // add collider;
-        MeshCollider col = (MeshCollider)passItemGO.AddComponent(typeof(MeshCollider));
-        col.sharedMesh = msh;
+        //MeshCollider col = (MeshCollider)passItemGO.AddComponent(typeof(MeshCollider));
+        //col.sharedMesh = msh;
 
         basePoly.meshFilter = filter;
-        basePoly.meshCollider = col;
+        //basePoly.meshCollider = col;
 
 
     }

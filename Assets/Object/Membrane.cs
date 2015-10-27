@@ -132,16 +132,19 @@ public class Membrane : MonoBehaviour {
             UpdateConduitWPs(lerp); // update conduit to conduit connections as OBJ position is changing;
         }
 
-        // realign escape WPs with their respective functions and relink;
+        // realign escape WPs to be parallel with their respective functions;
         float alpha;
         float parAng;
         foreach (Waypoint escWP in escWPs) {
-            parAng = Mathf.Atan(10f / memR) * 180f / Mathf.PI;
-            if (!escWP.escRight) {
-                parAng *= -1f;
+            if (escWP.escUp) {
+                parAng = Mathf.Atan(escWP.myFunct.GetIOFunct().transform.InverseTransformPoint(escWP.myFunct.routingWPs[1].transform.position).x / memR) * 180f / Mathf.PI;
+                
+                alpha = (escWP.myFunct.GetIOFunct().parentFunctCont.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
+                escWP.MoveTo(Vector3.Lerp(escWP.transform.localPosition, new Vector3(memR * Mathf.Sin(alpha), 0f, memR * Mathf.Cos(alpha)), lerp));
             }
-            alpha = (escWP.myFunct.GetIOFunct().parentFunctCont.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
-            escWP.MoveTo(Vector3.Lerp(escWP.transform.localPosition, new Vector3(memR * Mathf.Sin(alpha), 0f, memR * Mathf.Cos(alpha)), lerp));
+            else {
+                escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, Vector3.Lerp(parentObj.transform.position, escWP.myFunct.transform.position, memR / Vector3.Distance(parentObj.transform.position, escWP.myFunct.transform.position)), lerp));
+            }
         }
 
         // update external linkages;

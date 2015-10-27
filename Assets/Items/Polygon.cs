@@ -226,7 +226,7 @@ public class Polygon : MonoBehaviour {
 
         // Set up game object with mesh;
         meshFilter.mesh = msh;
-        meshCollider.sharedMesh = msh;
+        //meshCollider.sharedMesh = msh;
 
     }
 

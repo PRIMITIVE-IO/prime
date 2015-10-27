@@ -335,6 +335,7 @@ public class Function : MonoBehaviour {
 
     public void Explode(bool passExp, int passCD) {
         exp = passExp;
+
         if (passCD > 0) {
             StartCoroutine(IExplode(passCD));
         }
@@ -444,8 +445,11 @@ public class Function : MonoBehaviour {
             return ioFunct;
         }
 
-        ioFunct = returnTo.GetIOFunct();
-        return ioFunct;
+        if (returnTo) {
+            ioFunct = returnTo.GetIOFunct();
+            return ioFunct;
+        }
+        return null;
     }
 
     public void GetBoundingBox() {

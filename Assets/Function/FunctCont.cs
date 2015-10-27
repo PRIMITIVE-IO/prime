@@ -267,6 +267,12 @@ public class FunctCont : MonoBehaviour {
                         wp.mySendLink.StartCoroutine(wp.mySendLink.UpdateLink());
                     }
                 }
+                if (funct.returnWP.myReceiveLink) {
+                    funct.returnWP.myReceiveLink.StartCoroutine(funct.returnWP.myReceiveLink.UpdateLink());
+                }
+                if (funct.returnWP.mySendLink) {
+                    funct.returnWP.mySendLink.StartCoroutine(funct.returnWP.myReceiveLink.UpdateLink());
+                }
             }
         }
 
