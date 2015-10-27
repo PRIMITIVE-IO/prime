@@ -10,8 +10,7 @@ public class IOFunct : Function {
     public FunctCont parentFunctCont;
     public List<Link> InpLinks = new List<Link>();  // links feeding into function;
     public List<CallFunct> CallerList = new List<CallFunct>(); // list of call functions referencing this;
-    public int closestPerimWPInd;
-
+    
     // State Vars;
     bool open = true;
     bool expa = false;
@@ -39,6 +38,13 @@ public class IOFunct : Function {
         Link retLink = Items.NewLink(baseF);
         retLink.LinkAB(this, inputWPs[0], this, returnWP);
         retLink.Show(false);
+
+        // L and R entry WPs;
+        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR+5f), "O");
+        routingWPs[0].bundleRoutes = true;
+        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR+5f), "O");
+        routingWPs[1].bundleRoutes = true;
+
     }
 
     void Start() {

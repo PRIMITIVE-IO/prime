@@ -36,6 +36,7 @@ public static class Settings {
     public static Material mainFontMat;
     public static Material mainFontMatO;
     public static float mainSizeMult;
+    public static Color textOff;
   
     public static TypogenicFont secFont;
     public static Material secFontMat;
@@ -52,28 +53,41 @@ public static class Settings {
     public static void SetTheme(string passTheme, Main main, Camera cam) {
         Theme = passTheme;
         Bloom bloom = (Bloom)cam.transform.GetComponent<Bloom>();
+        float offs = 0f;
+        float dims = 0f;
         switch (Theme) {
             case "TRON":
                 // "I tried to picture clusters of information as they moved through the computer..."
-                background = new Color(20f / 255f, 0f / 255f, 50f / 255f, 1f);
-                backColor = new Color(150f / 255f, 210f / 255f, 250f / 255f, .8f);
+                offs = 50f;
+                dims = 100f;
+                float reds = 170f;
+                float greens = 200f;
+                float blues = 255f;
+                float dimmer = .1f;
+                float dimmer2 = .5f;
+                float dimmer3 = .3f;
+
+                background = new Color((reds* dimmer) / 255f, (greens* dimmer) / 255f, (blues*dimmer) / 255f, 1f);
+                backColor = new Color(reds / 255f, greens / 255f, blues / 255f, .8f);
+                
 
                 noColor = new Color(0f, 0f, 0f, 0f);
-                offColor = new Color(20f / 255f, 40f / 255f, 70f / 255f, .5f);
-                offColor2 = new Color(0f / 255f, 0f / 255f, 0f / 255f, .3f);
-                dimColor = new Color(70f / 255f, 100f / 255f, 150f / 255f, .7f);
-                dimColor2 = new Color(70f / 255f, 100f / 255f, 150f / 255f, .4f);
-                onColor = new Color(200f / 255f, 200f / 255f, 255f / 255f, 1f);
+                offColor = new Color((reds * dimmer2) / 255f, (greens * dimmer2) / 255f, (blues * dimmer2) / 255f, .5f);
+                offColor2 = new Color((reds * dimmer2) / 255f, (greens * dimmer2) / 255f, (blues * dimmer2) / 255f, .3f);
+                dimColor = new Color(reds / 255f, greens / 255f, blues / 255f, .7f);
+                dimColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .4f);
+                onColor = new Color(reds / 255f, greens / 255f, blues / 255f, 1f);
 
                 negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
                 posColor = new Color(200f / 255f, 200f / 255f, 255f / 255f, 1f);
 
-                linkOffColor = new Color(40f / 255f, 20f / 255f, 70f / 255f, 1f);
+                linkOffColor = new Color((reds * dimmer3) / 255f, (greens * dimmer3) / 255f, (blues * dimmer3) / 255f, 1f);
 
                 mainFont = main.franklinGMC;
                 mainFontMat = main.franklinGMC_Mat;
                 mainFontMatO = main.franklinGMC_Mat;
                 mainSizeMult = 1f;
+                textOff = new Color(offs / 255f, offs / 255f, offs / 255f, 1f);
 
                 secFont = main.flynn;
                 secFontMat = main.flynn_Mat;
@@ -93,10 +107,12 @@ public static class Settings {
                 backColor = new Color(255f / 255f, 255f / 255f, 255f / 255f, 1f);
 
                 noColor = new Color(1f, 1f, 1f, 0f);
-                offColor = new Color(220f / 255f, 220f / 255f, 220f / 255f, .5f);
-                offColor2 = new Color(200f / 255f, 200f / 255f, 200f / 255f, .3f);
-                dimColor = new Color(150f / 255f, 150f / 255f, 150f / 255f, .7f);
-                dimColor2 = new Color(180f / 255f, 180f / 255f, 180f / 255f, .4f);
+                offs = 140f;
+                dims = 100f;
+                offColor = new Color(offs / 255f, offs / 255f, offs / 255f, .5f);
+                offColor2 = new Color(offs / 255f, offs / 255f, offs / 255f, .3f);
+                dimColor = new Color(dims / 255f, dims / 255f, dims / 255f, .7f);
+                dimColor2 = new Color(dims / 255f, dims / 255f, dims / 255f, .4f);
                 onColor = Color.black;
 
                 negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
@@ -108,6 +124,7 @@ public static class Settings {
                 mainFontMat = main.dataGoth_Mat;
                 mainFontMatO = main.daniel_MatO;
                 mainSizeMult = 1f;
+                textOff = new Color(offs / 255f, offs / 255f, offs / 255f, 1f);
 
                 secFont = main.dataGoth;
                 secFontMat = main.dataGoth_Mat;
@@ -126,6 +143,7 @@ public static class Settings {
                 background = new Color(80f / 255f, 80f / 255f, 150f / 255f, 1f);
                 backColor = new Color(150f / 255f, 210f / 255f, 250f / 255f, .8f);
 
+                offs = 0f;
                 noColor = new Color(0f, 0f, 0f, 0f);
                 offColor = new Color(40f / 255f, 40f / 255f, 100f / 255f, .5f);
                 offColor2 = new Color(0f / 255f, 0f / 255f, 0f / 255f, .3f);
@@ -142,6 +160,7 @@ public static class Settings {
                 mainFontMat = main.franklinGMC_Mat;
                 mainFontMatO = main.franklinGMC_Mat;
                 mainSizeMult = 1f;
+                textOff = new Color(offs / 255f, offs / 255f, offs / 255f, 1f);
 
                 secFont = main.flynn;
                 secFontMat = main.flynn_Mat;
@@ -160,6 +179,7 @@ public static class Settings {
                 background = new Color(250f / 255f, 240f / 255f, 200f / 255f, 1f);
                 backColor = new Color(230f / 255f, 220f / 255f, 170f / 255f, 1f);
 
+                offs = 0f;
                 noColor = new Color(0f, 0f, 0f, 0f);
                 offColor = new Color(140f / 255f, 140f / 255f, 140f / 255f, .5f);
                 offColor2 = new Color(170f / 255f, 170f / 255f, 170f / 255f, .5f);
@@ -176,6 +196,7 @@ public static class Settings {
                 mainFontMat = main.daniel_Mat;
                 mainFontMatO = main.daniel_MatO;
                 mainSizeMult = 1f;
+                textOff = new Color(offs / 255f, offs / 255f, offs / 255f, 1f);
 
                 secFont = main.daniel;
                 secFontMat = main.daniel_Mat;
@@ -188,6 +209,43 @@ public static class Settings {
                 cam.hdr = false;
                 bloom.enabled = false;
                 QualitySettings.antiAliasing = 4;
+                break;
+            case "ROBOCOP":
+                // Blueprints;
+                background = new Color(0f / 255f, 0f / 255f, 0f / 255f, 1f);
+                backColor = new Color(0f / 255f, 0f / 255f, 0f / 255f, .8f);
+
+                offs = 240f;
+                noColor = new Color(0f, 0f, 0f, 0f);
+                offColor = new Color(255f / 255f, 255f / 255f, 255f / 255f, .5f);
+                offColor2 = new Color(255f / 255f, 255f / 255f, 255f / 255f, .3f);
+                dimColor = new Color(255f / 255f, 255f / 255f, 255f / 255f, .7f);
+                dimColor2 = new Color(255f / 255f, 255f / 255f, 255f / 255f, .4f);
+                onColor = new Color(255f / 255f, 255f / 255f, 255f / 255f, 1f);
+
+                negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
+                posColor = new Color(200f / 255f, 200f / 255f, 255f / 255f, 1f);
+
+                float linkOff = 120f;
+                linkOffColor = new Color(linkOff / 255f, linkOff / 255f, linkOff / 255f, 1f);
+
+                mainFont = main.dataGoth;
+                mainFontMat = main.dataGoth_Mat;
+                mainFontMatO = main.dataGothO_Mat;
+                mainSizeMult = 1f;
+                textOff = new Color(offs / 255f, offs / 255f, offs / 255f, 1f);
+
+                secFont = main.flynn;
+                secFontMat = main.flynn_Mat;
+                secFontMatO = main.flynnO_Mat;
+                secSizeMult = 1f;
+
+                backMat = new Material(main.toonShaderO);
+                mainMat = new Material(main.toonShaderO);
+
+                cam.hdr = true;
+                bloom.enabled = true;
+                QualitySettings.antiAliasing = 0;
                 break;
             default:
                 break;

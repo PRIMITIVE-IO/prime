@@ -10,9 +10,12 @@ public class Link : Polygon {
     List<Vector3> wayVectors = new List<Vector3>(); // trailing positions of waypoints;
     List<float> offsetRs = new List<float>(); // offset radius values for each waypoint;
     List<Vector3> offVectors = new List<Vector3>(); // actual route of link based on offsets;
+    List<int> curveIndices = new List<int>(); // locations of curve start;
+    List<Vector3> final = new List<Vector3>();
     Waypoint startWP;
     Waypoint endWP;
     int oldWPCount = 0;
+    public bool sendL = true;
 
     // Passenger data;
     Vector SendingVar;
@@ -101,7 +104,8 @@ public class Link : Polygon {
         // animate: start animation for send var and link;
         Vector3[] lerpPts;
         for (int ii = 1; ii < passCD; ii++) {
-            lerpPts = LerpLine(GlobalToLocal(transform, ListToArray(offVectors)), (float)ii / passCD, 0f);
+            InsertCurves();
+            lerpPts = LerpLine(GlobalToLocal(transform, ListToArray(final)), (float)ii / passCD, 0f);
             if (baseL) {
                 DrawLine(lerpPts, LW, false);
             }
@@ -235,7 +239,8 @@ public class Link : Polygon {
     public IEnumerator Blink(int passCD) {
         // animate: line filling from 0 to 1;
         Vector3[] lerpPts;
-        Vector3[] localPts = GlobalToLocal(transform, ListToArray(offVectors));
+        InsertCurves();
+        Vector3[] localPts = GlobalToLocal(transform, ListToArray(final));
         for (int ii = passCD; ii >= 1; ii--) {
             lerpPts = LerpLine(localPts, 0f, (float)ii / passCD);
             if (baseL) {
@@ -339,6 +344,33 @@ public class Link : Polygon {
         return A + (B - A) * t;
     }
 
+    List<Vector3> ThreePtCurve(Vector3 start, Vector3 end, Vector3 center) {
+        List<Vector3> curve = new List<Vector3>();
+        float rad = Vector3.Distance(start, center);
+
+        float endAlpha = Mathf.Asin((end.x - center.x) / rad);
+        float alpha = Mathf.Asin((start.x - center.x) / rad);
+
+        //float endAlpha = Mathf.Atan2((end.z - center.z) , (end.x - center.x));
+        //float alpha = Mathf.Atan2((start.z - center.z) , (start.x - center.x));
+
+        float inc = (endAlpha - alpha) / 10f;
+        alpha += inc;
+        Vector3 pt;
+        for (int ii = 0; ii < 10; ii++) {
+            if (center.z > 0) {
+                pt = new Vector3(center.x + rad * Mathf.Sin(alpha), start.y, center.z - rad * Mathf.Cos(alpha));
+            }
+            else {
+                pt = new Vector3(center.x + rad * Mathf.Sin(alpha), start.y, center.z + rad * Mathf.Cos(alpha));
+            }
+            alpha += inc;
+            curve.Add(pt);
+        }
+
+        return curve;
+    }
+
     // UPDATE Functions;
     public IEnumerator UpdateLink() {
         // accumulater for Update Requests;
@@ -347,10 +379,37 @@ public class Link : Polygon {
         }
         update = true;
 
-        yield return new WaitForFixedUpdate();
+        yield return new WaitForEndOfFrame();
         PerformUpdateLink();
 
         update = false;
+    }
+
+    void InsertCurves() {
+        final.Clear();
+        final.InsertRange(0, offVectors);
+
+        curveIndices.Clear();
+        foreach (Waypoint wp in waypoints) {
+            if (wp.centObj && wp.bendFor) {
+                curveIndices.Add(waypoints.IndexOf(wp));
+            }
+        }
+
+        int counter = 0;
+        int aS = 1;
+        if (!sendL) {
+            aS = -1;
+        }
+        List<Vector3> tpCurve;
+        foreach (int ii in curveIndices) {
+            tpCurve = ThreePtCurve(offVectors[ii], offVectors[ii + aS], waypoints[ii].centObj.transform.position);
+            if (!sendL) {
+                tpCurve.Reverse();
+            }
+            final.InsertRange(ii + counter, tpCurve);
+            counter += 10;
+        }
     }
 
     void PerformUpdateLink() {
@@ -360,12 +419,14 @@ public class Link : Polygon {
                 transform.position = startWP.transform.position;
                 transform.rotation = startWP.transform.rotation;
 
+                InsertCurves();
+
                 if (baseL) {
-                    DrawLine(GlobalToLocal(transform, ListToArray(offVectors)), LW, false);
+                    DrawLine(GlobalToLocal(transform, ListToArray(final)), LW, false);
                 }
                 else {
-                    DrawLine(GlobalToLocal(transform, ListToArray(offVectors)), LW, false);
-                    //DrawTube(GlobalToLocal(transform, ListToArray(offVectors)), LW * .5f, false);
+                    DrawLine(GlobalToLocal(transform, ListToArray(final)), LW, false);
+                    //DrawTube(GlobalToLocal(transform, ListToArray(final)), LW * .5f, false);
                 }
 
                 // fix - > updates WPs again after link has been initialized;

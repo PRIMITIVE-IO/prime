@@ -6,7 +6,6 @@ public class Comparative : Function {
 
     // Persistent Objects;
     Comparer comparer;
-    public List<Link> paths = new List<Link>();
 
     // Comparing Vars;
     DataCont data1;
@@ -189,36 +188,22 @@ public class Comparative : Function {
     }
 
     public override void Return() {
-        Link feedScript = null;
+       
         switch (answer) {
             case -1: // left;
-                feedScript = (Link)paths[1].transform.GetComponent<Link>();
+                
                 break;
             case 1: // right;
-                feedScript = (Link)paths[0].transform.GetComponent<Link>();
+                
                 break;
             default: // equal;
-                feedScript = (Link)paths[2].transform.GetComponent<Link>();
+                
                 break;
         }
 
         // "OPEN" winning channel to send var through;
-        feedScript.Blocked = false;
+        
         StartCoroutine(Cycle());
-    }
-
-    public void AddReturnRoute(Function returningFunct, Waypoint passWay) {
-        // create path for attached function through Comp;
-        Link linkCont = Items.NewLink(baseF);
-        linkCont.Blocked = true; // block path to be opened later;
-
-        linkCont.LinkAB(returningFunct, passWay, this, returnToWP);
-        if (returnToWP.hasHandles) {
-            returnToWP.SetToReceive(0);
-        }
-        linkCont.haveComp = this;
-        linkCont.AddWaypoint(returningFunct.returnToWP, 1); // add route WP;
-        paths.Add(linkCont);
     }
 
     void Comparer(int passCD) {

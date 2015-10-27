@@ -141,16 +141,6 @@ public class FunctCont : MonoBehaviour {
 
         newFunctC.ShowAll(exp);
 
-        // find all comparatives and create paths;
-        foreach (Function funct2 in SubFunctList) {
-            if (funct2.name == "COMP") {
-                Comparative testComp = (Comparative)funct2;
-                foreach (Link path in testComp.paths) {
-                    path.StartCoroutine(path.UpdateLink());
-                }
-            }
-        }
-
         // set explosion state based on base fC;
         newFunctC.ioFunct.StartCoroutine(newFunctC.ioFunct.ExpandInps(false, 0));
         newFunctC.Explode(exp, false, 0);
@@ -165,24 +155,27 @@ public class FunctCont : MonoBehaviour {
         SubFunctList.Add(passFunct);
         passFunct.transform.rotation = transform.rotation;
 
+        if (attachTo.name == "CALL") {
+            // create input on Call, then attach;
+            CallFunct cF = (CallFunct)attachTo;
+            attachWP = cF.AddInpWP();
+        }
+
+        passFunct.AttachTo(attachTo, attachWP);
+
         if (passFunct.name == "CALL") {
             // attach and wait for IOLink to establish connection;
-            passFunct.AttachTo(attachTo, attachWP);
             parentMem.callFuncts.Add((CallFunct)passFunct);
         }
-        else {
-            if (attachTo.name == "CALL") {
-
-            }
-            else {
-                passFunct.ConnectTo(attachTo, attachWP);
-            }
-        }
+        
     }
 
     void AddData(DataCont data, Function funct, Waypoint way) {
+        if (way.childFunct) {
+            way.childFunct.AutoDestroy();
+        }
         way.ReceiveData(data, 0);
-        funct.KillLink(way); // kill the input link that data is landing on;
+        //funct.KillLink(way); // kill the input link that data is landing on;
     }
 
     public void AddIO() {

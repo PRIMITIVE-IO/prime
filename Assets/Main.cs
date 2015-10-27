@@ -42,7 +42,7 @@ public class Main : MonoBehaviour {
     Quaternion zoomQ;
     GameObject ioGO;
     GameObject obGO;
-    Vector3 overheadPos = new Vector3(0f, 330f, 0f);
+    Vector3 overheadPos = new Vector3(0f, 330f, 40f);
 
     // Selection Vars;
     public OBJ selectedOBJ;
@@ -58,7 +58,7 @@ public class Main : MonoBehaviour {
     float objRPad = 100f;
     float largestObjR = 0f;
 
-    string loadFile = "Test3.txt";
+    string loadFile = "RSA.txt";
 
     // INIT Functions;
     void Awake() {
@@ -84,8 +84,15 @@ public class Main : MonoBehaviour {
         yield return new WaitForEndOfFrame();
 
         // Link all calls and IOs / fan membranes;
+        GenerateConduitWPs();
+        foreach (OBJ obj in OBJarr) {
+            obj.privMem.StartCoroutine(obj.privMem.Fan(0));
+            obj.pubMem.StartCoroutine(obj.pubMem.Fan(0));
+        }
+        
         LoadLinkages();
         foreach (OBJ obj in OBJarr) {
+            obj.privMem.StartCoroutine(obj.privMem.Fan(0));
             obj.pubMem.StartCoroutine(obj.pubMem.Fan(0));
         }
         foreach (Waypoint inpWP in sysIO.inputWPs) {
@@ -387,7 +394,7 @@ public class Main : MonoBehaviour {
 
         if (biggestR != largestObjR) {
             largestObjR = biggestR;
-            overheadPos = new Vector3(0f, Mathf.Pow(largestObjR, 1.01f) * 1.8f, 0f);
+            overheadPos = new Vector3(0f, Mathf.Pow(largestObjR, 1.01f) * 1.4f, 40f);
         }
     }
 
@@ -427,6 +434,16 @@ public class Main : MonoBehaviour {
         }
         if (selectedVec) {
             // deselect var;
+        }
+    }
+
+    void GenerateConduitWPs() {
+        OBJ tempObj;
+        for(int ii = 0; ii < OBJarr.Count; ii++) {
+            tempObj = OBJarr[ii];
+            for (int jj = ii+1; jj<OBJarr.Count; jj++) {
+                tempObj.pubMem.AddConduitWP(OBJarr[jj], true);
+            }
         }
     }
 

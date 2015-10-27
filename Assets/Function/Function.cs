@@ -52,8 +52,6 @@ public class Function : MonoBehaviour {
     List<Bounds> boundList;
     int totalC = 0;
 
-    Coroutine Exploding;
-
     // INIT Functions;
     public virtual void DrawBase() {
         // gets overridden by Hold;
@@ -127,13 +125,14 @@ public class Function : MonoBehaviour {
         // each Solve() has own procedure;
     }
 
-    protected virtual void AutoDestroy() {
+    public virtual void AutoDestroy() {
         // destroy function -> clear all lists;                
         inputWPs.Clear();
         inputs.Clear();
         routingWPs.Clear();
         varList.Clear();
         StopAllCoroutines();
+        GetIOFunct().parentFunctCont.SubFunctList.Remove(this);
         Destroy(gameObject);
     }
 
@@ -216,11 +215,6 @@ public class Function : MonoBehaviour {
         KillLink(returnToWP); // kill link that funct is landing on;
         RequestInputs(); // get inputs from IO funct;
 
-        if (ret.name == "COMP" && ret.routingWPs.Contains(wp)) {
-            // add return routes for functions attaching to comp channels;      
-            Comparative tempComp = (Comparative)ret;
-            tempComp.AddReturnRoute(this, returnWP);
-        }
     }
 
     public void AttachTo(Function ret, Waypoint wp) {
@@ -233,6 +227,7 @@ public class Function : MonoBehaviour {
         transform.Translate(Vector3.down * wayH); // drop function down from WP level;
         localHomePos = transform.localPosition;
         returnTo.inputs.Add(this);
+        wp.childFunct = this;
 
     }
 
@@ -341,7 +336,7 @@ public class Function : MonoBehaviour {
     public void Explode(bool passExp, int passCD) {
         exp = passExp;
         if (passCD > 0) {
-            Exploding = StartCoroutine(IExplode(passCD));
+            StartCoroutine(IExplode(passCD));
         }
         else {
             Exploder(1f);

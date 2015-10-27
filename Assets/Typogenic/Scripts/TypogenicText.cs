@@ -76,7 +76,7 @@ public class TypogenicText : MonoBehaviour {
     int _currentMaterial;
 
     public int state = 0;
-    Color[] textColors = new Color[3] { Settings.noColor, Settings.offColor2, Settings.onColor};
+    Color[] textColors = new Color[3] { Settings.noColor, Settings.textOff, Settings.onColor};
 
     public bool AutoRebuild = true;
     public bool IsDirty {

@@ -24,18 +24,16 @@ public class Membrane : MonoBehaviour {
     float[] fanAngles;
 
     // Calibration Vars;
-    int numPerims = 90; // number of perimeter wps;
     float ioDrop = 15f; // distance from mem to IO;
     public float memR = 10f; // current absolute radius of membrane;
-    float minR = 40f; // minimum radius from nuc center to membrane;
-    float memPad = 30f; // pad between priv and pub membrane;
+    float minR = 50f; // minimum radius from nuc center to membrane;
+    float memPad = 50f; // pad between priv and pub membrane;
     float minSpace = 30f; // collapsed chordal distance between functions;
     float defaultMinObjR = 100f; // default minimum radius from program center to objects;
 
     // INIT Functions;
     void Awake() {
         main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
-
     }
 
     // ACTION Functions;    
@@ -68,7 +66,7 @@ public class Membrane : MonoBehaviour {
                 Fanner(1f / ii);
                 yield return new WaitForFixedUpdate();
             }
-            
+
 
             // on complete;
             Fanner(1f);
@@ -86,6 +84,7 @@ public class Membrane : MonoBehaviour {
         newWP.parentMem = this;
         newWP.bundleRoutes = true;
         condWPs.Add(newWP);
+        newWP.centObj = parentObj;
         if (refOBJ) {
             newWP.myObj = refOBJ;
         }
@@ -94,6 +93,10 @@ public class Membrane : MonoBehaviour {
             // create echo WP on other OBJ (only once);
             newWP.pairCond = refOBJ.pubMem.AddConduitWP(parentObj, false);
             newWP.pairCond.pairCond = newWP;
+            newWP.bendFor = false;
+        }
+        else {
+            newWP.bendFor = true;
         }
 
         return newWP;
@@ -134,6 +137,9 @@ public class Membrane : MonoBehaviour {
         float parAng;
         foreach (Waypoint escWP in escWPs) {
             parAng = Mathf.Atan(10f / memR) * 180f / Mathf.PI;
+            if (!escWP.escRight) {
+                parAng *= -1f;
+            }
             alpha = (escWP.myFunct.GetIOFunct().parentFunctCont.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
             escWP.MoveTo(Vector3.Lerp(escWP.transform.localPosition, new Vector3(memR * Mathf.Sin(alpha), 0f, memR * Mathf.Cos(alpha)), lerp));
         }
@@ -268,7 +274,7 @@ public class Membrane : MonoBehaviour {
         return largest;
 
     }
-    
+
     void UpdateConduitWPs(float lerp) {
         // center all conduit WPs between two OBJs and space at memR;
         float d;

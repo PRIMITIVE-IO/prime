@@ -24,6 +24,7 @@ public class Waypoint : MonoBehaviour {
     public Link myReceiveLink; // link to recieve data from;    
     public Vector passenger; // current Data/Array that WP contains;
     public List<Link> refLinks = new List<Link>(); // linkCs that are depending on this;
+    public Function childFunct;
 
     // external routing references;
     public OBJ myObj; // if conduit -> reference OBJ;
@@ -31,7 +32,10 @@ public class Waypoint : MonoBehaviour {
     public Membrane parentMem; // if conduit/escape/perim -> parent mem;
     public Function myFunct; // if escape -> function that is;
     public int perimInd = -1; // position of conduit/escape in mem perimeter || position of perimWP;
-    public Transform pairMemTrans;
+    public Waypoint pairMemWP;
+    public bool escRight = true;
+    public OBJ centObj;
+    public bool bendFor;
 
     public string wayName;   // placeholder for name while initializing;
 
@@ -234,10 +238,12 @@ public class Waypoint : MonoBehaviour {
     }
 
     public void SetToReceive(int passCD) {
-        // animate handles to "receiving" position;
-        StartCoroutine(SetState(1, passCD));
-        StartCoroutine(SetSize(smallR, passCD));
-        StartCoroutine(SetPhase(0, passCD));
+        if (gameObject.activeInHierarchy) {
+            // animate handles to "receiving" position;
+            StartCoroutine(SetState(1, passCD));
+            StartCoroutine(SetSize(smallR, passCD));
+            StartCoroutine(SetPhase(0, passCD));
+        }
     }
 
     public void OrientName(int orient) {
