@@ -83,10 +83,10 @@ public class OBJ : MonoBehaviour {
         }
 
         foreach (FunctCont fC in pubMem.functionList) {
-            fC.Explode(false, true, 0);
+            fC.Explode(false, true, 0,false);
         }
         foreach (FunctCont fC2 in privMem.functionList) {
-            fC2.Explode(false, true, 0);
+            fC2.Explode(false, true, 0,false);
         }
 
         pubMem.StartCoroutine(pubMem.Fan(0));

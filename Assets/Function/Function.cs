@@ -52,6 +52,13 @@ public class Function : MonoBehaviour {
     List<Bounds> boundList;
     int totalC = 0;
 
+    Coroutine Exploding;
+    float currLerp = 0f;
+    int currCD = 0;
+    bool pauseExp;
+    float pauseLerp;
+    int pauseCD;
+
     // INIT Functions;
     public virtual void DrawBase() {
         // gets overridden by Hold;
@@ -333,11 +340,27 @@ public class Function : MonoBehaviour {
         }
     }
 
+    public void PauseExplode() {
+        if (Exploding != null) {
+            StopCoroutine(Exploding);
+        }
+        pauseExp = exp;
+        pauseCD = currCD;
+        pauseLerp = currLerp;
+
+    }
+
+    public void ResumeExplode() {
+        Exploder(pauseLerp);
+        Explode(pauseExp, pauseCD);
+
+    }
+
     public void Explode(bool passExp, int passCD) {
         exp = passExp;
-
+        currCD = passCD;
         if (passCD > 0) {
-            StartCoroutine(IExplode(passCD));
+          Exploding = StartCoroutine(IExplode(passCD));
         }
         else {
             Exploder(1f);
@@ -347,6 +370,7 @@ public class Function : MonoBehaviour {
     IEnumerator IExplode(int passCD) {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
+            currCD = ii;
             Exploder(1f / ii);
             yield return new WaitForFixedUpdate();
         }
@@ -376,6 +400,8 @@ public class Function : MonoBehaviour {
 
     // ANIMATION Functions;
     protected virtual void Exploder(float lerp) {
+        currLerp = lerp;
+
         // either move function to "home position" in overall function / or local zero;
         foreach (Waypoint inpWP in inputWPs) {
             if (exp) {

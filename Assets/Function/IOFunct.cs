@@ -103,7 +103,7 @@ public class IOFunct : Function {
         if (parentFunctCont.parentFC) {
             parentFunctCont.parentFC.FunctStack.Remove(parentFunctCont);
             if (parentFunctCont.parentFC.FunctStack.Count == 0) {
-                parentFunctCont.parentFC.Explode(false, true, Settings.countDown);
+                parentFunctCont.parentFC.Explode(false, true, Settings.countDown,false);
             }
         }
     }
@@ -131,7 +131,7 @@ public class IOFunct : Function {
         if (select) {
             // explode if collapsed / collapse if exploded;
             newState = 2;
-            parentFunctCont.Explode(!parentFunctCont.exp, true, Settings.countDown);
+            parentFunctCont.Explode(!parentFunctCont.exp, true, Settings.countDown,false);
         }
 
         if (baseF) {

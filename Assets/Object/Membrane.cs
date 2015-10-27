@@ -138,7 +138,7 @@ public class Membrane : MonoBehaviour {
         foreach (Waypoint escWP in escWPs) {
             if (escWP.escUp) {
                 parAng = Mathf.Atan(escWP.myFunct.GetIOFunct().transform.InverseTransformPoint(escWP.myFunct.routingWPs[1].transform.position).x / memR) * 180f / Mathf.PI;
-                
+
                 alpha = (escWP.myFunct.GetIOFunct().parentFunctCont.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
                 escWP.MoveTo(Vector3.Lerp(escWP.transform.localPosition, new Vector3(memR * Mathf.Sin(alpha), 0f, memR * Mathf.Cos(alpha)), lerp));
             }
@@ -163,6 +163,14 @@ public class Membrane : MonoBehaviour {
         FunctCont prevFunct = null;
         int count = 0;
         float minAlpha = Mathf.Atan(minSpace / memR) * 180f / Mathf.PI;
+
+        // probably should fully explode...duh;
+        foreach (FunctCont fC in functionList) {
+            fC.PauseExplode();
+            fC.Explode(fC.exp, false, 0, false);
+        }
+
+
         foreach (FunctCont functC in functionList) {
             // save current position and rotation of functionC's for reference;
             oldFanAngles.SetValue(functC.transform.localEulerAngles.y, count);
@@ -170,6 +178,7 @@ public class Membrane : MonoBehaviour {
 
             // space fC's at final position and determine if they are colliding with neighbors -> space incrementally;
             functC.ioFunct.transform.localPosition = new Vector3(0f, 0f, memR - ioDrop);
+
             if (count > 0) {
                 functC.transform.rotation = prevFunct.transform.rotation;
                 functC.transform.Rotate(Vector3.up * minAlpha);
@@ -191,6 +200,10 @@ public class Membrane : MonoBehaviour {
             fanAngles.SetValue(functC.transform.localEulerAngles.y, count);
             count++;
             prevFunct = functC;
+        }
+
+        foreach (FunctCont fC in functionList) {
+            fC.ResumeExplode();
         }
 
         // reset all rotational positions;

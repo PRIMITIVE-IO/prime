@@ -265,7 +265,7 @@ public class CallFunct : Function {
         myFC.ioFunct.returnTo = this;
         myFC.ioFunct.StartCoroutine(myFC.ioFunct.SetState(2, Settings.countDown));
         if (Settings.ExplodeSolve) {
-            receiver.Explode(true, true, Settings.countDown);
+            receiver.Explode(true, true, Settings.countDown,false);
         }
 
         // Relink to new clone of receiver;

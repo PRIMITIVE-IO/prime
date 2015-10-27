@@ -41,6 +41,9 @@ public class FunctCont : MonoBehaviour {
     float currLerp = 0f; // reference for LFC function;
     int currCD = 0;
     Coroutine Exploding;
+    bool pauseExp;
+    float pauseLerp;
+    int pauseCD;
 
     // Calibration vars;
     float stackD = 3f;
@@ -143,7 +146,7 @@ public class FunctCont : MonoBehaviour {
 
         // set explosion state based on base fC;
         newFunctC.ioFunct.StartCoroutine(newFunctC.ioFunct.ExpandInps(false, 0));
-        newFunctC.Explode(exp, false, 0);
+        newFunctC.Explode(exp, false, 0,false);
 
         // animate the stacked position of clone;
         StartCoroutine(StackExpand(Settings.countDown));
@@ -167,7 +170,7 @@ public class FunctCont : MonoBehaviour {
             // attach and wait for IOLink to establish connection;
             parentMem.callFuncts.Add((CallFunct)passFunct);
         }
-        
+
     }
 
     void AddData(DataCont data, Function funct, Waypoint way) {
@@ -193,7 +196,7 @@ public class FunctCont : MonoBehaviour {
         ioFunct.StartCoroutine(ioFunct.SetState(state, passCD));
     }
 
-    public void Explode(bool passExp, bool upMem, int passCD) {
+    public void Explode(bool passExp, bool upMem, int passCD, bool reExp) {
         exp = passExp;
         currCD = passCD;
         if (exp) {
@@ -201,15 +204,22 @@ public class FunctCont : MonoBehaviour {
         }
 
         // explode all sub functions;
-        foreach (Function funct in SubFunctList) {
-            funct.Explode(passExp, passCD);
+        if (!reExp) {
+            foreach (Function funct in SubFunctList) {
+                funct.Explode(passExp, passCD);
+            }
+        }
+        else {
+            foreach (Function funct in SubFunctList) {
+                funct.ResumeExplode();
+            }
         }
 
         // check if mem needs updating and perform update on inputs / explode stack fC's
         if (ioFunct && upMem) {
             ioFunct.StartCoroutine(ioFunct.ExpandInps(passExp, passCD));
             foreach (FunctCont fc in FunctStack) {
-                fc.Explode(passExp, upMem, passCD);
+                fc.Explode(passExp, upMem, passCD,reExp);
             }
             parentMem.StartCoroutine(parentMem.Fan(passCD));
         }
@@ -230,9 +240,12 @@ public class FunctCont : MonoBehaviour {
     IEnumerator IExplode(int passCD) {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
+            currCD = ii;
             Exploder(1f / ii);
             yield return new WaitForFixedUpdate();
         }
+
+        Exploding = null;
 
         // on complete;
         Exploder(1f);
@@ -281,6 +294,23 @@ public class FunctCont : MonoBehaviour {
             link.StartCoroutine(link.UpdateLink());
         }
 
+    }
+
+    public void PauseExplode() {
+        if (Exploding != null) {
+            StopCoroutine(Exploding);
+            foreach (Function f in SubFunctList) {
+                f.PauseExplode();
+            }
+        }
+        pauseExp = exp;
+        pauseCD = currCD;
+        pauseLerp = currLerp;
+    }
+
+    public void ResumeExplode() {
+        Exploder(pauseLerp);
+        Explode(pauseExp, false ,pauseCD,true);
     }
 
     IEnumerator StackExpand(int passCD) {
@@ -332,13 +362,8 @@ public class FunctCont : MonoBehaviour {
         if (hDet) {
             return H;
         }
-        if (Exploding != null) {
-            StopCoroutine(Exploding);
-        }
-        bool currExp = exp;
-        int storeCD = currCD;
-        float storeLerp = currLerp;
-        Explode(true, false, 0);
+        PauseExplode();
+        Explode(true, false, 0,false);
 
         float zH = 0f;
         Vector3 temp;
@@ -352,8 +377,7 @@ public class FunctCont : MonoBehaviour {
         }
 
         // if function was mid animation -> continue animation / else fully set;
-        Exploder(storeLerp);
-        Explode(currExp, false, storeCD);
+        ResumeExplode();
 
         H = Mathf.Abs(zH) + 15f; // add the hight of the lowestWP;
         hDet = true;
