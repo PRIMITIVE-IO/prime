@@ -10,7 +10,7 @@ public class Membrane : MonoBehaviour {
 
     // Persistent Objects;
     public OBJ parentObj;
-    public List<FunctCont> functionList = new List<FunctCont>(); // array of function containers in membrane;
+    public List<FunctCont> functCList = new List<FunctCont>(); // array of function containers in membrane;
     public List<Waypoint> condWPs = new List<Waypoint>(); // list of WPs used in conduits;
     public List<Waypoint> escWPs = new List<Waypoint>(); // list of WPs used in escape routes;
     public List<CallFunct> callFuncts = new List<CallFunct>(); // list of call functions;
@@ -38,20 +38,20 @@ public class Membrane : MonoBehaviour {
 
     // ACTION Functions;    
     public void AddFunctCont(FunctCont passFC) {
-        functionList.Add(passFC);
+        functCList.Add(passFC);
         passFC.transform.parent = transform;
         passFC.parentMem = this;
         passFC.ioFunct.transform.localPosition = new Vector3(0f, 0f, memR);
     }
 
     public void SetState(int passState, int passCD) {
-        foreach (FunctCont functC in functionList) {
+        foreach (FunctCont functC in functCList) {
             functC.SetState(passState, passCD);
         }
     }
 
     public IEnumerator Fan(int passCD) {
-        if (functionList.Count > 0) {
+        if (functCList.Count > 0) {
             // Set the membrane radius based on tallest function / find rotation angles of functions based on final position;
             memR = GetLFunctH();
             SetFan1Angles();
@@ -106,9 +106,9 @@ public class Membrane : MonoBehaviour {
     void Fanner(float lerp) {
         // set all functCs and stack functCs to memR and fan angle;
         int count = 0;
-        foreach (FunctCont functC in functionList) {
+        foreach (FunctCont functC in functCList) {
             functC.ioFunct.transform.localPosition = Vector3.Lerp(functC.ioFunct.transform.localPosition, new Vector3(0f, 0f, memR - ioDrop), lerp);
-            foreach (FunctCont subFunctC in functC.FunctStack) {
+            foreach (FunctCont subFunctC in functC.functCStack) {
                 subFunctC.ioFunct.transform.localPosition = Vector3.Lerp(subFunctC.ioFunct.transform.localPosition, new Vector3(0f, 0f, memR - ioDrop), lerp);
             }
             functC.transform.localRotation = Quaternion.Lerp(functC.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[count], 0f)), lerp);
@@ -137,19 +137,32 @@ public class Membrane : MonoBehaviour {
         float parAng;
         foreach (Waypoint escWP in escWPs) {
             if (escWP.escUp) {
-                parAng = Mathf.Atan(escWP.myFunct.GetIOFunct().transform.InverseTransformPoint(escWP.myFunct.routingWPs[1].transform.position).x / memR) * 180f / Mathf.PI;
-
-                alpha = (escWP.myFunct.GetIOFunct().parentFunctCont.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
+                // find the parallel angle of the parent callF's side routingWP -> place WP directly above side routingWP;
+                parAng = Mathf.Atan(escWP.myCall.GetIOFunct().transform.InverseTransformPoint(escWP.myCall.routingWPs[1].transform.position).x / memR) * 180f / Mathf.PI;
+                if (this == escWP.myCall.GetIOFunct().parentFunctCont.parentMem) {
+                    // esc and parent are on same mem -> adjust to current angle of parentFC ->
+                    alpha = (escWP.myCall.GetIOFunct().parentFunctCont.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
+                }
+                else {
+                    // esc is on pub and parent is on priv -> factor in angle diff between membranes;
+                    float memDiff = this.transform.eulerAngles.y - escWP.myCall.GetIOFunct().parentFunctCont.parentMem.transform.eulerAngles.y;
+                    alpha = (escWP.myCall.GetIOFunct().parentFunctCont.transform.localEulerAngles.y + parAng - memDiff) * Mathf.PI / 180f;
+                }
                 escWP.MoveTo(Vector3.Lerp(escWP.transform.localPosition, new Vector3(memR * Mathf.Sin(alpha), 0f, memR * Mathf.Cos(alpha)), lerp));
             }
             else {
-                escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, Vector3.Lerp(parentObj.transform.position, escWP.myFunct.transform.position, memR / Vector3.Distance(parentObj.transform.position, escWP.myFunct.transform.position)), lerp));
+                // drop wp straigt down to lower mem;
+                escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, Vector3.Lerp(parentObj.transform.position, escWP.myCall.transform.position, memR / Vector3.Distance(parentObj.transform.position, escWP.myCall.transform.position)), lerp));
             }
+
+            escWP.myCall.UpdateRouteEnd(true);
         }
 
         // update external linkages;
         foreach (Link link in parentObj.extLinks) {
-            link.StartCoroutine(link.UpdateLink());
+            if (link.gameObject.activeInHierarchy) {
+                link.StartCoroutine(link.UpdateLink());
+            }
         }
 
     }
@@ -157,21 +170,21 @@ public class Membrane : MonoBehaviour {
     // REFERENCE Functions;
     void SetFan1Angles() {
         // Set expanded fan angles for animation reference;        
-        float[] oldFanAngles = new float[functionList.Count];
-        float[] oldRs = new float[functionList.Count];
-        fanAngles = new float[functionList.Count];
+        float[] oldFanAngles = new float[functCList.Count];
+        float[] oldRs = new float[functCList.Count];
+        fanAngles = new float[functCList.Count];
         FunctCont prevFunct = null;
         int count = 0;
         float minAlpha = Mathf.Atan(minSpace / memR) * 180f / Mathf.PI;
 
         // probably should fully explode...duh;
-        foreach (FunctCont fC in functionList) {
+        foreach (FunctCont fC in functCList) {
             fC.PauseExplode();
-            fC.Explode(fC.exp, false, 0, false);
+            fC.Explode(fC.exp, false, 0, false, true);
         }
 
 
-        foreach (FunctCont functC in functionList) {
+        foreach (FunctCont functC in functCList) {
             // save current position and rotation of functionC's for reference;
             oldFanAngles.SetValue(functC.transform.localEulerAngles.y, count);
             oldRs.SetValue(functC.ioFunct.transform.localPosition.z, count);
@@ -202,13 +215,13 @@ public class Membrane : MonoBehaviour {
             prevFunct = functC;
         }
 
-        foreach (FunctCont fC in functionList) {
+        foreach (FunctCont fC in functCList) {
             fC.ResumeExplode();
         }
 
         // reset all rotational positions;
         count = 0;
-        foreach (FunctCont functC in functionList) {
+        foreach (FunctCont functC in functCList) {
             functC.transform.localRotation = Quaternion.Euler(new Vector3(0f, oldFanAngles[count], 0f));
             functC.ioFunct.transform.localPosition = new Vector3(0f, 0f, oldRs[count]);
             count++;
@@ -217,7 +230,7 @@ public class Membrane : MonoBehaviour {
 
     public bool AllCollapse() {
         // determine if all fC's in membrane are currently collapsed;
-        foreach (FunctCont fC in functionList) {
+        foreach (FunctCont fC in functCList) {
             if (fC.exp) {
                 return false;
             }
@@ -227,10 +240,10 @@ public class Membrane : MonoBehaviour {
 
     bool Collision(FunctCont functCont1, FunctCont functCont2) {
         // checks OnTriggerEnter... not working -> maybe OnTrigger doesn't fire between frames..;
-        foreach (Function funct1 in functCont1.SubFunctList) {
+        foreach (Function funct1 in functCont1.functionList) {
             if (funct1.gameObject.activeInHierarchy && funct1.boundingBox) {
                 BoundingBox bb1 = (BoundingBox)funct1.boundingBox.GetComponent<BoundingBox>();
-                foreach (Function funct2 in functCont2.SubFunctList) {
+                foreach (Function funct2 in functCont2.functionList) {
                     if (funct2.gameObject.activeInHierarchy && funct2.boundingBox) {
                         BoundingBox bb2 = (BoundingBox)funct2.boundingBox.GetComponent<BoundingBox>();
                         if (bb1.collisionList.Contains(bb2) || bb2.collisionList.Contains(bb1)) {
@@ -246,11 +259,11 @@ public class Membrane : MonoBehaviour {
 
     bool Collision2(FunctCont functCont1, FunctCont functCont2) {
         // checks bounds overlap;
-        foreach (Function funct1 in functCont1.SubFunctList) {
+        foreach (Function funct1 in functCont1.functionList) {
             if (funct1.boundingBox) {
                 if (funct1.boundingBox.gameObject.activeInHierarchy && funct1.boundingBox) {
                     BoundingBox bb1 = (BoundingBox)funct1.boundingBox.GetComponent<BoundingBox>();
-                    foreach (Function funct2 in functCont2.SubFunctList) {
+                    foreach (Function funct2 in functCont2.functionList) {
                         if (funct2.boundingBox) {
                             if (funct2.boundingBox.gameObject.activeInHierarchy && funct2.boundingBox) {
                                 BoundingBox bb2 = (BoundingBox)funct2.boundingBox.GetComponent<BoundingBox>();
@@ -268,7 +281,7 @@ public class Membrane : MonoBehaviour {
 
     float GetLFunctH() {
         // find tallest functionC;
-        if (!pub && functionList.Count == 0) {
+        if (!pub && functCList.Count == 0) {
             return minR - memPad; // return minR with memPad cancelled out as result of pubMem inquiry about empty privMem;
         }
 
@@ -278,7 +291,7 @@ public class Membrane : MonoBehaviour {
         float largest = minR;
 
         float test;
-        foreach (FunctCont functC in functionList) {
+        foreach (FunctCont functC in functCList) {
             if (functC.exp) {
                 test = functC.GetFCH() + minR;
                 if (test > largest) {
@@ -306,6 +319,7 @@ public class Membrane : MonoBehaviour {
                 d = memR / Vector3.Distance(transform.position, sysIO.transform.position);
                 Vector3 sysIOCondpos = Vector3.Lerp(condWP.transform.position, Vector3.Lerp(parentObj.transform.position, sysIO.transform.position, d), lerp);
                 condWP.transform.position = new Vector3(sysIOCondpos.x, parentObj.transform.position.y, sysIOCondpos.z);
+                sysIO.UpdateRouteEnd(true);
             }
         }
     }

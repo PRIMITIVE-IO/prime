@@ -24,7 +24,7 @@ public class MultFunct : Function {
     }
 
     public override void DrawMachinery() {
-        mult = Items.NewPoly();
+        mult = Items.NewPoly(false);
         mult.DrawCirc(1f, 1f);
         mult.transform.parent = transform;
         mult.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1 * .5f);
@@ -65,12 +65,14 @@ public class MultFunct : Function {
         //CHECK;
         if (ring.Check(checkTrit) == 1) {
             // SPLIT Mult function into the sum of two Mult functions;
+            multStack = true;
             // creat 1 Add and 1 Mult function and make links;
             Vector3 homePos = localHomePos;
             AddFunct newAdd = (AddFunct)Items.NewFunct("ADD", false);
+            newAdd.multStack = true;
             newAdd.AttachTo(returnTo, returnToWP);
             Link newLink = Items.NewLink(baseF);
-            newLink.LinkAB(newAdd, newAdd.returnWP, returnTo, returnToWP);
+            newLink.LinkAB(newAdd.returnWP, returnToWP);
             newLink.StartCoroutine(newLink.UpdateLink());
             newAdd.returnLink = newLink;
 
@@ -78,15 +80,16 @@ public class MultFunct : Function {
             if (!returnLink) {
                 returnLink = Items.NewLink(baseF);
             }
-            returnLink.LinkAB(this, returnWP, returnTo, returnToWP);
+            returnLink.LinkAB(returnWP, returnToWP);
             returnLink.StartCoroutine(returnLink.UpdateLink());
             localHomePos = new Vector3(0f, sep, 0f);
 
             MultFunct newMult = (MultFunct)Items.NewFunct("MULT", false);
+            newMult.multStack = true;
             newMult.AttachTo(newAdd, newAdd.inputWPs[1]);
             newMult.transform.position = transform.position;
             Link newLink2 = Items.NewLink(false);
-            newLink2.LinkAB(newMult, newMult.returnWP, newMult.returnTo, newMult.returnToWP);
+            newLink2.LinkAB(newMult.returnWP, newMult.returnToWP);
             newLink2.StartCoroutine(newLink2.UpdateLink());
             newMult.returnLink = newLink2;
 
@@ -94,9 +97,8 @@ public class MultFunct : Function {
             newAdd.transform.localPosition = localHomePos;
 
             // clone v1 and put in new Mult; split v2 and put in new Mult;            
-            DataCont cloneV1 = Items.NewData(System.Convert.ToInt32(data1.labelText.Text));
+            DataCont cloneV1 = (DataCont)data1.Clone();
             newMult.inputWPs[0].ReceiveData(cloneV1, 0);
-            //cloneV1.Toggle(true, 0);
 
             int splitVal = 1;
             for (int ii = 0; ii < checkLevel; ii++) {
@@ -113,7 +115,7 @@ public class MultFunct : Function {
 
             StartCoroutine(Spread(Settings.countDown, newMult));
         }
-        
+
         // raise level of Ring;
         StartCoroutine(Rise(passCD));
     }

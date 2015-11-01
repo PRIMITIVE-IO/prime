@@ -32,7 +32,7 @@ public class Set : MonoBehaviour {
         skinList[1] = new Vector3(arrW, 0f, -arrW);
         skinList[2] = new Vector3(arrW, 0f, -varD1 * .7f);
 
-        arrow = Items.NewPoly();
+        arrow = Items.NewPoly(true);
         for (int ii = side2 - 1; ii >= 0; ii--) {
             skinList[2 + side2 - ii] = arrow.VectArc(varD1/3f, ii * 360f / side2, prct2, -prct2 * .5f * 360f + 360f / side2 * .5f * .5f, 0f, -varD1);
         }

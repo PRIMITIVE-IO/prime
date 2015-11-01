@@ -13,7 +13,7 @@ public static class Items {
 
         // add link;
         Link newLink = (Link)linkGO.AddComponent<Link>();
-        AddMesh(linkGO, (Polygon)newLink);
+        AddMesh(linkGO, (Polygon)newLink, false);
         newLink.baseL = baseL;
 
         newLink.rend = linkGO.GetComponent<Renderer>();
@@ -30,7 +30,7 @@ public static class Items {
 
         // add link;
         Ring newRing = (Ring)ringGO.AddComponent<Ring>();
-        AddMesh(ringGO, (Polygon)newRing);
+        AddMesh(ringGO, (Polygon)newRing, false);
 
         newRing.rend = newRing.GetComponent<Renderer>();
         newRing.GetComponent<Renderer>().material.color = Settings.linkOffColor;
@@ -100,13 +100,16 @@ public static class Items {
                 newGO.AddComponent<ModFunct>();
                 break;
             case "COMP":
-                newGO.AddComponent<Comparative>();
+                newGO.AddComponent<CompFunct>();
                 break;
             case "HOLD":
-                newGO.AddComponent<HoldingCont>();
+                newGO.AddComponent<HoldFunct>();
                 break;
             case "CALL":
                 newGO.AddComponent<CallFunct>();
+                break;
+            case "NSPLIT":
+                newGO.AddComponent<NSplitFunct>();
                 break;
             default:
                 break;
@@ -127,34 +130,35 @@ public static class Items {
         return newObj;
     }
 
-    public static Polygon NewPoly() {
+    public static Polygon NewPoly(bool collider) {
         GameObject newPolyGO = new GameObject();
         newPolyGO.tag = "POLYGON";
         newPolyGO.name = "Polygon";
         
         Polygon newPoly = (Polygon)newPolyGO.AddComponent<Polygon>();
-        AddMesh(newPolyGO, newPoly);
+        AddMesh(newPolyGO, newPoly, collider);
         newPoly.rend = newPolyGO.GetComponent<Renderer>();
 
         return newPoly;
     }
 
-    static void AddMesh(GameObject passItemGO, Polygon basePoly) {
+    static void AddMesh(GameObject polyGO, Polygon basePoly, bool collider) {
         // add mesh;
-        MeshFilter filter = passItemGO.AddComponent(typeof(MeshFilter)) as MeshFilter;
+        MeshFilter filter = polyGO.AddComponent(typeof(MeshFilter)) as MeshFilter;
         Mesh msh = new Mesh();
         filter.mesh = msh;
-        passItemGO.AddComponent(typeof(MeshRenderer));
-        passItemGO.transform.GetComponent<Renderer>().material = Settings.mainMat;
+        polyGO.AddComponent(typeof(MeshRenderer));
+        polyGO.transform.GetComponent<Renderer>().material = Settings.mainMat;
+        basePoly.meshFilter = filter;
 
         // ..... mesh colliders are creating invalid geometry when scaled to zero...;
         // ..... "cleaning the mesh failed"...;
         // add collider;
-        //MeshCollider col = (MeshCollider)passItemGO.AddComponent(typeof(MeshCollider));
-        //col.sharedMesh = msh;
-
-        basePoly.meshFilter = filter;
-        //basePoly.meshCollider = col;
+        if (collider) {
+            MeshCollider col = (MeshCollider)polyGO.AddComponent(typeof(MeshCollider));
+            col.sharedMesh = msh;
+            basePoly.meshCollider = col;
+        }
 
 
     }

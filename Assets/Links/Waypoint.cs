@@ -11,7 +11,6 @@ public class Waypoint : MonoBehaviour {
 
     // Persistent Vars;
     // Construction objects;
-    GameObject popUp;
     GameObject point;
     Polygon arcL;
     Polygon arcR;
@@ -25,14 +24,13 @@ public class Waypoint : MonoBehaviour {
     public Vector passenger; // current Data/Array that WP contains;
     public List<Link> refLinks = new List<Link>(); // linkCs that are depending on this;
     public Function childFunct;
+    public List<Link[]> refRoutes = new List<Link[]>();
 
     // external routing references;
     public OBJ myObj; // if conduit -> reference OBJ;
     public Waypoint pairCond; // if conduit -> pair conduit;
-    public Membrane parentMem; // if conduit/escape/perim -> parent mem;
-    public Function myFunct; // if escape -> function that is;
-    public int perimInd = -1; // position of conduit/escape in mem perimeter || position of perimWP;
-    public Waypoint pairMemWP;
+    public Membrane parentMem; // if conduit/escape -> parent mem;
+    public CallFunct myCall; // if escape -> function that is;
     public OBJ centObj;
     public bool bendFor;
     public bool escUp = true;
@@ -76,48 +74,18 @@ public class Waypoint : MonoBehaviour {
         point.transform.parent = transform;
         point.SetActive(false);
 
-        popUp = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        popUp.transform.parent = transform;
-        popUp.transform.localPosition = Vector3.zero;
-        popUp.transform.localScale = new Vector3(4f, 0.1f, 4f);
-        TypogenicText lt;
-        lt = Items.NewText("", 1, 0, 20f, TTextAlignment.Center, false);
-        lt.transform.parent.parent = popUp.transform;
-        lt.transform.localPosition = new Vector3(0, 0.1f, 0);
-        lt.transform.Rotate(0, 0, 0);
-        popUp.transform.localScale = new Vector3(1f, 0.1f, 1f);
-        popUp.transform.Rotate(0, 0, 0);
-        popUp.SetActive(false);
-    }
-
-    IEnumerator Rise(int passCD) {
-        // animate;		
-        Vector3 bScale = new Vector3(100f, 0.1f, 100f);
-        Vector3 sScale = popUp.transform.localScale;
-        for (int ii = passCD; ii > 0; ii--) {
-            popUp.transform.rotation = Quaternion.Euler(0, 0, 0);
-            popUp.transform.localScale = Vector3.Lerp(sScale, bScale, (float)(passCD - ii) / passCD);
-            yield return new WaitForFixedUpdate();
-        }
-        popUp.SetActive(false);
-    }
-
-    public void StartPopUp(string text) {
-        popUp.SetActive(true);
-        popUp.transform.GetChild(0).GetChild(0).GetComponent<TypogenicText>().Text = text;
-        StartCoroutine(Rise(System.Convert.ToInt32(Settings.countDown * 3.5f)));
     }
 
     public void DrawHandles() {
         hasHandles = true;
         point.SetActive(true);
 
-        arcR = Items.NewPoly();
+        arcR = Items.NewPoly(false);
         arcR.DrawRing(r + LW, r, .25f);
         arcR.transform.parent = transform;
         arcR.transform.localPosition = Vector3.zero;
 
-        arcL = Items.NewPoly();
+        arcL = Items.NewPoly(false);
         arcL.DrawRing(r + LW, r, .25f);
         arcL.transform.parent = transform;
         arcL.transform.localPosition = Vector3.zero;
@@ -146,10 +114,10 @@ public class Waypoint : MonoBehaviour {
         wayName = passName;
         labelText.Text = wayName;
         if (mySendLink) {
-            mySendLink.waypoints[mySendLink.waypoints.Count - 1].labelText.Text = wayName; // apply name at far end of send;
+            mySendLink.endWP.labelText.Text = wayName; // apply name at far end of send;
         }
         if (myReceiveLink) {
-            myReceiveLink.waypoints[0].labelText.Text = wayName; // apply name at far end of recieve;
+            myReceiveLink.startWP.labelText.Text = wayName; // apply name at far end of recieve;
         }
     }
 
@@ -194,9 +162,6 @@ public class Waypoint : MonoBehaviour {
         StartCoroutine(SetState(2, passCD));
         StartCoroutine(SetPhase(1, passCD));
         StartCoroutine(SetSize(smallR, passCD));
-
-        //pop a circle up that displays what was just received.		
-        //StartPopUp(dataCont.labelText.Text.ToString());
     }
 
     IEnumerator DelaySolveCall(int passCD) {
@@ -213,23 +178,35 @@ public class Waypoint : MonoBehaviour {
     public void MoveTo(Vector3 moveTo) {
         // Special move function so that every time WP is moved the corresponding routes and links are updated;
         transform.localPosition = moveTo;
-        for (int ii = 0; ii< refLinks.Count; ii++) {
-            if (refLinks[ii]) {
-                refLinks[ii].StartCoroutine(refLinks[ii].UpdateLink());
-            }
-        }        
+        UpdateAllLinks();
     }
 
     public void MoveToPos(Vector3 moveTo) {
         // Special move function so that every time WP is moved the corresponding routes and links are updated;
         transform.position = moveTo;
+        UpdateAllLinks();
+    }
+
+    void UpdateAllLinks() {
         for (int ii = 0; ii < refLinks.Count; ii++) {
             if (refLinks[ii]) {
-                refLinks[ii].StartCoroutine(refLinks[ii].UpdateLink());
+                if (refLinks[ii].gameObject.activeInHierarchy) {
+                    refLinks[ii].StartCoroutine(refLinks[ii].UpdateLink());
+                }
+            }
+        }
+        if (mySendLink) {
+            if (mySendLink.gameObject.activeInHierarchy) {
+                mySendLink.StartCoroutine(mySendLink.UpdateLink());
+            }
+        }
+        if (myReceiveLink) {
+            if (myReceiveLink.gameObject.activeInHierarchy) {
+                myReceiveLink.StartCoroutine(myReceiveLink.UpdateLink());
             }
         }
     }
-
+ 
     public void Show(bool pointShow, bool handShow, bool labelShow) {
         // show/hide point;
         pointShown = pointShow;
@@ -409,6 +386,19 @@ public class Waypoint : MonoBehaviour {
         arcL.transform.localEulerAngles = new Vector3(0f, Mathf.LerpAngle(arcL.transform.localEulerAngles.y, angArr[phase].x - ang, lerp), 0f);
         arcR.transform.localEulerAngles = new Vector3(0f, Mathf.LerpAngle(arcR.transform.localEulerAngles.y, angArr[phase].y - ang, lerp), 0f);
 
+    }
+
+    public int RouteIndPos(Link passLink) {
+        int count = 0;
+        foreach (Link[] route in refRoutes) {
+            foreach (Link link in route) {
+                if (link == passLink) {
+                    return count;
+                }
+            }
+            count++;
+        }
+        return 0;
     }
 
     // UPDATE;

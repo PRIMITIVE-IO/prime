@@ -142,6 +142,10 @@ public class DataCont : Vector {
         Destroy(gameObject);
     }
 
+    public override Vector Clone() {
+        return (Vector) Items.NewData(System.Convert.ToInt32(labelText.Text));
+    }
+
     // ANIMATION Functions;
     protected override IEnumerator Expand(int passCD) {
         foreach (Trit trit in tritArr) {

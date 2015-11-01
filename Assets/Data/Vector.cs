@@ -55,6 +55,10 @@ public class Vector : MonoBehaviour {
         gameObject.SetActive(shown);
     }
 
+    public virtual Vector Clone() {
+        return this;
+    }
+
     // ANIMATION Functions
     protected virtual IEnumerator Expand(int passCD) {
         //overwritten;

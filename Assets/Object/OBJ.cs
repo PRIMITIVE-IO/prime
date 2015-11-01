@@ -68,6 +68,7 @@ public class OBJ : MonoBehaviour {
         FunctCont newFC;
         List<string> nameAndPV;
         while (objBlock.Contains("/Function")) {
+            // load new FC and place in membrane;
             nameAndPV = StringParse.ParseCommaString(StringParse.TextAfterChar(StringParse.GetLine((objBlock), "Function"), ":"));
             newFC = Items.NewFunctCont(nameAndPV[0], true);
             if (nameAndPV[1] == "P") {
@@ -76,17 +77,19 @@ public class OBJ : MonoBehaviour {
             else {
                 privMem.AddFunctCont(newFC);
             }
+
+            // load functions from block;
             newFC.LoadFunctFromString(StringParse.Block(objBlock, "Function", "/Function"));
             newFC.parentObj = this;
 
             objBlock = StringParse.ChopBlock(objBlock, "/Function");
         }
 
-        foreach (FunctCont fC in pubMem.functionList) {
-            fC.Explode(false, true, 0,false);
+        foreach (FunctCont fC in pubMem.functCList) {
+            fC.Explode(false, true, 0,false,false);
         }
-        foreach (FunctCont fC2 in privMem.functionList) {
-            fC2.Explode(false, true, 0,false);
+        foreach (FunctCont fC2 in privMem.functCList) {
+            fC2.Explode(false, true, 0,false,false);
         }
 
         pubMem.StartCoroutine(pubMem.Fan(0));
@@ -100,8 +103,8 @@ public class OBJ : MonoBehaviour {
             cloneOBJ.nucleus.AddData(dat.parentWay.name, int.Parse(dat.labelText.Text));
         }
 
-        foreach (FunctCont fc in pubMem.functionList) {
-            pubMem.functionList.Add(fc.Clone());
+        foreach (FunctCont fc in pubMem.functCList) {
+            pubMem.functCList.Add(fc.Clone());
         }
         ObjStack.Add(cloneOBJ);
         return cloneOBJ;
@@ -128,13 +131,15 @@ public class OBJ : MonoBehaviour {
         float centAng = CenterAng(passMem);
         passMem.transform.localRotation = Quaternion.Lerp(passMem.transform.localRotation, Quaternion.Euler(new Vector3(0f, -centAng, 0f)), lerp);
         foreach (Link link in extLinks) {
-            link.StartCoroutine(link.UpdateLink());
+            if (link.gameObject.activeInHierarchy) {
+                link.StartCoroutine(link.UpdateLink());
+            }
         }
     }
 
     float CenterAng(Membrane passMem) {
         float testAng = 0f;
-        foreach(FunctCont fC in passMem.functionList) {
+        foreach(FunctCont fC in passMem.functCList) {
             if (fC.transform.localEulerAngles.y > testAng) {
                 testAng = fC.transform.localEulerAngles.y;
             }

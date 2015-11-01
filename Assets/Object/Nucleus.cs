@@ -19,8 +19,8 @@ public class Nucleus : Function {
 
     // INIT Functions;
     void Awake() {
-        back = Items.NewPoly();
-        outline = Items.NewPoly();
+        back = Items.NewPoly(true);
+        outline = Items.NewPoly(false);
         AddWaypoint(Items.NewWaypoint(false, null), new Vector3(0f, 0f, 0f), "U");
         UpdateR();
         RedrawCirc();
@@ -34,13 +34,13 @@ public class Nucleus : Function {
 
     // ACTION Functions;
     public void AddData(string passName, int passData) {
-        HoldingCont tempHold = (HoldingCont)Items.NewFunct("HOLD", true);
+        HoldFunct tempHold = (HoldFunct)Items.NewFunct("HOLD", true);
         tempHold.inputWPs[0].SetName(passName);
         AttachHoldNuc(tempHold);
         SetDataHold(Items.NewData(passData), tempHold.inputWPs[0]);
     }
 
-    void AttachHoldNuc(HoldingCont passHold) {
+    void AttachHoldNuc(HoldFunct passHold) {
         NucList.Add(passHold);
         passHold.transform.parent = transform;
         Waypoint holdWay = (Waypoint)passHold.inputWPs[0];
@@ -48,7 +48,7 @@ public class Nucleus : Function {
         Link linkContScript = Items.NewLink(baseF);
         linkContScript.Blocked = true;
         passHold.returnLink = linkContScript;
-        linkContScript.LinkAB(this, returnWP, passHold, holdWay);
+        linkContScript.LinkAB(returnWP, holdWay);
         linkContScript.StartCoroutine(linkContScript.SetState(0, 0));
     }
 
@@ -91,7 +91,7 @@ public class Nucleus : Function {
         Transform tempHold;
         int count = 0;
         int length = NucList.Count;
-        foreach (HoldingCont tempHoldScript in NucList) {
+        foreach (HoldFunct tempHoldScript in NucList) {
             tempHold = tempHoldScript.transform;
             if (fanState == 2) {
                 // equal spacing;

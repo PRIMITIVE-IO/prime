@@ -42,7 +42,7 @@ public class Main : MonoBehaviour {
     Quaternion zoomQ;
     GameObject ioGO;
     GameObject obGO;
-    Vector3 overheadPos = new Vector3(0f, 330f, 40f);
+    Vector3 overheadPos = new Vector3(0f, 260f, 40f);
 
     // Selection Vars;
     public OBJ selectedOBJ;
@@ -54,8 +54,8 @@ public class Main : MonoBehaviour {
 
     //Animation Vars;
     int fanState = 0;
-    public float minObjR = 100f;
-    float objRPad = 100f;
+    public float minObjR = 60f;
+    float objRPad = 60f;
     float largestObjR = 0f;
 
     string loadFile = "RSA.txt";
@@ -68,13 +68,19 @@ public class Main : MonoBehaviour {
         cam.transform.position = overheadPos;
         cam.transform.rotation = Quaternion.Euler(new Vector3(90f, 0f, 0f));
 
+        //cam.orthographicSize = minObjR*2.5f;
+
         // create System IO;
         sysIO = NewSysIO(true);
-        sysIO.transform.position = new Vector3(0f, 20f, 5f);
+        sysIO.transform.position = new Vector3(0f, 0f, 5f);
 
         // Load Saved Program Data;
         LoadFromXML();
         StartCoroutine(Fan(0, 0));
+
+        float sysAlpha = Mathf.PI*.25f;
+        sysIO.transform.position = new Vector3(minObjR * Mathf.Sin(sysAlpha), 0f, minObjR * Mathf.Cos(sysAlpha));
+        sysIO.transform.rotation = Quaternion.Euler(new Vector3(0f,sysAlpha*180f/Mathf.PI-180f,0f));
 
         StartCoroutine(DelayAction());
     }
@@ -89,7 +95,7 @@ public class Main : MonoBehaviour {
             obj.privMem.StartCoroutine(obj.privMem.Fan(0));
             obj.pubMem.StartCoroutine(obj.pubMem.Fan(0));
         }
-        
+
         LoadLinkages();
         foreach (OBJ obj in OBJarr) {
             obj.privMem.StartCoroutine(obj.privMem.Fan(0));
@@ -98,7 +104,7 @@ public class Main : MonoBehaviour {
         foreach (Waypoint inpWP in sysIO.inputWPs) {
             inpWP.AddName(); // load typo labels;
         }
-
+  
     }
 
     void LoadFromXML() {
@@ -131,10 +137,10 @@ public class Main : MonoBehaviour {
         while (xmlText.Contains("/Linkage")) {
             callDest = StringParse.ParseCommaString(StringParse.TextAfterChar(StringParse.GetLine(xmlText, "Caller"), ":"));
             if (callDest[1] == "P") {
-                findCall = (CallFunct)OBJarr[int.Parse(callDest[0])].pubMem.functionList[int.Parse(callDest[2])].SubFunctList[int.Parse(callDest[3])];
+                findCall = (CallFunct)OBJarr[int.Parse(callDest[0])].pubMem.functCList[int.Parse(callDest[2])].functionList[int.Parse(callDest[3])];
             }
             else {
-                findCall = (CallFunct)OBJarr[int.Parse(callDest[0])].privMem.functionList[int.Parse(callDest[2])].SubFunctList[int.Parse(callDest[3])];
+                findCall = (CallFunct)OBJarr[int.Parse(callDest[0])].privMem.functCList[int.Parse(callDest[2])].functionList[int.Parse(callDest[3])];
             }
             recDest = StringParse.ParseCommaString(StringParse.TextAfterChar(StringParse.GetLine(xmlText, "Receiver"), ":"));
             findCall.LinkABbyName(recDest[0], recDest[2]);
@@ -143,7 +149,9 @@ public class Main : MonoBehaviour {
         }
 
         // create first linkage and translate up;
-        sysIO.PreLinkTo(OBJarr[0].pubMem.functionList[0]);
+        FunctCont firstFC = OBJarr[0].pubMem.functCList[0];
+        sysIO.CreatInps(firstFC.ioFunct);
+        sysIO.PreLinkTo(firstFC);
         sysIO.EstablishLink();
 
     }
@@ -164,14 +172,14 @@ public class Main : MonoBehaviour {
         foreach (OBJ obj in OBJarr) {
             saveText = saveText + "Object:" + obj.name + ";\r\n";
             saveText = saveText + StringParse.WriteNucString(obj.nucleus);
-            foreach (FunctCont fC in obj.pubMem.functionList) {
+            foreach (FunctCont fC in obj.pubMem.functCList) {
                 saveText = saveText + "Function:" + fC.name + ",P,;\r\n";
                 saveText = saveText + WriteFuncts(fC);
                 saveText = saveText + "/Function;\r\n";
 
                 linkText = linkText + WriteLinks(obj, fC);
             }
-            foreach (FunctCont fC in obj.privMem.functionList) {
+            foreach (FunctCont fC in obj.privMem.functCList) {
                 saveText = saveText + "Function:" + fC.name + ",V,;\r\n";
                 saveText = saveText + WriteFuncts(fC);
                 saveText = saveText + "/Function;\r\n";
@@ -188,20 +196,20 @@ public class Main : MonoBehaviour {
 
     string WriteFuncts(FunctCont fC) {
         string saveText = "";
-        foreach (Function f in fC.SubFunctList) {
+        foreach (Function f in fC.functionList) {
             if (f.name != "IO") {
                 if (f.returnToWP.type == "U") {
                     // address function relative to its returnWP;
-                    saveText = saveText + f.name + "," + fC.SubFunctList.IndexOf(f.returnTo).ToString() + "," + f.returnToWP.type + "," + "0" + ";\r\n";
+                    saveText = saveText + f.name + "," + fC.functionList.IndexOf(f.returnTo).ToString() + "," + f.returnToWP.type + "," + "0" + ";\r\n";
                 }
                 else {
                     // address function relative to either input or routing WP;
-                    saveText = saveText + f.name + "," + fC.SubFunctList.IndexOf(f.returnTo).ToString() + "," + f.returnToWP.type + "," + f.returnTo.GetWPContainer(f.returnToWP).IndexOf(f.returnToWP).ToString() + ";\r\n";
+                    saveText = saveText + f.name + "," + fC.functionList.IndexOf(f.returnTo).ToString() + "," + f.returnToWP.type + "," + f.returnTo.inputWPs.IndexOf(f.returnToWP).ToString() + ";\r\n";
                 }
                 if (f.varList.Count > 0) {
                     // save constants;
                     foreach (DataCont dat in f.varList) {
-                        saveText = saveText + dat.labelText.Text + "," + fC.SubFunctList.IndexOf(f).ToString() + ",Data," + f.inputWPs.IndexOf(dat.parentWay).ToString() + ",;\r\n";
+                        saveText = saveText + dat.labelText.Text + "," + fC.functionList.IndexOf(f).ToString() + ",Data," + f.inputWPs.IndexOf(dat.parentWay).ToString() + ",;\r\n";
                     }
                 }
             }
@@ -212,7 +220,7 @@ public class Main : MonoBehaviour {
     string WriteLinks(OBJ obj, FunctCont fC) {
         string linkText = "";
         // find all Call functions in pass Obj/fC and write caller and receiver IO;
-        foreach (Function f in fC.SubFunctList) {
+        foreach (Function f in fC.functionList) {
             if (f.name != "IO") {
                 if (f.name == "CALL") {
                     CallFunct tempCall = (CallFunct)f;
@@ -220,7 +228,7 @@ public class Main : MonoBehaviour {
                     if (fC.parentMem.pub) {
                         memType = "P"; // public membrane;
                     }
-                    linkText = linkText + "Linkage;\r\n" + "Caller:" + OBJarr.IndexOf(obj).ToString() + "," + memType + "," + obj.pubMem.functionList.IndexOf(fC).ToString() + "," + fC.SubFunctList.IndexOf(f).ToString() + ",;\r\n";
+                    linkText = linkText + "Linkage;\r\n" + "Caller:" + OBJarr.IndexOf(obj).ToString() + "," + memType + "," + obj.pubMem.functCList.IndexOf(fC).ToString() + "," + fC.functionList.IndexOf(f).ToString() + ",;\r\n";
                     linkText = linkText + "Receiver:" + tempCall.receiver.parentObj.name + ",P," + tempCall.receiver.name + ",;\r\n" + "/Linkage;\r\n";
                 }
             }
@@ -340,6 +348,7 @@ public class Main : MonoBehaviour {
         // every call checks for updated position of target;
         Vector3 zoomPos = new Vector3();
         Quaternion zoomQ = new Quaternion();
+        float orthS = 100f;
         switch (zoomTarget.tag) {
             case "FUNCTCONT":
                 Vector3 center = Vector3.Lerp(ioGO.transform.position, obGO.transform.position, .4f);
@@ -361,10 +370,14 @@ public class Main : MonoBehaviour {
             default:
                 zoomPos = overheadPos;
                 zoomQ = Quaternion.Euler(new Vector3(90f, 0f, 0f));
+                orthS = largestObjR * .62f;
                 break;
         }
+
         cam.transform.position = Vector3.Lerp(cam.transform.position, zoomPos, lerp);
         cam.transform.rotation = Quaternion.Lerp(cam.transform.rotation, zoomQ, lerp);
+
+        cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, orthS, lerp);
     }
 
     // REFERENCE Functions;
@@ -412,7 +425,7 @@ public class Main : MonoBehaviour {
             passIO.GetIOFunct().StartCoroutine(passIO.GetIOFunct().SetState(passState, Settings.countDown));
 
             CallFunct tempCall;
-            foreach (Function subF in passIO.GetIOFunct().parentFunctCont.SubFunctList) {
+            foreach (Function subF in passIO.GetIOFunct().parentFunctCont.functionList) {
                 if (subF.name == "CALL") {
                     tempCall = (CallFunct)subF;
                     if (tempCall.receiver) {
@@ -440,9 +453,9 @@ public class Main : MonoBehaviour {
 
     void GenerateConduitWPs() {
         OBJ tempObj;
-        for(int ii = 0; ii < OBJarr.Count; ii++) {
+        for (int ii = 0; ii < OBJarr.Count; ii++) {
             tempObj = OBJarr[ii];
-            for (int jj = ii+1; jj<OBJarr.Count; jj++) {
+            for (int jj = ii + 1; jj < OBJarr.Count; jj++) {
                 tempObj.pubMem.AddConduitWP(OBJarr[jj], true);
             }
         }
@@ -450,6 +463,7 @@ public class Main : MonoBehaviour {
 
     // UPDATE;
     void Update() {
+        // MOUSE..............
         // HIGHLIGHT: create ray from mouse point and test if it intersects with object;
         ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
@@ -475,21 +489,30 @@ public class Main : MonoBehaviour {
             }
         }
 
+        // KEYBOARD............
         if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return)) {
             // SOLVE with inputs:
             // clone SysIO and relink;
             CallFunct cloneSysIO = NewSysIO(false);
+            cloneSysIO.transform.rotation = sysIO.transform.rotation;
             cloneSysIO.transform.position = sysIO.transform.position;
+
             cloneSysIO.transform.Translate(Vector3.up * 2f);
             cloneSysIO.conduitWP = sysIO.conduitWP;
+
+
+            cloneSysIO.CreatInps(sysIO.receiver.ioFunct); 
             cloneSysIO.PreLinkTo(sysIO.receiver);
 
+
             // temporary: fill in blank WPs with 8's;
+            int count = 0;
             foreach (Waypoint wp in cloneSysIO.inputWPs) {
                 wp.AddName();
-                if (!wp.passenger) {
+                if (!wp.passenger && count > 0) {
                     wp.ReceiveData(Items.NewData(47), 0);
                 }
+                count++;
             }
 
             // solve system;
@@ -504,7 +527,30 @@ public class Main : MonoBehaviour {
             Settings.SetSpeed(Settings.countDown + 5); // slow down;
         }
         if (Input.GetKeyDown(KeyCode.Space)) {
-            Settings.SetPause(); //pause or unpause		
+            Settings.SetPause(); //pause/unpause;
+        }
+
+        if (Input.GetKeyDown(KeyCode.F7)) {
+            // Explode/Collapse;
+            bool allCollapse = true;
+            foreach (OBJ obj in OBJarr) {
+                if (!obj.pubMem.AllCollapse()) {
+                    allCollapse = false;
+                }
+                if (!obj.privMem.AllCollapse()) {
+                    allCollapse = false;
+                }
+            }
+
+            foreach (OBJ obj in OBJarr) {
+                foreach (FunctCont fC in obj.pubMem.functCList) {
+                    fC.Explode(allCollapse, true, Settings.countDown, false, false);
+                }
+                foreach (FunctCont fC in obj.privMem.functCList) {
+                    fC.Explode(allCollapse, true, Settings.countDown, false, false);
+                }
+            }
+
         }
 
 

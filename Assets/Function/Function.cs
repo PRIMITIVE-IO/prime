@@ -40,6 +40,7 @@ public class Function : MonoBehaviour {
     public bool shown = true;
     public bool exp = true;
     public int backType;
+    public bool multStack = false;
 
     // Calibration Vars;
     protected float LW = .5f;
@@ -52,6 +53,7 @@ public class Function : MonoBehaviour {
     List<Bounds> boundList;
     int totalC = 0;
 
+    // Explode vars;
     Coroutine Exploding;
     float currLerp = 0f;
     int currCD = 0;
@@ -61,7 +63,7 @@ public class Function : MonoBehaviour {
 
     // INIT Functions;
     public virtual void DrawBase() {
-        // gets overridden by Hold;
+        // gets overridden by Hold/NSplit;
         Back back = new Back();
         if (backType == 0) {
             back.DrawBackCirc(baseF);
@@ -134,12 +136,12 @@ public class Function : MonoBehaviour {
 
     public virtual void AutoDestroy() {
         // destroy function -> clear all lists;                
+        StopAllCoroutines();
         inputWPs.Clear();
         inputs.Clear();
         routingWPs.Clear();
         varList.Clear();
-        StopAllCoroutines();
-        GetIOFunct().parentFunctCont.SubFunctList.Remove(this);
+        GetIOFunct().parentFunctCont.functionList.Remove(this);
         Destroy(gameObject);
     }
 
@@ -148,27 +150,22 @@ public class Function : MonoBehaviour {
         Function newF = Items.NewFunct(name, false);
 
         // find index of function to be returned to and match with subfunctlist of cloned FunctC;
-        int retToInd = GetIOFunct().parentFunctCont.SubFunctList.IndexOf(returnTo);
+        int retToInd = GetIOFunct().parentFunctCont.functionList.IndexOf(returnTo);
 
         // set clone's returnTo WP based on base returnTo WP;
         if (returnTo.returnWP == returnToWP) {
-            cloneFuncCont.AddFunct(newF, cloneFuncCont.SubFunctList[retToInd], cloneFuncCont.SubFunctList[retToInd].returnWP);
+            cloneFuncCont.AddFunct(newF, cloneFuncCont.functionList[retToInd], cloneFuncCont.functionList[retToInd].returnWP);
         }
         else {
-            int wpInd = returnTo.GetWPContainer(returnToWP).IndexOf(returnToWP);
-            if (returnTo.inputWPs.Contains(returnToWP)) {
-                cloneFuncCont.AddFunct(newF, cloneFuncCont.SubFunctList[retToInd], cloneFuncCont.SubFunctList[retToInd].inputWPs[wpInd]);
-            }
-            else if (returnTo.routingWPs.Contains(returnToWP)) {
-                cloneFuncCont.AddFunct(newF, cloneFuncCont.SubFunctList[retToInd], cloneFuncCont.SubFunctList[retToInd].routingWPs[wpInd]);
-            }
+            int wpInd = returnTo.inputWPs.IndexOf(returnToWP);
+            cloneFuncCont.AddFunct(newF, cloneFuncCont.functionList[retToInd], cloneFuncCont.functionList[retToInd].inputWPs[wpInd]);
         }
 
         // clone constants in funct;
-        DataCont newDat;
+        Vector newDat;
         int datWPind;
-        foreach (DataCont dat in varList) {
-            newDat = Items.NewData(int.Parse(dat.GetBinVal().values));
+        foreach (Vector dat in varList) {
+            newDat = dat.Clone();
             datWPind = inputWPs.IndexOf(dat.parentWay);
             newF.inputWPs[datWPind].ReceiveData(newDat, 0);
             newF.KillLink(newF.inputWPs[datWPind]);
@@ -231,6 +228,16 @@ public class Function : MonoBehaviour {
         transform.parent = returnTo.transform;
         transform.localPosition = returnToWP.transform.localPosition;
         transform.localEulerAngles = Vector3.zero;
+
+        if ((ret.name == "ADD" || ret.name == "MULT") && ret.inputWPs.IndexOf(wp) == 0 && !multStack) {
+            // parathentical shift;
+            Link shiftLink = Items.NewLink(baseF);
+            transform.Translate(Vector3.left * 15f);
+            transform.Translate(Vector3.back * 7.5f);
+
+            shiftLink.LinkAB(returnWP, wp);
+        }
+
         transform.Translate(Vector3.down * wayH); // drop function down from WP level;
         localHomePos = transform.localPosition;
         returnTo.inputs.Add(this);
@@ -279,15 +286,17 @@ public class Function : MonoBehaviour {
                 foreach (Waypoint way in inputWPs) {
                     if (way.labelText && way.myReceiveLink) {
                         way.labelText.gameObject.SetActive(select);
-                        way.myReceiveLink.waypoints[0].labelText.gameObject.SetActive(select);
+                        way.myReceiveLink.startWP.labelText.gameObject.SetActive(select);
                         if (select) {
-                            StartCoroutine(way.myReceiveLink.SetState(2, Settings.countDown));
+                            way.myReceiveLink.Show(select);
+                            way.myReceiveLink.StartCoroutine(way.myReceiveLink.SetState(2, Settings.countDown));
                             way.myReceiveLink.StartCoroutine(way.myReceiveLink.Blink(Settings.countDown));
-                            way.myReceiveLink.transform.localPosition = new Vector3(way.myReceiveLink.transform.localPosition.x, 1f, way.myReceiveLink.transform.localPosition.z);
+                            way.myReceiveLink.transform.localPosition = new Vector3(way.myReceiveLink.transform.localPosition.x, 1f, way.myReceiveLink.transform.localPosition.z); // pop up;
                         }
                         else {
-                            StartCoroutine(way.myReceiveLink.SetState(1, 0));
-                            way.myReceiveLink.transform.localPosition = new Vector3(way.myReceiveLink.transform.localPosition.x, 0f, way.myReceiveLink.transform.localPosition.z);
+                            way.myReceiveLink.StartCoroutine(way.myReceiveLink.SetState(1, 0));
+                            way.myReceiveLink.transform.localPosition = new Vector3(way.myReceiveLink.transform.localPosition.x, 0f, way.myReceiveLink.transform.localPosition.z); // set down;
+                            way.myReceiveLink.Show(select);
                         }
                     }
                 }
@@ -340,45 +349,6 @@ public class Function : MonoBehaviour {
         }
     }
 
-    public void PauseExplode() {
-        if (Exploding != null) {
-            StopCoroutine(Exploding);
-        }
-        pauseExp = exp;
-        pauseCD = currCD;
-        pauseLerp = currLerp;
-
-    }
-
-    public void ResumeExplode() {
-        Exploder(pauseLerp);
-        Explode(pauseExp, pauseCD);
-
-    }
-
-    public void Explode(bool passExp, int passCD) {
-        exp = passExp;
-        currCD = passCD;
-        if (passCD > 0) {
-          Exploding = StartCoroutine(IExplode(passCD));
-        }
-        else {
-            Exploder(1f);
-        }
-    }
-
-    IEnumerator IExplode(int passCD) {
-        // animate;
-        for (int ii = passCD; ii > 1; ii--) {
-            currCD = ii;
-            Exploder(1f / ii);
-            yield return new WaitForFixedUpdate();
-        }
-
-        // on complete;
-        Exploder(1f);
-    }
-
     protected IEnumerator Discharge(int passCD) {
         foreach (Renderer rend in machineModels) {
             rend.material.color = Settings.onColor;
@@ -398,7 +368,32 @@ public class Function : MonoBehaviour {
         }
     }
 
-    // ANIMATION Functions;
+    // EXPLODE Functions;
+    public void Explode(bool passExp, int passCD) {
+        exp = passExp;
+        currCD = passCD;
+        if (passCD > 0) {
+            Exploding = StartCoroutine(IExplode(passCD));
+        }
+        else {
+            Exploder(1f);
+        }
+    }
+
+    IEnumerator IExplode(int passCD) {
+        // animate;
+        for (int ii = passCD; ii > 1; ii--) {
+            currCD = ii;
+            Exploder(1f / ii);
+            yield return new WaitForFixedUpdate();
+        }
+
+        Exploding = null;
+
+        // on complete;
+        Exploder(1f);
+    }
+
     protected virtual void Exploder(float lerp) {
         currLerp = lerp;
 
@@ -421,6 +416,23 @@ public class Function : MonoBehaviour {
         }
     }
 
+    public void PauseExplode() {
+        if (Exploding != null) {
+            StopCoroutine(Exploding);
+        }
+        pauseExp = exp;
+        pauseCD = currCD;
+        pauseLerp = currLerp;
+    }
+
+    public void ResumeExplode() {
+        Explode(!pauseExp, 0);
+        exp = pauseExp;
+        Exploder(pauseLerp);
+        Explode(pauseExp, pauseCD);
+    }
+
+    // ANIMATION Functions;
     void Stater(float lerp) {
         SetColor(outlineModels, outlineColorList[state], lerp);
         SetColor(backModels, backColorList[state], lerp);
@@ -471,11 +483,14 @@ public class Function : MonoBehaviour {
             return ioFunct;
         }
 
-        if (returnTo) {
+        if (!returnTo) {
+            return null;
+        }
+        else {
             ioFunct = returnTo.GetIOFunct();
             return ioFunct;
+
         }
-        return null;
     }
 
     public void GetBoundingBox() {
@@ -543,17 +558,5 @@ public class Function : MonoBehaviour {
             }
         }
     }
-
-    public List<Waypoint> GetWPContainer(Waypoint passWP) {
-        // Determine if passWP is in inputs or in routing;
-        if (inputWPs.Contains(passWP)) {
-            return inputWPs;
-        }
-        else if (routingWPs.Contains(passWP)) {
-            return routingWPs;
-        }
-        return null;
-    }
-
 
 }

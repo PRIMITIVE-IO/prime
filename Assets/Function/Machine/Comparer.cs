@@ -29,7 +29,7 @@ public class Comparer : MonoBehaviour {
 
         int[] indList = new int[12] { 0, 2, 1, 0, 3, 2, 0, 5, 3, 3, 5, 4 };
 
-        eqBack = Items.NewPoly();
+        eqBack = Items.NewPoly(true);
         eqBack.Draw3DPoly(skinL, indList);
         eqBack.transform.parent = transform;
         eqBack.transform.Translate(Vector3.left * x2);
@@ -46,13 +46,13 @@ public class Comparer : MonoBehaviour {
         float equalR = 2.5f;
         float equalS = 1f;
 
-        topEq = Items.NewPoly();
+        topEq = Items.NewPoly(false);
         Vector3[] pts = new Vector3[2] { new Vector3(-equalR, 0f, equalS), new Vector3(equalR, 0f, equalS) };
         topEq.DrawLine(pts, LW, false);
         topEq.transform.parent = transform;
         topEq.transform.Translate(Vector3.left * x2);
 
-        botEq = Items.NewPoly();
+        botEq = Items.NewPoly(false);
         pts = new Vector3[2] { new Vector3(-equalR, 0f, -equalS), new Vector3(equalR, 0f, -equalS) };
         botEq.DrawLine(pts, LW, false);
         botEq.transform.parent = transform;

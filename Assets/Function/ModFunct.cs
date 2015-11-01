@@ -27,19 +27,19 @@ public class ModFunct : Function {
         float slashL = 1.5f;
         float modR = .5f;
 
-        Polygon mod = Items.NewPoly();
+        Polygon mod = Items.NewPoly(false);
         mod.DrawCirc(modR, 1f);
         mod.transform.parent = transform;
         mod.transform.localPosition = new Vector3(slashH-modR*.5f, 0f, -Settings.varD1 * .5f+1f);
         OpList.Add(mod.rend);
 
-        mod = Items.NewPoly();
+        mod = Items.NewPoly(false);
         mod.DrawCirc(modR, 1f);
         mod.transform.parent = transform;
         mod.transform.localPosition = new Vector3(-slashH + modR * .5f, 0f, -Settings.varD1 * .5f - 1f);
         OpList.Add(mod.rend);
 
-        Polygon slash = Items.NewPoly();
+        Polygon slash = Items.NewPoly(false);
         slash.transform.parent = transform;
         
         Vector3[] vecArr = new Vector3[4] { new Vector3(slashH, 0f,-slashL + slashW) , new Vector3(slashH, 0f, -slashL - slashW), new Vector3(-slashH, 0f, slashL - slashW), new Vector3(-slashH, 0f, slashL + slashW) };

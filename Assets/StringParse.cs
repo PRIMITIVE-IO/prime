@@ -21,6 +21,9 @@ public static class StringParse {
     }
 
     public static string Block(string passS, string start, string upTo) {
+        if (passS.IndexOf(start) < 0) {
+            return "";
+        }
         return passS.Substring(passS.IndexOf(start), passS.IndexOf(upTo) - passS.IndexOf(start));
     }
 
@@ -45,7 +48,7 @@ public static class StringParse {
 
     public static string WriteNucString(Nucleus passNuc) {
         string ret = "Nucleus:";
-        foreach (HoldingCont hold in passNuc.NucList) {
+        foreach (HoldFunct hold in passNuc.NucList) {
             ret = ret + hold.inputWPs[0].labelText.Text.ToString() + "," + hold.varList[0].labelText.Text.ToString() + ",";
         }
         ret = ret + ";\r\n";

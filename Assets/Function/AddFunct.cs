@@ -76,7 +76,7 @@ public class AddFunct : Function {
         insList = new int[3] { 8, 11, 2 };
         insList.CopyTo(indList, 27);
 
-        Polygon plus = Items.NewPoly();
+        Polygon plus = Items.NewPoly(false);
         plus.Draw3DPoly(skinList, indList);
         plus.transform.parent = newAdder.transform;
         plus.transform.Translate(Vector3.back * varD1 * .5f);

@@ -2,7 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 
-public class Comparative : Function {
+public class CompFunct : Function {
 
     // Persistent Objects;
     Comparer comparer;
@@ -56,17 +56,17 @@ public class Comparative : Function {
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, y2 - dropD), "I"); // point for Equal input;
 
         totalInp = 2;
-        
-        Link newPath;
-        for(int ii = 0; ii<3; ii++) {
-            newPath = Items.NewLink(baseF);
-            newPath.LinkAB(this, inputWPs[ii + 2], this, returnWP);
-            paths[ii] = newPath;
-        }        
 
-        paths[0].AddWaypoint(routingWPs[0],1);
-        paths[1].AddWaypoint(routingWPs[1],1);
-        
+        Link newPath;
+        for (int ii = 0; ii < 3; ii++) {
+            newPath = Items.NewLink(baseF);
+            newPath.LinkAB(inputWPs[ii + 2], returnWP);
+            paths[ii] = newPath;
+        }
+
+        paths[0].AddWaypoint(routingWPs[0], 1);
+        paths[1].AddWaypoint(routingWPs[1], 1);
+
         returnWP.Show(true, false, true);
     }
 
@@ -80,7 +80,7 @@ public class Comparative : Function {
         int[] indList = new int[6] { 0, 1, 2, 0, 2, 3 };
 
         // draw cube outline;
-        Polygon cubeOut = Items.NewPoly();
+        Polygon cubeOut = Items.NewPoly(false);
         if (baseF) {
             cubeOut.DrawLine(skinCube, LW, true);
         }
@@ -91,7 +91,7 @@ public class Comparative : Function {
         outlineModels.Add(cubeOut.rend);
 
         // draw cube back;        
-        Polygon cube = Items.NewPoly();
+        Polygon cube = Items.NewPoly(true);
         cube.Draw3DPoly(skinCube, indList);
         backModels.Add(cube.rend);
         cube.transform.parent = transform;
@@ -106,7 +106,7 @@ public class Comparative : Function {
         skinR[0] = new Vector3(x1, 0f, y1);
         skinR[1] = new Vector3(x2, 0f, y3);
 
-        Polygon flatBaseOutline = Items.NewPoly();
+        Polygon flatBaseOutline = Items.NewPoly(false);
         for (int ii = side - 1; ii >= 0; ii--) {
             skinR[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * 360f / side, prct, -45f, x3, y1);
         }
@@ -123,7 +123,7 @@ public class Comparative : Function {
         outlineModels.Add(flatBaseOutline.rend);
 
         // draw L back;
-        Polygon flatBase = Items.NewPoly();
+        Polygon flatBase = Items.NewPoly(true);
         flatBase.Draw3DPoly(skinR, flatBase.Delauny2D(skinR));
         backModels.Add(flatBase.rend);
         flatBase.transform.parent = transform;
@@ -132,7 +132,7 @@ public class Comparative : Function {
         flatBase.transform.Translate(Vector3.back * LW * .5f);
 
         // more points;
-        flatBaseOutline = Items.NewPoly();
+        flatBaseOutline = Items.NewPoly(false);
         prct = .75f;
         side = (int)(36 * prct);
 
@@ -155,7 +155,7 @@ public class Comparative : Function {
         outlineModels.Add(flatBaseOutline.rend);
 
         // draw R back;
-        flatBase = Items.NewPoly();
+        flatBase = Items.NewPoly(true);
         flatBase.Draw3DPoly(skinL, flatBase.Delauny2D(skinL));
         backModels.Add(flatBase.rend);
         flatBase.transform.parent = transform;
@@ -199,21 +199,21 @@ public class Comparative : Function {
     }
 
     public override void Return() {
-       
+
         switch (answer) {
             case -1: // left;
-                
+
                 break;
             case 1: // right;
-                
+
                 break;
             default: // equal;
-                
+
                 break;
         }
 
         // "OPEN" winning channel to send var through;
-        
+
         StartCoroutine(Cycle());
     }
 
@@ -261,12 +261,12 @@ public class Comparative : Function {
                 way.labelText.gameObject.SetActive(select);
                 way.myReceiveLink.waypoints[0].labelText.gameObject.SetActive(select);
                 if (select) {
-                    StartCoroutine(way.myReceiveLink.SetState(2, Settings.countDown));
+                    way.myReceiveLink.StartCoroutine(way.myReceiveLink.SetState(2, Settings.countDown));
                     way.myReceiveLink.StartCoroutine(way.myReceiveLink.Blink(Settings.countDown));
                     way.myReceiveLink.transform.localPosition = new Vector3(way.myReceiveLink.transform.localPosition.x, 1f, way.myReceiveLink.transform.localPosition.z);
                 }
                 else {
-                    StartCoroutine(way.myReceiveLink.SetState(1, 0));
+                    way.myReceiveLink.StartCoroutine(way.myReceiveLink.SetState(1, 0));
                     way.myReceiveLink.transform.localPosition = new Vector3(way.myReceiveLink.transform.localPosition.x, 0f, way.myReceiveLink.transform.localPosition.z);
                 }
             }

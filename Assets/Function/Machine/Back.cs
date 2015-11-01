@@ -12,12 +12,12 @@ public class Back {
         // draw circ and ring ();
         // circ;
         float inR = Settings.varD1 / 3f;
-        Polygon circ = Items.NewPoly();
+        Polygon circ = Items.NewPoly(true);
         circ.DrawCirc(inR, 1f);
         flatBases.Add(circ);
 
         // ring;
-        Polygon ring = Items.NewPoly();
+        Polygon ring = Items.NewPoly(false);
         if (baseF) {
             ring.DrawRing(inR + LW, inR, 1f);
         }
@@ -40,7 +40,7 @@ public class Back {
         float y2 = -varD1;
 
         // draw back and outline <=);
-        Polygon outline = Items.NewPoly();
+        Polygon outline = Items.NewPoly(false);
 
         float prct = .5f;
         int side = (int)(36 * prct);
@@ -68,7 +68,7 @@ public class Back {
         outlines.Add(outline);
 
         // draw back;
-        Polygon flatBase = Items.NewPoly();
+        Polygon flatBase = Items.NewPoly(true);
         flatBase.Draw3DPoly(skinList, flatBase.Delauny2D(skinList));
         flatBases.Add(flatBase);
 

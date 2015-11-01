@@ -1,0 +1,25 @@
+﻿using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+
+public class HoldFunct : Function {
+
+    // INIT Functions;
+    void Awake() {
+        Hold = true;
+        totalInp = 1;
+        Waypoint retWay = Items.NewWaypoint(true, "VAR");
+        AddWaypoint(retWay,Vector3.zero, "I");
+        returnWP = retWay;
+    }
+
+    public override void DrawBase() {
+        
+    }
+
+    public override void DrawMachinery() {
+        
+    }
+
+
+}

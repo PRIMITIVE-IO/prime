@@ -11,14 +11,14 @@ public class IOFunct : Function {
     public List<Link> InpLinks = new List<Link>();  // links feeding into function;
     public List<CallFunct> CallerList = new List<CallFunct>(); // list of call functions referencing this;
     Link centRetLink;
-    
+
     // State Vars;
     bool open = true;
     bool expa = false;
 
     // Calibration Vars;
     float expaSep = 3f;
-    float compSep = 2f;
+    float compSep = 0f;
     float inR = Settings.varD1 / 3f;
     float retPad = 5f;
     Vector3[] rotAngs = new Vector3[2] { new Vector3(60, -60, -120), new Vector3(120, -120, -120) };
@@ -27,7 +27,7 @@ public class IOFunct : Function {
     void Awake() {
         backType = 0;
         // drop route WP;
-        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -inR-5f), "I");
+        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -inR - 5f), "I");
         totalInp = 0;
 
         // return WP (larger label);
@@ -37,32 +37,24 @@ public class IOFunct : Function {
         returnWP.Show(true, true, true);
 
         Link retLink = Items.NewLink(baseF);
-        retLink.LinkAB(this, inputWPs[0], this, returnWP);
+        retLink.LinkAB(inputWPs[0], returnWP);
         retLink.Show(false);
 
         // L and R entry WPs;
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR+5f), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 5f), "O");
         routingWPs[0].bundleRoutes = true;
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR+5f), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 5f), "O");
         routingWPs[1].bundleRoutes = true;
 
 
         centRetLink = Items.NewLink(baseF);
-        centRetLink.LinkAB(this, inputWPs[0], this, returnWP);
+        centRetLink.LinkAB(inputWPs[0], returnWP);
 
     }
 
     void Start() {
-        // rename label and all inputs after parent functC has been init;
+        // rename label after parent functC has been init;
         returnWP.labelText.Text = parentFunctCont.name;
-        int count = 0;
-        foreach (Waypoint wp in inputWPs) {
-            if (count > 0) {
-                wp.SetName("VAR" + inputWPs.IndexOf(wp).ToString());
-            }
-            count++;
-        }
-
         StartCoroutine(DelayAction());
     }
 
@@ -101,9 +93,9 @@ public class IOFunct : Function {
 
         // remove from parent fC and collapse base if last solve state;
         if (parentFunctCont.parentFC) {
-            parentFunctCont.parentFC.FunctStack.Remove(parentFunctCont);
-            if (parentFunctCont.parentFC.FunctStack.Count == 0) {
-                parentFunctCont.parentFC.Explode(false, true, Settings.countDown,false);
+            parentFunctCont.parentFC.functCStack.Remove(parentFunctCont);
+            if (parentFunctCont.parentFC.functCStack.Count == 0) {
+                parentFunctCont.parentFC.Explode(false, true, Settings.countDown, false, false);
             }
         }
     }
@@ -131,7 +123,7 @@ public class IOFunct : Function {
         if (select) {
             // explode if collapsed / collapse if exploded;
             newState = 2;
-            parentFunctCont.Explode(!parentFunctCont.exp, true, Settings.countDown,false);
+            parentFunctCont.Explode(!parentFunctCont.exp, true, Settings.countDown, false, false);
         }
 
         if (baseF) {
@@ -146,26 +138,9 @@ public class IOFunct : Function {
         }
     }
 
-    public IEnumerator ExpandInps(bool passEx, int passCD) {
-        expa = passEx;
-
-        // animate;
-        for (int ii = passCD; ii > 1; ii--) {
-            Expander((float)(passCD - ii) / passCD);
-            yield return new WaitForFixedUpdate();
-        }
-
-        // on complete;
-        Expander(1f);
-    }
-
     public void SendInput(Function target, Waypoint passWay) {
         // create new inpWP and link and attach to function WP that is requesting;
-        Waypoint newInpWP = Items.NewWaypoint(true, "I");
-        AddWaypoint(newInpWP, Vector3.zero, "I");
-        newInpWP.OrientName(1);
-        newInpWP.transform.localEulerAngles = new Vector3(0f, -60f, 0f);
-        newInpWP.SetToReceive(0);
+        Waypoint newInpWP = AddInput("I");
 
         Link link = Items.NewLink(baseF);
         link.transform.parent = transform;
@@ -173,10 +148,19 @@ public class IOFunct : Function {
         InpLinks.Add(link); // add link to main list;
 
         // link between new inpWP and requesting wp;
-        link.LinkAB(this, newInpWP, target, passWay);
+        link.LinkAB(newInpWP, passWay);
 
         // thread link up through each parent function;
         link.Thread(target);
+    }
+
+    public Waypoint AddInput(string passName) {
+        Waypoint newInpWP = Items.NewWaypoint(true, passName);
+        AddWaypoint(newInpWP, Vector3.zero, "I");
+        newInpWP.OrientName(1);
+        newInpWP.transform.localEulerAngles = new Vector3(0f, -60f, 0f);
+        newInpWP.SetToReceive(0);
+        return newInpWP;
     }
 
     public IEnumerator Toggle(bool passOpen, int passCD) {
@@ -200,12 +184,14 @@ public class IOFunct : Function {
     void SendVars() {
         // send all vars into funct;
         int count = 0;
-        foreach (Vector vec in varList) {
-            if (expa) {
-                InpLinks[count].StartCoroutine(InpLinks[count].SendAB(vec, Settings.countDown * 3)); // animate vector drop;
-            }
-            else {
-                InpLinks[count].waypoints[InpLinks[count].waypoints.Count - 1].ReceiveData(vec, 0); // drop vectors immediately;
+        foreach (Waypoint inpWP in inputWPs) {
+            if (count > 0) {
+                if (expa) {
+                    inpWP.mySendLink.StartCoroutine(inpWP.mySendLink.SendAB(inpWP.passenger, Settings.countDown * 3)); // animate drop;
+                }
+                else {
+                    inpWP.mySendLink.endWP.ReceiveData(inpWP.passenger, 0); // drop vectors immediately;
+                }
             }
             count++;
         }
@@ -215,7 +201,7 @@ public class IOFunct : Function {
         }
         else {
             // instantly solve each sub Function;
-            foreach (Function subF in parentFunctCont.SubFunctList) {
+            foreach (Function subF in parentFunctCont.functionList) {
                 if (subF.totalInp == subF.varList.Count) {
                     subF.Solve();
                 }
@@ -228,6 +214,19 @@ public class IOFunct : Function {
     }
 
     // ANIMATION Functions;
+    public IEnumerator ExpandInps(bool passEx, int passCD) {
+        expa = passEx;
+
+        // animate;
+        for (int ii = passCD; ii > 1; ii--) {
+            Expander((float)(passCD - ii) / passCD);
+            yield return new WaitForFixedUpdate();
+        }
+
+        // on complete;
+        Expander(1f);
+    }
+
     void Expander(float lerp) {
         float mySep = compSep;
         if (expa) {
@@ -235,14 +234,12 @@ public class IOFunct : Function {
         }
 
         // expand input waypoints in long line or collapse in short line;
-        Vector3 prevWP = new Vector3(0, 0f, inR * .5f + retPad);
+        Vector3 prevWPpos = new Vector3(0, 0f, inR * .5f + retPad);
         int count = 0;
         foreach (Waypoint wp in inputWPs) {
             if (count > 0) {
-                wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(0f, prevWP.y, prevWP.z + mySep), lerp));
-                wp.transform.localRotation = Quaternion.Lerp(wp.transform.localRotation, Quaternion.Euler(0f, -60f, 0f), lerp);
-                prevWP = wp.transform.localPosition;
-                wp.mySendLink.StartCoroutine(wp.mySendLink.UpdateLink());
+                wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(0f, prevWPpos.y, prevWPpos.z + mySep), lerp));
+                prevWPpos = wp.transform.localPosition;
             }
             count++;
         }
@@ -250,10 +247,18 @@ public class IOFunct : Function {
         // move return wp to top of inp wp stack;
         if (inputWPs.Count > 1) {
             Vector3 toPos = inputWPs[inputWPs.Count - 1].transform.localPosition;
-            returnWP.MoveTo(Vector3.Lerp(returnWP.transform.localPosition, new Vector3(0f, 0f, toPos.z + 5f), lerp));
-            returnWP.myReceiveLink.StartCoroutine(returnWP.myReceiveLink.UpdateLink());
+            returnWP.MoveTo(Vector3.Lerp(returnWP.transform.localPosition, new Vector3(0f, 0f, toPos.z + mySep), lerp));
         }
 
+        if (expa) {
+            routingWPs[0].transform.localPosition = Vector3.Lerp(routingWPs[0].transform.localPosition, new Vector3(-inR, 0f, inR+10f), lerp);
+            routingWPs[1].transform.localPosition = Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(inR, 0f, inR + 10f), lerp);
+        }
+        else {
+            routingWPs[0].transform.localPosition = Vector3.Lerp(routingWPs[0].transform.localPosition, new Vector3(-inR, 0f, inR + 5f), lerp);
+            routingWPs[1].transform.localPosition = Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(inR, 0f, inR + 5f), lerp);
+
+        }
     }
 
     protected override void Exploder(float lerp) {
@@ -289,7 +294,7 @@ public class IOFunct : Function {
 
         int[] indList = new int[9] { 0, 1, 2, 0, 2, 3, 0, 3, 4 };
 
-        Polygon flatBase = Items.NewPoly();
+        Polygon flatBase = Items.NewPoly(true);
         flatBase.Draw3DPoly(skinList, indList);
         flatBase.transform.parent = addTo.transform;
         machineModels.Add(flatBase.rend);

@@ -68,6 +68,10 @@ public class ArrayCont : Vector {
         }
     }
 
+    public override Vector Clone() {
+        return (Vector) this;
+    }
+
     // ANIMATION Functions;
     protected override IEnumerator Expand(int passCD) {
         for (int ii = passCD; ii >= 0; ii--) {
