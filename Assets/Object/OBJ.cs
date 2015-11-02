@@ -99,7 +99,7 @@ public class OBJ : MonoBehaviour {
     // ACTION Functions;
     public OBJ Clone() {
         OBJ cloneOBJ = Items.NewObj(name + "1");
-        foreach (DataCont dat in nucleus.varList) {
+        foreach (DataVec dat in nucleus.varList) {
             cloneOBJ.nucleus.AddData(dat.parentWay.name, int.Parse(dat.labelText.Text));
         }
 

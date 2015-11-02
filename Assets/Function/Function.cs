@@ -3,12 +3,13 @@ using System.Collections;
 using System.Collections.Generic;
 
 /* FUNCTION is base class for all function types; 
+ * Extends from Monad;
  * Extended by: IO, Call, Hold, Comp, Add, Mult, etc..;
  * Function has base geometry and "machine" geometry for animation purposes;
  * Function functions include solve, return, and integration functions;
  */
 
-public class Function : MonoBehaviour {
+public class Function : Monad {
 
     // Persistent Objects;
     // Objects that build function;
@@ -19,48 +20,20 @@ public class Function : MonoBehaviour {
     public TypogenicText label;
 
     // Inside function;    
-    public List<Waypoint> inputWPs = new List<Waypoint>(); // list of input waypoints (from top -> down);
     public List<Waypoint> routingWPs = new List<Waypoint>(); // list of routing waypoints (paths inside of function);
-    public Waypoint returnWP; // the return waypoint;
     public List<Vector> varList = new List<Vector>(); // list of vars currently in function;
-
-    // Outside function;
-    public List<Function> inputs = new List<Function>(); // list of input functions;
-    public Link returnLink; // slot for return link if it is needed;
-    public Function returnTo; // the destination for the return value (parent function);
-    public Waypoint returnToWP; // Waypoint that function is mounted to;
-    IOFunct ioFunct; // top io function;
-    public Vector3 localHomePos = Vector3.zero;
 
     // State Vars;
     public int totalInp = 0;
-    public bool baseF;
     public bool Hold = false;
     public int state = 1;
-    public bool shown = true;
-    public bool exp = true;
     public int backType;
-    public bool multStack = false;
-
+    
     // Calibration Vars;
     protected float LW = .5f;
-    float wayH = .3f;
     protected Color[] outlineColorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.onColor };
     protected Color[] backColorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.backColor };
-
-    // Bounds computation;
-    public BoundingBox boundingBox;
-    List<Bounds> boundList;
-    int totalC = 0;
-
-    // Explode vars;
-    Coroutine Exploding;
-    float currLerp = 0f;
-    int currCD = 0;
-    bool pauseExp;
-    float pauseLerp;
-    int pauseCD;
-
+   
     // INIT Functions;
     public virtual void DrawBase() {
         // gets overridden by Hold/NSplit;
@@ -124,7 +97,7 @@ public class Function : MonoBehaviour {
         else {
             // add var to function var list and WP transform;
             returnToWP.Show(true, true, false);
-            returnToWP.ReceiveData(varList[0], 0);
+            returnToWP.ReceiveVec(varList[0], 0);
         }
         varList.Clear();
     }
@@ -134,31 +107,24 @@ public class Function : MonoBehaviour {
         // each Solve() has own procedure;
     }
 
-    public virtual void AutoDestroy() {
-        // destroy function -> clear all lists;                
-        StopAllCoroutines();
-        inputWPs.Clear();
-        inputs.Clear();
-        routingWPs.Clear();
-        varList.Clear();
-        GetIOFunct().parentFunctCont.functionList.Remove(this);
-        Destroy(gameObject);
-    }
-
     public virtual Function Clone(FunctCont cloneFuncCont) {
         // clones this function (IO not cloned);
-        Function newF = Items.NewFunct(name, false);
+        Function newF = Items.NewFunct(name, false, 0);
 
         // find index of function to be returned to and match with subfunctlist of cloned FunctC;
         int retToInd = GetIOFunct().parentFunctCont.functionList.IndexOf(returnTo);
 
         // set clone's returnTo WP based on base returnTo WP;
-        if (returnTo.returnWP == returnToWP) {
-            cloneFuncCont.AddFunct(newF, cloneFuncCont.functionList[retToInd], cloneFuncCont.functionList[retToInd].returnWP);
-        }
-        else {
-            int wpInd = returnTo.inputWPs.IndexOf(returnToWP);
-            cloneFuncCont.AddFunct(newF, cloneFuncCont.functionList[retToInd], cloneFuncCont.functionList[retToInd].inputWPs[wpInd]);
+        if (returnTo) {
+            if (returnTo.returnWP == returnToWP) {
+                // return is return WP;
+                cloneFuncCont.AddFunct(newF, cloneFuncCont.functionList[retToInd].returnWP);
+            }
+            else {
+                // return is in input WPs;
+                int wpInd = returnTo.inputWPs.IndexOf(returnToWP);
+                cloneFuncCont.AddFunct(newF, cloneFuncCont.functionList[retToInd].inputWPs[wpInd]);
+            }
         }
 
         // clone constants in funct;
@@ -167,82 +133,26 @@ public class Function : MonoBehaviour {
         foreach (Vector dat in varList) {
             newDat = dat.Clone();
             datWPind = inputWPs.IndexOf(dat.parentWay);
-            newF.inputWPs[datWPind].ReceiveData(newDat, 0);
+            newF.inputWPs[datWPind].ReceiveVec(newDat, 0);
             newF.KillLink(newF.inputWPs[datWPind]);
         }
 
         return newF;
     }
 
-    public void AddWaypoint(Waypoint passWay, Vector3 position, string wayType) {
-        passWay.transform.parent = transform;
-        passWay.transform.localPosition = position;
-        passWay.transform.Translate(Vector3.up * wayH);  // raise WP up from function level to WP level;
+    public override void AddWaypoint(Waypoint passWay, Vector3 position, string wayType) {
+        base.AddWaypoint(passWay, position, wayType);
 
         switch (wayType) {
             case "I":
-                inputWPs.Add(passWay);
                 totalInp++; // check for solving;
                 break;
             case "O":
                 routingWPs.Add(passWay);
                 break;
-            case "U":
-                returnWP = passWay;
-                break;
             default:
                 break;
         }
-
-        passWay.homePos = passWay.transform.localPosition; // set reference position;
-        passWay.type = wayType;
-        passWay.parentFunct = this;
-    }
-
-    public void ConnectTo(Function ret, Waypoint wp) {
-        // Attach function to return and wp;
-        AttachTo(ret, wp);
-
-        // Connect to top level inputs;
-        EstablishConnection(ret, wp);
-    }
-
-    public void EstablishConnection(Function ret, Waypoint wp) {
-        // Connect to top level inputs;
-        if (returnToWP.hasHandles && ret.name != "IO") {
-            returnToWP.Show(true, false, false);
-            Destroy(returnToWP.labelText.transform.parent.gameObject); // destroy WP label container landing on;
-            Destroy(returnToWP.labelText.gameObject); // destroy WP label landing on;
-            returnToWP.labelText = null;
-        }
-
-        KillLink(returnToWP); // kill link that funct is landing on;
-        RequestInputs(); // get inputs from IO funct;
-
-    }
-
-    public void AttachTo(Function ret, Waypoint wp) {
-        // Attach function to return and wp;
-        returnToWP = wp;
-        returnTo = ret;
-        transform.parent = returnTo.transform;
-        transform.localPosition = returnToWP.transform.localPosition;
-        transform.localEulerAngles = Vector3.zero;
-
-        if ((ret.name == "ADD" || ret.name == "MULT") && ret.inputWPs.IndexOf(wp) == 0 && !multStack) {
-            // parathentical shift;
-            Link shiftLink = Items.NewLink(baseF);
-            transform.Translate(Vector3.left * 15f);
-            transform.Translate(Vector3.back * 7.5f);
-
-            shiftLink.LinkAB(returnWP, wp);
-        }
-
-        transform.Translate(Vector3.down * wayH); // drop function down from WP level;
-        localHomePos = transform.localPosition;
-        returnTo.inputs.Add(this);
-        wp.childFunct = this;
-
     }
 
     public void KillLink(Waypoint passWay) {
@@ -263,14 +173,7 @@ public class Function : MonoBehaviour {
             passWay.myReceiveLink = null;
         }
     }
-
-    public void RequestInputs() {
-        // if attached function needs input values - thread wires through function to next function up to IO;        
-        foreach (Waypoint way in inputWPs) {
-            GetIOFunct().SendInput(this, way); // find IO function at top and get inputs from it;
-        }
-    }
-
+    
     public virtual void Select(bool select) {
         int newState = 1;
         if (select) {
@@ -320,10 +223,8 @@ public class Function : MonoBehaviour {
         }
     }
 
-    public void Show(bool passShow) {
-        // Show or hide all objects;
-        shown = passShow;
-
+    public override void Show(bool passShow) {
+        base.Show(passShow);
         foreach (Renderer baseM in outlineModels) {
             baseM.gameObject.SetActive(shown);
         }
@@ -335,10 +236,6 @@ public class Function : MonoBehaviour {
         }
         foreach (Renderer mach in machineModels) {
             mach.gameObject.SetActive(shown);
-        }
-
-        if (boundingBox) {
-            boundingBox.gameObject.SetActive(shown);
         }
 
         foreach (Vector vec in varList) {
@@ -368,33 +265,8 @@ public class Function : MonoBehaviour {
         }
     }
 
-    // EXPLODE Functions;
-    public void Explode(bool passExp, int passCD) {
-        exp = passExp;
-        currCD = passCD;
-        if (passCD > 0) {
-            Exploding = StartCoroutine(IExplode(passCD));
-        }
-        else {
-            Exploder(1f);
-        }
-    }
-
-    IEnumerator IExplode(int passCD) {
-        // animate;
-        for (int ii = passCD; ii > 1; ii--) {
-            currCD = ii;
-            Exploder(1f / ii);
-            yield return new WaitForFixedUpdate();
-        }
-
-        Exploding = null;
-
-        // on complete;
-        Exploder(1f);
-    }
-
-    protected virtual void Exploder(float lerp) {
+    // ANIMATION Functions;
+    protected override void Exploder(float lerp) {
         currLerp = lerp;
 
         // either move function to "home position" in overall function / or local zero;
@@ -416,23 +288,6 @@ public class Function : MonoBehaviour {
         }
     }
 
-    public void PauseExplode() {
-        if (Exploding != null) {
-            StopCoroutine(Exploding);
-        }
-        pauseExp = exp;
-        pauseCD = currCD;
-        pauseLerp = currLerp;
-    }
-
-    public void ResumeExplode() {
-        Explode(!pauseExp, 0);
-        exp = pauseExp;
-        Exploder(pauseLerp);
-        Explode(pauseExp, pauseCD);
-    }
-
-    // ANIMATION Functions;
     void Stater(float lerp) {
         SetColor(outlineModels, outlineColorList[state], lerp);
         SetColor(backModels, backColorList[state], lerp);
@@ -472,7 +327,7 @@ public class Function : MonoBehaviour {
     }
 
     // REFERENCE Functions;
-    public IOFunct GetIOFunct() {
+    public override IOFunct GetIOFunct() {
         if (ioFunct) {
             return ioFunct;  // if IO funct has been set -> return;
         }
@@ -489,73 +344,6 @@ public class Function : MonoBehaviour {
         else {
             ioFunct = returnTo.GetIOFunct();
             return ioFunct;
-
-        }
-    }
-
-    public void GetBoundingBox() {
-        // get bounding box of function AFTER all sub GOs have been initialized;
-        boundingBox = Items.NewBoundingBox();
-        Bounds bounds = GetBounds();
-        boundingBox.transform.position = bounds.center;
-        boundingBox.transform.localScale = bounds.size;
-        boundingBox.transform.parent = transform;
-        boundingBox.transform.localRotation = Quaternion.Euler(Vector3.zero);
-        boundingBox.rend.enabled = false;
-    }
-
-    Bounds GetBounds() {
-        // only get bounds once at Awake();
-        // save orientation values;
-        Quaternion curr = transform.rotation;
-        transform.rotation = Quaternion.Euler(Vector3.zero);
-
-        // First find a center for bounds;
-        totalC = 0;
-        Vector3 center = AttackCenter(transform);
-        center /= totalC; //center is average center of children
-
-        //calculate the bounds by creating a zero sized 'Bounds' at center; 
-        Bounds bounds = new Bounds(center, Vector3.zero);
-        boundList = new List<Bounds>();
-        AttackBounds(transform, boundList);
-        foreach (Bounds tB in boundList) {
-            bounds.Encapsulate(tB);
-        }
-
-        // reset orientation;
-        transform.rotation = curr;
-        return bounds;
-    }
-
-    Vector3 AttackCenter(Transform passT) {
-        // Recursively find center of all sub objects and sum together;
-        Vector3 returnV = Vector3.zero;
-        if (passT.childCount == 0 && passT.GetComponent<Renderer>()) {
-            totalC++;
-            returnV = passT.GetComponent<Renderer>().bounds.center;
-        }
-        else if (passT.childCount > 0) {
-            foreach (Transform child in passT.transform) {
-                if (child.tag != "LINK" && child.tag != "FUNCT" && child.tag != "WAYPOINT" && child.tag != "TEXT") {
-                    returnV += AttackCenter(child);
-                }
-            }
-        }
-        return returnV;
-    }
-
-    void AttackBounds(Transform passT, List<Bounds> passBounds) {
-        // Recursively find all bounds -> sum together list;
-        if (passT.childCount == 0 && passT.GetComponent<Renderer>()) {
-            passBounds.Add(passT.GetComponent<Renderer>().bounds);
-        }
-        else if (passT.childCount > 0) {
-            foreach (Transform child in passT.transform) {
-                if (child.tag != "LINK" && child.tag != "FUNCT" && child.tag != "WAYPOINT" && child.tag != "TEXT") {
-                    AttackBounds(child, passBounds);
-                }
-            }
         }
     }
 

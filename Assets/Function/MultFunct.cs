@@ -7,8 +7,8 @@ public class MultFunct : Function {
     Ring ring;
 
     // Multiplying Vars;    
-    DataCont data1;
-    DataCont data2;
+    DataVec data1;
+    DataVec data2;
     Trit checkTrit;
     int checkLevel;
 
@@ -42,8 +42,8 @@ public class MultFunct : Function {
     // Action Functions;
     public override void Solve() {
         // start checking var 2;
-        data1 = (DataCont)varList[0];
-        data2 = (DataCont)varList[1];
+        data1 = (DataVec)varList[0];
+        data2 = (DataVec)varList[1];
 
         OpList[0].material.color = outlineColorList[2];
         ring.dat = data2;
@@ -68,15 +68,15 @@ public class MultFunct : Function {
             multStack = true;
             // creat 1 Add and 1 Mult function and make links;
             Vector3 homePos = localHomePos;
-            AddFunct newAdd = (AddFunct)Items.NewFunct("ADD", false);
+            AddFunct newAdd = (AddFunct)Items.NewFunct("ADD", false,0);
             newAdd.multStack = true;
-            newAdd.AttachTo(returnTo, returnToWP);
+            newAdd.AttachTo(returnToWP);
             Link newLink = Items.NewLink(baseF);
             newLink.LinkAB(newAdd.returnWP, returnToWP);
             newLink.StartCoroutine(newLink.UpdateLink());
             newAdd.returnLink = newLink;
 
-            AttachTo(newAdd, newAdd.inputWPs[0]);
+            AttachTo(newAdd.inputWPs[0]);
             if (!returnLink) {
                 returnLink = Items.NewLink(baseF);
             }
@@ -84,9 +84,9 @@ public class MultFunct : Function {
             returnLink.StartCoroutine(returnLink.UpdateLink());
             localHomePos = new Vector3(0f, sep, 0f);
 
-            MultFunct newMult = (MultFunct)Items.NewFunct("MULT", false);
+            MultFunct newMult = (MultFunct)Items.NewFunct("MULT", false,0);
             newMult.multStack = true;
-            newMult.AttachTo(newAdd, newAdd.inputWPs[1]);
+            newMult.AttachTo(newAdd.inputWPs[1]);
             newMult.transform.position = transform.position;
             Link newLink2 = Items.NewLink(false);
             newLink2.LinkAB(newMult.returnWP, newMult.returnToWP);
@@ -97,16 +97,16 @@ public class MultFunct : Function {
             newAdd.transform.localPosition = localHomePos;
 
             // clone v1 and put in new Mult; split v2 and put in new Mult;            
-            DataCont cloneV1 = (DataCont)data1.Clone();
-            newMult.inputWPs[0].ReceiveData(cloneV1, 0);
+            DataVec cloneV1 = (DataVec)data1.Clone();
+            newMult.inputWPs[0].ReceiveVec(cloneV1, 0);
 
             int splitVal = 1;
             for (int ii = 0; ii < checkLevel; ii++) {
                 splitVal *= 2;
             }
 
-            DataCont split2 = Items.NewData(splitVal);
-            newMult.inputWPs[1].ReceiveData(split2, 0);
+            DataVec split2 = Items.NewData(splitVal);
+            newMult.inputWPs[1].ReceiveVec(split2, 0);
             //split2.Toggle(true, 0);
 
             StartCoroutine(checkTrit.Set(0, 0));

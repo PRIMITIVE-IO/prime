@@ -5,14 +5,14 @@ public class Carry : MonoBehaviour {
 
     int carryInd;
     GameObject Var1;
-    DataCont data1;
+    DataVec data1;
 
     public void CarryBit(Trit trit1) {
         // CARRIES INSTANTANEOUSLY - Fix;
 
         // check bit above;
         Var1 = (GameObject)trit1.transform.parent.gameObject;
-        data1 = (DataCont)Var1.transform.GetComponent<DataCont>();
+        data1 = (DataVec)Var1.transform.GetComponent<DataVec>();
         carryInd = data1.tritArr.IndexOf(trit1);
 
         trit1.StartCoroutine(trit1.Set(0, Settings.countDown)); // switch off 1st carried bit;

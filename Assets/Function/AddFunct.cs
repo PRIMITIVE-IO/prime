@@ -10,8 +10,8 @@ public class AddFunct : Function {
     public Carry carry;
 
     // Adding Vars;    
-    DataCont data1;
-    DataCont data2;
+    DataVec data1;
+    DataVec data2;
     Trit adderTrit1;
     Trit adderTrit2;
     int adderLevel;
@@ -104,8 +104,8 @@ public class AddFunct : Function {
     // ACTION Functions;
     public override void Solve() {
         // start adding function -> AND and SET and CARRY;
-        data1 = (DataCont)inputWPs[0].passenger;
-        data2 = (DataCont)inputWPs[1].passenger;
+        data1 = (DataVec)inputWPs[0].passenger;
+        data2 = (DataVec)inputWPs[1].passenger;
 
         OpList[0].material.color = outlineColorList[2];
         set.data2 = data2;

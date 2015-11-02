@@ -187,10 +187,10 @@ public class IOFunct : Function {
         foreach (Waypoint inpWP in inputWPs) {
             if (count > 0) {
                 if (expa) {
-                    inpWP.mySendLink.StartCoroutine(inpWP.mySendLink.SendAB(inpWP.passenger, Settings.countDown * 3)); // animate drop;
+                    inpWP.SendVec(Settings.countDown * 3);
                 }
                 else {
-                    inpWP.mySendLink.endWP.ReceiveData(inpWP.passenger, 0); // drop vectors immediately;
+                    inpWP.SendVec(0); // drop vectors immediately;
                 }
             }
             count++;
@@ -251,7 +251,7 @@ public class IOFunct : Function {
         }
 
         if (expa) {
-            routingWPs[0].transform.localPosition = Vector3.Lerp(routingWPs[0].transform.localPosition, new Vector3(-inR, 0f, inR+10f), lerp);
+            routingWPs[0].transform.localPosition = Vector3.Lerp(routingWPs[0].transform.localPosition, new Vector3(-inR, 0f, inR + 10f), lerp);
             routingWPs[1].transform.localPosition = Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(inR, 0f, inR + 10f), lerp);
         }
         else {

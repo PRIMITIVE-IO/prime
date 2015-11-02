@@ -1,19 +1,18 @@
 ﻿using UnityEngine;
 using System.Collections;
 
-/* VECTOR is base class for DataCont and ArrayCont;
+/* VECTOR is base class for DataVec and ArrayVec;
+ * Extends from Monad;
 */
 
-public class Vector : MonoBehaviour {
+public class Vector : Monad {
 
     // Persistent Vars;
     public TypogenicText labelText;
     public Waypoint parentWay; // attach point for data or array;
 
     // State Vars;
-    public bool exp = false; // exploded or collapsed;
     public bool selected = false;
-    public bool shown = true;
 
     // Calibration Vars;
     public float exD = 1.5f; // spacing between points;
@@ -50,15 +49,10 @@ public class Vector : MonoBehaviour {
         selected = passSelect;
     }
 
-    public virtual void Show(bool passShow) {
-        shown = passShow;
-        gameObject.SetActive(shown);
-    }
-
     public virtual Vector Clone() {
         return this;
     }
-
+    
     // ANIMATION Functions
     protected virtual IEnumerator Expand(int passCD) {
         //overwritten;

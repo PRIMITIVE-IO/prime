@@ -11,7 +11,7 @@ public class Set : MonoBehaviour {
     public Polygon arrow;
 
     // Adding Vars;
-    public DataCont data2;
+    public DataVec data2;
 
     // INIT Functions;
     void Awake() {
@@ -71,7 +71,9 @@ public class Set : MonoBehaviour {
 
         if(trit2.parent.tritArr.IndexOf(trit2) == trit2.parent.tritArr.Count - 1) {
             // last bit in anding process;
-            trit2.parent.parentWay.parentFunct.Return();
+            if (trit2.parent.parentWay.parFunct) {
+                trit2.parent.parentWay.parent.GetComponent<Function>().Return();
+            }
         }
 
     }

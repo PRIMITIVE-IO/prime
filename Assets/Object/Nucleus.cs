@@ -8,7 +8,7 @@ using System.Collections.Generic;
 
 public class Nucleus : Function {
     // Persistent Objects;
-    public List<DataCont> VarList = new List<DataCont>(); // list of vars held by nucleus;
+    public List<DataVec> VarList = new List<DataVec>(); // list of vars held by nucleus;
     public List<Function> NucList = new List<Function>(); // list of Holding functions in nucleus;
     public Polygon back;
     public Polygon outline;
@@ -34,7 +34,7 @@ public class Nucleus : Function {
 
     // ACTION Functions;
     public void AddData(string passName, int passData) {
-        HoldFunct tempHold = (HoldFunct)Items.NewFunct("HOLD", true);
+        HoldFunct tempHold = (HoldFunct)Items.NewFunct("HOLD", true,0);
         tempHold.inputWPs[0].SetName(passName);
         AttachHoldNuc(tempHold);
         SetDataHold(Items.NewData(passData), tempHold.inputWPs[0]);
@@ -52,10 +52,10 @@ public class Nucleus : Function {
         linkContScript.StartCoroutine(linkContScript.SetState(0, 0));
     }
 
-    void SetDataHold(DataCont dataContScript, Waypoint holdWay) {
+    void SetDataHold(DataVec dataContScript, Waypoint holdWay) {
         VarList.Add(dataContScript);
         dataContScript.transform.position = holdWay.transform.position;
-        holdWay.ReceiveData(dataContScript, 0);
+        holdWay.ReceiveVec(dataContScript, 0);
         holdWay.AddName();
         holdWay.OrientName(1);
         holdWay.StartCoroutine(holdWay.SetState(1, 0));

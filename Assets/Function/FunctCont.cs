@@ -7,10 +7,12 @@ public struct FunctParam {
     public string name;
     public int parentInd;
     public int wpInd;
-    public FunctParam(string passName, int passParentInd, int passWPInd) {
+    public int numInp;
+    public FunctParam(string passName, int passParentInd, int passWPInd, int passNumInp) {
         name = passName;
         parentInd = passParentInd;
         wpInd = passWPInd;
+        numInp = passNumInp;
     }
 }
 
@@ -23,7 +25,7 @@ public struct FunctParam {
 public class FunctCont : MonoBehaviour {
 
     // Persistent Objects;
-    public List<Function> functionList = new List<Function>(); // all functions in fC;
+    public List<Monad> functionList = new List<Monad>(); // all functions in fC;
     public List<FunctCont> functCStack = new List<FunctCont>(); // call stack of clone fCs;
     public FunctCont parentFC; // if cloned -> base fC;
     public Membrane parentMem; // if cloned -> base mem;
@@ -52,14 +54,16 @@ public class FunctCont : MonoBehaviour {
     void Start() {
         // activate or deactivate waypoints on start;
         if (baseFC) {
-            foreach (Function funct in functionList) {
+            foreach (Monad funct in functionList) {
                 foreach (Waypoint way in funct.inputWPs) {
                     if (way.hasHandles) {
                         way.Show(true, !baseFC, false);
                     }
                 }
-                if (funct.returnWP.hasHandles) {
-                    funct.returnWP.Show(true, false, funct.name == "IO");
+                if (funct.returnWP) {
+                    if (funct.returnWP.hasHandles) {
+                        funct.returnWP.Show(true, false, funct.name == "IO");
+                    }
                 }
             }
 
@@ -74,7 +78,7 @@ public class FunctCont : MonoBehaviour {
     IEnumerator DelayAction() {
         yield return new WaitForEndOfFrame();
         // Major Kludge -> adding all waypoint labels at start causes crash somewhere;
-        foreach (Function funct in functionList) {
+        foreach (Monad funct in functionList) {
             foreach (Waypoint way in funct.inputWPs) {
                 way.AddName();
                 if (funct.name == "IO") {
@@ -85,12 +89,16 @@ public class FunctCont : MonoBehaviour {
                     way.OrientName(0);
                 }
             }
-            funct.returnWP.AddName();
+            if (funct.returnWP) {
+                funct.returnWP.AddName();
+            }
             if (funct.name == "IO") {
                 funct.returnWP.OrientName(1);
             }
             else {
-                funct.returnWP.OrientName(0);
+                if (funct.returnWP) {
+                    funct.returnWP.OrientName(0);
+                }
             }
         }
     }
@@ -108,14 +116,15 @@ public class FunctCont : MonoBehaviour {
             }
         }
 
-        // functions;
+        // Functions;
         List<FunctParam> loadList = new List<FunctParam>();
         string[] functLine;
         string listBlock = StringParse.Block(functBlock, "List", "/List");
         listBlock = StringParse.ChopLine(listBlock);
         while (listBlock.Contains(",")) {
+            // Debug.Log(StringParse.FirstLine(listBlock));
             functLine = StringParse.ParseFunctParam(StringParse.FirstLine(listBlock));
-            loadList.Add(new FunctParam(functLine[0], int.Parse(functLine[1]), int.Parse(functLine[2])));
+            loadList.Add(new FunctParam(functLine[0], int.Parse(functLine[1]), int.Parse(functLine[2]), int.Parse(functLine[3])));
             listBlock = StringParse.ChopLine(listBlock);
         }
 
@@ -129,37 +138,12 @@ public class FunctCont : MonoBehaviour {
             literalBlock = StringParse.ChopLine(literalBlock);
             while (listBlock.Contains(",")) {
                 functLine = StringParse.ParseFunctParam(StringParse.FirstLine(literalBlock));
-                loadList.Add(new FunctParam(functLine[0], int.Parse(functLine[1]), int.Parse(functLine[2])));
+                loadList.Add(new FunctParam(functLine[0], int.Parse(functLine[1]), int.Parse(functLine[2]), int.Parse(functLine[3])));
                 literalBlock = StringParse.ChopLine(literalBlock);
             }
 
             functBlock = StringParse.ChopBlock(functBlock, "/Literal");
             LoadData(loadList);
-        }
-
-
-        // kludge - clean up holds in call functions (only placeholders);
-        Function tempF;
-        HoldFunct destHold;
-        for(int ii = 1; ii<functionList.Count; ii++) {
-            tempF = functionList[ii];
-            if(tempF.name == "CALL") {
-                for (int jj = 0; jj<tempF.inputs.Count; jj++) {
-                    if(tempF.inputs[jj].name == "HOLD") {
-                        destHold = (HoldFunct)tempF.inputs[jj];
-                        destHold.AutoDestroy();
-                        tempF.inputs.Remove(destHold);
-                        jj--;
-                        ii--;
-                        if (jj < 0) {
-                            jj = 0;
-                        }
-                        if (ii < 1) {
-                            ii = 1;
-                        }
-                    }
-                }
-            }
         }
 
         // Links;
@@ -169,7 +153,16 @@ public class FunctCont : MonoBehaviour {
             linksBlock = StringParse.ChopLine(linksBlock);
             while (linksBlock.Contains(",")) {
                 links = StringToInt(StringParse.ParseCommaString(StringParse.FirstLine(linksBlock)));
-                LinkInputs(ioFunct.inputWPs[links[0]],  functionList[links[1]].inputWPs[links[2]]);
+
+                // split an input in IO;
+                if (links[1] > 0) {
+                    LinkInputs(functionList[links[0]].inputWPs[links[1]], functionList[links[2]].inputWPs[links[3]]);
+                }
+                else {
+                    LinkInputs(functionList[links[0]].returnWP, functionList[links[2]].inputWPs[links[3]]);
+
+                }
+
                 linksBlock = StringParse.ChopLine(linksBlock);
             }
 
@@ -186,7 +179,7 @@ public class FunctCont : MonoBehaviour {
 
     }
 
-    void LinkInputs(Waypoint inp1,  Waypoint inp2) {
+    void LinkInputs(Waypoint inp1, Waypoint inp2) {
         Link link = Items.NewLink(baseFC);
         link.transform.parent = transform;
         ioFunct.InpLinks.Add(link); // add link to main list;
@@ -196,21 +189,28 @@ public class FunctCont : MonoBehaviour {
         inp2.labelText.Text = inp1.labelText.Text;
 
         // thread link up through each parent function;
-        link.Thread(inp2.parentFunct);
+        link.Thread(inp2.parent);
 
     }
 
     void LoadFunction(List<FunctParam> loadList) {
         foreach (FunctParam loadF in loadList) {
             // create and add function to parent function at waypoint type Input;
-            AddFunct(Items.NewFunct(loadF.name, baseFC), functionList[loadF.parentInd], functionList[loadF.parentInd].inputWPs[loadF.wpInd]);
+            if (loadF.name != "ARRAY") {
+                AddFunct(Items.NewFunct(loadF.name, baseFC, loadF.numInp), functionList[loadF.parentInd].inputWPs[loadF.wpInd]);
+            }
+            else {
+                // add array;
+                AddVec(Items.NewArray(loadF.numInp), functionList[loadF.parentInd].inputWPs[loadF.wpInd]);
+            }
         }
     }
 
     void LoadData(List<FunctParam> loadList) {
         foreach (FunctParam loadF in loadList) {
             // Add a data container with a value to specified waypoint;
-            AddData(Items.NewData(int.Parse(loadF.name)), functionList[loadF.parentInd], functionList[loadF.parentInd].inputWPs[loadF.wpInd]);
+            AddVec(Items.NewData(int.Parse(loadF.name)), functionList[loadF.parentInd].inputWPs[loadF.wpInd]);
+
         }
     }
 
@@ -233,23 +233,25 @@ public class FunctCont : MonoBehaviour {
             funct.Clone(cloneFC);
         }
 
-        // clone inputs and links;
+        // clone inputs and links in IO;
         int count = 0;
         Link newInpL;
         Waypoint newInpWP;
-        Function refF;
+        Monad refF;
         Waypoint refWP;
-        Function cloneF;
+        Monad cloneF;
         foreach (Waypoint inpWP in ioFunct.inputWPs) {
             if (count > 0) {
                 newInpWP = cloneFC.ioFunct.AddInput(inpWP.name);
-                newInpL = Items.NewLink(false);
-                cloneFC.ioFunct.InpLinks.Add(newInpL);
-                refWP = inpWP.mySendLink.endWP;
-                refF = refWP.parentFunct;
-                cloneF = cloneFC.functionList[functionList.IndexOf(refF)];
-                newInpL.LinkAB(newInpWP, cloneF.inputWPs[refF.inputWPs.IndexOf(refWP)]);
-                newInpL.Thread(cloneF);
+                foreach (Link sendL in inpWP.mySendLinks) {
+                    newInpL = Items.NewLink(false);
+                    cloneFC.ioFunct.InpLinks.Add(newInpL);
+                    refWP = sendL.endWP;
+                    refF = refWP.parent;
+                    cloneF = cloneFC.functionList[functionList.IndexOf(refF)];
+                    newInpL.LinkAB(newInpWP, cloneF.inputWPs[refF.inputWPs.IndexOf(refWP)]);
+                    newInpL.Thread(cloneF);
+                }
             }
             count++;
         }
@@ -266,17 +268,9 @@ public class FunctCont : MonoBehaviour {
         return cloneFC;
     }
 
-    public void AddFunct(Function passFunct, Function attachTo, Waypoint attachWP) {
+    public void AddFunct(Function passFunct, Waypoint attachWP) {
         functionList.Add(passFunct);
-        passFunct.transform.rotation = transform.rotation;
-
-        if (attachTo.name == "CALL") {
-            // create input on Call, then attach;
-            CallFunct cF = (CallFunct)attachTo;
-            attachWP = cF.AddInpWP();
-        }
-
-        passFunct.AttachTo(attachTo, attachWP);
+        passFunct.AttachTo(attachWP);
 
         if (passFunct.name == "CALL") {
             // attach and wait for IOLink to establish connection;
@@ -285,17 +279,23 @@ public class FunctCont : MonoBehaviour {
 
     }
 
-    void AddData(DataCont data, Function funct, Waypoint way) {
-        if (way.childFunct) {
-            way.childFunct.AutoDestroy();
+    void AddVec(Vector vec, Waypoint attachWP) {
+        if (attachWP.childFunct) {
+            attachWP.childFunct.AutoDestroy();
         }
-        way.ReceiveData(data, 0);
+        if (vec.GetComponent<ArrayVec>()) {
+            functionList.Add(vec);
+            vec.AttachTo(attachWP);
+
+        }
+        attachWP.ReceiveVec(vec, 0);
         //funct.KillLink(way); // kill the input link that data is landing on;
     }
 
+
     public void AddIO() {
         // 0 - create IO Function;      
-        ioFunct = (IOFunct)Items.NewFunct("IO", baseFC);
+        ioFunct = (IOFunct)Items.NewFunct("IO", baseFC, 0);
         ioFunct.transform.parent = transform;
         ioFunct.StartCoroutine(ioFunct.SetState(1, 0));
         ioFunct.StartCoroutine(ioFunct.Toggle(true, 0));
@@ -329,7 +329,7 @@ public class FunctCont : MonoBehaviour {
     }
 
     void ShowAll(bool passShown) {
-        foreach (Function funct in functionList) {
+        foreach (Monad funct in functionList) {
             if (funct.name != "IO") {
                 funct.Show(passShown);
                 if (funct.name != "CALL") {
@@ -366,7 +366,7 @@ public class FunctCont : MonoBehaviour {
     }
 
     void ShowAllBounds(bool passShown) {
-        foreach (Function funct in functionList) {
+        foreach (Monad funct in functionList) {
             if (funct.name != "IO") {
                 if (funct.boundingBox) {
                     funct.boundingBox.gameObject.SetActive(passShown);
@@ -375,7 +375,7 @@ public class FunctCont : MonoBehaviour {
         }
 
         foreach (FunctCont fc in functCStack) {
-            foreach (Function funct2 in fc.functionList) {
+            foreach (Monad funct2 in fc.functionList) {
                 if (funct2.boundingBox) {
                     funct2.boundingBox.gameObject.SetActive(passShown);
                 }
@@ -402,12 +402,12 @@ public class FunctCont : MonoBehaviour {
 
         // explode all sub functions;
         if (!reExp) {
-            foreach (Function funct in functionList) {
+            foreach (Monad funct in functionList) {
                 funct.Explode(passExp, passCD);
             }
         }
         else {
-            foreach (Function funct in functionList) {
+            foreach (Monad funct in functionList) {
                 funct.ResumeExplode();
             }
         }
@@ -463,7 +463,7 @@ public class FunctCont : MonoBehaviour {
 
     void Exploder(float lerp) {
         currLerp = lerp;
-        foreach (Function funct in functionList) {
+        foreach (Monad funct in functionList) {
             if (funct.name != "IO") {
                 if (exp) {
                     // set to combed position;
@@ -484,17 +484,23 @@ public class FunctCont : MonoBehaviour {
                             wp.myReceiveLink.StartCoroutine(wp.myReceiveLink.UpdateLink());
                         }
                     }
-                    if (wp.mySendLink) {
-                        if (wp.mySendLink.gameObject.activeInHierarchy) {
-                            wp.mySendLink.StartCoroutine(wp.mySendLink.UpdateLink());
+                    if (wp.mySendLinks.Count > 0) {
+                        foreach (Link sendL in wp.mySendLinks) {
+                            if (sendL.gameObject.activeInHierarchy) {
+                                sendL.StartCoroutine(sendL.UpdateLink());
+                            }
                         }
                     }
                 }
                 if (funct.returnWP.myReceiveLink) {
                     funct.returnWP.myReceiveLink.StartCoroutine(funct.returnWP.myReceiveLink.UpdateLink());
                 }
-                if (funct.returnWP.mySendLink) {
-                    funct.returnWP.mySendLink.StartCoroutine(funct.returnWP.myReceiveLink.UpdateLink());
+                if (funct.returnWP.mySendLinks.Count > 0) {
+                    foreach (Link sendL in funct.returnWP.mySendLinks) {
+                        if (sendL.gameObject.activeInHierarchy) {
+                            sendL.StartCoroutine(sendL.UpdateLink()); //maybe;
+                        }
+                    }
                 }
             }
         }
@@ -539,7 +545,7 @@ public class FunctCont : MonoBehaviour {
 
         float zH = 0f;
         Vector3 temp;
-        foreach (Function f in functionList) {
+        foreach (Monad f in functionList) {
             if (f.name != "IO") {
                 temp = ioFunct.transform.InverseTransformPoint(f.transform.position);
                 if (temp.z < zH) {

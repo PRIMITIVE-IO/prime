@@ -56,10 +56,17 @@ public static class StringParse {
     }
 
     public static string[] ParseFunctParam(string functString) {
-        string[] retArr = new string[3];
+        string[] retArr = new string[4];
         for (int ii = 0; ii < 3; ii++) {
             retArr[ii] = TextBeforeChar(functString, ",");
             functString = TextAfterChar(functString, ",");
+        }
+
+        if (functString.Length > 0) {
+            retArr[3] = TextBeforeChar(functString, ",");
+        }
+        else {
+            retArr[3] = "0";
         }
 
         return retArr;

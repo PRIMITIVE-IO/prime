@@ -12,10 +12,10 @@ public struct FloatPt {
     }
 }
 
-/* DATACONT is a vector of Trits that sum to a value;
+/* DATA is a vector of Trits that sum to a value;
 */
 
-public class DataCont : Vector {
+public class DataVec : Vector {
     // Persistent Objects;
     public List<int> dataArr = new List<int>(); // [1,0,-1...];
     public List<Trit> tritArr = new List<Trit>(); // [trit,trit,trit...];        
@@ -134,7 +134,7 @@ public class DataCont : Vector {
         }
     }
 
-    public void AutoDestroy() {
+    public override void AutoDestroy() {
         tritArr.Clear();
         dataArr.Clear();
         Destroy(labelText.gameObject);

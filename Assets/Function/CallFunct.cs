@@ -364,7 +364,7 @@ public class CallFunct : Function {
         foreach (Waypoint inpWP in passIO.inputWPs) {
             if (count > 0) {
                 newWP = Items.NewWaypoint(true, inpWP.labelText.Text);
-                AddWaypoint(newWP, new Vector3(0f, 0f, -varD1-count * 3f), "I");
+                AddWaypoint(newWP, new Vector3(0f, 0f, -varD1 - count * 3f), "I");
                 newWP.Show(true, false, true);
             }
             count++;

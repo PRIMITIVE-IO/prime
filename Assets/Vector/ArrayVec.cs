@@ -2,15 +2,14 @@
 using System.Collections;
 using System.Collections.Generic;
 
-/* ARRAYCONT is a vector of DataCont or ArrayCont or both;
+/* ARRAY is a vector of DataVec or ArrayVec or both;
 */
 
-public class ArrayCont : Vector {
+public class ArrayVec : Vector {
 
     // Persistent Vars;
     public List<Vector> elements = new List<Vector>();
-    public List<Waypoint> mounts = new List<Waypoint>();
-    
+
     // Calibration Vars;
     float expD = 6f;
 
@@ -23,39 +22,39 @@ public class ArrayCont : Vector {
 
     // ACTION Functions;
     public void AddElem(Vector passElem) {
-       
-    }
 
-     public void AddData(int val, Waypoint toWP) {
-        DataCont newDat = Items.NewData(val);
-        toWP.ReceiveData(newDat, 0);
+    }
+    
+    public void AddData(int val, Waypoint toWP) {
+        DataVec newDat = Items.NewData(val);
+        toWP.ReceiveVec(newDat, 0);
         elements.Add(newDat);
     }
 
     public void Delete(int index) {
         Destroy(elements[index].gameObject);
-        Destroy(mounts[index].gameObject);
+        Destroy(inputWPs[index].gameObject);
         elements.Remove(elements[index]);
-        mounts.Remove(mounts[index]);
+        inputWPs.Remove(inputWPs[index]);
     }
 
     public Vector Remove(int index) {
         elements[index].transform.parent = GameObject.FindGameObjectWithTag("MAIN").transform;
-        Destroy(mounts[index].gameObject);
+        Destroy(inputWPs[index].gameObject);
         Vector ret = elements[index];
         elements.Remove(ret);
-        mounts.Remove(mounts[index]);
+        inputWPs.Remove(inputWPs[index]);
         return ret;
     }
 
-    public ArrayCont Splice(int first, int length) {
-        ArrayCont ret = Items.NewArray();
+    public ArrayVec Splice(int first, int length) {
+        ArrayVec ret = Items.NewArray(length);
         for (int index = 0; index < length; ++index) {
             elements[index + first].transform.parent = GameObject.FindGameObjectWithTag("MAIN").transform;
-            Destroy(mounts[index + first].gameObject);
+            Destroy(inputWPs[index + first].gameObject);
             Vector r = elements[index + first];
             elements.Remove(ret);
-            mounts.Remove(mounts[index + first]);
+            inputWPs.Remove(inputWPs[index + first]);
             ret.AddElem(r);
         }
         return ret;
@@ -69,32 +68,57 @@ public class ArrayCont : Vector {
     }
 
     public override Vector Clone() {
-        return (Vector) this;
+        return (Vector)this;
+    }
+
+    public override IOFunct GetIOFunct() {
+        if (ioFunct) {
+            return ioFunct;  // if IO funct has been set -> return;
+        }
+
+        if (!returnTo) {
+            return null;
+        }
+        else {
+            ioFunct = returnTo.GetIOFunct();
+            return ioFunct;
+        }
     }
 
     // ANIMATION Functions;
     protected override IEnumerator Expand(int passCD) {
         for (int ii = passCD; ii >= 0; ii--) {
             int count = 0;
-            foreach (Waypoint wp in mounts) {
-                wp.transform.localPosition = Vector3.Lerp(wp.transform.localPosition, new Vector3(mounts.IndexOf(wp) * expD - mounts.Count * .5f * expD + expD * .5f, 0f, 0f), (passCD - ii) / passCD);
+            foreach (Waypoint wp in inputWPs) {
+                wp.transform.localPosition = Vector3.Lerp(wp.transform.localPosition, new Vector3(inputWPs.IndexOf(wp) * expD - inputWPs.Count * .5f * expD + expD * .5f, 0f, 0f), (passCD - ii) / passCD);
                 count++;
             }
             if (parentWay) {
                 // spread handles of parent WP;
-                parentWay.Spread(mounts[0].transform.position, mounts[mounts.Count - 1].transform.position);
+                parentWay.Spread(inputWPs[0].transform.position, inputWPs[inputWPs.Count - 1].transform.position);
             }
             yield return new WaitForFixedUpdate();
         }
     }
 
     protected override IEnumerator Collapse(int passCD) {
-        for (int ii = passCD; ii >= 0; ii--) {
-            foreach (Waypoint wp in mounts) {
+        for (int ii = passCD; ii > 0; ii--) {
+            foreach (Waypoint wp in inputWPs) {
                 wp.transform.localPosition = Vector3.Lerp(wp.transform.localPosition, Vector3.zero, (passCD - ii) / passCD);
             }
             yield return new WaitForFixedUpdate();
         }
     }
-  
+
+    public override void GetBoundingBox() {
+        // get bounding box of function AFTER all sub GOs have been initialized;
+        boundingBox = Items.NewBoundingBox();
+        boundingBox.transform.position = transform.position;
+        float width = Vector3.Distance(inputWPs[inputWPs.Count - 1].transform.position, inputWPs[0].transform.position);
+        boundingBox.transform.localScale = new Vector3(width,1f,5f);
+        boundingBox.transform.parent = transform;
+        boundingBox.transform.localRotation = Quaternion.Euler(Vector3.zero);
+        boundingBox.rend.enabled = false;
+    }
+
 }

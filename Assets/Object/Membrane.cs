@@ -263,7 +263,7 @@ public class Membrane : MonoBehaviour {
             if (funct1.boundingBox) {
                 if (funct1.boundingBox.gameObject.activeInHierarchy && funct1.boundingBox) {
                     BoundingBox bb1 = (BoundingBox)funct1.boundingBox.GetComponent<BoundingBox>();
-                    foreach (Function funct2 in functCont2.functionList) {
+                    foreach (Monad funct2 in functCont2.functionList) {
                         if (funct2.boundingBox) {
                             if (funct2.boundingBox.gameObject.activeInHierarchy && funct2.boundingBox) {
                                 BoundingBox bb2 = (BoundingBox)funct2.boundingBox.GetComponent<BoundingBox>();

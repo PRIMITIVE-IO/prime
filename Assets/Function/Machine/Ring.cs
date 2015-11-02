@@ -3,7 +3,7 @@ using System.Collections;
 
 public class Ring : Polygon {
 
-    public DataCont dat;
+    public DataVec dat;
 
     void Start() {
         DrawRing(Settings.varD1/3f, Settings.varD1 / 3f-.5f, 1f);

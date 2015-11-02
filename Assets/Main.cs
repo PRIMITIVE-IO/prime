@@ -143,6 +143,8 @@ public class Main : MonoBehaviour {
                 findCall = (CallFunct)OBJarr[int.Parse(callDest[0])].privMem.functCList[int.Parse(callDest[2])].functionList[int.Parse(callDest[3])];
             }
             recDest = StringParse.ParseCommaString(StringParse.TextAfterChar(StringParse.GetLine(xmlText, "Receiver"), ":"));
+           // Debug.Log(StringParse.GetLine(xmlText, "Caller"));
+            //Debug.Log(StringParse.GetLine(xmlText, "Receiver"));
             findCall.LinkABbyName(recDest[0], recDest[2]);
             xmlText = StringParse.ChopBlock(xmlText, "/Linkage");
 
@@ -204,11 +206,11 @@ public class Main : MonoBehaviour {
                 }
                 else {
                     // address function relative to either input or routing WP;
-                    saveText = saveText + f.name + "," + fC.functionList.IndexOf(f.returnTo).ToString() + "," + f.returnToWP.type + "," + f.returnTo.inputWPs.IndexOf(f.returnToWP).ToString() + ";\r\n";
+                    //saveText = saveText + f.name + "," + fC.functionList.IndexOf(f.returnTo).ToString() + "," + f.returnToWP.type + "," + f.returnTo.inputWPs.IndexOf(f.returnToWP).ToString() + ";\r\n";
                 }
                 if (f.varList.Count > 0) {
                     // save constants;
-                    foreach (DataCont dat in f.varList) {
+                    foreach (DataVec dat in f.varList) {
                         saveText = saveText + dat.labelText.Text + "," + fC.functionList.IndexOf(f).ToString() + ",Data," + f.inputWPs.IndexOf(dat.parentWay).ToString() + ",;\r\n";
                     }
                 }
@@ -314,7 +316,7 @@ public class Main : MonoBehaviour {
                 StartCoroutine(ZoomTo(selectedOBJ.gameObject, Settings.camCD));
                 break;
             case "DATA":
-                DataCont tempData = (DataCont)target.transform.GetComponent<DataCont>();
+                DataVec tempData = (DataVec)target.transform.GetComponent<DataVec>();
                 tempData.Select(true);
                 StartCoroutine(ZoomTo(target, Settings.camCD));
                 break;
@@ -412,7 +414,7 @@ public class Main : MonoBehaviour {
     }
 
     CallFunct NewSysIO(bool baseF) {
-        CallFunct newSysIO = (CallFunct)Items.NewFunct("CALL", baseF);
+        CallFunct newSysIO = (CallFunct)Items.NewFunct("CALL", baseF,0);
         newSysIO.Hold = true; // hold solve until vars have been added;
         newSysIO.name = "SYSIO";
         newSysIO.transform.parent = transform;
@@ -425,7 +427,7 @@ public class Main : MonoBehaviour {
             passIO.GetIOFunct().StartCoroutine(passIO.GetIOFunct().SetState(passState, Settings.countDown));
 
             CallFunct tempCall;
-            foreach (Function subF in passIO.GetIOFunct().parentFunctCont.functionList) {
+            foreach (Monad subF in passIO.GetIOFunct().parentFunctCont.functionList) {
                 if (subF.name == "CALL") {
                     tempCall = (CallFunct)subF;
                     if (tempCall.receiver) {
@@ -510,7 +512,7 @@ public class Main : MonoBehaviour {
             foreach (Waypoint wp in cloneSysIO.inputWPs) {
                 wp.AddName();
                 if (!wp.passenger && count > 0) {
-                    wp.ReceiveData(Items.NewData(47), 0);
+                    wp.ReceiveVec(Items.NewData(47), 0);
                 }
                 count++;
             }

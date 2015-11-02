@@ -9,8 +9,8 @@ public class CompFunct : Function {
     Link[] paths = new Link[3];
 
     // Comparing Vars;
-    DataCont data1;
-    DataCont data2;
+    DataVec data1;
+    DataVec data2;
     int answer;
     Trit compTrit1;
     Trit compTrit2;
@@ -187,8 +187,8 @@ public class CompFunct : Function {
     // ACTION Functions;
     public override void Solve() {
         // set up two data's to be compared;
-        data1 = (DataCont)varList[0];
-        data2 = (DataCont)varList[1];
+        data1 = (DataVec)varList[0];
+        data2 = (DataVec)varList[1];
 
         compLevel = 0;
         compTrit1 = data1.tritArr[compLevel];

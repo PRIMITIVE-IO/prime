@@ -7,7 +7,7 @@ using System.Collections;
 public class Trit : MonoBehaviour {
 
     // Persistent Vars;
-    public DataCont parent;
+    public DataVec parent;
     public Renderer rend;
 
     // State Vars;

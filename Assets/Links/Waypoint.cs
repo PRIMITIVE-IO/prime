@@ -18,12 +18,13 @@ public class Waypoint : MonoBehaviour {
     Renderer pointRend;
 
     // external references;
-    public Function parentFunct;
-    public Link mySendLink; // link to send data to;
+    public Monad parent;
+    public bool parFunct = false;
+    public List<Link> mySendLinks = new List<Link>(); // link to send data to;
     public Link myReceiveLink; // link to recieve data from;    
     public Vector passenger; // current Data/Array that WP contains;
     public List<Link> refLinks = new List<Link>(); // linkCs that are depending on this;
-    public Function childFunct;
+    public Monad childFunct;
     public List<Link[]> refRoutes = new List<Link[]>();
 
     // external routing references;
@@ -113,15 +114,19 @@ public class Waypoint : MonoBehaviour {
         // (re)name WP and apply name to other end of link;
         wayName = passName;
         labelText.Text = wayName;
-        if (mySendLink) {
-            mySendLink.endWP.labelText.Text = wayName; // apply name at far end of send;
+        if (mySendLinks.Count > 0) {
+            foreach (Link sendL in mySendLinks) {
+                sendL.endWP.name = wayName;
+                sendL.endWP.labelText.Text = wayName; // apply name at far end of send;
+            }
         }
         if (myReceiveLink) {
+            myReceiveLink.startWP.name = wayName;
             myReceiveLink.startWP.labelText.Text = wayName; // apply name at far end of recieve;
         }
     }
 
-    public void ReceiveData(Vector dataCont, int passCD) {
+    public void ReceiveVec(Vector dataCont, int passCD) {
         // add pass var and animate handles to "catch";
         passenger = dataCont;
         dataCont.transform.parent = transform;
@@ -129,31 +134,34 @@ public class Waypoint : MonoBehaviour {
         dataCont.transform.localPosition = Vector3.zero;
         dataCont.transform.localRotation = Quaternion.Euler(Vector3.zero);
 
-        if (parentFunct) {
-            // add var to var list and check if full vars;
-            parentFunct.varList.Add(dataCont);
+        if (parent) {
+            if (parent.GetComponent<Function>()) {
+                Function parentFunct = parent.GetComponent<Function>();
+                // add var to var list and check if full vars;
+                parentFunct.varList.Add(dataCont);
 
-            if (parentFunct.name == "SYSIO") {
-                Debug.Log(dataCont.labelText.Text.ToString());
-            }
-            if (parentFunct.name == "COMP" && parentFunct.inputWPs[0].passenger && parentFunct.inputWPs[1].passenger && !parentFunct.Hold && (this == parentFunct.inputWPs[0] || this == parentFunct.inputWPs[1])) {
-                parentFunct.inputWPs[0].passenger.Toggle(true, Settings.countDown);
-                parentFunct.inputWPs[1].passenger.Toggle(true, Settings.countDown);
-                StartCoroutine(DelaySolveCall(Settings.countDown));
-            }
-            else if (parentFunct.name != "COMP" && parentFunct.varList.Count == parentFunct.totalInp && !parentFunct.Hold) {
-                if (parentFunct.name != "IO" && parentFunct.name != "CALL") {
-                    foreach (Vector vec in parentFunct.varList) {
-                        vec.Toggle(true, Settings.countDown);
-                    }
+                if (parentFunct.name == "SYSIO") {
+                    Debug.Log(dataCont.labelText.Text.ToString());
+                }
+                if (parentFunct.name == "COMP" && parentFunct.inputWPs[0].passenger && parentFunct.inputWPs[1].passenger && !parentFunct.Hold && (this == parentFunct.inputWPs[0] || this == parentFunct.inputWPs[1])) {
+                    parentFunct.inputWPs[0].passenger.Toggle(true, Settings.countDown);
+                    parentFunct.inputWPs[1].passenger.Toggle(true, Settings.countDown);
                     StartCoroutine(DelaySolveCall(Settings.countDown));
                 }
-                else {
-                    parentFunct.Solve(); // Solve immediately for IO;
+                else if (parentFunct.name != "COMP" && parentFunct.varList.Count == parentFunct.totalInp && !parentFunct.Hold) {
+                    if (parentFunct.name != "IO" && parentFunct.name != "CALL") {
+                        foreach (Vector vec in parentFunct.varList) {
+                            vec.Toggle(true, Settings.countDown);
+                        }
+                        StartCoroutine(DelaySolveCall(Settings.countDown));
+                    }
+                    else {
+                        parentFunct.Solve(); // Solve immediately for IO;
+                    }
                 }
-            }
-            else {
-                dataCont.Toggle(false, Settings.countDown); // Hide;
+                else {
+                    dataCont.Toggle(false, Settings.countDown); // Hide;
+                }
             }
         }
 
@@ -164,15 +172,33 @@ public class Waypoint : MonoBehaviour {
         StartCoroutine(SetSize(smallR, passCD));
     }
 
-    IEnumerator DelaySolveCall(int passCD) {
-        parentFunct.StartCoroutine(parentFunct.SetState(2, 0));
-
-        for (int ii = passCD; ii > 0; ii--) {
-            yield return new WaitForFixedUpdate();
+    public void SendVec(int passCD) {
+        Vector[] cloneVec = new Vector[mySendLinks.Count];
+        cloneVec[0] = passenger;
+        for (int ii = 1; ii<cloneVec.Length; ii++) {
+            cloneVec[ii] = passenger.Clone();
         }
 
-        //on complete;
-        parentFunct.Solve();
+        int count = 0;
+        foreach (Link sendL in mySendLinks) {
+            sendL.StartCoroutine(sendL.SendAB(cloneVec[count], passCD)); // animate drop;
+            count++;
+        }
+
+    }
+
+    IEnumerator DelaySolveCall(int passCD) {
+        if (parent.GetComponent<Function>()) {
+            Function parentFunct = parent.GetComponent<Function>();
+            parentFunct.StartCoroutine(parentFunct.SetState(2, 0));
+
+            for (int ii = passCD; ii > 0; ii--) {
+                yield return new WaitForFixedUpdate();
+            }
+
+            //on complete;
+            parentFunct.Solve();
+        }
     }
 
     public void MoveTo(Vector3 moveTo) {
@@ -195,9 +221,11 @@ public class Waypoint : MonoBehaviour {
                 }
             }
         }
-        if (mySendLink) {
-            if (mySendLink.gameObject.activeInHierarchy) {
-                mySendLink.StartCoroutine(mySendLink.UpdateLink());
+        if (mySendLinks.Count > 0) {
+            foreach (Link sendL in mySendLinks) {
+                if (sendL.gameObject.activeInHierarchy) {
+                    sendL.StartCoroutine(sendL.UpdateLink());
+                }
             }
         }
         if (myReceiveLink) {
@@ -206,7 +234,7 @@ public class Waypoint : MonoBehaviour {
             }
         }
     }
- 
+
     public void Show(bool pointShow, bool handShow, bool labelShow) {
         // show/hide point;
         pointShown = pointShow;
@@ -267,9 +295,9 @@ public class Waypoint : MonoBehaviour {
         // animate handles to "release" vector;
         StartCoroutine(SetState(0, passCD));
         StartCoroutine(SetSize(smallR, passCD));
-        if (mySendLink) {
+        if (mySendLinks.Count > 0) {
             // point handles towards link;
-            if (mySendLink.waypoints[1].transform.position.z < transform.position.z) {
+            if (mySendLinks[0].waypoints[1].transform.position.z < transform.position.z) {
                 StartCoroutine(SetPhase(2, passCD));
             }
             else {

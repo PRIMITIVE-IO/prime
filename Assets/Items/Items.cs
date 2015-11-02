@@ -50,22 +50,26 @@ public static class Items {
         return newWP;
     }
 
-    public static DataCont NewData(int passNum) {
+    public static DataVec NewData(int passNum) {
         // create VAR;
         GameObject dataGO = new GameObject();
         dataGO.tag = "DATA";
         dataGO.name = dataGO.tag + passNum.ToString();
-        DataCont dataContScript = (DataCont)dataGO.AddComponent<DataCont>();
+        DataVec dataContScript = (DataVec)dataGO.AddComponent<DataVec>();
         dataContScript.SetDec(passNum);
         dataContScript.Toggle(false, 0);
         return dataContScript;
     }
 
-    public static ArrayCont NewArray() {
+    public static ArrayVec NewArray(int length) {
         GameObject arrayGO = new GameObject();
         arrayGO.tag = "ARRAY";
         arrayGO.name = "Array";
-        ArrayCont arrayCont = (ArrayCont)arrayGO.AddComponent<ArrayCont>();
+        ArrayVec arrayCont = (ArrayVec)arrayGO.AddComponent<ArrayVec>();
+        float spacing = 5f;
+        for (int ii = 0; ii < length; ii++) {
+            arrayCont.AddWaypoint(Items.NewWaypoint(true,"I"),new Vector3(spacing * (-(float)length/2f+ii),0f,0f),"I");
+        }
         arrayCont.Toggle(false, 0);
         return arrayCont;
     }
@@ -82,7 +86,7 @@ public static class Items {
         return functCont;
     }
 
-    public static Function NewFunct(string functName, bool baseF) {
+    public static Function NewFunct(string functName, bool baseF, int numInp) {
         GameObject newGO = new GameObject();
         newGO.tag = "FUNCT";
         newGO.name = functName;
@@ -106,10 +110,10 @@ public static class Items {
                 newGO.AddComponent<HoldFunct>();
                 break;
             case "CALL":
-                newGO.AddComponent<CallFunct>();
-                break;
-            case "NSPLIT":
-                newGO.AddComponent<NSplitFunct>();
+                CallFunct newCall = newGO.AddComponent<CallFunct>();
+                for (int ii = 0; ii < numInp; ii++) {
+                    newCall.AddInpWP();
+                }
                 break;
             default:
                 break;
@@ -117,7 +121,7 @@ public static class Items {
         Function newF = (Function)newGO.transform.GetComponent<Function>();
         newF.baseF = baseF;
         newF.DrawBase();
-        newF.DrawMachinery();
+        newF.DrawMachinery();        
         newF.StartCoroutine(newF.SetState(1, 0));
         return newF;
     }

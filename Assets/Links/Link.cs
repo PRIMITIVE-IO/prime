@@ -38,8 +38,8 @@ public class Link : Polygon {
     // ACTION Functions;
     public void LinkAB(Waypoint aWP, Waypoint bWP) {
         // make parent of this the A transform;
-        Function passA = aWP.parentFunct;
-        Function passB = bWP.parentFunct;
+        Monad passA = aWP.parent;
+        Monad passB = bWP.parent;
         transform.parent = passB.transform;
 
         // set up WP data;
@@ -49,7 +49,7 @@ public class Link : Polygon {
         AddWaypoint(startWP, 0);
 
         // set external link references for update purposes;
-        startWP.mySendLink = this;
+        startWP.mySendLinks.Add(this);
         endWP.myReceiveLink = this;
         if (passA.returnWP == aWP) {
             passA.returnLink = this;
@@ -130,7 +130,7 @@ public class Link : Polygon {
         // on complete: var has reached end;			
         // give var to B waypoint and add to Var List to trigger next solve;
         endWP.Show(true, true, false);
-        endWP.ReceiveData(SendingVar, Settings.countDown);
+        endWP.ReceiveVec(SendingVar, Settings.countDown);
 
         AutoDestroy();
     }
@@ -174,7 +174,7 @@ public class Link : Polygon {
         }
     }
 
-    public void Thread(Function passFunct) {
+    public void Thread(Monad passFunct) {
         // thread link up through waypoints in each parent function until top IO reached;
         // always add next WP to position 1 as thread is moving from end -> start;
         if (passFunct.name == "IO") {
@@ -183,20 +183,20 @@ public class Link : Polygon {
         else if (passFunct.name == "COMP") {
             int wayIndx = passFunct.inputWPs.IndexOf(waypoints[1]);
             if (wayIndx == 0 || wayIndx == 2) {
-                AddWaypoint(passFunct.routingWPs[0], 1); //LHS link needs to go through LHS path and then to 0;
+                AddWaypoint(passFunct.GetComponent<Function>().routingWPs[0], 1); //LHS link needs to go through LHS path and then to 0;
             }
             else if (wayIndx == 1 || wayIndx == 3) {
-                AddWaypoint(passFunct.routingWPs[1], 1); //RHS link needs to go through RHS path and then to 0;
+                AddWaypoint(passFunct.GetComponent<Function>().routingWPs[1], 1); //RHS link needs to go through RHS path and then to 0;
             }
             AddWaypoint(passFunct.returnWP, 1);
         }
         // add next waypoint up that link is landing on;
         if (passFunct.returnTo.name != "IO") {
             AddWaypoint(passFunct.returnToWP, 1);
+
         }
 
         StartCoroutine(UpdateLink());
-
         Thread(passFunct.returnTo);
     }
 

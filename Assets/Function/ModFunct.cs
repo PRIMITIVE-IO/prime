@@ -7,8 +7,8 @@ public class ModFunct : Function {
     Ring ring1;
     
     // Multiplying Vars;    
-    DataCont data1;
-    DataCont data2;
+    DataVec data1;
+    DataVec data2;
     Trit checkTrit;
     int checkLevel;
 
@@ -68,8 +68,8 @@ public class ModFunct : Function {
 
     public override void Solve() {
         // start adding function -> AND and SET and CARRY;
-        data1 = (DataCont)inputWPs[0].passenger;
-        data2 = (DataCont)inputWPs[1].passenger;
+        data1 = (DataVec)inputWPs[0].passenger;
+        data2 = (DataVec)inputWPs[1].passenger;
 
         OpList[0].material.color = outlineColorList[2];
     }
