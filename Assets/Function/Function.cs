@@ -25,15 +25,15 @@ public class Function : Monad {
 
     // State Vars;
     public int totalInp = 0;
-    public bool Hold = false;
+    public bool Hold = true;
     public int state = 1;
     public int backType;
-    
+
     // Calibration Vars;
     protected float LW = .5f;
     protected Color[] outlineColorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.onColor };
     protected Color[] backColorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.backColor };
-   
+
     // INIT Functions;
     public virtual void DrawBase() {
         // gets overridden by Hold/NSplit;
@@ -60,7 +60,6 @@ public class Function : Monad {
             backModels[0].transform.localScale = new Vector3((Settings.varD1 - LW) / Settings.varD1, 0f, .9792f);
             backModels[0].transform.Translate(Vector3.back * LW * .5f);
         }
-
     }
 
     public virtual void DrawMachinery() {
@@ -78,28 +77,18 @@ public class Function : Monad {
     public virtual void Return() {
         // base return function ensures that final var0 gets moved to parent function;
         StartCoroutine(SetState(0, Settings.countDown));
-
+        
         // give Var0 to return function;
         if (returnLink) {
-            // if return has a link -> send var along path;
-            int cd = Settings.countDown;
-            if (name == "IO") {
-                cd = Settings.countDown * 6; // faster speed over long distance;
-            }
-            returnLink.StartCoroutine(returnLink.SendAB(varList[0], cd));
-
-            if (returnWP) {
-                // save return wp on link and start release animation;
-                returnWP.transform.parent = returnLink.transform;
-                returnWP.Release(Settings.countDown);
-            }
+            // if return has a link -> send var along path;     
+            returnWP.transform.parent = returnLink.transform;
+            returnLink.StartCoroutine(returnLink.SendAB(returnWP.passenger, Settings.countDown));
         }
         else {
             // add var to function var list and WP transform;
             returnToWP.Show(true, true, false);
-            returnToWP.ReceiveVec(varList[0], 0);
+            returnToWP.ReceiveVec(returnWP.passenger, 0);
         }
-        varList.Clear();
     }
 
     public virtual void Solve() {
@@ -107,23 +96,23 @@ public class Function : Monad {
         // each Solve() has own procedure;
     }
 
-    public virtual Function Clone(FunctCont cloneFuncCont) {
+    public virtual Function Clone(FunctCont cloneFuncCont, int numInp) {
         // clones this function (IO not cloned);
-        Function newF = Items.NewFunct(name, false, 0);
+        Function newF = Items.NewFunct(name, false, numInp);
 
         // find index of function to be returned to and match with subfunctlist of cloned FunctC;
-        int retToInd = GetIOFunct().parentFunctCont.functionList.IndexOf(returnTo);
+        int retToInd = GetIOFunct().parentFunctCont.monadList.IndexOf(returnTo);
 
         // set clone's returnTo WP based on base returnTo WP;
         if (returnTo) {
             if (returnTo.returnWP == returnToWP) {
                 // return is return WP;
-                cloneFuncCont.AddFunct(newF, cloneFuncCont.functionList[retToInd].returnWP);
+                cloneFuncCont.AddFunct(newF, cloneFuncCont.monadList[retToInd].returnWP);
             }
             else {
                 // return is in input WPs;
                 int wpInd = returnTo.inputWPs.IndexOf(returnToWP);
-                cloneFuncCont.AddFunct(newF, cloneFuncCont.functionList[retToInd].inputWPs[wpInd]);
+                cloneFuncCont.AddFunct(newF, cloneFuncCont.monadList[retToInd].inputWPs[wpInd]);
             }
         }
 
@@ -173,7 +162,7 @@ public class Function : Monad {
             passWay.myReceiveLink = null;
         }
     }
-    
+
     public virtual void Select(bool select) {
         int newState = 1;
         if (select) {
@@ -238,8 +227,10 @@ public class Function : Monad {
             mach.gameObject.SetActive(shown);
         }
 
-        foreach (Vector vec in varList) {
-            vec.Show(shown);
+        if (baseF) {
+            foreach (Vector vec in varList) {
+                vec.Show(shown);
+            }
         }
         if (name == "CALL") {
             label.gameObject.SetActive(shown);
@@ -263,6 +254,63 @@ public class Function : Monad {
         foreach (Renderer rend in machineModels) {
             rend.material.color = Settings.dimColor;
         }
+    }
+
+    public void HoldChildren(bool passHold) {
+        Hold = passHold;
+
+        if (name != "COMP") {
+            foreach (Monad child in inputs) {
+                if (child.GetComponent<Function>()) {
+                    child.GetComponent<Function>().HoldChildren(passHold);
+                }
+            }
+        }
+        else {
+            if (inputWPs[0].childFunct) {
+                if (inputWPs[0].childFunct.GetComponent<Function>()) {
+                    inputWPs[0].childFunct.GetComponent<Function>().HoldChildren(passHold);
+                }
+            }
+            if (inputWPs[1].childFunct) {
+                if (inputWPs[1].childFunct.GetComponent<Function>()) {
+                    inputWPs[1].childFunct.GetComponent<Function>().HoldChildren(passHold);
+                }
+            }
+        }
+
+        if (!Hold && varList.Count == totalInp) {
+            Solve();
+        }
+
+    }
+
+    public virtual bool CheckSolve() {
+        if (varList.Count == totalInp && !Hold) {
+            // all inputs and open -> solve after delay to allow var exp;
+            if (varList.Count > 1) {
+                foreach (Vector vec in varList) {
+                    vec.Toggle(true, Settings.countDown);
+                }
+                StartCoroutine(DelaySolveCall(Settings.countDown));
+            }
+            else {
+                Solve();
+            }
+            return true;
+        }
+        return false;
+    }
+
+    protected IEnumerator DelaySolveCall(int passCD) {
+        StartCoroutine(SetState(2, 0));
+        for (int ii = passCD; ii > 0; ii--) {
+            yield return new WaitForFixedUpdate();
+        }
+
+        //on complete;
+        Solve();
+
     }
 
     // ANIMATION Functions;
@@ -306,7 +354,7 @@ public class Function : Monad {
 
     protected IEnumerator Cycle() {
         // toggle between on color and 1/2 off color to display "waiting" state;
-        int cycCD = 60;
+        int cycCD = Settings.cycleCD;
         Color midCol = Color.Lerp(backColorList[1], backColorList[2], .5f);
 
         // animate to mid color;

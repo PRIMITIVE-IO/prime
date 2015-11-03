@@ -65,13 +65,10 @@ public static class Items {
         GameObject arrayGO = new GameObject();
         arrayGO.tag = "ARRAY";
         arrayGO.name = "Array";
-        ArrayVec arrayCont = (ArrayVec)arrayGO.AddComponent<ArrayVec>();
-        float spacing = 5f;
-        for (int ii = 0; ii < length; ii++) {
-            arrayCont.AddWaypoint(Items.NewWaypoint(true,"I"),new Vector3(spacing * (-(float)length/2f+ii),0f,0f),"I");
-        }
-        arrayCont.Toggle(false, 0);
-        return arrayCont;
+        ArrayVec arrayVec = arrayGO.AddComponent<ArrayVec>();
+        arrayVec.AddInps(length);
+        arrayVec.Toggle(false, 0);
+        return arrayVec;
     }
 
     public static FunctCont NewFunctCont(string name, bool baseFC) {
@@ -111,9 +108,7 @@ public static class Items {
                 break;
             case "CALL":
                 CallFunct newCall = newGO.AddComponent<CallFunct>();
-                for (int ii = 0; ii < numInp; ii++) {
-                    newCall.AddInpWP();
-                }
+                newCall.AddInpWPs(numInp);
                 break;
             default:
                 break;

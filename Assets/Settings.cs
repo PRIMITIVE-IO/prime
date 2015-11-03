@@ -8,9 +8,12 @@ public static class Settings {
     // Mode and Speed Vars;
     public static bool ExplodeSolve = true;
     public static bool ExplodeTrits = true;
-    public static int countDown;
+    public static int countDown = 40;
+    public static int longDMult = 3;
+    public static int midDMult = 3;
     public static bool paused = false;
-    public static int camCD = 20;
+    public static int camCD = 40;
+    public static int cycleCD = 80;
 
     // Theme;
     public static string Theme;
@@ -254,17 +257,13 @@ public static class Settings {
         cam.backgroundColor = background;
     }
 
-    public static void SetSpeed(int passCD) {
-        countDown = passCD;
-    }
-
     public static void SetPause() {
         if (!paused) {
             Time.timeScale = 0f;
             paused = true;
         }
         else {
-            Time.timeScale = 1f;
+            Time.timeScale = 2f;
             paused = false;
         }
     }

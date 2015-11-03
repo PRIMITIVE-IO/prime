@@ -59,7 +59,12 @@ public class DataVec : Vector {
         for (int ii = flPt.values.Length - 1; ii >= 0; ii--) {
             if (flPt.values[ii] == comp[0]) {
                 // ON trit;
-                StartCoroutine(tritArr[tritArr.Count - 1 - ii].Set(1, 0));
+                if (pos) {
+                    StartCoroutine(tritArr[tritArr.Count - 1 - ii].Set(1, 0));
+                }
+                else {
+                    StartCoroutine(tritArr[tritArr.Count - 1 - ii].Set(-1, 0));
+                }
                 dataArr[dataArr.Count - 1 - ii] = 1;
             }
             else {
@@ -146,7 +151,6 @@ public class DataVec : Vector {
         return (Vector) Items.NewData(System.Convert.ToInt32(labelText.Text));
     }
 
-    // ANIMATION Functions;
     protected override IEnumerator Expand(int passCD) {
         foreach (Trit trit in tritArr) {
             trit.gameObject.SetActive(true); // all trits active on start;
@@ -161,13 +165,10 @@ public class DataVec : Vector {
 
         // on complete;
         Expander(1f);
-        if (resolveF) {
-            resolveF.Solve();
-            resolveF = null;
-        }
-        
-    }
 
+    }
+    
+    // ANIMATION Functions;
     void Expander(float lerp) {
         // stack and enlarge each trit;
         int count = 0;
@@ -181,6 +182,9 @@ public class DataVec : Vector {
         labelText.transform.localPosition = tritArr[tritArr.Count - 1].transform.localPosition;
         labelText.transform.Translate(Vector3.back * exD);
         labelText.transform.Translate(Vector3.up * labelText.Height * .5f);
+    }
+
+    protected override void Exploder(float lerp) {
     }
 
     protected override IEnumerator Collapse(int passCD) {
@@ -199,18 +203,13 @@ public class DataVec : Vector {
         // switch off label;
         labelText.gameObject.SetActive(false);
         
-        if (resendL) {
-            // start SendAB if link is waiting;
-            resendL.StartCoroutine(resendL.SendAB(this, resendCD));
-            resendL = null;
-        }
     }
 
     void Collapser(float lerp) {
         foreach (Trit trit in tritArr) {
             trit.transform.localPosition = Vector3.Lerp(trit.transform.localPosition, Vector3.zero, lerp);
             trit.transform.localScale = Vector3.Lerp(trit.transform.localScale, new Vector3(smallR, smallR / 12f, smallR), lerp);
-        }
+        }        
         labelText.transform.localPosition = tritArr[tritArr.Count - 1].transform.localPosition;
         labelText.transform.Translate(Vector3.back * .5f);
         labelText.transform.Translate(Vector3.up * labelText.Height * .5f);
@@ -250,7 +249,10 @@ public class DataVec : Vector {
     }
 
     FloatPt DecimalToBinary(float n) {
-        return new FloatPt(MonadDecimalToBinary(n), 0);
+        if (n == 0) {
+            return new FloatPt("0", 0);
+        }
+        return new FloatPt(MonadDecimalToBinary(n), 0);        
     }
       
 }

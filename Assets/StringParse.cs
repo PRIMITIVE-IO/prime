@@ -81,5 +81,12 @@ public static class StringParse {
         return true;
     }
 
+    public static List<int> StringToInt(List<string> passList) {
+        List<int> retList = new List<int>();
+        foreach (string s in passList) {
+            retList.Add(System.Convert.ToInt32(s));
+        }
+        return retList;
 
+    }
 }

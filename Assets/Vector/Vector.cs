@@ -19,11 +19,6 @@ public class Vector : Monad {
     public float smallR = Settings.tritD;
     public float bigR = Settings.tritD * 2f;
 
-    // Re-Action Vars;
-    public Function resolveF;
-    public Link resendL;
-    public int resendCD;
-
     // ACTION Functions;
     public void Toggle(bool passExp, int passCD) {
         // expand/collapse if change;

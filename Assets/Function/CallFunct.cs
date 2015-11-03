@@ -22,6 +22,7 @@ public class CallFunct : Function {
     Polygon spinner;
     float spinRot = 0f;
     bool intRnl = false;
+    float spacing = 5f;
 
     // state vars;
     bool sent = false;
@@ -34,9 +35,6 @@ public class CallFunct : Function {
 
     // INIT Functions;
     void Awake() {
-        if (baseF) {
-            Hold = true;
-        }
         backType = 0;
         // add ret waypoint;
         AddWaypoint(Items.NewWaypoint(true, "U"), Vector3.zero, "U"); // point for return Var;
@@ -87,6 +85,50 @@ public class CallFunct : Function {
     }
 
     // ACTION Functions;
+    public override void Solve() {
+        if (sent) {
+            // return data has arrived -> return to parent funciton;
+            receiver.ioFunct.AutoDestroy();
+            if (name != "SYSIO") {
+                Return();
+            }
+            return;
+        }
+
+        StartCoroutine(SetState(2, Settings.countDown));
+
+        // Create clone of receiver FunctCont and explode;
+        FunctCont myFC = receiver.Clone();
+        myFC.ioFunct.returnTo = this;
+        myFC.ioFunct.StartCoroutine(myFC.ioFunct.SetState(2, Settings.countDown));
+        if (Settings.ExplodeSolve) {
+            receiver.Explode(true, true, Settings.countDown, false, false);
+        }
+
+        // Relink to new clone of receiver;
+        receiver.ioFunct.CallerList.Remove(this);
+        receiver = myFC;
+        EstablishLink();
+
+        // send all vars to new clone of receiver;
+        int count = 0;
+        foreach (Link sendLink in sendLinks) {
+            varList[count].Toggle(false, Settings.countDown);
+            sendLink.StartCoroutine(sendLink.SendAB(varList[count], Settings.countDown * Settings.longDMult));
+            count++;
+        }
+
+        // rotate switch after vars have left;
+        StartCoroutine(DelaySwitch(Settings.countDown));
+
+        // reset status of this to allow for Return;
+        varList.Clear();
+        sendLinks.Clear();
+        totalInp = 1;
+        sent = true;
+        StartCoroutine(Cycle());
+    }
+
     void Mirror() {
         routingWPs[1].transform.localPosition = new Vector3(-varD1, 0f, -varD1 * .5f);
         spinRot = -90f;
@@ -112,15 +154,11 @@ public class CallFunct : Function {
 
         // Send Link(s);
         Link sendLink;
-        int count = 0;
-        foreach (Waypoint wp in recIO.inputWPs) {
-            if (count > 0) {
-                sendLink = Items.NewLink(baseF);
-                sendLink.transform.parent = transform;
-                sendLinks.Add(sendLink);
-                routeLinks[count] = sendLink;
-            }
-            count++;
+        for(int ii = 1; ii<recIO.inputWPs.Count; ii++) {
+            sendLink = Items.NewLink(baseF);
+            sendLink.transform.parent = transform;
+            sendLinks.Add(sendLink);
+            routeLinks[ii] = sendLink;
         }
 
         if (name != "SYSIO") {
@@ -306,69 +344,14 @@ public class CallFunct : Function {
         */
     }
 
-    public override void Solve() {
-        if (sent && name != "SYSIO") {
-            // return data has arrived -> return to parent funciton;
-            Return();
-            return;
-        }
-
-        StartCoroutine(SetState(2, Settings.countDown));
-
-        // Create clone of receiver FunctCont and explode;
-        FunctCont myFC = receiver.Clone();
-        myFC.ioFunct.returnTo = this;
-        myFC.ioFunct.StartCoroutine(myFC.ioFunct.SetState(2, Settings.countDown));
-        if (Settings.ExplodeSolve) {
-            receiver.Explode(true, true, Settings.countDown, false, false);
-        }
-
-        // Relink to new clone of receiver;
-        receiver.ioFunct.CallerList.Remove(this);
-        receiver = myFC;
-        EstablishLink();
-
-        // send all vars to new clone of receiver;
-        int count = 0;
-        foreach (Link sendLink in sendLinks) {
-            sendLink.StartCoroutine(sendLink.SendAB(varList[count], Settings.countDown * 6));
-            count++;
-        }
-
-        // rotate switch after vars have left;
-        StartCoroutine(DelaySwitch(Settings.countDown));
-
-        // reset status of this to allow for Return;
-        varList.Clear();
-        totalInp = 1;
-        sent = true;
-        StartCoroutine(Cycle());
-    }
-
-    public override Function Clone(FunctCont cloneFuncCont) {
-        CallFunct cloneCall = (CallFunct)base.Clone(cloneFuncCont);
-
-        cloneCall.CreatInps(receiver.ioFunct);
-        cloneCall.totalInp--;
+     public override Function Clone(FunctCont cloneFuncCont, int numInp) {
+        CallFunct cloneCall = (CallFunct)base.Clone(cloneFuncCont, receiver.ioFunct.inputWPs.Count-1);
 
         // link clone to base receiver;
         cloneCall.conduitWP = conduitWP;
         cloneCall.PreLinkTo(receiver);
 
         return cloneCall;
-    }
-
-    public void CreatInps(IOFunct passIO) {
-        int count = 0;
-        Waypoint newWP;
-        foreach (Waypoint inpWP in passIO.inputWPs) {
-            if (count > 0) {
-                newWP = Items.NewWaypoint(true, inpWP.labelText.Text);
-                AddWaypoint(newWP, new Vector3(0f, 0f, -varD1 - count * 3f), "I");
-                newWP.Show(true, false, true);
-            }
-            count++;
-        }
     }
 
     public override void Select(bool select) {
@@ -459,10 +442,12 @@ public class CallFunct : Function {
         EstablishLink();
     }
 
-    public Waypoint AddInpWP() {
-        Waypoint newInp = Items.NewWaypoint(true, "I");
-        AddWaypoint(newInp, new Vector3(0f, 0f, -varD1 - 2f * inputWPs.Count), "I");
-        return newInp;
+    public void AddInpWPs(int numInp) {
+        for (int ii = 0; ii < numInp; ii++) {
+            Waypoint newInp = Items.NewWaypoint(true, "I");
+            AddWaypoint(newInp, new Vector3(spacing * (-(float)numInp / 2f + ii + .5f), 0f, -varD1-2f), "I");
+        }
+        totalInp--;
     }
 
     // ANIMATION Functions;

@@ -11,7 +11,7 @@ public class CompFunct : Function {
     // Comparing Vars;
     DataVec data1;
     DataVec data2;
-    int answer;
+    int answer=-3;
     Trit compTrit1;
     Trit compTrit2;
     int compLevel;
@@ -198,23 +198,56 @@ public class CompFunct : Function {
         Comparer(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
     }
 
-    public override void Return() {
-
-        switch (answer) {
+    public void OpenChannel(int passAnswer) {
+        int channel = 4;
+        switch (passAnswer) {
             case -1: // left;
-
+                channel = 2;
                 break;
             case 1: // right;
-
+                channel = 3;
                 break;
             default: // equal;
-
+                channel = 4;
                 break;
         }
 
         // "OPEN" winning channel to send var through;
+        if (inputWPs[channel].childFunct) {
+            if (inputWPs[channel].childFunct.GetComponent<Function>()) {
+                inputWPs[channel].childFunct.GetComponent<Function>().HoldChildren(false);
+                inputWPs[channel].childFunct = null;
+            }
+        }
+        else {
+            if (inputWPs[channel].passenger) {
+                inputWPs[channel].SendVec(Settings.countDown);
+            }
+        }
 
         StartCoroutine(Cycle());
+    }
+
+    public override bool CheckSolve() {
+        if (returnWP.passenger) {
+            Return();
+            return true;
+        }
+
+        if (inputWPs[0].passenger && inputWPs[1].passenger && !Hold && answer == -3) {
+            // both comp inputs have been held && open -> solve after delay to allow var exp;
+            inputWPs[0].passenger.Toggle(true, Settings.countDown);
+            inputWPs[1].passenger.Toggle(true, Settings.countDown);
+            StartCoroutine(DelaySolveCall(Settings.countDown));
+            return true;
+        }
+
+        if (!Hold && answer != -3) {
+            OpenChannel(answer);
+            return true;
+        }
+        return false;
+
     }
 
     void Comparer(int passCD) {
@@ -241,14 +274,16 @@ public class CompFunct : Function {
                 comparer.eqBack.rend.material.color = Settings.onColor;
             }
             comparer.SetEq(answer);
-            Return();
+            OpenChannel(answer);
             return;
         }
 
         // raise level of Comparer;
-        compTrit1 = data1.tritArr[compLevel];
-        compTrit2 = data2.tritArr[compLevel];
-        StartCoroutine(Rise(passCD));
+        if (data1.tritArr.Count > compLevel && data2.tritArr.Count > compLevel) {
+            compTrit1 = data1.tritArr[compLevel];
+            compTrit2 = data2.tritArr[compLevel];
+            StartCoroutine(Rise(passCD));
+        }
     }
 
     public override void Select(bool select) {

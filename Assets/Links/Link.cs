@@ -96,19 +96,13 @@ public class Link : Polygon {
         // send a var from start point to end point along waypoint path;
         SendingVar = passVar;
         SendingVar.transform.parent = transform;
-        if (SendingVar.exp) {
-            // wait for var to collapse -> then resend;
-            SendingVar.resendL = this;
-            SendingVar.resendCD = passCD;
-            SendingVar.Toggle(false, Settings.countDown);
-            yield break;
-        }
 
         // set up send start conditions;
         SetTargets();
         StartCoroutine(SetState(2, Settings.countDown));
         SendingVar.transform.position = startWP.transform.position;
         startWP.Release(Settings.countDown);
+        startWP.passenger = null;
 
         // animate: start animation for send var and link;
         Vector3[] lerpPts;
@@ -132,6 +126,7 @@ public class Link : Polygon {
         endWP.Show(true, true, false);
         endWP.ReceiveVec(SendingVar, Settings.countDown);
 
+       //  clean;
         AutoDestroy();
     }
 
@@ -208,7 +203,8 @@ public class Link : Polygon {
         foreach (OBJ obj in objRef) {
             obj.extLinks.Remove(this);
         }
-
+        startWP.mySendLinks.Remove(this);
+        endWP.myReceiveLink = null;
         waypoints.Clear();
         wayVectors.Clear();
         offsetRs.Clear();

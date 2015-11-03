@@ -47,6 +47,10 @@ public class Monad : MonoBehaviour {
         transform.localPosition = returnToWP.transform.localPosition;
         transform.localEulerAngles = Vector3.zero;
 
+        if (returnTo.GetComponent<Function>()) {
+            returnTo.GetComponent<Function>().inputs.Add(this);
+        }
+
         if ((returnTo.name == "ADD" || returnTo.name == "MULT") && returnTo.inputWPs.IndexOf(wp) == 0 && !multStack) {
             // parathentical shift;
             Link shiftLink = Items.NewLink(baseF);
@@ -68,7 +72,7 @@ public class Monad : MonoBehaviour {
         inputWPs.Clear();
         //routingWPs.Clear();
         //varList.Clear();
-        GetIOFunct().parentFunctCont.functionList.Remove(this);
+        GetIOFunct().parentFunctCont.monadList.Remove(this);
         Destroy(gameObject);
     }
 
@@ -221,7 +225,5 @@ public class Monad : MonoBehaviour {
             }
         }
     }
-
-
-
+    
 }

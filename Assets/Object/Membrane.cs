@@ -240,10 +240,10 @@ public class Membrane : MonoBehaviour {
 
     bool Collision(FunctCont functCont1, FunctCont functCont2) {
         // checks OnTriggerEnter... not working -> maybe OnTrigger doesn't fire between frames..;
-        foreach (Function funct1 in functCont1.functionList) {
+        foreach (Function funct1 in functCont1.monadList) {
             if (funct1.gameObject.activeInHierarchy && funct1.boundingBox) {
                 BoundingBox bb1 = (BoundingBox)funct1.boundingBox.GetComponent<BoundingBox>();
-                foreach (Function funct2 in functCont2.functionList) {
+                foreach (Function funct2 in functCont2.monadList) {
                     if (funct2.gameObject.activeInHierarchy && funct2.boundingBox) {
                         BoundingBox bb2 = (BoundingBox)funct2.boundingBox.GetComponent<BoundingBox>();
                         if (bb1.collisionList.Contains(bb2) || bb2.collisionList.Contains(bb1)) {
@@ -259,11 +259,11 @@ public class Membrane : MonoBehaviour {
 
     bool Collision2(FunctCont functCont1, FunctCont functCont2) {
         // checks bounds overlap;
-        foreach (Function funct1 in functCont1.functionList) {
+        foreach (Function funct1 in functCont1.monadList) {
             if (funct1.boundingBox) {
                 if (funct1.boundingBox.gameObject.activeInHierarchy && funct1.boundingBox) {
                     BoundingBox bb1 = (BoundingBox)funct1.boundingBox.GetComponent<BoundingBox>();
-                    foreach (Monad funct2 in functCont2.functionList) {
+                    foreach (Monad funct2 in functCont2.monadList) {
                         if (funct2.boundingBox) {
                             if (funct2.boundingBox.gameObject.activeInHierarchy && funct2.boundingBox) {
                                 BoundingBox bb2 = (BoundingBox)funct2.boundingBox.GetComponent<BoundingBox>();

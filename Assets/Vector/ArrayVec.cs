@@ -12,6 +12,7 @@ public class ArrayVec : Vector {
 
     // Calibration Vars;
     float expD = 6f;
+    float spacing = 5f;
 
     // INIT Functions;
     void Awake() {
@@ -21,10 +22,6 @@ public class ArrayVec : Vector {
     }
 
     // ACTION Functions;
-    public void AddElem(Vector passElem) {
-
-    }
-    
     public void AddData(int val, Waypoint toWP) {
         DataVec newDat = Items.NewData(val);
         toWP.ReceiveVec(newDat, 0);
@@ -55,7 +52,7 @@ public class ArrayVec : Vector {
             Vector r = elements[index + first];
             elements.Remove(ret);
             inputWPs.Remove(inputWPs[index + first]);
-            ret.AddElem(r);
+            ret.elements.Add(r);
         }
         return ret;
     }
@@ -83,6 +80,16 @@ public class ArrayVec : Vector {
             ioFunct = returnTo.GetIOFunct();
             return ioFunct;
         }
+    }
+
+    public void AddInps(int length) {        
+        for (int ii = 0; ii < length; ii++) {
+            AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(spacing * (-(float)length / 2f + ii + .5f), 0f, 0f), "I");
+        }
+    }
+
+    void SpaceInps() {
+
     }
 
     // ANIMATION Functions;
@@ -115,7 +122,7 @@ public class ArrayVec : Vector {
         boundingBox = Items.NewBoundingBox();
         boundingBox.transform.position = transform.position;
         float width = Vector3.Distance(inputWPs[inputWPs.Count - 1].transform.position, inputWPs[0].transform.position);
-        boundingBox.transform.localScale = new Vector3(width,1f,5f);
+        boundingBox.transform.localScale = new Vector3(width, 1f, 5f);
         boundingBox.transform.parent = transform;
         boundingBox.transform.localRotation = Quaternion.Euler(Vector3.zero);
         boundingBox.rend.enabled = false;

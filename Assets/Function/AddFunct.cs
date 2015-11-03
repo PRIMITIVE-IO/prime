@@ -130,11 +130,14 @@ public class AddFunct : Function {
         if (adderLevel == data1.tritArr.Count) {
             data1.AddTrit(0); // add bit to top of Var1;
         }
-        adderTrit1 = data1.tritArr[adderLevel];
-        adderTrit2 = data2.tritArr[adderLevel];
 
-        // raise level of ADDER;
-        StartCoroutine(Rise(passCD));
+        if (data1.tritArr.Count > adderLevel && data2.tritArr.Count > adderLevel) {
+            adderTrit1 = data1.tritArr[adderLevel];
+            adderTrit2 = data2.tritArr[adderLevel];
+
+            // raise level of ADDER;
+            StartCoroutine(Rise(passCD));
+        }
     }
 
     IEnumerator Rise(int passCD) {

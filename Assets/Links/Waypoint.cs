@@ -126,79 +126,58 @@ public class Waypoint : MonoBehaviour {
         }
     }
 
-    public void ReceiveVec(Vector dataCont, int passCD) {
+    public void ReceiveVec(Vector passVec, int passCD) {
         // add pass var and animate handles to "catch";
-        passenger = dataCont;
-        dataCont.transform.parent = transform;
-        dataCont.parentWay = this;
-        dataCont.transform.localPosition = Vector3.zero;
-        dataCont.transform.localRotation = Quaternion.Euler(Vector3.zero);
+        passenger = passVec;
+        passVec.transform.parent = transform;
+        passVec.parentWay = this;
+        passVec.transform.localPosition = Vector3.zero;
+        passVec.transform.localRotation = Quaternion.Euler(Vector3.zero);
 
         if (parent) {
             if (parent.GetComponent<Function>()) {
-                Function parentFunct = parent.GetComponent<Function>();
-                // add var to var list and check if full vars;
-                parentFunct.varList.Add(dataCont);
 
-                if (parentFunct.name == "SYSIO") {
-                    Debug.Log(dataCont.labelText.Text.ToString());
-                }
-                if (parentFunct.name == "COMP" && parentFunct.inputWPs[0].passenger && parentFunct.inputWPs[1].passenger && !parentFunct.Hold && (this == parentFunct.inputWPs[0] || this == parentFunct.inputWPs[1])) {
-                    parentFunct.inputWPs[0].passenger.Toggle(true, Settings.countDown);
-                    parentFunct.inputWPs[1].passenger.Toggle(true, Settings.countDown);
-                    StartCoroutine(DelaySolveCall(Settings.countDown));
-                }
-                else if (parentFunct.name != "COMP" && parentFunct.varList.Count == parentFunct.totalInp && !parentFunct.Hold) {
-                    if (parentFunct.name != "IO" && parentFunct.name != "CALL") {
-                        foreach (Vector vec in parentFunct.varList) {
-                            vec.Toggle(true, Settings.countDown);
-                        }
-                        StartCoroutine(DelaySolveCall(Settings.countDown));
-                    }
-                    else {
-                        parentFunct.Solve(); // Solve immediately for IO;
+                Function parentFunct = parent.GetComponent<Function>();
+                // add var to var list and check if full vars -> this will trigger Funct Solve();
+                parentFunct.varList.Add(passVec);
+                if (!parentFunct.baseF) {
+                    if (!parentFunct.CheckSolve()) {
+                        passVec.Toggle(false, Settings.countDown); // hide vector;
                     }
                 }
                 else {
-                    dataCont.Toggle(false, Settings.countDown); // Hide;
+                    passVec.Toggle(false, Settings.countDown); // hide vector;
                 }
+
+                if (parentFunct.name == "SYSIO") {
+                    Debug.Log(passVec.labelText.Text.ToString()); // display result on console;
+                }
+
             }
         }
-
 
         // start animations to "catch";
         StartCoroutine(SetState(2, passCD));
         StartCoroutine(SetPhase(1, passCD));
         StartCoroutine(SetSize(smallR, passCD));
+
     }
 
     public void SendVec(int passCD) {
         Vector[] cloneVec = new Vector[mySendLinks.Count];
         cloneVec[0] = passenger;
-        for (int ii = 1; ii<cloneVec.Length; ii++) {
+        for (int ii = 1; ii < cloneVec.Length; ii++) {
             cloneVec[ii] = passenger.Clone();
         }
 
+        List<Link> tempSendLinks = new List<Link>();
+        tempSendLinks.AddRange(mySendLinks);
         int count = 0;
-        foreach (Link sendL in mySendLinks) {
+        foreach (Link sendL in tempSendLinks) {
             sendL.StartCoroutine(sendL.SendAB(cloneVec[count], passCD)); // animate drop;
             count++;
         }
 
-    }
-
-    IEnumerator DelaySolveCall(int passCD) {
-        if (parent.GetComponent<Function>()) {
-            Function parentFunct = parent.GetComponent<Function>();
-            parentFunct.StartCoroutine(parentFunct.SetState(2, 0));
-
-            for (int ii = passCD; ii > 0; ii--) {
-                yield return new WaitForFixedUpdate();
-            }
-
-            //on complete;
-            parentFunct.Solve();
-        }
     }
 
     public void MoveTo(Vector3 moveTo) {
