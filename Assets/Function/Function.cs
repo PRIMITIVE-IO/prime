@@ -149,7 +149,7 @@ public abstract class Function : Monad {
         {
             // if return has a link -> send var along path;     
             returnWP.transform.parent = returnLink.transform;
-            returnLink.StartCoroutine(returnLink.SmartSendAB(sendMe, Settings.countDown));
+            returnLink.StartCoroutine(returnLink.SendAB(sendMe, Settings.countDown));
         }
         else
         {
@@ -160,27 +160,30 @@ public abstract class Function : Monad {
     }
 
 
-    public virtual void Return() {
-        // base return function ensures that final var0 gets moved to parent function;
-        StartCoroutine(SetState(0, Settings.countDown));
+    //public virtual void Return() {
+    //    throw new System.Exception();
+    //    // base return function ensures that final var0 gets moved to parent function;
+    //    StartCoroutine(SetState(0, Settings.countDown));
         
-        // give Var0 to return function;
-        if (returnLink) {
-            // if return has a link -> send var along path;     
-            returnWP.transform.parent = returnLink.transform;
-            returnLink.StartCoroutine(returnLink.SmartSendAB(returnWP.passenger, Settings.countDown));
-        }
-        else {
-            // add var to function var list and WP transform;
-            returnToWP.Show(true, true, false);
-            returnToWP.ReceiveVec(returnWP.passenger, 0);
-        }
-    }
+    //    // give Var0 to return function;
+    //    if (returnLink) {
+    //        // if return has a link -> send var along path;     
+    //        returnWP.transform.parent = returnLink.transform;
+    //        returnLink.StartCoroutine(returnLink.SendAB(returnWP.passenger, Settings.countDown));
+    //    }
+    //    else {
+    //        // add var to function var list and WP transform;
+    //        returnToWP.Show(true, true, false);
+    //        returnToWP.ReceiveVec(returnWP.passenger, 0);
+    //    }
+    //}
 
-    public virtual void Solve() {
-        // used by functions (exception: holding cont);
-        // each Solve() has own procedure;
-    }
+    //public virtual void Solve() {
+    //    // used by functions (exception: holding cont);
+    //    // each Solve() has own procedure;
+
+    //    throw new System.Exception();
+    //}
 
     public void SmartClone()
     {
@@ -387,9 +390,10 @@ public abstract class Function : Monad {
             }
         }
 
-        if (!Hold && varList.Count == totalInp) {
-            Solve();
-        }
+#warning may cause problems
+        //if (!Hold && varList.Count == totalInp) {
+        //    Solve();
+        //}
 
     }
 
@@ -403,7 +407,8 @@ public abstract class Function : Monad {
                 StartCoroutine(DelaySolveCall(Settings.countDown));
             }
             else {
-                Solve();
+#warning may cause problems
+                //Solve();
             }
             return true;
         }
@@ -417,7 +422,8 @@ public abstract class Function : Monad {
         }
 
         //on complete;
-        Solve();
+#warning may cause problems
+        // Solve();
 
     }
 

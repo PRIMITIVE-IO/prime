@@ -54,7 +54,7 @@ public class Nucleus : Function {
         passHold.transform.parent = transform;
         Waypoint holdWay = (Waypoint)passHold.inputWPs[0];
 
-        Link linkContScript = Items.NewLink(baseF);
+        LinkContainer linkContScript = Items.NewLink(baseF);
         linkContScript.Blocked = true;
         passHold.returnLink = linkContScript;
         linkContScript.LinkAB(returnWP, holdWay);

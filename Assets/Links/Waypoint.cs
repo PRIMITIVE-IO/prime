@@ -2,7 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 
-/* WAYPOINT is reference point for a Link;
+/* WAYPOINT is reference point for a LinkContainer;
  * Waypoint will either be Input/Return (with handles) or Route with invisible point;
  *
  */
@@ -21,12 +21,12 @@ public class Waypoint : MonoBehaviour
     // external references;
     public Monad parent;
     public bool parFunct = false;
-    public List<Link> mySendLinks = new List<Link>(); // link to send data to;
-    public Link myReceiveLink; // link to recieve data from;    
+    public List<LinkContainer> mySendLinks = new List<LinkContainer>(); // link to send data to;
+    public LinkContainer myReceiveLink; // link to recieve data from;    
     public Vector passenger; // current Data/Array that WP contains;
-    public List<Link> refLinks = new List<Link>(); // linkCs that are depending on this;
+    public List<LinkContainer> refLinks = new List<LinkContainer>(); // linkCs that are depending on this;
     public Monad childFunct;
-    public List<Link[]> refRoutes = new List<Link[]>();
+    public List<LinkContainer[]> refRoutes = new List<LinkContainer[]>();
 
     // external routing references;
     public OBJ myObj; // if conduit -> reference OBJ;
@@ -121,7 +121,7 @@ public class Waypoint : MonoBehaviour
         labelText.Text = wayName;
         if (mySendLinks.Count > 0)
         {
-            foreach (Link sendL in mySendLinks)
+            foreach (LinkContainer sendL in mySendLinks)
             {
                 sendL.endWP.name = wayName;
                 sendL.endWP.labelText.Text = wayName; // apply name at far end of send;
@@ -197,12 +197,12 @@ public class Waypoint : MonoBehaviour
             cloneVec[ii] = passenger.Clone();
         }
 
-        List<Link> tempSendLinks = new List<Link>();
+        List<LinkContainer> tempSendLinks = new List<LinkContainer>();
         tempSendLinks.AddRange(mySendLinks);
         int count = 0;
-        foreach (Link sendL in tempSendLinks)
+        foreach (LinkContainer sendL in tempSendLinks)
         {
-            sendL.StartCoroutine(sendL.SmartSendAB(cloneVec[count], passCD)); // animate drop;
+            sendL.StartCoroutine(sendL.SendAB(cloneVec[count], passCD)); // animate drop;
             count++;
         }
 
@@ -234,7 +234,7 @@ public class Waypoint : MonoBehaviour
                 }
             }
         }
-        foreach (Link sendL in mySendLinks)
+        foreach (LinkContainer sendL in mySendLinks)
         {
             if (sendL.gameObject.activeInHierarchy)
             {
@@ -467,12 +467,12 @@ public class Waypoint : MonoBehaviour
 
     }
 
-    public int RouteIndPos(Link passLink)
+    public int RouteIndPos(LinkContainer passLink)
     {
         int count = 0;
-        foreach (Link[] route in refRoutes)
+        foreach (LinkContainer[] route in refRoutes)
         {
-            foreach (Link link in route)
+            foreach (LinkContainer link in route)
             {
                 if (link == passLink)
                 {

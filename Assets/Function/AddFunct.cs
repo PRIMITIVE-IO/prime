@@ -143,20 +143,7 @@ public class AddFunct : Function {
 
     }
 
-    public override void Solve() {
-        // start adding function -> AND and SET and CARRY;
-        data1 = (DataVec)inputWPs[0].passenger;
-        data2 = (DataVec)inputWPs[1].passenger;
 
-        OpList[0].material.color = outlineColorList[2];
-        set.data2 = data2;
-
-        adderLevel = 0;
-        adderTrit1 = data1.tritArr[adderLevel];
-        adderTrit2 = data2.tritArr[adderLevel];
-
-        Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
-    }
 
     void Adder(int passCD) {
         //SET;

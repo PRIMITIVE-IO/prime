@@ -6,19 +6,26 @@ using System.Collections;
 
 public static class Items {
 
-    public static Link NewLink(bool baseL) {
+    public static LinkContainer NewLink(bool baseL) {
         GameObject linkGO = new GameObject();
         linkGO.tag = "LINK";
         linkGO.name = linkGO.tag;
 
         // add link;
-        Link newLink = (Link)linkGO.AddComponent<Link>();
-        AddMesh(linkGO, (Polygon)newLink, false);
-        newLink.baseL = baseL;
+        LinkContainer newLink = linkGO.AddComponent<LinkContainer>();
 
-        newLink.rend = linkGO.GetComponent<Renderer>();
-        newLink.rend.material.color = Settings.linkOffColor;
-        
+        // newLink.Init();
+        GameObject firstLinkGO = new GameObject();
+        firstLinkGO.name = "meow?";
+        firstLinkGO.transform.parent = linkGO.transform;
+
+        Polygon firstLink = firstLinkGO.AddComponent<Polygon>();
+        newLink.Clones.Push(firstLink);
+
+        AddMesh(firstLinkGO, firstLink, false);
+
+        firstLink.rend = firstLink.GetComponent<Renderer>();
+        firstLink.rend.material.color = Settings.linkOffColor;
 
         return newLink;
     }

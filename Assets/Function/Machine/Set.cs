@@ -15,6 +15,9 @@ public class Set : MonoBehaviour {
 
     // INIT Functions;
     void Awake() {
+        if (transform.childCount != 0)
+            return;
+
         float varD1 = Settings.varD1;
         // ();
         ring1 = Items.NewRing();
@@ -69,12 +72,13 @@ public class Set : MonoBehaviour {
         }
         trit2.gameObject.SetActive(false);
 
-        if(trit2.parent.tritArr.IndexOf(trit2) == trit2.parent.tritArr.Count - 1) {
-            // last bit in anding process;
-            if (trit2.parent.parentWay && trit2.parent.parentWay.parFunct) {
-                trit2.parent.parentWay.parent.GetComponent<Function>().Return();
-            }
-        }
+#warning i have no idea what this does. 
+        //if(trit2.parent.tritArr.IndexOf(trit2) == trit2.parent.tritArr.Count - 1) {
+        //    // last bit in anding process;
+        //    if (trit2.parent.parentWay && trit2.parent.parentWay.parFunct) {
+        //        trit2.parent.parentWay.parent.GetComponent<Function>().Return();
+        //    }
+        //}
 
     }
 

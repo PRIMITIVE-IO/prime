@@ -6,7 +6,7 @@ public class CompFunct : Function {
 
     // Persistent Objects;
     Comparer comparer;
-    Link[] paths = new Link[3];
+    LinkContainer[] paths = new LinkContainer[3];
 
     // Comparing Vars;
     DataVec data1;
@@ -57,7 +57,7 @@ public class CompFunct : Function {
 
         totalInp = 2;
 
-        Link newPath;
+        LinkContainer newPath;
         for (int ii = 0; ii < 3; ii++) {
             newPath = Items.NewLink(baseF);
             newPath.LinkAB(inputWPs[ii + 2], returnWP);
@@ -195,7 +195,6 @@ public class CompFunct : Function {
     // ACTION Functions;
     public override IEnumerator GraphicalSolve(SemanticController source)
     {
-
         yield return null;
     }
     public override IEnumerator GraphicalReturn(SemanticController source)
@@ -213,19 +212,6 @@ public class CompFunct : Function {
 
 
         yield return null;
-    }
-
-    public override void Solve() {
-        // set up two data's to be compared;
-        data1 = (DataVec)varList[0];
-        data2 = (DataVec)varList[1];
-
-        compLevel = 0;
-        compTrit1 = data1.tritArr[compLevel];
-        compTrit2 = data2.tritArr[compLevel];
-
-        // start compare animation;
-        Comparer(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
     }
 
     public void OpenChannel(int passAnswer) {
@@ -258,27 +244,27 @@ public class CompFunct : Function {
         StartCoroutine(Cycle());
     }
 
-    public override bool CheckSolve() {
-        if (returnWP.passenger) {
-            Return();
-            return true;
-        }
+    //public override bool CheckSolve() {
+    //    if (returnWP.passenger) {
+    //        Return();
+    //        return true;
+    //    }
 
-        if (inputWPs[0].passenger && inputWPs[1].passenger && !Hold && answer == -3) {
-            // both comp inputs have been held && open -> solve after delay to allow var exp;
-            inputWPs[0].passenger.Toggle(true, Settings.countDown);
-            inputWPs[1].passenger.Toggle(true, Settings.countDown);
-            StartCoroutine(DelaySolveCall(Settings.countDown));
-            return true;
-        }
+    //    if (inputWPs[0].passenger && inputWPs[1].passenger && !Hold && answer == -3) {
+    //        // both comp inputs have been held && open -> solve after delay to allow var exp;
+    //        inputWPs[0].passenger.Toggle(true, Settings.countDown);
+    //        inputWPs[1].passenger.Toggle(true, Settings.countDown);
+    //        StartCoroutine(DelaySolveCall(Settings.countDown));
+    //        return true;
+    //    }
 
-        if (!Hold && answer != -3) {
-            OpenChannel(answer);
-            return true;
-        }
-        return false;
+    //    if (!Hold && answer != -3) {
+    //        OpenChannel(answer);
+    //        return true;
+    //    }
+    //    return false;
 
-    }
+    //}
 
     void Comparer(int passCD) {
         // Compare current level of trits and raise to next level until top;

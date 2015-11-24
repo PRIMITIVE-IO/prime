@@ -15,9 +15,9 @@ public class CallFunct : Function
     public Waypoint conduitWP; // WP between this OBJ and other OBJ at Pub mem radius;
 
     // Links;
-    public Link[] routeLinks;
-    Link receiveLink; // return link from receiver IO;
-    List<Link> sendLinks = new List<Link>(); // links to receiver IO;
+    public LinkContainer[] routeLinks;
+    LinkContainer receiveLink; // return link from receiver IO;
+    List<LinkContainer> sendLinks = new List<LinkContainer>(); // links to receiver IO;
 
     // Internal
     Polygon spinner;
@@ -108,8 +108,9 @@ public class CallFunct : Function
 
         StartCoroutine(SetState(2, Settings.countDown));
 
-        foreach (Link sendL in sendLinks)
+        foreach (LinkContainer sendL in sendLinks)
         {
+            //sendL.SmartClone();
             sendL.Show(true);
         }
 
@@ -127,13 +128,13 @@ public class CallFunct : Function
 
         //// send all vars to new clone of receiver;
         int count = 0;
-        foreach (Link sendL in sendLinks)
+        foreach (LinkContainer sendL in sendLinks)
         {
             smartVarList[count].Toggle(false, Settings.countDown);
             if (count == sendLinks.Count - 1)
-                yield return sendL.StartCoroutine(sendL.SmartSendAB(smartVarList[count], Settings.countDown * Settings.longDMult));
+                yield return sendL.StartCoroutine(sendL.SendAB(smartVarList[count], Settings.countDown * Settings.longDMult));
             else
-                sendL.StartCoroutine(sendL.SmartSendAB(smartVarList[count], Settings.countDown * Settings.longDMult));
+                sendL.StartCoroutine(sendL.SendAB(smartVarList[count], Settings.countDown * Settings.longDMult));
             count++;
         }
 
@@ -153,63 +154,7 @@ public class CallFunct : Function
     }
 
 
-    public override void Solve()
-    {
-        throw new System.NotSupportedException();
-
-        if (sent)
-        {
-            // return data has arrived -> return to parent funciton;
-            receiver.ioFunct.AutoDestroy();
-
-            //was checking name != sysio
-            if (GetIOFunct().parentFunctCont.parentObj)
-            {
-                Return();
-            }
-            return;
-        }
-
-        StartCoroutine(SetState(2, Settings.countDown));
-
-        foreach (Link sendL in sendLinks)
-        {
-            sendL.Show(true);
-        }
-
-        // Create clone of receiver FunctCont and explode;
-        FunctCont myFC = receiver.Clone();
-        myFC.ioFunct.returnTo = this;
-        myFC.ioFunct.StartCoroutine(myFC.ioFunct.SetState(2, Settings.countDown));
-        if (Settings.ExplodeSolve)
-        {
-            receiver.Explode(true, true, Settings.countDown, false, false);
-        }
-
-        // Relink to new clone of receiver;
-        receiver.ioFunct.CallerList.Remove(this);
-        receiver = myFC;
-        EstablishLink();
-
-        // send all vars to new clone of receiver;
-        int count = 0;
-        foreach (Link sendL in sendLinks)
-        {
-            varList[count].Toggle(false, Settings.countDown);
-            sendL.StartCoroutine(sendL.SmartSendAB(varList[count], Settings.countDown * Settings.longDMult));
-            count++;
-        }
-
-        // rotate switch after vars have left;
-        StartCoroutine(DelaySwitch(Settings.countDown));
-
-        // reset status of this to allow for Return;
-        varList.Clear();
-        sendLinks.Clear();
-        totalInp = 1;
-        sent = true;
-        StartCoroutine(Cycle());
-    }
+    
 
     void Mirror()
     {
@@ -228,15 +173,15 @@ public class CallFunct : Function
         receiver = passReceiver;
         receiver.ioFunct.CallerList.Add(this);
         IOFunct recIO = receiver.ioFunct;
-        routeLinks = new Link[1 + recIO.inputWPs.Count];
+        routeLinks = new LinkContainer[1 + recIO.inputWPs.Count];
 
-        // Receive Link;
+        // Receive LinkContainer;
         receiveLink = Items.NewLink(baseF);
         receiveLink.transform.parent = transform;
         routeLinks[routeLinks.Length - 1] = receiveLink;
 
-        // Send Link(s);
-        Link sendLink;
+        // Send LinkContainer(s);
+        LinkContainer sendLink;
         for (int ii = 1; ii < recIO.inputWPs.Count; ii++)
         {
             sendLink = Items.NewLink(baseF);
@@ -254,7 +199,7 @@ public class CallFunct : Function
                 // this Call links to other IO in same mem or to other external IO on other OBJ;
                 if (parentOBJ != receiver.parentObj)
                 {
-                    // External Link to other IO on other OBJ;
+                    // External LinkContainer to other IO on other OBJ;
                     foreach (Waypoint condWP in parentOBJ.pubMem.condWPs)
                     {
                         if (condWP.myObj == receiver.parentObj)
@@ -391,7 +336,7 @@ public class CallFunct : Function
         {
             // unplug;
             int swapInd;
-            foreach (Link link in routeLinks)
+            foreach (LinkContainer link in routeLinks)
             {
                 if (link)
                 {
@@ -427,7 +372,7 @@ public class CallFunct : Function
     {
         established = true;
 
-        // Link receiveLink;
+        // LinkContainer receiveLink;
         receiveLink.LinkAB(receiver.ioFunct.returnWP, returnWP);
 
         receiveLink.AddWaypoint(routingWPs[0], 1); // add route WPs inside of Caller (in reverse);
@@ -440,10 +385,10 @@ public class CallFunct : Function
             receiveLink.AddWaypoint(routingWPs[2], 1); // down route;
         }
 
-        // Link sendLink(s);
+        // LinkContainer sendLink(s);
         IOFunct recIO = receiver.ioFunct;
         int count = 1;
-        foreach (Link sendL in sendLinks)
+        foreach (LinkContainer sendL in sendLinks)
         {
             if (count < inputWPs.Count && count < recIO.inputWPs.Count)
             {
@@ -475,7 +420,7 @@ public class CallFunct : Function
                     receiveLink.curvePairs.Insert(0, new Waypoint[2] { rtWP, routeSeq[count - 1] });
                 }
             }
-            foreach (Link sendLink2 in sendLinks)
+            foreach (LinkContainer sendLink2 in sendLinks)
             {
                 sendLink2.AddWaypoint(rtWP, sendLink2.waypoints.Count - 1);
                 if (rtWP.centObj && count < routeSeq.Count - 1)
@@ -494,7 +439,7 @@ public class CallFunct : Function
         // blink all...not working...probably getting overwritten by SendAB()'s;
         /*
         receiveLink.Blink(Settings.countDown);
-        foreach (Link link3 in sendLinks) {
+        foreach (LinkContainer link3 in sendLinks) {
             link3.Blink(Settings.countDown);
         }
         */
@@ -534,7 +479,7 @@ public class CallFunct : Function
             receiveLink.gameObject.SetActive(true);
             // also set states of linkages to receiver;
             receiveLink.StartCoroutine(receiveLink.SetState(passState, passCD));
-            foreach (Link link in sendLinks)
+            foreach (LinkContainer link in sendLinks)
             {
                 StartCoroutine(link.SetState(passState, passCD));
             }

@@ -259,7 +259,7 @@ public class FunctCont : GraphicalController
         {
             ExprVarSemanticController cast = (ExprVarSemanticController)esc;
 
-            Link link = Items.NewLink(baseFC);
+            LinkContainer link = Items.NewLink(baseFC);
             link.transform.parent = transform;
             ioFunct.InpLinks.Add(link); // add link to main list;
 
@@ -359,7 +359,7 @@ public class FunctCont : GraphicalController
 
     void LinkInputs(Waypoint inp1, Waypoint inp2)
     {
-        Link link = Items.NewLink(baseFC);
+        LinkContainer link = Items.NewLink(baseFC);
         link.transform.parent = transform;
         ioFunct.InpLinks.Add(link); // add link to main list;
 
@@ -426,8 +426,8 @@ public class FunctCont : GraphicalController
 
     public override IEnumerator GraphicalSolve(SemanticController source)
     {
-        if (gameObject.name != "SYSIO")
-            SmartClone();
+        //if (gameObject.name != "SYSIO")
+        SmartClone();
         yield return StartCoroutine(ioFunct.SetState(2, Settings.countDown));
         StartCoroutine(ioFunct.Toggle(false, Settings.countDown));
         Explode(true, true, Settings.countDown, false, false);
@@ -442,7 +442,7 @@ public class FunctCont : GraphicalController
         if (ioFunct.returnLink)
         {
             ioFunct.returnLink.gameObject.SetActive(true);
-            yield return ioFunct.returnLink.StartCoroutine(ioFunct.returnLink.SmartSendAB(toSend, Settings.countDown * Settings.longDMult));
+            yield return ioFunct.returnLink.StartCoroutine(ioFunct.returnLink.SendAB(toSend, Settings.countDown * Settings.longDMult));
         }
 
         // remove from parent fC and collapse base if last solve state;
@@ -530,7 +530,7 @@ public class FunctCont : GraphicalController
 
         // clone inputs and links in IO;
         int count = 0;
-        Link newInpL;
+        LinkContainer newInpL;
         Waypoint newInpWP;
         Monad refF;
         Waypoint refWP;
@@ -540,7 +540,7 @@ public class FunctCont : GraphicalController
             if (count > 0)
             {
                 newInpWP = cloneFC.ioFunct.AddInput(inpWP.name);
-                foreach (Link sendL in inpWP.mySendLinks)
+                foreach (LinkContainer sendL in inpWP.mySendLinks)
                 {
                     newInpL = Items.NewLink(false);
                     cloneFC.ioFunct.InpLinks.Add(newInpL);
@@ -814,7 +814,7 @@ public class FunctCont : GraphicalController
         }
 
         // update IO input links;
-        foreach (Link link in ioFunct.InpLinks)
+        foreach (LinkContainer link in ioFunct.InpLinks)
         {
             if (link.gameObject.activeInHierarchy)
             {

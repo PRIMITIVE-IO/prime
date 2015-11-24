@@ -105,7 +105,7 @@ public class Main : MonoBehaviour {
         // Delay 1;
         yield return new WaitForEndOfFrame();
 
-        // Link all calls and IOs / fan membranes;
+        // LinkContainer all calls and IOs / fan membranes;
         GenerateConduitWPs();
         foreach (OBJ obj in OBJarr) {
             obj.privMem.StartCoroutine(obj.privMem.Fan(0));

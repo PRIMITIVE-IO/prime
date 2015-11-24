@@ -10,7 +10,7 @@ public abstract class Monad : GraphicalController
     public List<Waypoint> inputWPs = new List<Waypoint>(); // list of input waypoints (from top -> down);
     public List<Monad> inputs = new List<Monad>();
     // Outside function;
-    public Link returnLink; // slot for return link if it is needed;
+    public LinkContainer returnLink; // slot for return link if it is needed;
 
     public Waypoint returnToWP; // Waypoint that function is mounted to;
     public IOFunct ioFunct; // top io function;
@@ -53,7 +53,7 @@ public abstract class Monad : GraphicalController
         if ((returnTo.name == "ADD" || returnTo.name == "MULT") && returnTo.inputWPs.IndexOf(wp) == 0 && !multStack)
         {
             // parathentical shift;
-            Link shiftLink = Items.NewLink(baseF);
+            LinkContainer shiftLink = Items.NewLink(baseF);
             transform.Translate(Vector3.left * 15f);
             transform.Translate(Vector3.back * 7.5f);
 

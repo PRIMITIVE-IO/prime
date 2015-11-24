@@ -9,9 +9,9 @@ public class IOFunct : Function {
     GameObject ioFlipL;
     GameObject ioFlipR;
     public FunctCont parentFunctCont;
-    public List<Link> InpLinks = new List<Link>();  // links feeding into function;
+    public List<LinkContainer> InpLinks = new List<LinkContainer>();  // links feeding into function;
     public List<CallFunct> CallerList = new List<CallFunct>(); // list of call functions referencing this;
-    Link centRetLink;
+    LinkContainer centRetLink;
 
     // State Vars;
     bool open = true;
@@ -37,7 +37,7 @@ public class IOFunct : Function {
         returnWP.labelText.transform.localPosition = new Vector3(returnWP.labelText.transform.localPosition.x, 0f, 40f * .05f);
         returnWP.Show(true, true, true);
 
-        Link retLink = Items.NewLink(baseF);
+        LinkContainer retLink = Items.NewLink(baseF);
         retLink.LinkAB(inputWPs[0], returnWP);
         retLink.Show(false);
 
@@ -122,32 +122,13 @@ public class IOFunct : Function {
         yield return null;
     }
 
-    public override void Return() {
-        StartCoroutine(SetState(1, Settings.countDown));
-        if (returnLink) {
-            returnLink.StartCoroutine(returnLink.SmartSendAB(returnWP.passenger, Settings.countDown * Settings.longDMult));
-        }
 
-        // remove from parent fC and collapse base if last solve state;
-        if (parentFunctCont.parentFC) {
-            if (parentFunctCont.parentFC.functCStack.Count == 1) {
-                parentFunctCont.parentFC.Explode(false, true, Settings.countDown, false, false);
-            }
-        }
-    }
 
-    public override void Solve() {
-        if (open) {
-            // send vars into function;
-            StartCoroutine(Toggle(false, Settings.countDown));
-            SendVars();
-            StartCoroutine(SetState(2, 0));
-        }
-    }
 
     public override bool CheckSolve() {
         if (returnWP.passenger) {
-            Return();
+#warning may cause problems
+            //Return();
         }
         if (varList.Count == totalInp && !baseF) {
             if (open) {
@@ -156,7 +137,7 @@ public class IOFunct : Function {
             else {
                 StartCoroutine(Toggle(true,Settings.countDown));
                 inputWPs[0].passenger.Toggle(false, Settings.countDown);
-                centRetLink.StartCoroutine(centRetLink.SmartSendAB(inputWPs[0].passenger, Settings.countDown));
+                centRetLink.StartCoroutine(centRetLink.SendAB(inputWPs[0].passenger, Settings.countDown));
             }
             return true;
         }
@@ -216,7 +197,7 @@ public class IOFunct : Function {
     //    // create new inpWP and link and attach to function WP that is requesting;
     //    Waypoint newInpWP = AddInput("I");
 
-    //    Link link = Items.NewLink(baseF);
+    //    LinkContainer link = Items.NewLink(baseF);
     //    link.transform.parent = transform;
     //    //link.gameObject.SetActive(!baseF);
     //    InpLinks.Add(link); // add link to main list;
@@ -273,14 +254,15 @@ public class IOFunct : Function {
         if (expa) {
             StartCoroutine(Discharge(40));
         }
-        else {
-            // instantly solve each sub Function;
-            foreach (Function subF in parentFunctCont.monadList) {
-                if (subF.totalInp == subF.varList.Count) {
-                    subF.Solve();
-                }
-            }
-        }
+#warning may cause problems
+        //else {
+        //    // instantly solve each sub Function;
+        //    foreach (Function subF in parentFunctCont.monadList) {
+        //        if (subF.totalInp == subF.varList.Count) {
+        //            subF.Solve();
+        //        }
+        //    }
+        //}
 
         // setup IO for return route;
         varList.Clear();

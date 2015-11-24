@@ -22,6 +22,16 @@ public class MultFunct : Function
     }
     public override IEnumerator GraphicalReturn(SemanticController source)
     {
+        //data1 = (DataVec)varList[0];
+        //data2 = (DataVec)varList[1];
+
+        //OpList[0].material.color = outlineColorList[2];
+        //ring.dat = data2;
+
+        //checkLevel = 0;
+        //checkTrit = data2.tritArr[checkLevel];
+
+        //Checker(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
         yield return null;
     }
 
@@ -51,22 +61,6 @@ public class MultFunct : Function
         base.DrawMachinery();
     }
 
-    // Action Functions;
-    public override void Solve()
-    {
-        // start checking var 2;
-        data1 = (DataVec)varList[0];
-        data2 = (DataVec)varList[1];
-
-        OpList[0].material.color = outlineColorList[2];
-        ring.dat = data2;
-
-        checkLevel = 0;
-        checkTrit = data2.tritArr[checkLevel];
-
-        Checker(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
-    }
-
     // Animation Functions;
     void Checker(int passCD)
     {
@@ -93,7 +87,7 @@ public class MultFunct : Function
             {
                 // if not base add-> move up and link back down; 
                 newAdd.transform.Translate(Vector3.up * sep);
-                Link newLink = Items.NewLink(baseF);
+                LinkContainer newLink = Items.NewLink(baseF);
                 newLink.LinkAB(newAdd.returnWP, returnToWP);
                 //newLink.StartCoroutine(newLink.UpdateLink());
                 newAdd.returnLink = newLink;
@@ -116,7 +110,7 @@ public class MultFunct : Function
             newMult.AttachTo(newAdd.inputWPs[1]);
             newMult.transform.position = transform.position;
             newMult.localHomePos = new Vector3(0f, sep, -Settings.varD1 * 1.7f);
-            Link newLink2 = Items.NewLink(false);
+            LinkContainer newLink2 = Items.NewLink(false);
             newMult.returnLink = newLink2;
             newLink2.LinkAB(newMult.returnWP, newMult.returnToWP);
             newLink2.StartCoroutine(newLink2.UpdateLink());
@@ -207,7 +201,8 @@ public class MultFunct : Function
 
         data1.Toggle(false, Settings.countDown);
 
-        Return();
+#warning may cause problems
+        //Return();
 
     }
 

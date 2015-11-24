@@ -178,7 +178,7 @@ public class Membrane : MonoBehaviour
         }
 
         // update external linkages;
-        foreach (Link link in parentObj.extLinks)
+        foreach (LinkContainer link in parentObj.extLinks)
         {
             if (link.gameObject.activeInHierarchy)
             {
@@ -371,7 +371,7 @@ public class Membrane : MonoBehaviour
             }
             else
             {
-                // SYSIO Link;
+                // SYSIO LinkContainer;
                 FunctCont sysIO = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>().sysIO;
                 d = memR / Vector3.Distance(transform.position, sysIO.transform.position);
                 Vector3 sysIOCondpos = Vector3.Lerp(condWP.transform.position, Vector3.Lerp(parentObj.transform.position, sysIO.transform.position, d), lerp);

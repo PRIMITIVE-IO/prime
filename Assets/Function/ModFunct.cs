@@ -76,14 +76,6 @@ public class ModFunct : Function {
         base.DrawMachinery();
     }
 
-    public override void Solve() {
-        // start adding function -> AND and SET and CARRY;
-        data1 = (DataVec)inputWPs[0].passenger;
-        data2 = (DataVec)inputWPs[1].passenger;
-
-        OpList[0].material.color = outlineColorList[2];
-    }
-
     // Animation Functions;
     void Checker(int passCD) {
         if (data1) {
