@@ -1,0 +1,45 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+
+public class SymbolTable
+{
+    //instead just make the key the name concatenated with a dot and the scope..
+    SortedDictionary<string, SemanticController> table;
+
+    public SymbolTable()
+    {
+        table = new SortedDictionary<string, SemanticController>();
+    }
+
+    public void Put(string name, SemanticController value, string scope)
+    {
+        if (scope == "" && name != "main")
+            throw new System.NotImplementedException();
+        table.Add(scope + "." + name, value);
+    }
+
+    public SemanticController GetSC(string name, string scope)
+    {
+        if (scope == "" && name != "main")
+            throw new System.NotImplementedException();
+        return table[scope + "." + name];
+    }
+
+    public bool Contains(string name, string scope)
+    {
+        if (scope == "" && name != "main")
+            throw new System.NotImplementedException();
+        return table.ContainsKey(scope + "." + name);
+    }
+
+    public void Del(string name, string scope)
+    {
+        if (scope == "" && name != "main")
+            throw new System.NotImplementedException();
+        table.Remove(scope + "." + name);
+    }
+}
+

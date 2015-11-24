@@ -56,45 +56,98 @@ public class OBJ : MonoBehaviour {
         StartCoroutine(CenterMem(privMem, 0));
     }
 
-    public void LoadFunctionsFromString(string objBlock) {
-        // Load Nucleus Data;
-        string nucLine = StringParse.TextAfterChar(StringParse.GetLine(objBlock, "Nucleus"), ":");
-        List<string> nucInts = StringParse.ParseCommaString(nucLine);
-        for (int ii = 0; ii < nucInts.Count; ii += 2) {
-            nucleus.AddData(nucInts[ii], int.Parse(nucInts[ii + 1]));
+
+    public void LoadFunctionsFromAST(List<FunctionDeclSemanticController> functions)
+    {
+        //ignore nucleus for now.
+        foreach (FunctionDeclSemanticController f in functions)
+        {
+            //newFC = Items.NewFunctCont(f.ID, true);
+            GameObject functContGO = f.gameObject;
+            functContGO.tag = "FUNCTCONT";
+            functContGO.name = f.ID;
+            FunctCont functCont = functContGO.AddComponent<FunctCont>();
+
+            functCont.baseFC = true;
+            functCont.AddIO();
+
+            if (f.priv)
+                privMem.AddFunctCont(functCont);
+            else
+                pubMem.AddFunctCont(functCont);
+
+            functCont.LoadFunctFromAST(f.Expr, f.Parameters);
+            functCont.parentObj = this;
+
+            functCont.Explode(false, true, 0, false, false);
+
         }
-
-        // Load Function Data;
-        FunctCont newFC;
-        List<string> nameAndPV;
-        while (objBlock.Contains("/Function")) {
-            // load new FC and place in membrane;
-            nameAndPV = StringParse.ParseCommaString(StringParse.TextAfterChar(StringParse.GetLine((objBlock), "Function"), ":"));
-            newFC = Items.NewFunctCont(nameAndPV[0], true);
-            if (nameAndPV[1] == "P") {
-                pubMem.AddFunctCont(newFC);
-            }
-            else {
-                privMem.AddFunctCont(newFC);
-            }
-
-            // load functions from block;
-            newFC.LoadFunctFromString(StringParse.Block(objBlock, "Function", "/Function"));
-            newFC.parentObj = this;
-
-            objBlock = StringParse.ChopBlock(objBlock, "/Function");
-        }
-
-        foreach (FunctCont fC in pubMem.functCList) {
-            fC.Explode(false, true, 0,false,false);
-        }
-        foreach (FunctCont fC2 in privMem.functCList) {
-            fC2.Explode(false, true, 0,false,false);
-        }
-
         pubMem.StartCoroutine(pubMem.Fan(0));
         privMem.StartCoroutine(privMem.Fan(0));
     }
+
+    public void LoadLinkagesFromAST()
+    {
+        foreach (FunctCont f in pubMem.functCList)
+        {
+            var fsc = f.GetComponent<FunctionDeclSemanticController>();
+            //load main linkeage
+            //int totalInpWPs = 0;
+            //foreach (var dependency in fsc.Deps)
+            //{
+            //    totalInpWPs += dependency.Value.GetComponent<FunctCont>().ioFunct.inputWPs.Count - 1;
+            //}
+
+            
+            foreach (var dependency in fsc.Deps)
+            {
+                CallFunct caller = dependency.Key.GetComponent<CallFunct>();
+
+                caller.LinkABbyClass(dependency.Value.GetComponent<FunctCont>());
+            }
+
+        }
+    }
+
+    //public void LoadFunctionsFromString(string objBlock) {
+    //    // Load Nucleus Data;
+    //    string nucLine = StringParse.TextAfterChar(StringParse.GetLine(objBlock, "Nucleus"), ":");
+    //    List<string> nucInts = StringParse.ParseCommaString(nucLine);
+    //    for (int ii = 0; ii < nucInts.Count; ii += 2) {
+    //        nucleus.AddData(nucInts[ii], int.Parse(nucInts[ii + 1]));
+    //    }
+
+    //    // Load Function Data;
+    //    FunctCont newFC;
+    //    List<string> nameAndPV;
+    //    while (objBlock.Contains("/Function")) {
+    //        // load new FC and place in membrane;
+    //        nameAndPV = StringParse.ParseCommaString(StringParse.TextAfterChar(StringParse.GetLine((objBlock), "Function"), ":"));
+    //        newFC = Items.NewFunctCont(nameAndPV[0], true);
+    //        if (nameAndPV[1] == "P") {
+    //            pubMem.AddFunctCont(newFC);
+    //        }
+    //        else {
+    //            privMem.AddFunctCont(newFC);
+    //        }
+
+    //        // load functions from block;
+    //        newFC.LoadFunctFromString(StringParse.Block(objBlock, "Function", "/Function"));
+    //        newFC.parentObj = this;
+
+    //        objBlock = StringParse.ChopBlock(objBlock, "/Function");
+    //    }
+
+    //    foreach (FunctCont fC in pubMem.functCList) {
+    //        fC.Explode(false, true, 0,false,false);
+    //    }
+    //    foreach (FunctCont fC2 in privMem.functCList) {
+    //        fC2.Explode(false, true, 0,false,false);
+    //    }
+
+    //    pubMem.StartCoroutine(pubMem.Fan(0));
+    //    privMem.StartCoroutine(privMem.Fan(0));
+    //}
 
     // ACTION Functions;
     public OBJ Clone() {

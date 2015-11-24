@@ -7,7 +7,8 @@ using System.Collections.Generic;
  *
  */
 
-public class Waypoint : MonoBehaviour {
+public class Waypoint : MonoBehaviour
+{
 
     // Persistent Vars;
     // Construction objects;
@@ -33,7 +34,6 @@ public class Waypoint : MonoBehaviour {
     public Membrane parentMem; // if conduit/escape -> parent mem;
     public CallFunct myCall; // if escape -> function that is;
     public OBJ centObj;
-    public bool bendFor;
     public bool escUp = true;
 
     public string wayName;   // placeholder for name while initializing;
@@ -47,7 +47,6 @@ public class Waypoint : MonoBehaviour {
     bool pointShown = true;
     bool handShown = true;
     bool labelShown = true;
-    public bool updMyRoute = false;
     public bool bundleRoutes = false;
 
     // Animation vars;
@@ -64,7 +63,8 @@ public class Waypoint : MonoBehaviour {
     TTextAlignment[] alignments = new TTextAlignment[2] { TTextAlignment.Left, TTextAlignment.Right };
 
     // INIT Functions;
-    void Awake() {
+    void Awake()
+    {
         point = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         point.name = "Point";
         pointRend = point.GetComponent<Renderer>();
@@ -77,7 +77,8 @@ public class Waypoint : MonoBehaviour {
 
     }
 
-    public void DrawHandles() {
+    public void DrawHandles()
+    {
         hasHandles = true;
         point.SetActive(true);
 
@@ -92,15 +93,18 @@ public class Waypoint : MonoBehaviour {
         arcL.transform.localPosition = Vector3.zero;
     }
 
-    public void DrawName(string passName) {
+    public void DrawName(string passName)
+    {
         // - prepares name text to be added later (prevent crash);
         wayName = passName;
         labelText = Items.NewText(passName, 1, 0, 20f, TTextAlignment.Left, false);
     }
 
-    public void AddName() {
+    public void AddName()
+    {
         // - adds names after initialization to prevent crash;
-        if (labelText) {
+        if (labelText)
+        {
             labelText.transform.parent.parent = transform;
             labelText.transform.parent.localPosition = new Vector3(0f, 1f, 0f);
             labelText.transform.parent.localEulerAngles = Vector3.zero;
@@ -110,23 +114,28 @@ public class Waypoint : MonoBehaviour {
     }
 
     // ACTION Functions;
-    public void SetName(string passName) {
+    public void SetName(string passName)
+    {
         // (re)name WP and apply name to other end of link;
         wayName = passName;
         labelText.Text = wayName;
-        if (mySendLinks.Count > 0) {
-            foreach (Link sendL in mySendLinks) {
+        if (mySendLinks.Count > 0)
+        {
+            foreach (Link sendL in mySendLinks)
+            {
                 sendL.endWP.name = wayName;
                 sendL.endWP.labelText.Text = wayName; // apply name at far end of send;
             }
         }
-        if (myReceiveLink) {
+        if (myReceiveLink)
+        {
             myReceiveLink.startWP.name = wayName;
             myReceiveLink.startWP.labelText.Text = wayName; // apply name at far end of recieve;
         }
     }
 
-    public void ReceiveVec(Vector passVec, int passCD) {
+    public void ReceiveVec(Vector passVec, int passCD)
+    {
         // add pass var and animate handles to "catch";
         passenger = passVec;
         passVec.transform.parent = transform;
@@ -134,22 +143,34 @@ public class Waypoint : MonoBehaviour {
         passVec.transform.localPosition = Vector3.zero;
         passVec.transform.localRotation = Quaternion.Euler(Vector3.zero);
 
-        if (parent) {
-            if (parent.GetComponent<Function>()) {
-
+        if (parent)
+        {
+            if (parent.GetComponent<Function>())
+            {
                 Function parentFunct = parent.GetComponent<Function>();
                 // add var to var list and check if full vars -> this will trigger Funct Solve();
                 parentFunct.varList.Add(passVec);
-                if (!parentFunct.baseF) {
-                    if (!parentFunct.CheckSolve()) {
-                        passVec.Toggle(false, Settings.countDown); // hide vector;
+                if (!parentFunct.baseF)
+                {
+                    if (!parentFunct.CheckSolve())
+                    {
+                        if (parentFunct.multStack && parentFunct.GetComponent<MultFunct>())
+                        {
+
+                        }
+                        else
+                        {
+                            passVec.Toggle(false, Settings.countDown); // hide vector;
+                        }
                     }
                 }
-                else {
+                else
+                {
                     passVec.Toggle(false, Settings.countDown); // hide vector;
                 }
 
-                if (parentFunct.name == "SYSIO") {
+                if (parentFunct.name == "SYSIO")
+                {
                     Debug.Log(passVec.labelText.Text.ToString()); // display result on console;
                 }
 
@@ -157,64 +178,80 @@ public class Waypoint : MonoBehaviour {
         }
 
         // start animations to "catch";
-        StartCoroutine(SetState(2, passCD));
-        StartCoroutine(SetPhase(1, passCD));
-        StartCoroutine(SetSize(smallR, passCD));
+        if (gameObject.activeInHierarchy)
+        {
+            StartCoroutine(SetState(2, passCD));
+            StartCoroutine(SetPhase(1, passCD));
+            StartCoroutine(SetSize(smallR, passCD));
+        }
+
 
     }
 
-    public void SendVec(int passCD) {
+    public void SendVec(int passCD)
+    {
         Vector[] cloneVec = new Vector[mySendLinks.Count];
         cloneVec[0] = passenger;
-        for (int ii = 1; ii < cloneVec.Length; ii++) {
+        for (int ii = 1; ii < cloneVec.Length; ii++)
+        {
             cloneVec[ii] = passenger.Clone();
         }
 
         List<Link> tempSendLinks = new List<Link>();
         tempSendLinks.AddRange(mySendLinks);
         int count = 0;
-        foreach (Link sendL in tempSendLinks) {
-            sendL.StartCoroutine(sendL.SendAB(cloneVec[count], passCD)); // animate drop;
+        foreach (Link sendL in tempSendLinks)
+        {
+            sendL.StartCoroutine(sendL.SmartSendAB(cloneVec[count], passCD)); // animate drop;
             count++;
         }
 
     }
 
-    public void MoveTo(Vector3 moveTo) {
+    public void MoveTo(Vector3 moveTo)
+    {
         // Special move function so that every time WP is moved the corresponding routes and links are updated;
         transform.localPosition = moveTo;
         UpdateAllLinks();
     }
 
-    public void MoveToPos(Vector3 moveTo) {
+    public void MoveToPos(Vector3 moveTo)
+    {
         // Special move function so that every time WP is moved the corresponding routes and links are updated;
         transform.position = moveTo;
         UpdateAllLinks();
     }
 
-    void UpdateAllLinks() {
-        for (int ii = 0; ii < refLinks.Count; ii++) {
-            if (refLinks[ii]) {
-                if (refLinks[ii].gameObject.activeInHierarchy) {
+    public void UpdateAllLinks()
+    {
+        for (int ii = 0; ii < refLinks.Count; ii++)
+        {
+            if (refLinks[ii])
+            {
+                if (refLinks[ii].gameObject.activeInHierarchy)
+                {
                     refLinks[ii].StartCoroutine(refLinks[ii].UpdateLink());
                 }
             }
         }
-        if (mySendLinks.Count > 0) {
-            foreach (Link sendL in mySendLinks) {
-                if (sendL.gameObject.activeInHierarchy) {
-                    sendL.StartCoroutine(sendL.UpdateLink());
-                }
+        foreach (Link sendL in mySendLinks)
+        {
+            if (sendL.gameObject.activeInHierarchy)
+            {
+                sendL.StartCoroutine(sendL.UpdateLink());
             }
         }
-        if (myReceiveLink) {
-            if (myReceiveLink.gameObject.activeInHierarchy) {
+        if (myReceiveLink)
+        {
+            if (myReceiveLink.gameObject.activeInHierarchy)
+            {
                 myReceiveLink.StartCoroutine(myReceiveLink.UpdateLink());
             }
         }
     }
 
-    public void Show(bool pointShow, bool handShow, bool labelShow) {
+    public void Show(bool pointShow, bool handShow, bool labelShow)
+    {
         // show/hide point;
         pointShown = pointShow;
         point.gameObject.SetActive(pointShown);
@@ -226,13 +263,16 @@ public class Waypoint : MonoBehaviour {
 
         // show/hide label;
         labelShown = labelShow;
-        if (labelText) {
+        if (labelText)
+        {
             labelText.gameObject.SetActive(labelShown);
         }
     }
 
-    public void SetToReceive(int passCD) {
-        if (gameObject.activeInHierarchy) {
+    public void SetToReceive(int passCD)
+    {
+        if (gameObject.activeInHierarchy)
+        {
             // animate handles to "receiving" position;
             StartCoroutine(SetState(1, passCD));
             StartCoroutine(SetSize(smallR, passCD));
@@ -240,19 +280,23 @@ public class Waypoint : MonoBehaviour {
         }
     }
 
-    public void OrientName(int orient) {
+    public void OrientName(int orient)
+    {
         // left or right align for label text;
         nameOrient = orient;
         float pad = r + 1f; // pad is current WP radius + 1f;
-        if (labelText) {
+        if (labelText)
+        {
             labelText.transform.parent.localEulerAngles = new Vector3(0f, orientations[orient], 0f);
             labelText.Alignment = alignments[orient];
-            if (orient == 0) {
+            if (orient == 0)
+            {
                 // left align / 45 deg;
                 labelText.Alignment = TTextAlignment.Left;
                 labelText.transform.localPosition = new Vector3(pad, 0f, labelText.transform.localPosition.z);
             }
-            else {
+            else
+            {
                 // right align / straight;
                 labelText.Alignment = TTextAlignment.Right;
                 labelText.transform.localPosition = new Vector3(-pad, 0f, labelText.transform.localPosition.z);
@@ -260,47 +304,60 @@ public class Waypoint : MonoBehaviour {
         }
     }
 
-    public void AutoDestroy() {
+    public void AutoDestroy()
+    {
         StopAllCoroutines();
-        if (parentMem) {
-            if (parentMem.escWPs.Contains(this)) {
+        if (parentMem)
+        {
+            if (parentMem.escWPs.Contains(this))
+            {
                 parentMem.escWPs.Remove(this);
             }
         }
         Destroy(gameObject);
     }
 
-    public void Release(int passCD) {
+    public void Release(int passCD)
+    {
         // animate handles to "release" vector;
         StartCoroutine(SetState(0, passCD));
         StartCoroutine(SetSize(smallR, passCD));
-        if (mySendLinks.Count > 0) {
+        if (mySendLinks.Count > 0)
+        {
             // point handles towards link;
-            if (mySendLinks[0].waypoints[1].transform.position.z < transform.position.z) {
+            if (mySendLinks[0].waypoints[1].transform.position.z < transform.position.z)
+            {
                 StartCoroutine(SetPhase(2, passCD));
             }
-            else {
+            else
+            {
                 StartCoroutine(SetPhase(0, passCD));
             }
         }
-        else {
+        else
+        {
             StartCoroutine(SetPhase(0, passCD));
         }
     }
 
-    public void Explode(bool passExp, int passCD) {
+    public void Explode(bool passExp, int passCD)
+    {
         // explode / collapse handles to big / small radius;
-        if (passExp) {
-            if (passenger.tag == "DATA") {
+        if (passExp)
+        {
+            if (passenger.tag == "DATA")
+            {
                 StartCoroutine(SetSize(bigR, passCD));
             }
         }
-        else {
+        else
+        {
             StartCoroutine(SetSize(smallR, passCD));
         }
     }
 
-    public void Spread(Vector3 lPos, Vector3 rPos) {
+    public void Spread(Vector3 lPos, Vector3 rPos)
+    {
         // spread handles to encompass expanded Array;
         arcL.transform.position = lPos;
         arcL.transform.Translate(Vector3.forward * 3f);
@@ -309,11 +366,13 @@ public class Waypoint : MonoBehaviour {
     }
 
     // ANIMATION Functions;
-    IEnumerator SetSize(float passSize, int passCD) {
+    IEnumerator SetSize(float passSize, int passCD)
+    {
         r = passSize;
 
         // animate;
-        for (int ii = passCD; ii > 0; ii--) {
+        for (int ii = passCD; ii > 0; ii--)
+        {
             Sizer((float)(passCD - ii) / passCD);
             yield return new WaitForFixedUpdate();
         }
@@ -322,27 +381,32 @@ public class Waypoint : MonoBehaviour {
         Sizer(1f);
     }
 
-    void Sizer(float lerp) {
+    void Sizer(float lerp)
+    {
         float pad = r + 1f;
 
         // redraw handles;
         arcL.DrawRing(r + LW, r, .25f);
         arcR.DrawRing(r + LW, r, .25f);
 
-        if (labelText) {
+        if (labelText)
+        {
             // position label at exterior of handles;
             labelText.transform.localPosition = Vector3.Lerp(labelText.transform.localPosition, new Vector3(Mathf.Sign(labelText.transform.localPosition.x) * pad, 0f, labelText.transform.localPosition.z), lerp);
         }
     }
 
-    public IEnumerator SetState(int passState, int passCD) {
+    public IEnumerator SetState(int passState, int passCD)
+    {
         state = passState;
         pointRend.material.color = colorList[passState];
-        if (labelText) {
+        if (labelText)
+        {
             labelText.SetState(passState);
         }
 
-        if (hasHandles) {
+        if (hasHandles)
+        {
             Color tempColor = colorList[state];
 
 
@@ -350,30 +414,35 @@ public class Waypoint : MonoBehaviour {
             arcR.gameObject.SetActive(handShown);
 
             // animate;
-            for (int ii = passCD; ii > 0; ii--) {
+            for (int ii = passCD; ii > 0; ii--)
+            {
                 Stater(arcL.rend, arcR.rend, tempColor, 1f / ii);
                 yield return new WaitForFixedUpdate();
             }
 
             // on complete;
             Stater(arcL.rend, arcR.rend, tempColor, 1f);
-            if (state == 0) {
+            if (state == 0)
+            {
                 arcL.gameObject.SetActive(false);
                 arcR.gameObject.SetActive(false);
             }
         }
     }
 
-    void Stater(Renderer rendL, Renderer rendR, Color tempColor, float lerp) {
+    void Stater(Renderer rendL, Renderer rendR, Color tempColor, float lerp)
+    {
         rendL.material.color = Color.Lerp(rendL.material.color, tempColor, lerp);
         rendR.material.color = Color.Lerp(rendR.material.color, tempColor, lerp);
     }
 
-    IEnumerator SetPhase(int passPhase, int passCD) {
+    IEnumerator SetPhase(int passPhase, int passCD)
+    {
         phase = passPhase;
 
         // animate;
-        for (int ii = passCD; ii > 1; ii--) {
+        for (int ii = passCD; ii > 1; ii--)
+        {
             Phaser(1f / ii);
             yield return new WaitForFixedUpdate();
         }
@@ -382,11 +451,14 @@ public class Waypoint : MonoBehaviour {
         Phaser(1f);
     }
 
-    void Phaser(float lerp) {
+    void Phaser(float lerp)
+    {
         float ang = 0f;
-        if (myReceiveLink) {
+        if (myReceiveLink)
+        {
             // rewrite ..point towards link;
-            if (myReceiveLink.waypoints.Count > 1) {
+            if (myReceiveLink.waypoints.Count > 1)
+            {
                 ang = transform.rotation.eulerAngles.y - myReceiveLink.waypoints[myReceiveLink.waypoints.Count - 2].transform.rotation.eulerAngles.y;
             }
         }
@@ -395,11 +467,15 @@ public class Waypoint : MonoBehaviour {
 
     }
 
-    public int RouteIndPos(Link passLink) {
+    public int RouteIndPos(Link passLink)
+    {
         int count = 0;
-        foreach (Link[] route in refRoutes) {
-            foreach (Link link in route) {
-                if (link == passLink) {
+        foreach (Link[] route in refRoutes)
+        {
+            foreach (Link link in route)
+            {
+                if (link == passLink)
+                {
                     return count;
                 }
             }
@@ -409,7 +485,8 @@ public class Waypoint : MonoBehaviour {
     }
 
     // UPDATE;
-    public void UpdateWPOrientation() {
+    public void UpdateWPOrientation()
+    {
         SetPhase(phase, 0);
     }
 }

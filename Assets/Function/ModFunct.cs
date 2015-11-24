@@ -13,6 +13,16 @@ public class ModFunct : Function {
     int checkLevel;
 
     // INIT Functions;
+    public override IEnumerator GraphicalSolve(SemanticController source)
+    {
+        OpList[0].material.color = outlineColorList[2];
+        yield return null;
+    }
+    public override IEnumerator GraphicalReturn(SemanticController source)
+    {
+        yield return null;
+    }
+
     void Awake() {
         backType = 2;
         Waypoint retWay = Items.NewWaypoint(true, "U");

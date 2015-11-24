@@ -1,0 +1,36 @@
+(obj LOL 
+	(def customAdd [a,b] (+ a b)) 
+)
+
+(obj useless
+ 	
+	(def A [m, n]
+		(if (> m 0) 
+			(if (= n 0)
+				(A (- m 1) 1)
+				(A (- m 1) (A m (- n 1)))
+			)
+			(+ n 1)
+		)
+	)
+)
+
+(obj otherUselessObject
+        (def fib [n : int] 
+	     (if (| (= n 0) (= n 1)) 
+                      1 
+                     (+ (fib (- n 1)) (fib (- n 2)))
+             )
+         )
+	 (def fact [n] 
+	     (if (= n 0) 
+  	 	1 
+		(* n (fact (- n 1)))
+	     )
+         )
+)
+
+
+
+
+(def main (fact 6))

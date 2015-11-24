@@ -1,0 +1,40 @@
+(obj LOL 
+	(public def zero 0)
+	(private def customAdd [a,b] (+ a b)) 
+	(public def customMod [a,b] (% a b))
+)
+
+(obj useless
+	(private def zero (+ 0 0))
+	(public def gcd [l, m]
+		(comp m (zero)
+			l
+			l
+			(gcd m (LOL.customMod l m))
+		)
+	)
+)
+
+(obj otherUselessObject
+	 (public def secondAdd [x] 
+		(+ x 100)
+	 )
+ 	 (private def one [i] (+ (* 0 5) 1))
+	 (public def fact [z] 
+	     (comp z 0
+		1
+  	 	1 
+		(* z (fact (- z 1)))
+	     )
+         )
+)
+
+//
+// comp syntax
+// ignore square brackets.
+// (comp [integer quantity 1] [integer quantity 2] [expr if 1 < 2] [expr if 1 =2] [expr if 1 > 2])
+//
+// WARNING: prime* does not currently accept empty lists.
+//
+
+(public def main (useless.gcd 100 75))

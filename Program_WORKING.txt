@@ -1,0 +1,37 @@
+(obj LOL 
+	(def customAdd [a,b] (+ a b)) 
+)
+
+(obj useless
+	(def gcd [l, m]
+		(comp m 0
+			l
+			l
+			(gcd m (% l m))
+		)
+	)
+)
+
+(obj otherUselessObject
+	 (def secondAdd [x] 
+		(+ x 100)
+	 )
+ 	 (def one [i] (+ (* 0 5) 1))
+	 (def fact [z] 
+	     (comp z 0
+		1
+  	 	1 
+		(* z (fact (- z 1)))
+	     )
+         )
+)
+
+//
+// comp syntax
+// ignore square brackets.
+// (comp [integer quantity 1] [integer quantity 2] [expr if 1 < 2] [expr if 1 =2] [expr if 1 > 2])
+//
+// WARNING: prime* does not currently accept empty lists.
+//
+
+(def main (gcd 100 26))

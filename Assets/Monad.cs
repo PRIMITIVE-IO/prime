@@ -2,7 +2,8 @@
 using System.Collections;
 using System.Collections.Generic;
 
-public class Monad : MonoBehaviour {
+public abstract class Monad : GraphicalController
+{
 
     public Monad returnTo; // the destination for the return value (parent function);
     public Waypoint returnWP;
@@ -35,11 +36,8 @@ public class Monad : MonoBehaviour {
     int totalC = 0;
 
     // ACTION Functions;
-    public virtual IOFunct GetIOFunct() {
-        return new IOFunct();
-    }
-
-    public void AttachTo(Waypoint wp) {
+    public void AttachTo(Waypoint wp)
+    {
         // Attach function to return and wp;
         returnToWP = wp;
         returnTo = wp.parent;
@@ -47,11 +45,13 @@ public class Monad : MonoBehaviour {
         transform.localPosition = returnToWP.transform.localPosition;
         transform.localEulerAngles = Vector3.zero;
 
-        if (returnTo.GetComponent<Function>()) {
+        if (returnTo.GetComponent<Function>())
+        {
             returnTo.GetComponent<Function>().inputs.Add(this);
         }
 
-        if ((returnTo.name == "ADD" || returnTo.name == "MULT") && returnTo.inputWPs.IndexOf(wp) == 0 && !multStack) {
+        if ((returnTo.name == "ADD" || returnTo.name == "MULT") && returnTo.inputWPs.IndexOf(wp) == 0 && !multStack)
+        {
             // parathentical shift;
             Link shiftLink = Items.NewLink(baseF);
             transform.Translate(Vector3.left * 15f);
@@ -66,7 +66,13 @@ public class Monad : MonoBehaviour {
         wp.childFunct = this;
     }
 
-    public virtual void AutoDestroy() {
+    public void Detach()
+    {
+
+    }
+
+    public virtual void AutoDestroy()
+    {
         // destroy function -> clear all lists;                
         StopAllCoroutines();
         inputWPs.Clear();
@@ -76,17 +82,20 @@ public class Monad : MonoBehaviour {
         Destroy(gameObject);
     }
 
-    public virtual void Show(bool passShow) {
+    public virtual void Show(bool passShow)
+    {
         // Show or hide all objects;
-        shown = passShow;        
+        shown = passShow;
     }
-    
-    public virtual void AddWaypoint(Waypoint passWay, Vector3 position, string wayType) {
+
+    public virtual void AddWaypoint(Waypoint passWay, Vector3 position, string wayType)
+    {
         passWay.transform.parent = transform;
         passWay.transform.localPosition = position;
         passWay.transform.Translate(Vector3.up * wayH);  // raise WP up from function level to WP level;
 
-        switch (wayType) {
+        switch (wayType)
+        {
             case "I":
                 inputWPs.Add(passWay);
                 break;
@@ -102,22 +111,51 @@ public class Monad : MonoBehaviour {
         passWay.type = wayType;
         passWay.parent = this;
     }
-    
+
+    public void MoveToLocal(Vector3 localPos)
+    {
+        transform.localPosition = localPos;
+        UpdateAllWPs();
+    }
+
+    public void MoveToGlobal(Vector3 pos)
+    {
+        transform.position = pos;
+        UpdateAllWPs();
+    }
+
+    void UpdateAllWPs()
+    {
+        if (returnWP)
+        {
+            returnWP.UpdateAllLinks();
+        }
+        foreach (Waypoint wp in inputWPs)
+        {
+            wp.UpdateAllLinks();
+        }
+    }
+
     // EXPLODE Functions;
-    public void Explode(bool passExp, int passCD) {
+    public void Explode(bool passExp, int passCD)
+    {
         exp = passExp;
         currCD = passCD;
-        if (passCD > 0) {
+        if (passCD > 0)
+        {
             Exploding = StartCoroutine(IExplode(passCD));
         }
-        else {
+        else
+        {
             Exploder(1f);
         }
     }
 
-    IEnumerator IExplode(int passCD) {
+    IEnumerator IExplode(int passCD)
+    {
         // animate;
-        for (int ii = passCD; ii > 1; ii--) {
+        for (int ii = passCD; ii > 1; ii--)
+        {
             currCD = ii;
             Exploder(1f / ii);
             yield return new WaitForFixedUpdate();
@@ -129,22 +167,28 @@ public class Monad : MonoBehaviour {
         Exploder(1f);
     }
 
-    protected virtual void Exploder(float lerp) {
+    protected virtual void Exploder(float lerp)
+    {
         currLerp = lerp;
 
         // either move function to "home position" in overall function / or local zero;
-        foreach (Waypoint inpWP in inputWPs) {
-            if (exp) {
+        foreach (Waypoint inpWP in inputWPs)
+        {
+            if (exp)
+            {
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, inpWP.homePos, lerp));
             }
-            else {
+            else
+            {
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, Vector3.zero, lerp));
             }
         }
     }
 
-    public void PauseExplode() {
-        if (Exploding != null) {
+    public void PauseExplode()
+    {
+        if (Exploding != null)
+        {
             StopCoroutine(Exploding);
         }
         pauseExp = exp;
@@ -152,15 +196,17 @@ public class Monad : MonoBehaviour {
         pauseLerp = currLerp;
     }
 
-    public void ResumeExplode() {
+    public void ResumeExplode()
+    {
         Explode(!pauseExp, 0);
         exp = pauseExp;
         Exploder(pauseLerp);
         Explode(pauseExp, pauseCD);
     }
-    
+
     // BOUNDS Functions;
-    public virtual void GetBoundingBox() {
+    public virtual void GetBoundingBox()
+    {
         // get bounding box of function AFTER all sub GOs have been initialized;
         boundingBox = Items.NewBoundingBox();
         Bounds bounds = GetBounds();
@@ -171,7 +217,8 @@ public class Monad : MonoBehaviour {
         boundingBox.rend.enabled = false;
     }
 
-    Bounds GetBounds() {
+    Bounds GetBounds()
+    {
         // only get bounds once at Awake();
         // save orientation values;
         Quaternion curr = transform.rotation;
@@ -186,7 +233,8 @@ public class Monad : MonoBehaviour {
         Bounds bounds = new Bounds(center, Vector3.zero);
         boundList = new List<Bounds>();
         AttackBounds(transform, boundList);
-        foreach (Bounds tB in boundList) {
+        foreach (Bounds tB in boundList)
+        {
             bounds.Encapsulate(tB);
         }
 
@@ -195,16 +243,21 @@ public class Monad : MonoBehaviour {
         return bounds;
     }
 
-    Vector3 AttackCenter(Transform passT) {
+    Vector3 AttackCenter(Transform passT)
+    {
         // Recursively find center of all sub objects and sum together;
         Vector3 returnV = Vector3.zero;
-        if (passT.childCount == 0 && passT.GetComponent<Renderer>()) {
+        if (passT.childCount == 0 && passT.GetComponent<Renderer>())
+        {
             totalC++;
             returnV = passT.GetComponent<Renderer>().bounds.center;
         }
-        else if (passT.childCount > 0) {
-            foreach (Transform child in passT.transform) {
-                if (child.tag != "LINK" && child.tag != "FUNCT" && child.tag != "WAYPOINT" && child.tag != "TEXT") {
+        else if (passT.childCount > 0)
+        {
+            foreach (Transform child in passT.transform)
+            {
+                if (child.tag != "LINK" && child.tag != "FUNCT" && child.tag != "WAYPOINT" && child.tag != "TEXT")
+                {
                     returnV += AttackCenter(child);
                 }
             }
@@ -212,18 +265,30 @@ public class Monad : MonoBehaviour {
         return returnV;
     }
 
-    void AttackBounds(Transform passT, List<Bounds> passBounds) {
+    void AttackBounds(Transform passT, List<Bounds> passBounds)
+    {
         // Recursively find all bounds -> sum together list;
-        if (passT.childCount == 0 && passT.GetComponent<Renderer>()) {
+        if (passT.childCount == 0 && passT.GetComponent<Renderer>())
+        {
             passBounds.Add(passT.GetComponent<Renderer>().bounds);
         }
-        else if (passT.childCount > 0) {
-            foreach (Transform child in passT.transform) {
-                if (child.tag != "LINK" && child.tag != "FUNCT" && child.tag != "WAYPOINT" && child.tag != "TEXT") {
+        else if (passT.childCount > 0)
+        {
+            foreach (Transform child in passT.transform)
+            {
+                if (child.tag != "LINK" && child.tag != "FUNCT" && child.tag != "WAYPOINT" && child.tag != "TEXT")
+                {
                     AttackBounds(child, passBounds);
                 }
             }
         }
     }
-    
+
+    // REFERENCE Functions;
+    public virtual IOFunct GetIOFunct()
+    {
+        return new IOFunct();
+    }
+
+
 }

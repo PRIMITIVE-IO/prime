@@ -71,7 +71,7 @@ public class Set : MonoBehaviour {
 
         if(trit2.parent.tritArr.IndexOf(trit2) == trit2.parent.tritArr.Count - 1) {
             // last bit in anding process;
-            if (trit2.parent.parentWay.parFunct) {
+            if (trit2.parent.parentWay && trit2.parent.parentWay.parFunct) {
                 trit2.parent.parentWay.parent.GetComponent<Function>().Return();
             }
         }

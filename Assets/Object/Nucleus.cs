@@ -33,6 +33,15 @@ public class Nucleus : Function {
     }
 
     // ACTION Functions;
+    public override IEnumerator GraphicalSolve(SemanticController source)
+    {
+        yield return null;
+    }
+    public override IEnumerator GraphicalReturn(SemanticController source)
+    {
+        yield return null;
+    }
+
     public void AddData(string passName, int passData) {
         HoldFunct tempHold = (HoldFunct)Items.NewFunct("HOLD", true,0);
         tempHold.inputWPs[0].SetName(passName);

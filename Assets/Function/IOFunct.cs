@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -87,10 +88,44 @@ public class IOFunct : Function {
     }
 
     // ACTION Functions;
+    public override IEnumerator GraphicalSolve(SemanticController source)
+    {
+        //yield return StartCoroutine(SetState(2, Settings.countDown));
+
+        //if (open)
+        //{
+        //    StartCoroutine(Toggle(false, Settings.countDown));
+
+        //    //int count = 0;
+        //    //foreach (Waypoint inpWP in inputWPs)
+        //    //{
+        //    //    if (count > 0)
+        //    //    {
+        //    //        if (expa)
+        //    //        {
+        //    //            inpWP.SendVec(Settings.countDown * Settings.midDMult);
+        //    //        }
+        //    //        else
+        //    //        {
+        //    //            inpWP.SendVec(0); // drop vectors immediately;
+        //    //        }
+        //    //    }
+        //    //    count++;
+        //    //}
+        //    StartCoroutine(SetState(2, 0));
+        //}
+        yield return null;
+    }
+    public override IEnumerator GraphicalReturn(SemanticController source)
+    {
+        StartCoroutine(SetState(1, Settings.countDown));
+        yield return null;
+    }
+
     public override void Return() {
         StartCoroutine(SetState(1, Settings.countDown));
         if (returnLink) {
-            returnLink.StartCoroutine(returnLink.SendAB(returnWP.passenger, Settings.countDown * Settings.longDMult));
+            returnLink.StartCoroutine(returnLink.SmartSendAB(returnWP.passenger, Settings.countDown * Settings.longDMult));
         }
 
         // remove from parent fC and collapse base if last solve state;
@@ -121,7 +156,7 @@ public class IOFunct : Function {
             else {
                 StartCoroutine(Toggle(true,Settings.countDown));
                 inputWPs[0].passenger.Toggle(false, Settings.countDown);
-                centRetLink.StartCoroutine(centRetLink.SendAB(inputWPs[0].passenger, Settings.countDown));
+                centRetLink.StartCoroutine(centRetLink.SmartSendAB(inputWPs[0].passenger, Settings.countDown));
             }
             return true;
         }
@@ -175,21 +210,23 @@ public class IOFunct : Function {
         }
     }
 
-    public void SendInput(Function target, Waypoint passWay) {
-        // create new inpWP and link and attach to function WP that is requesting;
-        Waypoint newInpWP = AddInput("I");
+    //not used??
 
-        Link link = Items.NewLink(baseF);
-        link.transform.parent = transform;
-        //link.gameObject.SetActive(!baseF);
-        InpLinks.Add(link); // add link to main list;
+    //public void SendInput(Function target, Waypoint passWay) {
+    //    // create new inpWP and link and attach to function WP that is requesting;
+    //    Waypoint newInpWP = AddInput("I");
 
-        // link between new inpWP and requesting wp;
-        link.LinkAB(newInpWP, passWay);
+    //    Link link = Items.NewLink(baseF);
+    //    link.transform.parent = transform;
+    //    //link.gameObject.SetActive(!baseF);
+    //    InpLinks.Add(link); // add link to main list;
 
-        // thread link up through each parent function;
-        link.Thread(target);
-    }
+    //    // link between new inpWP and requesting wp;
+    //    link.LinkAB(newInpWP, passWay);
+
+    //    // thread link up through each parent function;
+    //    link.Thread(target);
+    //}
 
     public Waypoint AddInput(string passName) {
         Waypoint newInpWP = Items.NewWaypoint(true, passName);

@@ -27,6 +27,7 @@ public class AddFunct : Function {
 
     public override void DrawMachinery() {
         adder = DrawAdder(Settings.varD1);
+        adder.transform.localPosition = Vector3.zero;
         adder.transform.Translate(Vector3.up * .5f);
         machineModels.Add(set.ring1.rend);
         machineModels.Add(set.arrow.rend);
@@ -102,6 +103,46 @@ public class AddFunct : Function {
     }
 
     // ACTION Functions;
+    public override IEnumerator GraphicalSolve(SemanticController source)
+    {
+        
+        //OpList[0].material.color = outlineColorList[2];
+        //set.data2 = data2;
+
+        //adderLevel = 0;
+        //adderTrit1 = data1.tritArr[adderLevel];
+        //adderTrit2 = data2.tritArr[adderLevel];
+
+        //Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+
+
+
+        yield return null;
+    }
+    public override IEnumerator GraphicalReturn(SemanticController source)
+    {
+        AddSemanticController filth = GetComponent<AddSemanticController>();
+
+        data1 = Items.NewData(filth.a1);
+        data2 = Items.NewData(filth.a2);
+
+        OpList[0].material.color = outlineColorList[2];
+        set.data2 = data2;
+
+        adderLevel = 0;
+        adderTrit1 = data1.tritArr[adderLevel];
+        adderTrit2 = data2.tritArr[adderLevel];
+
+        Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+
+        yield return null;
+    }
+
+    void MathlessAdder()
+    {
+
+    }
+
     public override void Solve() {
         // start adding function -> AND and SET and CARRY;
         data1 = (DataVec)inputWPs[0].passenger;

@@ -20,6 +20,15 @@ public class Vector : Monad {
     public float bigR = Settings.tritD * 2f;
 
     // ACTION Functions;
+    public override IEnumerator GraphicalSolve(SemanticController source)
+    {
+        yield return null;
+    }
+    public override IEnumerator GraphicalReturn(SemanticController source)
+    {
+        yield return null;
+    }
+
     public void Toggle(bool passExp, int passCD) {
         // expand/collapse if change;
         if (passExp != exp) {

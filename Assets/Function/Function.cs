@@ -9,7 +9,7 @@ using System.Collections.Generic;
  * Function functions include solve, return, and integration functions;
  */
 
-public class Function : Monad {
+public abstract class Function : Monad {
 
     // Persistent Objects;
     // Objects that build function;
@@ -17,6 +17,10 @@ public class Function : Monad {
     protected List<Renderer> backModels = new List<Renderer>(); // container for back models;
     protected List<Renderer> OpList = new List<Renderer>(); // container of operation gameobjects;
     protected List<Renderer> machineModels = new List<Renderer>(); // container of machinery models;
+
+    public Stack<GameObject> Clones = new Stack<GameObject>();
+    GameObject CloneParent;
+
     public TypogenicText label;
 
     // Inside function;    
@@ -34,6 +38,9 @@ public class Function : Monad {
     protected Color[] outlineColorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.onColor };
     protected Color[] backColorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.backColor };
 
+
+
+
     // INIT Functions;
     public virtual void DrawBase() {
         // gets overridden by Hold/NSplit;
@@ -48,11 +55,13 @@ public class Function : Monad {
 
         foreach (Polygon outline in back.outlines) {
             outline.transform.parent = transform;
+            outline.transform.localPosition = Vector3.zero;
             outlineModels.Add(outline.rend);
         }
 
         foreach (Polygon flatBase in back.flatBases) {
             flatBase.transform.parent = transform;
+            flatBase.transform.localPosition = Vector3.zero;
             backModels.Add(flatBase.rend);
         }
 
@@ -73,7 +82,84 @@ public class Function : Monad {
         label.gameObject.SetActive(false);
     }
 
+    public void GroupChildren()
+    {
+        GameObject graphicalGO = new GameObject();
+        graphicalGO.transform.parent = transform;
+        graphicalGO.name = "Models";
+
+        foreach (var model in outlineModels)
+        {
+            var rover = model.transform;
+            while (rover.parent != transform)
+            {
+                rover = rover.parent.transform;
+            }
+            rover.parent = graphicalGO.transform;
+        }
+        foreach (var model in backModels)
+        {
+            var rover = model.transform;
+            while (rover.parent != transform)
+            {
+                rover = rover.parent.transform;
+            }
+            rover.parent = graphicalGO.transform;
+        }
+        foreach (var model in OpList)
+        {
+            var rover = model.transform;
+            while (rover.parent != transform)
+            {
+                rover = rover.parent.transform;
+            }
+            rover.parent = graphicalGO.transform;
+        }
+        foreach (var model in machineModels)
+        {
+            var rover = model.transform;
+            while (rover.parent != transform)
+            {
+                rover = rover.parent.transform;
+            }
+            rover.parent = graphicalGO.transform;
+        }
+
+        Clones.Push(graphicalGO);
+
+        CloneParent = new GameObject();
+        CloneParent.transform.parent = transform;
+        CloneParent.name = "clones";
+        graphicalGO.transform.parent = CloneParent.transform;
+    }
+
+
     // ACTION Functions;
+    public virtual void SmartReturn()
+    {
+        ExprSemanticController esc = GetComponent<ExprSemanticController>();
+
+        // base return function ensures that final var0 gets moved to parent function;
+        StartCoroutine(SetState(0, Settings.countDown));
+
+        DataVec sendMe = Items.NewData(esc.val);
+
+        // give Var0 to return function;
+        if (returnLink)
+        {
+            // if return has a link -> send var along path;     
+            returnWP.transform.parent = returnLink.transform;
+            returnLink.StartCoroutine(returnLink.SmartSendAB(sendMe, Settings.countDown));
+        }
+        else
+        {
+            // add var to function var list and WP transform;
+            returnToWP.Show(true, true, false);
+            returnToWP.ReceiveVec(sendMe, 0);
+        }
+    }
+
+
     public virtual void Return() {
         // base return function ensures that final var0 gets moved to parent function;
         StartCoroutine(SetState(0, Settings.countDown));
@@ -82,7 +168,7 @@ public class Function : Monad {
         if (returnLink) {
             // if return has a link -> send var along path;     
             returnWP.transform.parent = returnLink.transform;
-            returnLink.StartCoroutine(returnLink.SendAB(returnWP.passenger, Settings.countDown));
+            returnLink.StartCoroutine(returnLink.SmartSendAB(returnWP.passenger, Settings.countDown));
         }
         else {
             // add var to function var list and WP transform;
@@ -96,7 +182,28 @@ public class Function : Monad {
         // each Solve() has own procedure;
     }
 
-    public virtual Function Clone(FunctCont cloneFuncCont, int numInp) {
+    public void SmartClone()
+    {
+        GameObject modelClone = Instantiate(Clones.Peek());
+        modelClone.transform.parent = CloneParent.transform;
+        modelClone.transform.position = new Vector3(Clones.Peek().transform.position.x + 1f, Clones.Peek().transform.position.y + 10f, Clones.Peek().transform.position.z + 1f);
+        modelClone.transform.rotation = CloneParent.transform.rotation;
+
+        Clones.Push(modelClone);
+
+        if (returnLink)
+            returnLink.SmartClone();
+    }
+
+    public void SmartDestroy()
+    {
+        GameObject mc = Clones.Pop();
+        Destroy(mc);
+    }
+
+    public virtual Function Clone(FunctCont cloneFuncCont, int numInp)
+    {
+        throw new System.NotSupportedException();
         // clones this function (IO not cloned);
         Function newF = Items.NewFunct(name, false, numInp);
 
@@ -104,12 +211,15 @@ public class Function : Monad {
         int retToInd = GetIOFunct().parentFunctCont.monadList.IndexOf(returnTo);
 
         // set clone's returnTo WP based on base returnTo WP;
-        if (returnTo) {
-            if (returnTo.returnWP == returnToWP) {
+        if (returnTo)
+        {
+            if (returnTo.returnWP == returnToWP)
+            {
                 // return is return WP;
                 cloneFuncCont.AddFunct(newF, cloneFuncCont.monadList[retToInd].returnWP);
             }
-            else {
+            else
+            {
                 // return is in input WPs;
                 int wpInd = returnTo.inputWPs.IndexOf(returnToWP);
                 cloneFuncCont.AddFunct(newF, cloneFuncCont.monadList[retToInd].inputWPs[wpInd]);
@@ -119,7 +229,8 @@ public class Function : Monad {
         // clone constants in funct;
         Vector newDat;
         int datWPind;
-        foreach (Vector dat in varList) {
+        foreach (Vector dat in varList)
+        {
             newDat = dat.Clone();
             datWPind = inputWPs.IndexOf(dat.parentWay);
             newF.inputWPs[datWPind].ReceiveVec(newDat, 0);
@@ -208,31 +319,28 @@ public class Function : Monad {
         // on complete;
         Stater(1f);
         if (state == 0) {
-            AutoDestroy();
+            //AutoDestroy();
         }
     }
 
     public override void Show(bool passShow) {
         base.Show(passShow);
-        foreach (Renderer baseM in outlineModels) {
-            baseM.gameObject.SetActive(shown);
-        }
-        foreach (Renderer op in OpList) {
-            op.gameObject.SetActive(shown);
-        }
-        foreach (Renderer back in backModels) {
-            back.gameObject.SetActive(shown);
-        }
-        foreach (Renderer mach in machineModels) {
-            mach.gameObject.SetActive(shown);
+        
+        foreach (var clone in Clones)
+        {
+            clone.gameObject.SetActive(shown);
         }
 
-        if (baseF) {
-            foreach (Vector vec in varList) {
+#warning not sure what these do
+        if (baseF)
+        {
+            foreach (Vector vec in varList)
+            {
                 vec.Show(shown);
             }
         }
-        if (name == "CALL") {
+        if (name == "CALL")
+        {
             label.gameObject.SetActive(shown);
         }
     }

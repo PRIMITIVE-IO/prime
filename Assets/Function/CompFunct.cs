@@ -88,6 +88,7 @@ public class CompFunct : Function {
             cubeOut.DrawTube(skinCube, LW * .5f, true);
         }
         cubeOut.transform.parent = transform;
+        cubeOut.transform.localPosition = Vector3.zero;
         outlineModels.Add(cubeOut.rend);
 
         // draw cube back;        
@@ -95,6 +96,8 @@ public class CompFunct : Function {
         cube.Draw3DPoly(skinCube, indList);
         backModels.Add(cube.rend);
         cube.transform.parent = transform;
+        cube.transform.localPosition = Vector3.zero;
+
         cube.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
         cube.transform.Translate(Vector3.back * LW * .5f);
 
@@ -120,6 +123,8 @@ public class CompFunct : Function {
             flatBaseOutline.DrawTube(skinR, LW * .5f, true);
         }
         flatBaseOutline.transform.parent = transform;
+        flatBaseOutline.transform.localPosition = Vector3.zero;
+
         outlineModels.Add(flatBaseOutline.rend);
 
         // draw L back;
@@ -127,6 +132,7 @@ public class CompFunct : Function {
         flatBase.Draw3DPoly(skinR, flatBase.Delauny2D(skinR));
         backModels.Add(flatBase.rend);
         flatBase.transform.parent = transform;
+        flatBase.transform.localPosition = Vector3.zero;
         flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
         flatBase.transform.Translate(Vector3.right * LW);
         flatBase.transform.Translate(Vector3.back * LW * .5f);
@@ -152,6 +158,7 @@ public class CompFunct : Function {
             flatBaseOutline.DrawTube(skinL, LW * .5f, true);
         }
         flatBaseOutline.transform.parent = transform;
+        flatBaseOutline.transform.localPosition = Vector3.zero;
         outlineModels.Add(flatBaseOutline.rend);
 
         // draw R back;
@@ -159,6 +166,7 @@ public class CompFunct : Function {
         flatBase.Draw3DPoly(skinL, flatBase.Delauny2D(skinL));
         backModels.Add(flatBase.rend);
         flatBase.transform.parent = transform;
+        flatBase.transform.localPosition = Vector3.zero;
         flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
         flatBase.transform.Translate(Vector3.left * LW);
         flatBase.transform.Translate(Vector3.back * LW * .5f);
@@ -185,6 +193,28 @@ public class CompFunct : Function {
     }
 
     // ACTION Functions;
+    public override IEnumerator GraphicalSolve(SemanticController source)
+    {
+
+        yield return null;
+    }
+    public override IEnumerator GraphicalReturn(SemanticController source)
+    {
+        int passCD = System.Convert.ToInt32((float)(Settings.countDown) * .5f);
+
+        data1 = Items.NewData(((CompSemanticController)source).c1);
+        data2 = Items.NewData(((CompSemanticController)source).c2);
+
+        compLevel = 0;
+        compTrit1 = data1.tritArr[compLevel];
+        compTrit2 = data2.tritArr[compLevel];
+
+        Comparer(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+
+
+        yield return null;
+    }
+
     public override void Solve() {
         // set up two data's to be compared;
         data1 = (DataVec)varList[0];
@@ -215,7 +245,7 @@ public class CompFunct : Function {
         // "OPEN" winning channel to send var through;
         if (inputWPs[channel].childFunct) {
             if (inputWPs[channel].childFunct.GetComponent<Function>()) {
-                inputWPs[channel].childFunct.GetComponent<Function>().HoldChildren(false);
+                //inputWPs[channel].childFunct.GetComponent<Function>().HoldChildren(false);
                 inputWPs[channel].childFunct = null;
             }
         }

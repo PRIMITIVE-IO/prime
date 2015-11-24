@@ -11,8 +11,11 @@ using System.IO;
 
 public class Main : MonoBehaviour {
 
+    // the AST
+    ProgramSemanticController program;
+
     // Persistent Objects;
-    public CallFunct sysIO;
+    public FunctCont sysIO;
     public List<OBJ> OBJarr = new List<OBJ>(); // array of all objects;    
 
     // Shaders, Materials, and Fonts Declared in Unity //;
@@ -60,8 +63,6 @@ public class Main : MonoBehaviour {
     float objRPad = 60f;
     float largestObjR = 0f;
 
-    string loadFile = "RSA.txt";
-
     // INIT Functions;
     void Awake() {
         Time.timeScale = 2f;
@@ -72,22 +73,35 @@ public class Main : MonoBehaviour {
 
         //cam.orthographicSize = minObjR*2.5f;
 
+
+        //my stuff:
+        Parser p = new Parser("Program.txt");
+        program = p.GetProgram(transform);
+
+        LoadFromAST(program);
+
+
+        sysIO = SysIOFromAST(program, true);
+        sysIO.transform.position = new Vector3(0f,0f,5f);
+
+
         // create System IO;
-        sysIO = NewSysIO(true);
-        sysIO.transform.position = new Vector3(0f, 0f, 5f);
+        //sysIO = NewSysIO(true);
+        //sysIO.transform.position = new Vector3(0f, 0f, 5f);
 
         // Load Saved Program Data;
-        LoadFromXML();
+        //LoadFromXML();
         StartCoroutine(Fan(0, 0));
 
         float sysAlpha = Mathf.PI * .25f;
         sysIO.transform.position = new Vector3(minObjR * Mathf.Sin(sysAlpha), 0f, minObjR * Mathf.Cos(sysAlpha));
         sysIO.transform.rotation = Quaternion.Euler(new Vector3(0f, sysAlpha * 180f / Mathf.PI - 180f, 0f));
 
-        StartCoroutine(DelayAction());
+        StartCoroutine(DelayAction(program));
+       
     }
 
-    IEnumerator DelayAction() {
+    IEnumerator DelayAction(ProgramSemanticController psc) {
         // Delay 1;
         yield return new WaitForEndOfFrame();
 
@@ -98,68 +112,202 @@ public class Main : MonoBehaviour {
             obj.pubMem.StartCoroutine(obj.pubMem.Fan(0));
         }
 
-        LoadLinkages();
+        LoadLinkagesFromAST(psc);
+
         foreach (OBJ obj in OBJarr) {
             obj.privMem.StartCoroutine(obj.privMem.Fan(0));
             obj.pubMem.StartCoroutine(obj.pubMem.Fan(0));
         }
-        foreach (Waypoint inpWP in sysIO.inputWPs) {
-            inpWP.AddName(); // load typo labels;
-        }
+#warning commented out input wps. should be okay
+        //foreach (Waypoint inpWP in sysIO.inputWPs) {
+        //    inpWP.AddName(); // load typo labels;
+        //}
 
         SetLargestObjR();
 
     }
 
-    void LoadFromXML() {
-        var or = File.OpenText(loadFile);
-        string xmlText = or.ReadToEnd().ToString();
+    //void LoadFromXML() {
+    //    var or = File.OpenText(loadFile);
+    //    string xmlText = or.ReadToEnd().ToString();
 
-        // create objects from each object block;
-        while (xmlText.Contains("/Object")) {
-            OBJarr.Add(ObjFromBlock(StringParse.Block(xmlText, "Object", "/Object")));
-            xmlText = StringParse.ChopBlock(xmlText, "/Object");
+    //    // create objects from each object block;
+    //    while (xmlText.Contains("/Object")) {
+    //        OBJarr.Add(ObjFromBlock(StringParse.Block(xmlText, "Object", "/Object")));
+    //        xmlText = StringParse.ChopBlock(xmlText, "/Object");
+    //    }
+    //}
+
+    void LoadFromAST(ProgramSemanticController program)
+    {
+        foreach(var obj in program.Objects)
+        {
+            OBJarr.Add(ObjFromAST(obj));
         }
     }
 
-    OBJ ObjFromBlock(string objBlock) {
-        // pass block of text and parse into OBJ/Functions load;
-        OBJ newObj = Items.NewObj(StringParse.TextAfterChar(StringParse.FirstLine(objBlock), ":"));
-        newObj.transform.parent = transform;
-        newObj.LoadFunctionsFromString(objBlock);
+    OBJ ObjFromAST(ObjectSemanticController obj)
+    {
+        OBJ newObj = obj.gameObject.AddComponent<OBJ>();
+        obj.gameObject.name = obj.ID;
+        obj.gameObject.tag = "OBJECT";
+        newObj.LoadFunctionsFromAST(obj.Functions);
         return newObj;
     }
 
-    void LoadLinkages() {
-        var or = File.OpenText(loadFile);
-        string xmlText = or.ReadToEnd().ToString();
+    FunctCont SysIOFromAST(ProgramSemanticController fdsc, bool baseF)
+    {
+        //CallFunct newSysIO = (CallFunct)Items.NewFunct("CALL", baseF, 0);
+        GameObject newGO = fdsc.MainFunction.gameObject;
+        newGO.tag = "FUNCTCONT";
 
-        // must do linkages in reverse order of dependence;
-        CallFunct findCall;
-        List<string> callDest;
-        List<string> recDest;
-        while (xmlText.Contains("/Linkage")) {
-            callDest = StringParse.ParseCommaString(StringParse.TextAfterChar(StringParse.GetLine(xmlText, "Caller"), ":"));
-            if (callDest[1] == "P") {
-                findCall = (CallFunct)OBJarr[int.Parse(callDest[0])].pubMem.functCList[int.Parse(callDest[2])].monadList[int.Parse(callDest[3])];
-            }
-            else {
-                findCall = (CallFunct)OBJarr[int.Parse(callDest[0])].privMem.functCList[int.Parse(callDest[2])].monadList[int.Parse(callDest[3])];
-            }
-            recDest = StringParse.ParseCommaString(StringParse.TextAfterChar(StringParse.GetLine(xmlText, "Receiver"), ":"));
-            // Debug.Log(StringParse.GetLine(xmlText, "Caller"));
-            //Debug.Log(StringParse.GetLine(xmlText, "Receiver"));
-            findCall.LinkABbyName(recDest[0], recDest[2]);
-            xmlText = StringParse.ChopBlock(xmlText, "/Linkage");
+        //CallFunct newCall = newGO.AddComponent<CallFunct>();
+        //newCall.AddInpWPs(0);
 
+        //newCall.baseF = baseF;
+        //newCall.DrawBase();
+        //newCall.DrawMachinery();
+        //newCall.StartCoroutine(newCall.SetState(1, 0));
+
+        //newCall.tag = newCall.name;
+        //newCall.transform.parent = transform;
+        //newCall.returnWP.Show(true, !baseF, false);
+
+        //newFC = Items.NewFunctCont(f.ID, true);
+
+        //GameObject functContGO = f.gameObject;
+        //functContGO.tag = "FUNCTCONT";
+        //functContGO.name = f.ID;
+
+        FunctCont functCont = newGO.AddComponent<FunctCont>();
+
+        functCont.baseFC = true;
+        functCont.AddIO();
+
+        functCont.transform.parent = transform;
+        functCont.ioFunct.transform.localPosition = new Vector3(0f, 0f, 0f);
+
+
+        functCont.LoadFunctFromAST(fdsc.MainFunction.Expr, fdsc.MainFunction.Parameters);
+
+        functCont.Explode(false, true, 0, false, false);
+        newGO.name = "SYSIO";
+        newGO.transform.position = new Vector3(0f, 0f, 5f);
+
+
+
+        return functCont;
+    }
+
+
+    //OBJ ObjFromBlock(string objBlock) {
+    //    // pass block of text and parse into OBJ/Functions load;
+    //    OBJ newObj = Items.NewObj(StringParse.TextAfterChar(StringParse.FirstLine(objBlock), ":"));
+    //    newObj.transform.parent = transform;
+    //    newObj.LoadFunctionsFromString(objBlock);
+    //    return newObj;
+    //}
+
+    void LoadLinkagesFromAST(ProgramSemanticController psc)
+    {
+        foreach (var obj in OBJarr)
+        {
+            obj.LoadLinkagesFromAST();
+        }
+        //load main linkeage
+        int totalInpWPs = 0;
+        foreach (var dependency in psc.MainFunction.Deps)
+        {
+            totalInpWPs += dependency.Value.GetComponent<FunctCont>().ioFunct.inputWPs.Count - 1;
+        }
+
+#warning commented out input wps. should be okay.
+        //foreach (Monad m in sysIO.monadList)
+        //{
+        //    if (m is CallFunct)
+        //    {
+        //        ((CallFunct)m).AddInpWPs(totalInpWPs);
+        //    }
+        //}
+        //sysIO.AddInpWPs(totalInpWPs);
+
+        foreach (var dependency in psc.MainFunction.Deps)
+        {
+            CallFunct caller = dependency.Key.GetComponent<CallFunct>();
+            
+            if (caller != null)
+                caller.LinkABbyClass(dependency.Value.GetComponent<FunctCont>());
         }
 
         // create first linkage and translate up;
-        FunctCont firstFC = OBJarr[0].pubMem.functCList[0];
-        sysIO.AddInpWPs(firstFC.ioFunct.inputWPs.Count - 1);
-        sysIO.PreLinkTo(firstFC);
-        sysIO.EstablishLink();
+        //FunctCont firstFC = OBJarr[0].pubMem.functCList[0];
+        //sysIO.AddInpWPs(firstFC.ioFunct.inputWPs.Count - 1);
+        //sysIO.PreLinkTo(firstFC);
+        //sysIO.EstablishLink();
+    }
 
+    //void LoadLinkages() {
+    //    var or = File.OpenText(loadFile);
+    //    string xmlText = or.ReadToEnd().ToString();
+
+    //    // must do linkages in reverse order of dependence;
+    //    CallFunct findCall;
+    //    List<string> callDest;
+    //    List<string> recDest;
+    //    while (xmlText.Contains("/Linkage")) {
+    //        callDest = StringParse.ParseCommaString(StringParse.TextAfterChar(StringParse.GetLine(xmlText, "Caller"), ":"));
+    //        if (callDest[1] == "P") {
+    //            findCall = (CallFunct)OBJarr[int.Parse(callDest[0])].pubMem.functCList[int.Parse(callDest[2])].monadList[int.Parse(callDest[3])];
+    //        }
+    //        else {
+    //            findCall = (CallFunct)OBJarr[int.Parse(callDest[0])].privMem.functCList[int.Parse(callDest[2])].monadList[int.Parse(callDest[3])];
+    //        }
+    //        recDest = StringParse.ParseCommaString(StringParse.TextAfterChar(StringParse.GetLine(xmlText, "Receiver"), ":"));
+    //        // Debug.Log(StringParse.GetLine(xmlText, "Caller"));
+    //        //Debug.Log(StringParse.GetLine(xmlText, "Receiver"));
+    //        findCall.LinkABbyName(recDest[0], recDest[2]);
+    //        xmlText = StringParse.ChopBlock(xmlText, "/Linkage");
+
+    //    }
+
+    //    // create first linkage and translate up;
+    //    FunctCont firstFC = OBJarr[0].pubMem.functCList[0];
+    //    sysIO.AddInpWPs(firstFC.ioFunct.inputWPs.Count - 1);
+    //    sysIO.PreLinkTo(firstFC);
+    //    sysIO.EstablishLink();
+
+    //}
+
+    IEnumerator Execute()
+    {
+        List<SemanticController> breadcrumbs = new List<SemanticController>();
+        program.Execute(breadcrumbs);
+
+        //StartCoroutine(sysIO.Execute(null));
+
+        GraphicalController prev = null;
+        foreach (var crumb in breadcrumbs)
+        {
+            GraphicalController man = crumb.GetComponent<GraphicalController>();
+
+            if (man != null)
+            { 
+                yield return man.StartCoroutine(man.GraphicalSolve(crumb));
+            }
+            
+            prev = man;
+        }
+
+        for (int i = breadcrumbs.Count - 1; i >= 0; --i)
+        {
+            GraphicalController man = breadcrumbs[i].GetComponent<GraphicalController>();
+            if (man != null)
+            {
+                yield return man.StartCoroutine(man.GraphicalReturn(breadcrumbs[i]));
+            }
+        }
+
+        yield return null;
     }
 
     // SAVE Functions;
@@ -533,31 +681,33 @@ public class Main : MonoBehaviour {
                 }
                 tempIO.CheckSolve();
             }
-            else {
-                // SOLVE with inputs:
-                // clone SysIO and relink;
-                CallFunct cloneSysIO = NewSysIO(false);
-                cloneSysIO.transform.rotation = sysIO.transform.rotation;
-                cloneSysIO.transform.position = sysIO.transform.position;
+            else
+            {
+                //// SOLVE with inputs:
+                //// clone SysIO and relink;
+                //CallFunct cloneSysIO = NewSysIO(false);
+                //cloneSysIO.transform.rotation = sysIO.transform.rotation;
+                //cloneSysIO.transform.position = sysIO.transform.position;
 
-                cloneSysIO.transform.Translate(Vector3.up * 2f);
-                cloneSysIO.conduitWP = sysIO.conduitWP;
+                //cloneSysIO.transform.Translate(Vector3.up * 2f);
+                //cloneSysIO.conduitWP = sysIO.conduitWP;
 
-                cloneSysIO.AddInpWPs(sysIO.receiver.ioFunct.inputWPs.Count - 1);
-                cloneSysIO.PreLinkTo(sysIO.receiver);
+                //cloneSysIO.AddInpWPs(sysIO.receiver.ioFunct.inputWPs.Count - 1);
+                //cloneSysIO.PreLinkTo(sysIO.receiver);
 
-                // temporary: fill in blank WPs with 8's;
-                int count = 0;
-                foreach (Waypoint wp in cloneSysIO.inputWPs) {
-                    wp.AddName();
-                    if (!wp.passenger && count > 0) {
-                        wp.ReceiveVec(Items.NewData(47), 0);
-                    }
-                    count++;
-                }
+                //// temporary: fill in blank WPs with 8's;
+                //int count = 0;
+                //foreach (Waypoint wp in cloneSysIO.inputWPs) {
+                //    wp.AddName();
+                //    if (!wp.passenger && count > 0) {
+                //        wp.ReceiveVec(Items.NewData(47), 0);
+                //    }
+                //    count++;
+                //}
 
-                // solve system;
-                cloneSysIO.Solve();
+                //// solve system;
+                //cloneSysIO.Solve();
+                StartCoroutine(Execute());
             }
         }
 
