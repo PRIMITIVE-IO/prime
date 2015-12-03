@@ -32,7 +32,7 @@ public class MultFunct : Function
         //checkTrit = data2.tritArr[checkLevel];
 
         //Checker(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
-        yield return null;
+        yield return new WaitForSeconds(1);
     }
 
     void Awake()
@@ -62,18 +62,15 @@ public class MultFunct : Function
     }
 
     // Animation Functions;
-    void Checker(int passCD)
-    {
-        if (checkLevel == data2.tritArr.Count - 1)
-        {
+    void Checker(int passCD) {
+        if (checkLevel == data2.tritArr.Count - 1) {
             // last bit in Checking process -> V2 is base 2 -> merge;
             StartCoroutine(Merge(Settings.countDown));
             return;
         }
 
         //CHECK;
-        if (ring.Check(checkTrit) == 1)
-        {
+        if (ring.Check(checkTrit) == 1) {
             // SPLIT Mult function into the sum of two Mult functions;
             multStack = true;
 
@@ -83,25 +80,21 @@ public class MultFunct : Function
             newAdd.multStack = true;
             newAdd.AttachTo(returnToWP);
 
-            if (checkLevel > 0)
-            {
+            if (checkLevel > 0) {
                 // if not base add-> move up and link back down; 
                 newAdd.transform.Translate(Vector3.up * sep);
-                LinkContainer newLink = Items.NewLink(baseF);
+                LinkContainer newLink = Items.NewLinkContainer(baseF);
                 newLink.LinkAB(newAdd.returnWP, returnToWP);
-                //newLink.StartCoroutine(newLink.UpdateLink());
-                newAdd.returnLink = newLink;
             }
 
             // re-attach this mult to newAdd;
             AttachTo(newAdd.inputWPs[0]);
             localHomePos = new Vector3(0f, sep, 0f);
-            if (!returnLink)
-            {
-                returnLink = Items.NewLink(baseF);
+            if (returnLinks.Count == 0) {
+                returnLinks.Add(Items.NewLinkContainer(baseF));
             }
-            returnLink.LinkAB(returnWP, returnToWP);
-            returnLink.StartCoroutine(returnLink.UpdateLink());
+            returnLinks[0].LinkAB(returnWP, returnToWP);
+            returnLinks[0].StartCoroutine(returnLinks[0].UpdateLink());
 
             // create second Mult;
             MultFunct newMult = (MultFunct)Items.NewFunct("MULT", false, 0);
@@ -110,8 +103,8 @@ public class MultFunct : Function
             newMult.AttachTo(newAdd.inputWPs[1]);
             newMult.transform.position = transform.position;
             newMult.localHomePos = new Vector3(0f, sep, -Settings.varD1 * 1.7f);
-            LinkContainer newLink2 = Items.NewLink(false);
-            newMult.returnLink = newLink2;
+            LinkContainer newLink2 = Items.NewLinkContainer(false);
+            newMult.returnLinks.Add(newLink2);
             newLink2.LinkAB(newMult.returnWP, newMult.returnToWP);
             newLink2.StartCoroutine(newLink2.UpdateLink());
 
@@ -122,8 +115,7 @@ public class MultFunct : Function
 
             // split v2 and put in new Mult;
             int splitVal = 1;
-            for (int ii = 0; ii < checkLevel; ii++)
-            {
+            for (int ii = 0; ii < checkLevel; ii++) {
                 splitVal *= 2;
             }
 

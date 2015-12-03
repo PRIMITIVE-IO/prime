@@ -208,6 +208,27 @@ public class Waypoint : MonoBehaviour
 
     }
 
+    public Vector SendNewVec(int passCD)
+    {
+        Vector[] cloneVec = new Vector[mySendLinks.Count];
+        cloneVec[0] = Items.NewData(0);
+        for (int ii = 1; ii < cloneVec.Length; ii++)
+        {
+            cloneVec[ii] = cloneVec[0].Clone();
+        }
+
+        List<LinkContainer> tempSendLinks = new List<LinkContainer>();
+        tempSendLinks.AddRange(mySendLinks);
+        int count = 0;
+        foreach (LinkContainer sendL in tempSendLinks)
+        {
+            sendL.StartCoroutine(sendL.SendAB(cloneVec[count], passCD)); // animate drop;
+            count++;
+        }
+
+        return cloneVec[0];
+    }
+
     public void MoveTo(Vector3 moveTo)
     {
         // Special move function so that every time WP is moved the corresponding routes and links are updated;
@@ -224,6 +245,8 @@ public class Waypoint : MonoBehaviour
 
     public void UpdateAllLinks()
     {
+        //Main m = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
+        //m.LC.UpdateLinks();
         for (int ii = 0; ii < refLinks.Count; ii++)
         {
             if (refLinks[ii])

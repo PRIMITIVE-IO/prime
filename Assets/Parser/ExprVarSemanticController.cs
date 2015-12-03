@@ -11,10 +11,9 @@ public class ExprVarSemanticController : ExprSemanticController
     //note. It is probably impossible to reference a 0 argument function without using parens. 
     // it should not be like this. fix later.
 
-    public override int Evaluate(SortedDictionary<string, int> table, List<SemanticController> breadcrumbs)
+    public override int Evaluate(SortedDictionary<string, int> table, List<KeyValuePair<SemanticController, int>> breadcrumbs)
     {
-        breadcrumbs.Add(this);
-
+        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 0));
         val = table[ID];
         return table[ID];
     }

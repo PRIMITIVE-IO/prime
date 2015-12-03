@@ -18,6 +18,8 @@ public class SymbolTable
     {
         if (scope == "" && name != "main")
             throw new System.NotImplementedException();
+        if (value == null)
+            throw new System.NotImplementedException();
         table.Add(scope + "." + name, value);
     }
 
@@ -25,13 +27,17 @@ public class SymbolTable
     {
         if (scope == "" && name != "main")
             throw new System.NotImplementedException();
-        return table[scope + "." + name];
+        var sc = table[scope + "." + name];
+        if (sc == null)
+            throw new System.NotImplementedException();
+        return sc;
     }
 
     public bool Contains(string name, string scope)
     {
         if (scope == "" && name != "main")
             throw new System.NotImplementedException();
+        //if (table.ContainsKey(scope + "." + name) && table[scope. )
         return table.ContainsKey(scope + "." + name);
     }
 

@@ -150,18 +150,18 @@ public class OBJ : MonoBehaviour {
     //}
 
     // ACTION Functions;
-    public OBJ Clone() {
-        OBJ cloneOBJ = Items.NewObj(name + "1");
-        foreach (DataVec dat in nucleus.varList) {
-            cloneOBJ.nucleus.AddData(dat.parentWay.name, int.Parse(dat.labelText.Text));
-        }
+    //public OBJ Clone() {
+    //    OBJ cloneOBJ = Items.NewObj(name + "1");
+    //    foreach (DataVec dat in nucleus.varList) {
+    //        cloneOBJ.nucleus.AddData(dat.parentWay.name, int.Parse(dat.labelText.Text));
+    //    }
 
-        foreach (FunctCont fc in pubMem.functCList) {
-            pubMem.functCList.Add(fc.Clone());
-        }
-        ObjStack.Add(cloneOBJ);
-        return cloneOBJ;
-    }
+    //    foreach (FunctCont fc in pubMem.functCList) {
+    //        pubMem.functCList.Add(fc.Clone());
+    //    }
+    //    ObjStack.Add(cloneOBJ);
+    //    return cloneOBJ;
+    //}
 
     public IEnumerator CenterMem(Membrane passMem, int passCD) {
         // animate;

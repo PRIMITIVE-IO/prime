@@ -1,13 +1,13 @@
 (obj LOL 
-	(public def zero 0)
+	(public def zero [j] 0)
 	(private def customAdd [a,b] (+ a b)) 
 	(public def customMod [a,b] (% a b))
 )
 
 (obj useless
-	(private def zero (+ 0 0))
+	(private def zero [j] (+ 0 0))
 	(public def gcd [l, m]
-		(comp m (zero)
+		(comp m (zero 12)
 			l
 			l
 			(gcd m (LOL.customMod l m))

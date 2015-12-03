@@ -19,23 +19,41 @@ public class FunctionDeclSemanticController : SemanticController
 
         if (me is ExprListSemanticController)
         {
-            
             var wev = (ExprListSemanticController)me;
-            
-
-            if (wev.Children.Count > 0 && ST.Contains(wev.symb, wev.scope))
-                ret.Add(wev, (FunctionDeclSemanticController)ST.GetSC(wev.symb, wev.scope));
-
-            foreach (var child in wev.Children)
+            for (int i = 1; i < wev.Children.Count; ++i)
             {
-                var cap = helper(child);
+                var cap = helper(wev.Children[i]);
                 foreach (var fruit in cap)
                 {
                     ret.Add(fruit.Key, fruit.Value);
                 }
             }
 
+            if (me is GenericCallSemanticController)
+            {
+
+                var k = (GenericCallSemanticController)me;
+
+
+                if (k.Children.Count > 0 && ST.Contains(k.symb, k.scope))
+                {
+                    FunctionDeclSemanticController fdsc = (FunctionDeclSemanticController)ST.GetSC(k.symb, k.scope);
+                    ret.Add(k, fdsc);
+
+
+                    //FunctionDeclSemanticController fs2 = ret[k];
+                    //ret.Add(new KeyValuePair<ExprListSemanticController, FunctionDeclSemanticController>(k, fdsc));
+
+
+                    //int i = 10;
+
+                }
+
+
+            }
         }
+
+
         return ret;
     }
 
@@ -56,9 +74,9 @@ public class FunctionDeclSemanticController : SemanticController
         }
     }
 
-    public int Evaluate(List<int> values, List<SemanticController> breadcrumbs) 
+    public int Evaluate(List<int> values, List<KeyValuePair<SemanticController, int>> breadcrumbs) 
     {
-        breadcrumbs.Add(this);
+        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 0));
         SortedDictionary<string, int> t = new SortedDictionary<string, int>();
 
         if (values != null)
@@ -75,7 +93,7 @@ public class FunctionDeclSemanticController : SemanticController
         //    lock (Parallel.locker)
         //    {
         //        if (Parallel.message == "done")
-
+        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 1));
         result = a;
         return a;
                 

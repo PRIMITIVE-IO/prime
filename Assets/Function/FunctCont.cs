@@ -259,7 +259,7 @@ public class FunctCont : GraphicalController
         {
             ExprVarSemanticController cast = (ExprVarSemanticController)esc;
 
-            LinkContainer link = Items.NewLink(baseFC);
+            LinkContainer link = Items.NewLinkContainer(baseFC);
             link.transform.parent = transform;
             ioFunct.InpLinks.Add(link); // add link to main list;
 
@@ -279,6 +279,10 @@ public class FunctCont : GraphicalController
                 }
             }
         }
+
+        foreach (Waypoint w in ioFunct.inputWPs)
+            ioFunct.Waypoints.Add(w.gameObject);
+
     }
     public void LoadFunctFromString(string functBlock)
     {
@@ -359,7 +363,7 @@ public class FunctCont : GraphicalController
 
     void LinkInputs(Waypoint inp1, Waypoint inp2)
     {
-        LinkContainer link = Items.NewLink(baseFC);
+        LinkContainer link = Items.NewLinkContainer(baseFC);
         link.transform.parent = transform;
         ioFunct.InpLinks.Add(link); // add link to main list;
 
@@ -430,20 +434,21 @@ public class FunctCont : GraphicalController
         SmartClone();
         yield return StartCoroutine(ioFunct.SetState(2, Settings.countDown));
         StartCoroutine(ioFunct.Toggle(false, Settings.countDown));
-        Explode(true, true, Settings.countDown, false, false);
+        if (Settings.ExplodeSolve)
+            Explode(true, true, Settings.countDown, false, false);
     }
 
     public override IEnumerator GraphicalReturn(SemanticController source)
     {
         StartCoroutine(ioFunct.SetState(1, Settings.countDown));
 
-        DataVec toSend = Items.NewData(((FunctionDeclSemanticController)source).result);
+        //DataVec toSend = Items.NewData(((FunctionDeclSemanticController)source).result);
 
-        if (ioFunct.returnLink)
-        {
-            ioFunct.returnLink.gameObject.SetActive(true);
-            yield return ioFunct.returnLink.StartCoroutine(ioFunct.returnLink.SendAB(toSend, Settings.countDown * Settings.longDMult));
-        }
+        //if (ioFunct.returnLinks.couj)
+        //{
+        //    ioFunct.returnLink.gameObject.SetActive(true);
+        //    yield return ioFunct.returnLink.StartCoroutine(ioFunct.returnLink.SendAB(toSend, Settings.countDown * Settings.longDMult));
+        //}
 
         // remove from parent fC and collapse base if last solve state;
         //if (parentFC)
@@ -453,15 +458,22 @@ public class FunctCont : GraphicalController
         //        parentFC.Explode(false, true, Settings.countDown, false, false);
         //    }
         //}
-
         SmartDestroy();
-        
+
+
+
         if (ioFunct.Clones.Count == 1)
         {
-            Explode(false, true, Settings.countDown, false, false);
+            if (Settings.ExplodeSolve)
+                Explode(false, true, Settings.countDown, false, false);
+            yield return ioFunct.StartCoroutine(ioFunct.GraphicalReturn(null));
+            ioFunct.StopAllCoroutines();
         }
-        
+
+
         yield return null;
+        //yield return ioFunct.GraphicalReturn(source);
+
     }
 
 
@@ -495,76 +507,76 @@ public class FunctCont : GraphicalController
         return cloneFC;
     }
 
-    public FunctCont Clone()
-    {
-        // create clone fC;
-        FunctCont cloneFC = Items.NewFunctCont(name + "_" + (functCStack.Count + 1).ToString(), false);
-        if (!parentFC)
-        {
-            // this is base level;
-            cloneFC.parentFC = this; // this is base level;
-            functCStack.Add(cloneFC);
-            cloneFC.transform.parent = transform;
-        }
-        else
-        {
-            // set to base level;
-            cloneFC.parentFC = parentFC;
-            parentFC.functCStack.Add(cloneFC);
-            cloneFC.transform.parent = parentFC.transform;
-        }
-        cloneFC.parentObj = parentObj;
-        cloneFC.parentMem = parentMem;
-        cloneFC.transform.localPosition = Vector3.zero;
-        cloneFC.transform.localRotation = Quaternion.Euler(Vector3.zero);
-        cloneFC.ioFunct.transform.localPosition = ioFunct.transform.localPosition;
+    //public FunctCont Clone()
+    //{
+    //    // create clone fC;
+    //    FunctCont cloneFC = Items.NewFunctCont(name + "_" + (functCStack.Count + 1).ToString(), false);
+    //    if (!parentFC)
+    //    {
+    //        // this is base level;
+    //        cloneFC.parentFC = this; // this is base level;
+    //        functCStack.Add(cloneFC);
+    //        cloneFC.transform.parent = transform;
+    //    }
+    //    else
+    //    {
+    //        // set to base level;
+    //        cloneFC.parentFC = parentFC;
+    //        parentFC.functCStack.Add(cloneFC);
+    //        cloneFC.transform.parent = parentFC.transform;
+    //    }
+    //    cloneFC.parentObj = parentObj;
+    //    cloneFC.parentMem = parentMem;
+    //    cloneFC.transform.localPosition = Vector3.zero;
+    //    cloneFC.transform.localRotation = Quaternion.Euler(Vector3.zero);
+    //    cloneFC.ioFunct.transform.localPosition = ioFunct.transform.localPosition;
 
-        // clone each monad;
-        foreach (Monad moand in monadList)
-        {
-            if (moand.GetComponent<Function>())
-            {
-                moand.GetComponent<Function>().Clone(cloneFC, 0);
-            }
-        }
+    //    // clone each monad;
+    //    foreach (Monad moand in monadList)
+    //    {
+    //        if (moand.GetComponent<Function>())
+    //        {
+    //            moand.GetComponent<Function>().Clone(cloneFC, 0);
+    //        }
+    //    }
 
-        // clone inputs and links in IO;
-        int count = 0;
-        LinkContainer newInpL;
-        Waypoint newInpWP;
-        Monad refF;
-        Waypoint refWP;
-        Monad cloneF;
-        foreach (Waypoint inpWP in ioFunct.inputWPs)
-        {
-            if (count > 0)
-            {
-                newInpWP = cloneFC.ioFunct.AddInput(inpWP.name);
-                foreach (LinkContainer sendL in inpWP.mySendLinks)
-                {
-                    newInpL = Items.NewLink(false);
-                    cloneFC.ioFunct.InpLinks.Add(newInpL);
-                    refWP = sendL.endWP;
-                    refF = refWP.parent;
-                    cloneF = cloneFC.monadList[monadList.IndexOf(refF)];
-                    newInpL.LinkAB(newInpWP, cloneF.inputWPs[refF.inputWPs.IndexOf(refWP)]);
-                    newInpL.Thread(cloneF);
-                }
-            }
-            count++;
-        }
+    //    // clone inputs and links in IO;
+    //    int count = 0;
+    //    LinkContainer newInpL;
+    //    Waypoint newInpWP;
+    //    Monad refF;
+    //    Waypoint refWP;
+    //    Monad cloneF;
+    //    foreach (Waypoint inpWP in ioFunct.inputWPs)
+    //    {
+    //        if (count > 0)
+    //        {
+    //            newInpWP = cloneFC.ioFunct.AddInput(inpWP.name);
+    //            foreach (LinkContainer sendL in inpWP.mySendLinks)
+    //            {
+    //                newInpL = Items.NewLink(false);
+    //                cloneFC.ioFunct.InpLinks.Add(newInpL);
+    //                refWP = sendL.endWP;
+    //                refF = refWP.parent;
+    //                cloneF = cloneFC.monadList[monadList.IndexOf(refF)];
+    //                newInpL.LinkAB(newInpWP, cloneF.inputWPs[refF.inputWPs.IndexOf(refWP)]);
+    //                newInpL.Thread(cloneF);
+    //            }
+    //        }
+    //        count++;
+    //    }
 
-        cloneFC.ShowAll(exp);
+    //    cloneFC.ShowAll(exp);
 
-        // set explosion state based on base fC;
-        cloneFC.ioFunct.StartCoroutine(cloneFC.ioFunct.ExpandInps(false, 0));
-        cloneFC.Explode(exp, false, 0, false, false);
+    //    // set explosion state based on base fC;
+    //    cloneFC.ioFunct.StartCoroutine(cloneFC.ioFunct.ExpandInps(false, 0));
+    //    cloneFC.Explode(exp, false, 0, false, false);
 
-        // animate the stacked position of clone;
-        StartCoroutine(StackExpand(Settings.countDown));
+    //    // animate the stacked position of clone;
+    //    StartCoroutine(StackExpand(Settings.countDown));
 
-        return cloneFC;
-    }
+    //    return cloneFC;
+    //}
 
     public void AddFunct(Function passFunct, Waypoint attachWP)
     {
@@ -814,13 +826,9 @@ public class FunctCont : GraphicalController
         }
 
         // update IO input links;
-        foreach (LinkContainer link in ioFunct.InpLinks)
-        {
-            if (link.gameObject.activeInHierarchy)
-            {
-                link.StartCoroutine(link.UpdateLink());
-            }
-        }
+        //Main m = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
+        //m.LC.UpdateLinks();
+        
 
     }
 

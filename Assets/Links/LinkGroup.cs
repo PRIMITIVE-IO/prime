@@ -1,0 +1,90 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+//note: needs to extend graphical controller but ignores game object
+public class LinkGroup : GraphicalController
+{
+    private List<Waypoint> routeSeq = new List<Waypoint>();
+    public ReadOnlyCollection<Waypoint> RouteSeq
+    {
+        get { return routeSeq.AsReadOnly(); }
+    }
+
+
+    public List<Link> links = new List<Link>();
+    public ReadOnlyCollection<Link> Links
+    {
+        get { return links.AsReadOnly(); }
+    }
+
+
+    public void Add(Waypoint wp)
+    {
+        routeSeq.Add(wp);
+        if (routeSeq.Count > 1)
+        {
+            links.Add(Items.NewStraightLink(routeSeq[routeSeq.Count - 2].gameObject, routeSeq[routeSeq.Count - 1].gameObject, transform));
+        }
+    }
+
+    public void AddCirc(Waypoint wp, Vector3 center)
+    {
+        routeSeq.Add(wp);
+        if (routeSeq.Count == 1)
+        {
+            throw new System.Exception();
+        }
+        
+        links.Add(Items.NewCircleLink(routeSeq[routeSeq.Count - 2].gameObject, routeSeq[routeSeq.Count - 1].gameObject, center, transform));
+    }
+
+    public IEnumerator UpdateLinks()
+    {
+        foreach (Link l in Links)
+        {
+            l.StartCoroutine(l.UpdateLinks());
+        }
+        yield return null;
+    }
+
+    public IEnumerator SetState(int state, int cd)
+    {
+        foreach (Link l in Links)
+        {
+            l.StartCoroutine(l.SetState(state, cd));
+        }
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalSolve(SemanticController sem)
+    {
+        foreach (var link in Links)
+        {
+            link.SmartClone();
+            link.StartCoroutine(link.SetState(2, 0));
+        }
+        foreach (var link in Links)
+        {
+            yield return link.StartCoroutine(link.SendAB(true));
+        }
+    }
+
+    public override IEnumerator GraphicalReturn(SemanticController sem)
+    {
+        foreach (var link in Links)
+        {
+            link.SmartClone();
+            link.StartCoroutine(link.SetState(2, 0));
+        }
+
+        for (int i = Links.Count - 1; i >= 0; --i)
+        {
+            yield return Links[i].StartCoroutine(Links[i].SendAB(false));
+        }
+    }
+}
+

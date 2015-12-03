@@ -32,6 +32,7 @@ public abstract class Function : Monad {
     public bool Hold = true;
     public int state = 1;
     public int backType;
+    protected bool cycling = false;
 
     // Calibration Vars;
     protected float LW = .5f;
@@ -137,25 +138,29 @@ public abstract class Function : Monad {
     // ACTION Functions;
     public virtual void SmartReturn()
     {
+#warning i dont know what this even does..
         ExprSemanticController esc = GetComponent<ExprSemanticController>();
 
         // base return function ensures that final var0 gets moved to parent function;
         StartCoroutine(SetState(0, Settings.countDown));
 
-        DataVec sendMe = Items.NewData(esc.val);
+//#warning value in data vec will be wrong.
+       // DataVec sendMe = Items.NewData(esc.val);
 
         // give Var0 to return function;
-        if (returnLink)
+        if (returnLinks.Count > 0)
         {
             // if return has a link -> send var along path;     
-            returnWP.transform.parent = returnLink.transform;
-            returnLink.StartCoroutine(returnLink.SendAB(sendMe, Settings.countDown));
+            //returnWP.transform.parent = returnLinks[0].transform;
+            //returnWP.SendVec(Settings.countDown);
+            //returnLinks[0].StartCoroutine(returnLinks[0].SendAB(sendMe, Settings.countDown));
         }
         else
         {
             // add var to function var list and WP transform;
-            returnToWP.Show(true, true, false);
-            returnToWP.ReceiveVec(sendMe, 0);
+            //returnToWP.Show(true, true, false);
+            //returnToWP.ReceiveVec(returnWP.passenger, 0);
+            //throw new System.Exception();
         }
     }
 
@@ -164,7 +169,7 @@ public abstract class Function : Monad {
     //    throw new System.Exception();
     //    // base return function ensures that final var0 gets moved to parent function;
     //    StartCoroutine(SetState(0, Settings.countDown));
-        
+
     //    // give Var0 to return function;
     //    if (returnLink) {
     //        // if return has a link -> send var along path;     
@@ -185,7 +190,7 @@ public abstract class Function : Monad {
     //    throw new System.Exception();
     //}
 
-    public void SmartClone()
+    public virtual void SmartClone()
     {
         GameObject modelClone = Instantiate(Clones.Peek());
         modelClone.transform.parent = CloneParent.transform;
@@ -194,54 +199,54 @@ public abstract class Function : Monad {
 
         Clones.Push(modelClone);
 
-        if (returnLink)
-            returnLink.SmartClone();
+        foreach (var rl in returnLinks)
+            rl.SmartClone();
     }
 
-    public void SmartDestroy()
+    public virtual void SmartDestroy()
     {
         GameObject mc = Clones.Pop();
         Destroy(mc);
     }
 
-    public virtual Function Clone(FunctCont cloneFuncCont, int numInp)
-    {
-        throw new System.NotSupportedException();
-        // clones this function (IO not cloned);
-        Function newF = Items.NewFunct(name, false, numInp);
+    //public virtual Function Clone(FunctCont cloneFuncCont, int numInp)
+    //{
+    //    throw new System.NotSupportedException();
+    //    // clones this function (IO not cloned);
+    //    Function newF = Items.NewFunct(name, false, numInp);
 
-        // find index of function to be returned to and match with subfunctlist of cloned FunctC;
-        int retToInd = GetIOFunct().parentFunctCont.monadList.IndexOf(returnTo);
+    //    // find index of function to be returned to and match with subfunctlist of cloned FunctC;
+    //    int retToInd = GetIOFunct().parentFunctCont.monadList.IndexOf(returnTo);
 
-        // set clone's returnTo WP based on base returnTo WP;
-        if (returnTo)
-        {
-            if (returnTo.returnWP == returnToWP)
-            {
-                // return is return WP;
-                cloneFuncCont.AddFunct(newF, cloneFuncCont.monadList[retToInd].returnWP);
-            }
-            else
-            {
-                // return is in input WPs;
-                int wpInd = returnTo.inputWPs.IndexOf(returnToWP);
-                cloneFuncCont.AddFunct(newF, cloneFuncCont.monadList[retToInd].inputWPs[wpInd]);
-            }
-        }
+    //    // set clone's returnTo WP based on base returnTo WP;
+    //    if (returnTo)
+    //    {
+    //        if (returnTo.returnWP == returnToWP)
+    //        {
+    //            // return is return WP;
+    //            cloneFuncCont.AddFunct(newF, cloneFuncCont.monadList[retToInd].returnWP);
+    //        }
+    //        else
+    //        {
+    //            // return is in input WPs;
+    //            int wpInd = returnTo.inputWPs.IndexOf(returnToWP);
+    //            cloneFuncCont.AddFunct(newF, cloneFuncCont.monadList[retToInd].inputWPs[wpInd]);
+    //        }
+    //    }
 
-        // clone constants in funct;
-        Vector newDat;
-        int datWPind;
-        foreach (Vector dat in varList)
-        {
-            newDat = dat.Clone();
-            datWPind = inputWPs.IndexOf(dat.parentWay);
-            newF.inputWPs[datWPind].ReceiveVec(newDat, 0);
-            newF.KillLink(newF.inputWPs[datWPind]);
-        }
+    //    // clone constants in funct;
+    //    Vector newDat;
+    //    int datWPind;
+    //    foreach (Vector dat in varList)
+    //    {
+    //        newDat = dat.Clone();
+    //        datWPind = inputWPs.IndexOf(dat.parentWay);
+    //        newF.inputWPs[datWPind].ReceiveVec(newDat, 0);
+    //        newF.KillLink(newF.inputWPs[datWPind]);
+    //    }
 
-        return newF;
-    }
+    //    return newF;
+    //}
 
     public override void AddWaypoint(Waypoint passWay, Vector3 position, string wayType) {
         base.AddWaypoint(passWay, position, wayType);
@@ -322,7 +327,7 @@ public abstract class Function : Monad {
         // on complete;
         Stater(1f);
         if (state == 0) {
-            //AutoDestroy();
+            //StopAllCoroutines();
         }
     }
 
@@ -468,6 +473,7 @@ public abstract class Function : Monad {
 
     protected IEnumerator Cycle() {
         // toggle between on color and 1/2 off color to display "waiting" state;
+        cycling = true;
         int cycCD = Settings.cycleCD;
         Color midCol = Color.Lerp(backColorList[1], backColorList[2], .5f);
 
@@ -485,7 +491,12 @@ public abstract class Function : Monad {
         SetColor(backModels, backColorList[2], 1f);
 
         // restart cycle;
-        StartCoroutine(Cycle());
+        if (cycling)
+            StartCoroutine(Cycle());
+        else
+        {
+            SetColor(backModels, backColorList[1],0);
+        }
     }
 
     // REFERENCE Functions;

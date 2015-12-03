@@ -16,6 +16,9 @@ public class CompFunct : Function {
     Trit compTrit2;
     int compLevel;
 
+    // state vars;
+    bool called = false;
+
     // Calibration Vars;
     float varD1 = 15f;
 
@@ -59,7 +62,7 @@ public class CompFunct : Function {
 
         LinkContainer newPath;
         for (int ii = 0; ii < 3; ii++) {
-            newPath = Items.NewLink(baseF);
+            newPath = Items.NewLinkContainer(baseF);
             newPath.LinkAB(inputWPs[ii + 2], returnWP);
             paths[ii] = newPath;
         }
@@ -195,23 +198,33 @@ public class CompFunct : Function {
     // ACTION Functions;
     public override IEnumerator GraphicalSolve(SemanticController source)
     {
+        if (!called)
+        {
+            StartCoroutine(Cycle());
+        }
+        called = true;
+
+
         yield return null;
     }
+
     public override IEnumerator GraphicalReturn(SemanticController source)
     {
-        int passCD = System.Convert.ToInt32((float)(Settings.countDown) * .5f);
+//        int passCD = System.Convert.ToInt32((float)(Settings.countDown) * .5f);
 
-        data1 = Items.NewData(((CompSemanticController)source).c1);
-        data2 = Items.NewData(((CompSemanticController)source).c2);
+//        data1 = Items.NewData(((CompSemanticController)source).c1);
+//        data2 = Items.NewData(((CompSemanticController)source).c2);
 
-        compLevel = 0;
-        compTrit1 = data1.tritArr[compLevel];
-        compTrit2 = data2.tritArr[compLevel];
+//        compLevel = 0;
+//        compTrit1 = data1.tritArr[compLevel];
+//        compTrit2 = data2.tritArr[compLevel];
 
-        Comparer(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+//        Comparer(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
 
+//#warning not working.
+//        cycling = false;
 
-        yield return null;
+        yield return new WaitForSeconds(1);
     }
 
     public void OpenChannel(int passAnswer) {

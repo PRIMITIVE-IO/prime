@@ -1,12 +1,13 @@
 ﻿using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 /* Static class for procedurally generating GameObjects and Scripts;
 */
 
 public static class Items {
 
-    public static LinkContainer NewLink(bool baseL) {
+    public static LinkContainer NewLinkContainer(bool baseL) {
         GameObject linkGO = new GameObject();
         linkGO.tag = "LINK";
         linkGO.name = linkGO.tag;
@@ -26,6 +27,67 @@ public static class Items {
 
         firstLink.rend = firstLink.GetComponent<Renderer>();
         firstLink.rend.material.color = Settings.linkOffColor;
+
+        return newLink;
+    }
+
+    public static StraightLink NewStraightLink(GameObject from, GameObject to, Transform parent)
+    {
+        GameObject linkGO = new GameObject();
+        linkGO.tag = "LINK";
+        linkGO.name = linkGO.tag;
+        linkGO.transform.parent = parent;
+
+        // add link;
+        StraightLink newLink = linkGO.AddComponent<StraightLink>();
+        newLink.From = from;
+        newLink.To = to;
+
+        // newLink.Init();
+        GameObject firstLinkGO = new GameObject();
+        firstLinkGO.name = "BaseLink";
+        firstLinkGO.transform.parent = linkGO.transform;
+
+        Polygon firstLink = firstLinkGO.AddComponent<Polygon>();
+        newLink.Clones.Push(firstLink);
+
+        AddMesh(firstLinkGO, firstLink, false);
+
+        firstLink.rend = firstLink.GetComponent<Renderer>();
+        firstLink.rend.material.color = Settings.linkOffColor;
+
+        
+
+        return newLink;
+    }
+
+    public static CircleLink NewCircleLink(GameObject from, GameObject to, Vector3 center, Transform parent)
+    {
+        GameObject linkGO = new GameObject();
+        linkGO.tag = "LINK";
+        linkGO.name = linkGO.tag;
+
+        // add link;
+        CircleLink newLink = linkGO.AddComponent<CircleLink>();
+        newLink.center = center;
+        newLink.From = from;
+        newLink.To = to;
+        newLink.transform.parent = parent;
+
+        // newLink.Init();
+        GameObject firstLinkGO = new GameObject();
+        firstLinkGO.name = "BaseLink";
+        firstLinkGO.transform.parent = linkGO.transform;
+
+        Polygon firstLink = firstLinkGO.AddComponent<Polygon>();
+        newLink.Clones.Push(firstLink);
+
+        AddMesh(firstLinkGO, firstLink, false);
+
+        firstLink.rend = firstLink.GetComponent<Renderer>();
+        firstLink.rend.material.color = Settings.linkOffColor;
+
+
 
         return newLink;
     }

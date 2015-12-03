@@ -178,6 +178,8 @@ public class Membrane : MonoBehaviour
         }
 
         // update external linkages;
+        //Main m = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
+        //m.LC.UpdateLinks();
         foreach (LinkContainer link in parentObj.extLinks)
         {
             if (link.gameObject.activeInHierarchy)
@@ -392,5 +394,6 @@ public class Membrane : MonoBehaviour
         float d = memR / Vector3.Distance(parentObj.transform.position, condWP.myObj.transform.position);
         condWP.transform.position = Vector3.Lerp(condWP.transform.position, Vector3.Lerp(parentObj.transform.position, condWP.myObj.transform.position, d), lerp);
     }
+
 
 }

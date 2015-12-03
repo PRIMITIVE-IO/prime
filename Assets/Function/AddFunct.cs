@@ -117,7 +117,7 @@ public class AddFunct : Function {
 
 
 
-        yield return null;
+        yield return new WaitForSeconds(1);
     }
     public override IEnumerator GraphicalReturn(SemanticController source)
     {
@@ -147,6 +147,8 @@ public class AddFunct : Function {
 
     void Adder(int passCD) {
         //SET;
+        if (!set.isActiveAndEnabled)
+            return;
         set.StartCoroutine(set.SetBits(adderTrit1, adderTrit2, passCD));
         adderLevel++;
 

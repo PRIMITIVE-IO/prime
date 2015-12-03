@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using UnityStandardAssets.ImageEffects;
 using System.Collections;
 
-public static class Settings {
+public static class Settings
+{
 
     // Mode and Speed Vars;
-    public static bool ExplodeSolve = true;
+    public static bool ExplodeSolve = false;
     public static bool ExplodeTrits = true;
     public static int countDown = 40;
     public static int longDMult = 3;
@@ -40,12 +41,12 @@ public static class Settings {
     public static Material mainFontMatO;
     public static float mainSizeMult;
     public static Color textOff;
-  
+
     public static TypogenicFont secFont;
     public static Material secFontMat;
-    public static Material secFontMatO;   
+    public static Material secFontMatO;
     public static float secSizeMult;
-    
+
     // Theme Materials
     public static Material mainMat;
     public static Material backMat;
@@ -53,26 +54,26 @@ public static class Settings {
     public static float varD1 = 15f;
     public static float tritD = 3f;
 
-    public static void SetTheme(string passTheme, Main main, Camera cam) {
+    public static void SetTheme(string passTheme, Main main, Camera cam)
+    {
         Theme = passTheme;
         Bloom bloom = (Bloom)cam.transform.GetComponent<Bloom>();
-        float offs = 0f;
-        float dims = 0f;
-        switch (Theme) {
+        float reds = 255f;
+        float greens = 255f;
+        float blues = 255f;
+        float dimmer = .1f;
+        float dimmer2 = .5f;
+        float dimmer3 = .3f;
+        switch (Theme)
+        {
             case "TRON":
                 // "I tried to picture clusters of information as they moved through the computer..."
-                offs = 50f;
-                dims = 100f;
-                float reds = 170f;
-                float greens = 200f;
-                float blues = 255f;
-                float dimmer = .1f;
-                float dimmer2 = .5f;
-                float dimmer3 = .3f;
+                reds = 170f;
+                greens = 200f;
+                blues = 255f;
 
-                background = new Color((reds* dimmer) / 255f, (greens* dimmer) / 255f, (blues*dimmer) / 255f, 1f);
+                background = new Color((reds * dimmer) / 255f, (greens * dimmer) / 255f, (blues * dimmer) / 255f, 1f);
                 backColor = new Color(reds / 255f, greens / 255f, blues / 255f, .8f);
-                
 
                 noColor = new Color(0f, 0f, 0f, 0f);
                 offColor = new Color((reds * dimmer2) / 255f, (greens * dimmer2) / 255f, (blues * dimmer2) / 255f, .5f);
@@ -90,7 +91,7 @@ public static class Settings {
                 mainFontMat = main.franklinGMC_Mat;
                 mainFontMatO = main.franklinGMC_Mat;
                 mainSizeMult = 1f;
-                textOff = new Color(offs / 255f, offs / 255f, offs / 255f, 1f);
+                textOff = new Color(.1f / 255f, .1f / 255f, .1f / 255f, 1f);
 
                 secFont = main.flynn;
                 secFontMat = main.flynn_Mat;
@@ -106,16 +107,18 @@ public static class Settings {
                 break;
             case "ZION":
                 // "this is Zion! And we are not afraid!"
+                reds = 255f;
+                greens = 255f;
+                blues = 255f;
+
                 background = new Color(255f / 255f, 255f / 255f, 255f / 255f, 1f);
                 backColor = new Color(255f / 255f, 255f / 255f, 255f / 255f, 1f);
 
                 noColor = new Color(1f, 1f, 1f, 0f);
-                offs = 140f;
-                dims = 100f;
-                offColor = new Color(offs / 255f, offs / 255f, offs / 255f, .5f);
-                offColor2 = new Color(offs / 255f, offs / 255f, offs / 255f, .3f);
-                dimColor = new Color(dims / 255f, dims / 255f, dims / 255f, .7f);
-                dimColor2 = new Color(dims / 255f, dims / 255f, dims / 255f, .4f);
+                offColor = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .5f);
+                offColor2 = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .3f);
+                dimColor = new Color(reds / 255f, greens / 255f, blues / 255f, .7f);
+                dimColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .4f);
                 onColor = Color.black;
 
                 negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
@@ -127,7 +130,7 @@ public static class Settings {
                 mainFontMat = main.dataGoth_Mat;
                 mainFontMatO = main.daniel_MatO;
                 mainSizeMult = 1f;
-                textOff = new Color(offs / 255f, offs / 255f, offs / 255f, 1f);
+                textOff = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, 1f);
 
                 secFont = main.dataGoth;
                 secFontMat = main.dataGoth_Mat;
@@ -143,16 +146,20 @@ public static class Settings {
                 break;
             case "BLUE":
                 // Blueprints;
-                background = new Color(80f / 255f, 80f / 255f, 150f / 255f, 1f);
+                reds = 200f;
+                greens = 200f;
+                blues = 255f;
+
+                background = new Color(reds * .6f / 255f, greens * .6f / 255f, blues * .7f / 255f, 1f);
                 backColor = new Color(150f / 255f, 210f / 255f, 250f / 255f, .8f);
 
-                offs = 0f;
+                float offs = 0f;
                 noColor = new Color(0f, 0f, 0f, 0f);
-                offColor = new Color(40f / 255f, 40f / 255f, 100f / 255f, .5f);
-                offColor2 = new Color(0f / 255f, 0f / 255f, 0f / 255f, .3f);
-                dimColor = new Color(120f / 255f, 120f / 255f, 150f / 255f, .7f);
-                dimColor2 = new Color(120f / 255f, 120f / 255f, 150f / 255f, .4f);
-                onColor = new Color(200f / 255f, 200f / 255f, 255f / 255f, 1f);
+                offColor = new Color(reds * dimmer3 / 255f, greens * dimmer3 / 255f, blues * dimmer3 / 255f, .5f);
+                offColor2 = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .3f);
+                dimColor = new Color(reds * dimmer2 / 255f, greens * dimmer2 / 255f, blues * dimmer2 / 255f, .7f);
+                dimColor2 = new Color(reds * dimmer2 / 255f, greens * dimmer2 / 255f, blues * dimmer2 / 255f, .4f);
+                onColor = new Color(reds / 255f, greens / 255f, blues / 255f, 1f);
 
                 negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
                 posColor = new Color(200f / 255f, 200f / 255f, 255f / 255f, 1f);
@@ -253,16 +260,19 @@ public static class Settings {
             default:
                 break;
         }
-        
+
         cam.backgroundColor = background;
     }
 
-    public static void SetPause() {
-        if (!paused) {
+    public static void SetPause()
+    {
+        if (!paused)
+        {
             Time.timeScale = 0f;
             paused = true;
         }
-        else {
+        else
+        {
             Time.timeScale = 2f;
             paused = false;
         }

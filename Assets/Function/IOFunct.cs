@@ -37,7 +37,7 @@ public class IOFunct : Function {
         returnWP.labelText.transform.localPosition = new Vector3(returnWP.labelText.transform.localPosition.x, 0f, 40f * .05f);
         returnWP.Show(true, true, true);
 
-        LinkContainer retLink = Items.NewLink(baseF);
+        LinkContainer retLink = Items.NewLinkContainer(baseF);
         retLink.LinkAB(inputWPs[0], returnWP);
         retLink.Show(false);
 
@@ -48,7 +48,7 @@ public class IOFunct : Function {
         routingWPs[1].bundleRoutes = true;
 
 
-        centRetLink = Items.NewLink(baseF);
+        centRetLink = Items.NewLinkContainer(baseF);
         centRetLink.LinkAB(inputWPs[0], returnWP);
 
     }
@@ -118,57 +118,75 @@ public class IOFunct : Function {
     }
     public override IEnumerator GraphicalReturn(SemanticController source)
     {
+
         StartCoroutine(SetState(1, Settings.countDown));
+        //if (returnLinks.Count > 0)
+        //{
+        //    returnWP.transform.parent = returnLinks[0].transform;
+        //    returnWP.SendVec(Settings.countDown * Settings.longDMult);
+        //}
+
+
+        // remove from parent fC and collapse base if last solve state;
+        if (parentFunctCont.parentFC)
+        {
+            if (parentFunctCont.parentFC.functCStack.Count == 1)
+            {
+                parentFunctCont.parentFC.Explode(false, true, Settings.countDown, false, false);
+            }
+        }
         yield return null;
     }
 
 
 
 
-    public override bool CheckSolve() {
-        if (returnWP.passenger) {
-#warning may cause problems
-            //Return();
-        }
-        if (varList.Count == totalInp && !baseF) {
-            if (open) {
-                    HoldChildren(false); // un-hold IO and all children in open branches -> solve will trigger;
-            }
-            else {
-                StartCoroutine(Toggle(true,Settings.countDown));
-                inputWPs[0].passenger.Toggle(false, Settings.countDown);
-                centRetLink.StartCoroutine(centRetLink.SendAB(inputWPs[0].passenger, Settings.countDown));
-            }
-            return true;
-        }
+    //    public override bool CheckSolve() {
+    //        if (returnWP.passenger) {
+    //#warning may cause problems
+    //            //Return();
+    //        }
+    //        if (varList.Count == totalInp && !baseF) {
+    //            if (open) {
+    //                    HoldChildren(false); // un-hold IO and all children in open branches -> solve will trigger;
+    //            }
+    //            else {
+    //                StartCoroutine(Toggle(true,Settings.countDown));
+    //                inputWPs[0].passenger.Toggle(false, Settings.countDown);
+    //                centRetLink.StartCoroutine(centRetLink.SendAB(inputWPs[0].passenger, Settings.countDown));
+    //            }
+    //            return true;
+    //        }
 
-        if (baseF) {
-            // base inputs have been entered -> clone and solve;
-            FunctCont cloneFC = parentFunctCont.Clone();
-            cloneFC.Explode(true, false, 0, false, false);
-            int count = 1;
-            for (int ii = 0; ii < varList.Count; ii++) {
-                cloneFC.ioFunct.inputWPs[count].ReceiveVec(varList[ii], 0);
-                count++;
-            }
+    //        if (baseF) {
+    //            // base inputs have been entered -> clone and solve;
+    //            FunctCont cloneFC = parentFunctCont.Clone();
+    //            cloneFC.Explode(true, false, 0, false, false);
+    //            int count = 1;
+    //            for (int ii = 0; ii < varList.Count; ii++) {
+    //                cloneFC.ioFunct.inputWPs[count].ReceiveVec(varList[ii], 0);
+    //                count++;
+    //            }
 
-        }
+    //        }
 
-        return false;
-    }
+    //        return false;
+    //    }
 
-    public override void AutoDestroy() {
-        if (parentFunctCont.parentFC) {
-            parentFunctCont.parentFC.functCStack.Remove(parentFunctCont);
-        }
+    //public override void AutoDestroy()
+    //{
+    //    if (parentFunctCont.parentFC)
+    //    {
+    //        parentFunctCont.parentFC.functCStack.Remove(parentFunctCont);
+    //    }
 
-        base.AutoDestroy();
-        Destroy(parentFunctCont.gameObject);
-    }
+    //    base.AutoDestroy();
+    //    Destroy(parentFunctCont.gameObject);
+    //}
 
-    public override Function Clone(FunctCont cloneFuncCont, int numInp) {
-        return null; // blank override;
-    }
+    //public override Function Clone(FunctCont cloneFuncCont, int numInp) {
+    //    return null; // blank override;
+    //}
 
     public override void Select(bool select) {
         base.Select(select);

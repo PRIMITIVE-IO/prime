@@ -11,7 +11,7 @@ public class CallFunct : Function
 
     // Waypoints;
     public List<Waypoint> routeSeq = new List<Waypoint>(); // route of WPs from call -> IO;
-    Waypoint escapeWP; // WP at edge of Public membrane;
+    public Waypoint escapeWP; // WP at edge of Public membrane;
     public Waypoint conduitWP; // WP between this OBJ and other OBJ at Pub mem radius;
 
     // Links;
@@ -89,9 +89,30 @@ public class CallFunct : Function
     }
 
     // ACTION Functions;
+    public override void SmartClone()
+    {
+        foreach (var link in sendLinks)
+        {
+            link.SmartClone();
+        }
+
+        base.SmartClone();
+    }
+
+    public override void SmartDestroy()
+    {
+        foreach (var link in sendLinks)
+        {
+            link.SmartDestroy();
+        }
+
+
+        base.SmartDestroy();
+    }
 
     public override IEnumerator GraphicalSolve(SemanticController source)
     {
+     
         //SmartClone();
 
         //int count = 0;
@@ -108,35 +129,35 @@ public class CallFunct : Function
 
         StartCoroutine(SetState(2, Settings.countDown));
 
-        foreach (LinkContainer sendL in sendLinks)
-        {
-            //sendL.SmartClone();
-            sendL.Show(true);
-        }
+        //foreach (LinkContainer sendL in sendLinks)
+        //{
+        //    //sendL.SmartClone();
+        //    sendL.Show(true);
+        //}
 
         // rotate switch after vars have left;
         StartCoroutine(DelaySwitch(Settings.countDown));
 
         StartCoroutine(Cycle());
 
-        GenericCallSemanticController gc = (GenericCallSemanticController)source;
-        List<Vector> smartVarList = new List<Vector>();
-        for (int i = 0; i < gc.Args.Count; ++i)
-        {
-            smartVarList.Add(Items.NewData(gc.Args[i]));
-        }
+        //GenericCallSemanticController gc = (GenericCallSemanticController)source;
+        //List<Vector> smartVarList = new List<Vector>();
+        //for (int i = 0; i < gc.Args.Count; ++i)
+        //{
+        //    smartVarList.Add(Items.NewData(gc.Args[i]));
+        //}
 
-        //// send all vars to new clone of receiver;
-        int count = 0;
-        foreach (LinkContainer sendL in sendLinks)
-        {
-            smartVarList[count].Toggle(false, Settings.countDown);
-            if (count == sendLinks.Count - 1)
-                yield return sendL.StartCoroutine(sendL.SendAB(smartVarList[count], Settings.countDown * Settings.longDMult));
-            else
-                sendL.StartCoroutine(sendL.SendAB(smartVarList[count], Settings.countDown * Settings.longDMult));
-            count++;
-        }
+        ////// send all vars to new clone of receiver;
+        //int count = 0;
+        //foreach (LinkContainer sendL in sendLinks)
+        //{
+        //    smartVarList[count].Toggle(false, Settings.countDown);
+        //    if (count == sendLinks.Count - 1)
+        //        yield return sendL.StartCoroutine(sendL.SendAB(smartVarList[count], Settings.countDown * Settings.longDMult));
+        //    else
+        //        sendL.StartCoroutine(sendL.SendAB(smartVarList[count], Settings.countDown * Settings.longDMult));
+        //    count++;
+        //}
 
         yield return null;
     }
@@ -146,17 +167,16 @@ public class CallFunct : Function
         //receiver.ioFunct.AutoDestroy();
 
         //was checking name != sysio
-        if (GetIOFunct().parentFunctCont.parentObj)
-        {
-            SmartReturn();
-        }
+        //if (GetIOFunct().parentFunctCont.parentObj)
+        //{
+        //    SmartReturn();
+        //}
+
+        //StopCoroutine(Cycle());
         yield return null;
     }
 
-
-    
-
-    void Mirror()
+    public void Mirror()
     {
         routingWPs[1].transform.localPosition = new Vector3(-varD1, 0f, -varD1 * .5f);
         spinRot = -90f;
@@ -176,7 +196,7 @@ public class CallFunct : Function
         routeLinks = new LinkContainer[1 + recIO.inputWPs.Count];
 
         // Receive LinkContainer;
-        receiveLink = Items.NewLink(baseF);
+        receiveLink = Items.NewLinkContainer(baseF);
         receiveLink.transform.parent = transform;
         routeLinks[routeLinks.Length - 1] = receiveLink;
 
@@ -184,7 +204,7 @@ public class CallFunct : Function
         LinkContainer sendLink;
         for (int ii = 1; ii < recIO.inputWPs.Count; ii++)
         {
-            sendLink = Items.NewLink(baseF);
+            sendLink = Items.NewLinkContainer(baseF);
             sendLink.transform.parent = transform;
             sendLinks.Add(sendLink);
             routeLinks[ii] = sendLink;
@@ -445,16 +465,16 @@ public class CallFunct : Function
         */
     }
 
-    public override Function Clone(FunctCont cloneFuncCont, int numInp)
-    {
-        CallFunct cloneCall = (CallFunct)base.Clone(cloneFuncCont, receiver.ioFunct.inputWPs.Count - 1);
+    //public override Function Clone(FunctCont cloneFuncCont, int numInp)
+    //{
+    //    CallFunct cloneCall = (CallFunct)base.Clone(cloneFuncCont, receiver.ioFunct.inputWPs.Count - 1);
 
-        // link clone to base receiver;
-        cloneCall.conduitWP = conduitWP;
-        cloneCall.PreLinkTo(receiver);
+    //    // link clone to base receiver;
+    //    cloneCall.conduitWP = conduitWP;
+    //    cloneCall.PreLinkTo(receiver);
 
-        return cloneCall;
-    }
+    //    return cloneCall;
+    //}
 
     public override void Select(bool select)
     {
@@ -478,10 +498,10 @@ public class CallFunct : Function
         {
             receiveLink.gameObject.SetActive(true);
             // also set states of linkages to receiver;
-            receiveLink.StartCoroutine(receiveLink.SetState(passState, passCD));
+            //receiveLink.StartCoroutine(receiveLink.SetState(passState, passCD));
             foreach (LinkContainer link in sendLinks)
             {
-                StartCoroutine(link.SetState(passState, passCD));
+                //StartCoroutine(link.SetState(passState, passCD));
             }
         }
 

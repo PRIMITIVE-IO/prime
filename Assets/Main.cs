@@ -14,6 +14,9 @@ public class Main : MonoBehaviour {
     // the AST
     ProgramSemanticController program;
 
+    public LinkController LC;
+
+
     // Persistent Objects;
     public FunctCont sysIO;
     public List<OBJ> OBJarr = new List<OBJ>(); // array of all objects;    
@@ -111,8 +114,9 @@ public class Main : MonoBehaviour {
             obj.privMem.StartCoroutine(obj.privMem.Fan(0));
             obj.pubMem.StartCoroutine(obj.pubMem.Fan(0));
         }
-
-        LoadLinkagesFromAST(psc);
+#warning not loading links
+        //  LoadLinkagesFromAST(psc);
+        LC.LoadLinkagesFromAST(psc);
 
         foreach (OBJ obj in OBJarr) {
             obj.privMem.StartCoroutine(obj.privMem.Fan(0));
@@ -137,6 +141,7 @@ public class Main : MonoBehaviour {
     //        xmlText = StringParse.ChopBlock(xmlText, "/Object");
     //    }
     //}
+
 
     void LoadFromAST(ProgramSemanticController program)
     {
@@ -280,7 +285,7 @@ public class Main : MonoBehaviour {
 
     IEnumerator Execute()
     {
-        List<SemanticController> breadcrumbs = new List<SemanticController>();
+        List<KeyValuePair<SemanticController, int>> breadcrumbs = new List<KeyValuePair<SemanticController, int>>();
         program.Execute(breadcrumbs);
 
         //StartCoroutine(sysIO.Execute(null));
@@ -288,24 +293,34 @@ public class Main : MonoBehaviour {
         GraphicalController prev = null;
         foreach (var crumb in breadcrumbs)
         {
-            GraphicalController man = crumb.GetComponent<GraphicalController>();
+            GraphicalController man = crumb.Key.GetComponent<GraphicalController>();
 
             if (man != null)
-            { 
-                yield return man.StartCoroutine(man.GraphicalSolve(crumb));
+            {
+                switch (crumb.Value)
+                {
+                    case 0:
+                        yield return man.StartCoroutine(man.GraphicalSolve(crumb.Key));
+                        break;
+                    case 1:
+                        yield return man.StartCoroutine(man.GraphicalReturn(crumb.Key));
+                        break;
+                    default:
+                        break;
+                }
             }
             
             prev = man;
         }
 
-        for (int i = breadcrumbs.Count - 1; i >= 0; --i)
-        {
-            GraphicalController man = breadcrumbs[i].GetComponent<GraphicalController>();
-            if (man != null)
-            {
-                yield return man.StartCoroutine(man.GraphicalReturn(breadcrumbs[i]));
-            }
-        }
+        //for (int i = breadcrumbs.Count - 1; i >= 0; --i)
+        //{
+        //    GraphicalController man = breadcrumbs[i].GetComponent<GraphicalController>();
+        //    if (man != null)
+        //    {
+        //        yield return man.StartCoroutine(man.GraphicalReturn(breadcrumbs[i]));
+        //    }
+        //}
 
         yield return null;
     }
@@ -438,10 +453,14 @@ public class Main : MonoBehaviour {
         switch (target.tag) {
             case "FUNCT":
                 Function tempFunct = target.transform.GetComponent<Function>();
-                if (tempFunct.name == "IO") {
+                if (tempFunct.name == "IO")
+                {
                     hovTarget = (IOFunct)tempFunct;
+
+                    StartCoroutine(LC.Highlight(hovTarget.parentFunctCont, 2));
+
                     // activate hovTarget and find all Call functions -> activate subsequent IOs;
-                    HighlightIOs(hovTarget, 2);
+                    //HighlightIOs(hovTarget, 2);
                 }
                 break;
             case "LINK":
@@ -626,6 +645,7 @@ public class Main : MonoBehaviour {
 
     // UPDATE;
     void Update() {
+        //StartCoroutine(LC.)
         // MOUSE..............
         // HIGHLIGHT: create ray from mouse point and test if it intersects with object;
         ray = Camera.main.ScreenPointToRay(Input.mousePosition);
@@ -635,7 +655,9 @@ public class Main : MonoBehaviour {
         else {
             if (hovTarget) {
                 // ray has passed out of hov Target -> de-highlight;
-                HighlightIOs(hovTarget, 1);
+                //HighlightIOs(hovTarget, 1);
+
+                StartCoroutine(LC.Highlight(hovTarget.parentFunctCont, 1));
                 hovTarget = null;
             }
         }
@@ -655,31 +677,31 @@ public class Main : MonoBehaviour {
         // KEYBOARD............
         if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return)) {
             if (selectedWP) {
-                DataVec newDat = Items.NewData(accumulator);
-                accumulator = 0;
-                selectedWP.ReceiveVec(newDat, Settings.countDown);
-                if (selectedWP.parent.GetComponent<IOFunct>()) {
-                    IOFunct tempF = selectedWP.parent.GetComponent<IOFunct>();
-                    if (tempF.totalInp == tempF.varList.Count) {
-                        tempF.CheckSolve();
-                    }
-                }
-                selectedWP = null;
+                //DataVec newDat = Items.NewData(accumulator);
+                //accumulator = 0;
+                //selectedWP.ReceiveVec(newDat, Settings.countDown);
+                //if (selectedWP.parent.GetComponent<IOFunct>()) {
+                //    IOFunct tempF = selectedWP.parent.GetComponent<IOFunct>();
+                //    if (tempF.totalInp == tempF.varList.Count) {
+                //        tempF.CheckSolve();
+                //    }
+                //}
+                //selectedWP = null;
 
             }
             else if (selectedFunction) {
-                IOFunct tempIO = selectedFunction.GetIOFunct();
+                //IOFunct tempIO = selectedFunction.GetIOFunct();
 
-                int count = 0;
-                foreach (Waypoint inpWP in tempIO.inputWPs) {
-                    if (count > 0) {
-                        if (!inpWP.passenger) {
-                            inpWP.ReceiveVec(Items.NewData(47), 0);
-                        }
-                    }
-                    count++;
-                }
-                tempIO.CheckSolve();
+                //int count = 0;
+                //foreach (Waypoint inpWP in tempIO.inputWPs) {
+                //    if (count > 0) {
+                //        if (!inpWP.passenger) {
+                //            inpWP.ReceiveVec(Items.NewData(47), 0);
+                //        }
+                //    }
+                //    count++;
+                //}
+                //tempIO.CheckSolve();
             }
             else
             {

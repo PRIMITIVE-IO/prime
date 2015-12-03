@@ -64,7 +64,7 @@ public class LinkContainer : MonoBehaviour
         startWP.mySendLinks.Add(this);
         endWP.myReceiveLink = this;
 
-#warning commented out new stuff with unknown function
+#warning commented this out
         //if (passA.returnWP == aWP && !passA.returnLinks.Contains(this))
         //{
         //    passA.returnLinks.Add(this);
@@ -255,7 +255,7 @@ public class LinkContainer : MonoBehaviour
     {
         GameObject cloneThang = Instantiate(Clones.Peek().gameObject);
         cloneThang.transform.parent = transform;
-        cloneThang.transform.position = new Vector3(transform.position.x + 1f, transform.position.y + 10f, transform.position.z + 1f);
+        cloneThang.transform.position = new Vector3(transform.position.x, transform.position.y + 10f, transform.position.z);
         cloneThang.transform.rotation = transform.rotation;
 
         Polygon l = cloneThang.GetComponent<Polygon>();
@@ -298,10 +298,10 @@ public class LinkContainer : MonoBehaviour
         }
 
         // on complete;
-        if (state == 0)
-        {
-            gameObject.SetActive(false);
-        }
+        //if (state == 0)
+        //{
+        //     gameObject.SetActive(false);
+        //}
     }
 
     public IEnumerator Blink(int passCD)

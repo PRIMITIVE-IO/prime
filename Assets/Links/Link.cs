@@ -1,176 +1,74 @@
 ﻿using UnityEngine;
-using System.Collections;
 using System.Collections.Generic;
+using System.Collections;
 
-public class Link : Polygon
+public abstract class Link : MonoBehaviour
 {
+    //public enum Type { straight, circular }
 
-    // Persistent Objects;
-    // Waypoints;
-    public List<Waypoint> waypoints = new List<Waypoint>(); // waypoints that link is anchored to;
-    List<Vector3> wayVectors = new List<Vector3>(); // trailing localPositions (normalized to Start) of waypoints;
-    List<float> offsetRs = new List<float>(); // offset radius values for each waypoint;
-    List<Vector3> offVectors = new List<Vector3>(); // actual route of link based on offsets;
-    public List<Waypoint[]> curvePairs = new List<Waypoint[]>(); // pairs of wps with curve between;
-    List<Vector3> final = new List<Vector3>(); // final list of vectors to be drawn;
-    public Waypoint startWP;
-    public Waypoint endWP;
-    int oldWPCount = 0;
+    //public Type type = Type.straight;
 
+    public Stack<Polygon> Clones = new Stack<Polygon>();
 
-    List<GameObject> Clones = new List<GameObject>();
+    protected Vector3 lastF;
+    protected Vector3 lastT;
 
+    public GameObject From;
+    public GameObject To;
 
-    // Passenger data;
-    Vector SendingVar;
-
-    // Special cases;
-    public List<OBJ> objRef = new List<OBJ>(); // list of objects that are referencing this as extLink;
-
-    // State Vars;
-    public int state; // is link active or not active;
-    public bool Blocked = false; // bool to allow traffic control..;
-    public bool baseL; // flat or round link;
-    bool update = false;
-    bool shown = true;
+    protected List<Vector3> final = new List<Vector3>();
 
     // Calibration Vars;   
-    float LW = .5f;
-    float intLinkSpc = .7f; // space between links in bundle;
+    protected float LW = .5f;
     Color[] colorList = new Color[3] { Settings.noColor, Settings.linkOffColor, Settings.onColor };
 
-    // ACTION Functions;
-    public void LinkAB(Waypoint aWP, Waypoint bWP)
-    {
-        // make parent of this the A transform;
-        Monad passA = aWP.parent;
-        Monad passB = bWP.parent;
-        transform.parent = passB.transform;
+    //public override IEnumerator GraphicalSolve(SemanticController sem)
+    //{
+    //    yield return StartCoroutine(SendAB(true));
+    //}
 
-        // set up WP data;
-        waypoints.Clear();
-        wayVectors.Clear();
-        offsetRs.Clear();
-        offVectors.Clear();
-        curvePairs.Clear();
-        final.Clear();
-        startWP = aWP;
-        endWP = bWP;
-        AddWaypoint(endWP, 0);
-        AddWaypoint(startWP, 0);
+    //public override IEnumerator GraphicalReturn(SemanticController sem)
+    //{
+    //    yield return StartCoroutine(SendAB(false));
+    //}
 
-        // set external link references for update purposes;
-        startWP.mySendLinks.Add(this);
-        endWP.myReceiveLink = this;
-        if (passA.returnWP == aWP)
-        {
-            passA.returnLink = this;
-        }
-
-        // set up beginning state;
-        if (endWP.hasHandles)
-        {
-            endWP.SetToReceive(0);
-        }
-
-        // set external link references;
-        if (passA.GetIOFunct() && passB.GetIOFunct())
-        {
-            // link does not belong to sysIO or nucleus;
-            if (passA.GetIOFunct().parentFunctCont && passB.GetIOFunct().parentFunctCont && passA.GetIOFunct().parentFunctCont.parentObj && passB.GetIOFunct().parentFunctCont.parentObj)
-            {
-                if (passA.GetIOFunct().parentFunctCont.parentObj != passB.GetIOFunct().parentFunctCont.parentObj)
-                {
-                    // this links two object -> subject to external updates;
-                    passA.GetIOFunct().parentFunctCont.parentObj.extLinks.Add(this);
-                    objRef.Add(passA.GetIOFunct().parentFunctCont.parentObj);
-                    passB.GetIOFunct().parentFunctCont.parentObj.extLinks.Add(this);
-                    objRef.Add(passB.GetIOFunct().parentFunctCont.parentObj);
-
-                }
-                else if (passA.GetIOFunct().parentFunctCont.parentMem != passB.GetIOFunct().parentFunctCont.parentMem)
-                {
-                    // this links two membranes -> subject to external updates;
-                    passA.GetIOFunct().parentFunctCont.parentObj.extLinks.Add(this);
-                    objRef.Add(passA.GetIOFunct().parentFunctCont.parentObj);
-                }
-            }
-        }
-        else
-        {
-            // either send or recieve link to sysIO -> subject to external updates;
-            if (passA.name == "SYSIO")
-            {
-                passB.GetIOFunct().parentFunctCont.parentObj.extLinks.Add(this);
-                objRef.Add(passB.GetIOFunct().parentFunctCont.parentObj);
-            }
-            else if (passB.name == "SYSIO")
-            {
-                passA.GetIOFunct().parentFunctCont.parentObj.extLinks.Add(this);
-                objRef.Add(passA.GetIOFunct().parentFunctCont.parentObj);
-            }
-        }
-    }
-
-
-    public void SmartClone()
-    {
-        GameObject cloneThang = Instantiate(gameObject);
-        //GameObject clonethang = new GameObject();
-        //clonethang.transform.parent = transform;
-
-        //UnityEditorInternal.ComponentUtility.CopyComponent(GetComponent<MeshFilter>());
-        //UnityEditorInternal.ComponentUtility.PasteComponentAsNew(clonethang);
-
-        //UnityEditorInternal.ComponentUtility.CopyComponent(GetComponent<MeshRenderer>());
-        //UnityEditorInternal.ComponentUtility.PasteComponentAsNew(clonethang);
-
-        //clonethang.transform.position = transform.position;
-
-
-        Clones.Add(cloneThang);
-    }
-
-    public void SmartDestroy()
-    {
-        if (Clones.Count > 0)
-        {
-            GameObject deleteMe = Clones[Clones.Count - 1];
-            Clones.Remove(deleteMe);
-            Destroy(deleteMe);
-        }
-    }
-
-    public IEnumerator SmartSendAB(Vector passVar, int passCD)
+    // ACTION functions;
+    public IEnumerator SendAB(bool forwards)
     {
         // send a var from start point to end point along waypoint path;
-        SendingVar = passVar;
-        SendingVar.transform.parent = transform;
+        //SmartClone();
 
-        // set up send start conditions;
-        SetTargets();
-        StartCoroutine(SetState(2, Settings.countDown));
-        SendingVar.transform.position = startWP.transform.position;
-        startWP.Release(Settings.countDown);
-        startWP.passenger = null;
+        DataVec SendingVar = Items.NewData(1);
+        SendingVar.transform.parent = transform;
+        SendingVar.StartCoroutine(SetState(2, 0));
+
+       // StartCoroutine(SetState(2, Settings.countDown));
 
         // animate: start animation for send var and link;
+        //List<Vector3> final = new List<Vector3>();
+        //final.Add(From.transform.position);
+        //final.Add(To.transform.position);
+
+
+
         Vector3[] lerpPts;
-        for (int ii = 1; ii < passCD; ii++)
-        {
-            final.Clear();
-            final.InsertRange(0, offVectors);
-            InsertCurves();
-            lerpPts = LerpLine(ListToArray(final), (float)ii / passCD, 0f);
-            if (baseL)
+        for (int ii = 1; ii < Settings.countDown; ii++)
+        { 
+
+            if (forwards)
             {
-                DrawLine(lerpPts, LW, false);
+                Clones.Peek().DrawLine(Clones.Peek().ListToArray(final), LW, false);
+                lerpPts = Clones.Peek().LerpLine(Clones.Peek().ListToArray(final), (float)ii / Settings.countDown, 0f);
             }
             else
             {
-                DrawLine(lerpPts, LW, false);
-                //DrawTube(lerpPts, LW * .5f, false);
+                final.Reverse();
+                Clones.Peek().DrawLine(Clones.Peek().ListToArray(final), LW, false);
+                lerpPts = Clones.Peek().LerpLine(Clones.Peek().ListToArray(final), (float)ii / Settings.countDown, 0f);
+                final.Reverse();
             }
+            Clones.Peek().DrawLine(lerpPts, LW, false);
+
 
             SendingVar.transform.localPosition = lerpPts[0];
             yield return new WaitForFixedUpdate();
@@ -178,302 +76,145 @@ public class Link : Polygon
 
         // on complete: var has reached end;			
         // give var to B waypoint and add to Var List to trigger next solve;
-        endWP.Show(true, true, false);
-        endWP.ReceiveVec(SendingVar, Settings.countDown);
+        //endWP.Show(true, true, false);
+        //endWP.ReceiveVec(SendingVar, Settings.countDown);
 
+        //SendingVar.StopAllCoroutines();
+        Destroy(SendingVar.gameObject);
         //  clean;
         SmartDestroy();
     }
 
-    //public IEnumerator SendAB(Vector passVar, int passCD)
-    //{
-    //    // send a var from start point to end point along waypoint path;
-    //    SendingVar = passVar;
-    //    SendingVar.transform.parent = transform;
-
-    //    // set up send start conditions;
-    //    SetTargets();
-    //    StartCoroutine(SetState(2, Settings.countDown));
-    //    SendingVar.transform.position = startWP.transform.position;
-    //    startWP.Release(Settings.countDown);
-    //    startWP.passenger = null;
-
-    //    // animate: start animation for send var and link;
-    //    Vector3[] lerpPts;
-    //    for (int ii = 1; ii < passCD; ii++)
-    //    {
-    //        final.Clear();
-    //        final.InsertRange(0, offVectors);
-    //        InsertCurves();
-    //        lerpPts = LerpLine(ListToArray(final), (float)ii / passCD, 0f);
-    //        if (baseL)
-    //        {
-    //            DrawLine(lerpPts, LW, false);
-    //        }
-    //        else
-    //        {
-    //            DrawLine(lerpPts, LW, false);
-    //            //DrawTube(lerpPts, LW * .5f, false);
-    //        }
-
-    //        SendingVar.transform.localPosition = lerpPts[0];
-    //        yield return new WaitForFixedUpdate();
-    //    }
-
-    //    // on complete: var has reached end;			
-    //    // give var to B waypoint and add to Var List to trigger next solve;
-    //    endWP.Show(true, true, false);
-    //    endWP.ReceiveVec(SendingVar, Settings.countDown);
-
-    //    //  clean;
-    //    AutoDestroy();
-    //}
-
-    public void AddWaypoint(Waypoint passWay, int index)
-    {
-        // insert new WP route pt in link -> create corresponding Vector data pts for route;
-        waypoints.Insert(index, passWay);
-        wayVectors.Insert(index, transform.InverseTransformPoint(passWay.transform.position));
-        float offset = 0f;
-        if (index > 0 && index < waypoints.Count - 1 && !passWay.bundleRoutes)
-        {
-            // middle WP - not bundled -> create offset multiple of index position;
-            offset = passWay.refLinks.Count * intLinkSpc + passWay.RouteIndPos(this) * intLinkSpc;
-            offVectors.Insert(index, Tangent(offsetRs[index], wayVectors[index - 1], wayVectors[index], wayVectors[index + 1]));
-        }
-        else if (passWay.parentMem)
-        {
-            // middle WP - not bundled -> create offset multiple of index position;
-            offset = passWay.RouteIndPos(this) * intLinkSpc;
-            offVectors.Insert(index, Tangent(offsetRs[index], wayVectors[index - 1], wayVectors[index], wayVectors[index + 1]));
-        }
-        else
-        {
-            // start or end WP or bundled;
-            offVectors.Insert(index, wayVectors[index]);
-        }
-        offsetRs.Insert(index, offset);
-
-        if (gameObject.activeInHierarchy)
-        {
-            StartCoroutine(UpdateLink());
-        }
-
-        passWay.refLinks.Add(this);
-    }
-
-    public void RemoveWaypoint(Waypoint passWay)
-    {
-        if (waypoints.Contains(passWay))
-        {
-            int ind = waypoints.IndexOf(passWay);
-            waypoints.Remove(passWay);
-            wayVectors.RemoveAt(ind);
-            offsetRs.RemoveAt(ind);
-            offVectors.RemoveAt(ind);
-            for (int ii = 0; ii < curvePairs.Count; ii++)
-            {
-                if (curvePairs[ii][0] == passWay || curvePairs[ii][1] == passWay)
-                {
-                    curvePairs.RemoveAt(ii);
-                    ii--;
-                }
-            }
-            passWay.refLinks.Remove(this);
-        }
-    }
-
-    public void Thread(Monad passFunct)
-    {
-        // thread link up through waypoints in each parent function until top IO reached;
-        // always add next WP to position 1 as thread is moving from end -> start;
-        switch (passFunct.name)
-        {
-            case "IO":
-                return;
-            case "COMP":
-                int wayIndx = passFunct.inputWPs.IndexOf(waypoints[1]);
-                if (wayIndx == 0 || wayIndx == 2)
-                {
-                    AddWaypoint(passFunct.GetComponent<Function>().routingWPs[0], 1); //LHS link needs to go through LHS path and then to 0;
-                }
-                else if (wayIndx == 1 || wayIndx == 3)
-                {
-                    AddWaypoint(passFunct.GetComponent<Function>().routingWPs[1], 1); //RHS link needs to go through RHS path and then to 0;
-                }
-                AddWaypoint(passFunct.returnWP, 1);
-                break;
-            case "CALL":
-                AddWaypoint(passFunct.returnWP, 1);
-                break;
-            default:
-                break;
-        }
-
-        // add next waypoint up that link is landing on;
-        if (passFunct.returnTo.name != "IO")
-        {
-            AddWaypoint(passFunct.returnToWP, 1);
-
-        }
-
-        StartCoroutine(UpdateLink());
-        Thread(passFunct.returnTo);
-    }
-
-    public void AutoDestroy()
-    {
-        StopAllCoroutines();
-        foreach (Waypoint wp in waypoints)
-        {
-            wp.refLinks.Remove(this);
-        }
-        foreach (OBJ obj in objRef)
-        {
-            obj.extLinks.Remove(this);
-        }
-
-        startWP.mySendLinks.Remove(this);
-        endWP.myReceiveLink = null;
-        waypoints.Clear();
-        wayVectors.Clear();
-        offsetRs.Clear();
-        offVectors.Clear();
-        curvePairs.Clear();
-        startWP = null;
-        endWP = null;
-        gameObject.SetActive(false);
-        Destroy(gameObject);
-    }
-
-    public void Show(bool passShow)
-    {
-        shown = passShow;
-        gameObject.SetActive(shown);
-    }
-
     public IEnumerator SetState(int passState, int passCD)
     {
-        Link operand;
-        if (Clones.Count > 0)
-            operand = Clones[Clones.Count - 1].GetComponent<Link>();
-        else
-            operand = this;
-        state = passState;
-        if (state > 0)
-        {
-            operand.gameObject.SetActive(true);
-        }
+        //state = passState;
+        //if (state > 0)
+        //{
+        //    gameObject.SetActive(true);
+        //}
 
         // animate;
-        if (isActiveAndEnabled)
+        StartCoroutine(Clones.Peek().SetColor(colorList[passState], passCD));
+        //startWP.StartCoroutine(startWP.SetState(state, passCD));
+        //if (endWP.gameObject.activeInHierarchy)
+        //    endWP.StartCoroutine(endWP.SetState(state, passCD));
+        for (int ii = passCD; ii >= 0; ii--)
         {
-            StartCoroutine(operand.SetColor(colorList[state], passCD));
-            startWP.StartCoroutine(startWP.SetState(state, passCD));
-            if (endWP.gameObject.activeInHierarchy)
-                endWP.StartCoroutine(endWP.SetState(state, passCD));
-            for (int ii = passCD; ii >= 0; ii--)
-            {
-                yield return new WaitForFixedUpdate();
-            }
-        }
-        // on complete;
-        if (state == 0)
-        {
-            operand.gameObject.SetActive(false);
-        }
-    }
-
-    public IEnumerator Blink(int passCD)
-    {
-        // animate: line filling from 0 to 1;
-        Vector3[] lerpPts;
-        InsertCurves();
-        Vector3[] localPts = ListToArray(final);
-        for (int ii = passCD; ii >= 1; ii--)
-        {
-            lerpPts = LerpLine(localPts, 0f, (float)ii / passCD);
-            if (baseL)
-            {
-                DrawLine(lerpPts, LW, false);
-            }
-            else
-            {
-                DrawLine(lerpPts, LW, false);
-                //DrawTube(lerpPts, LW * .5f, false);
-            }
-
             yield return new WaitForFixedUpdate();
         }
 
         // on complete;
-        if (baseL)
-        {
-            DrawLine(localPts, LW, false);
-        }
-        else
-        {
-            DrawLine(localPts, LW, false);
-            //DrawTube(localPts, LW * .5f, false);
-        }
+        //if (state == 0)
+        //{
+        //     gameObject.SetActive(false);
+        //}
     }
 
-    // REFERENCE Functions;
-    bool SetTargets()
+    public void SmartClone()
     {
-        // check if WPs have moved -> update Vectors;
-        if (waypoints.Count == 0)
-        {
-            return false;
-        }
+        GameObject cloneThang = Instantiate(Clones.Peek().gameObject);
+        cloneThang.transform.parent = transform;
+        cloneThang.transform.position = new Vector3(transform.position.x, transform.position.y + 10f, transform.position.z);
+        cloneThang.transform.rotation = transform.rotation;
 
-        // check if distance has changed
-        bool upLinks = false;
-        bool[] upList = new bool[waypoints.Count];
-        Vector3 GTLpt;
-        for (int jj = 0; jj < waypoints.Count; jj++)
-        {
-            GTLpt = transform.InverseTransformPoint(waypoints[jj].transform.position);
-            if (Vector3.Distance(GTLpt, wayVectors[jj]) > .01f)
-            {
-                // mark changed WP;
-                upLinks = true;
-                wayVectors[jj] = GTLpt;
-                upList[jj] = true;
-            }
-            else
-            {
-                upList[jj] = false;
-            }
-        }
+        Polygon l = cloneThang.GetComponent<Polygon>();
+        
+        //Vector3[] lol = new Vector3[2];
+        //lol[0] = new Vector3(0, 0, 0);
+        //lol[1] = new Vector3(0, 0, 0);
+        //l.DrawLine(lol, LW, false);
 
-        // check if waypoints have been added or removed;
-        if (oldWPCount != waypoints.Count)
-        {
-            upLinks = true;
-            oldWPCount = waypoints.Count;
-        }
-
-        if (upLinks)
-        {
-            // update offset vectors;
-            offVectors[0] = transform.InverseTransformPoint(startWP.transform.position);
-            for (int ii = 1; ii < waypoints.Count - 1; ii++)
-            {
-                if (upList[ii] && offsetRs[ii] > 0f)
-                {
-                    offVectors[ii] = Tangent(offsetRs[ii], wayVectors[ii - 1], wayVectors[ii], wayVectors[ii + 1]); // if bundled;
-                }
-                else
-                {
-                    offVectors[ii] = wayVectors[ii];
-                }
-            }
-            offVectors[offVectors.Count - 1] = transform.InverseTransformPoint(endWP.transform.position);
-        }
-        return upLinks;
+        Clones.Push(l);
     }
 
+    public void SmartDestroy()
+    {
+        if (Clones.Count > 1)
+        {
+            Polygon deleteMe = Clones.Pop();
+            Destroy(deleteMe.gameObject);
+        }
+        //else throw new System.Exception();
+    }
+
+    // Update functions;
+    //public IEnumerator UpdateLink()
+    public IEnumerator UpdateLinks()
+    {
+        //// accumulater for Update Requests;
+        //if (update)
+        //{
+        //    yield break;
+        //}
+        //update = true;
+        //Clones.i
+        foreach (var clone in Clones)
+            StartCoroutine(PerformUpdateLink(clone));
+
+        //yield return new WaitForEndOfFrame();
+
+        //UpdateLink();
+        //update = false;
+        yield return null;
+    }
+
+    IEnumerator PerformUpdateLink(Polygon on)
+    {
+        if (lastF != From.transform.position || lastT != To.transform.position)
+        {
+            //transform.position = From.transform.position;
+            // transform.rotation = From.transform.rotation;
+            Draw(on);
+
+            lastF = new Vector3(From.transform.position.x, From.transform.position.y, From.transform.position.z);
+            lastT = new Vector3(To.transform.position.x, To.transform.position.y, To.transform.position.z);
+        }
+
+        yield return null;
+    }
+
+
+    // REFERENCE functions;
+
+    protected abstract void Draw(Polygon on);
+
+    //void DrawStraightLine(Polygon on)
+    //{
+    //    List<Vector3> final = new List<Vector3>();
+    //    final.Add(From.transform.position);
+    //    final.Add(To.transform.position);
+
+    //    on.DrawLine(on.ListToArray(final), LW, false);
+    //}
+
+    //void DrawArc(Polygon on)
+    //{
+
+    //}
+
+    //void InsertCurves()
+    //{
+    //    int numCurv;
+    //    Vector3[] tpCurve;
+    //    int counter = 0;
+    //    Vector3 pos1;
+    //    Vector3 pos2;
+    //    int ind1;
+    //    foreach (Waypoint[] pair in curvePairs)
+    //    {
+    //        ind1 = waypoints.IndexOf(pair[0]);
+    //        pos1 = offVectors[ind1];
+    //        pos2 = offVectors[waypoints.IndexOf(pair[1])];
+    //        numCurv = System.Convert.ToInt32(Vector3.Distance(pos1, pos2) / 5f);
+    //        if (numCurv <= 1)
+    //        {
+    //            numCurv = 2;
+    //        }
+    //        tpCurve = ThreePtCurve(pos1, pos2, transform.InverseTransformPoint(pair[0].centObj.transform.position), numCurv);
+    //        final.InsertRange(ind1 + counter + 1, tpCurve);
+    //        counter += numCurv;
+    //    }
+    //}
     Vector3 Tangent(float R, Vector3 v1, Vector3 v2, Vector3 v3)
     {
         // calculate trig position of offset point in triangular corner;
@@ -551,109 +292,26 @@ public class Link : Polygon
 
     void InsertCurves()
     {
-        int numCurv;
-        Vector3[] tpCurve;
-        int counter = 0;
-        Vector3 pos1;
-        Vector3 pos2;
-        int ind1;
-        foreach (Waypoint[] pair in curvePairs)
-        {
-            ind1 = waypoints.IndexOf(pair[0]);
-            pos1 = offVectors[ind1];
-            pos2 = offVectors[waypoints.IndexOf(pair[1])];
-            numCurv = System.Convert.ToInt32(Vector3.Distance(pos1, pos2) / 5f);
-            if (numCurv <= 1)
-            {
-                numCurv = 2;
-            }
-            tpCurve = ThreePtCurve(pos1, pos2, transform.InverseTransformPoint(pair[0].centObj.transform.position), numCurv);
-            final.InsertRange(ind1 + counter + 1, tpCurve);
-            counter += numCurv;
-        }
+        //int numCurv;
+        //Vector3[] tpCurve;
+        //int counter = 0;
+        //Vector3 pos1;
+        //Vector3 pos2;
+        //int ind1;
+        //foreach (Waypoint[] pair in curvePairs)
+        //{
+        //    ind1 = waypoints.IndexOf(pair[0]);
+        //    pos1 = offVectors[ind1];
+        //    pos2 = offVectors[waypoints.IndexOf(pair[1])];
+        //    numCurv = System.Convert.ToInt32(Vector3.Distance(pos1, pos2) / 5f);
+        //    if (numCurv <= 1)
+        //    {
+        //        numCurv = 2;
+        //    }
+        //    tpCurve = ThreePtCurve(pos1, pos2, transform.InverseTransformPoint(pair[0].centObj.transform.position), numCurv);
+        //    final.InsertRange(ind1 + counter + 1, tpCurve);
+        //    counter += numCurv;
+        //}
 
     }
-
-    // UPDATE Functions;
-    public IEnumerator UpdateLink()
-    {
-        // accumulater for Update Requests;
-        if (update)
-        {
-            yield break;
-        }
-        update = true;
-
-        yield return new WaitForEndOfFrame();
-        PerformUpdateLink();
-        update = false;
-    }
-
-    void PerformUpdateLink()
-    {
-        if (gameObject.activeInHierarchy)
-        {
-            transform.position = startWP.transform.position;
-            transform.rotation = startWP.transform.rotation;
-            if (SetTargets())
-            {
-                // only move links if waypoint positions have changed;
-                final.Clear();
-                final.InsertRange(0, offVectors);
-                InsertCurves();
-
-                if (baseL)
-                {
-                    DrawLine(ListToArray(final), LW, false);
-                }
-                else
-                {
-                    DrawLine(ListToArray(final), LW, false);
-                    //DrawTube(GlobalToLocal(transform, ListToArray(final)), LW * .5f, false);
-                }
-
-                // fix - > updates WPs again after link has been initialized;
-                endWP.UpdateWPOrientation();
-
-                if (SendingVar)
-                {
-                    // fix for explosion;
-                    SendingVar.transform.position = startWP.transform.position;
-                }
-
-                foreach (GameObject clone in Clones)
-                {
-                    clone.transform.position = startWP.transform.position;
-                    clone.transform.rotation = startWP.transform.rotation;
-                    if (SetTargets())
-                    {
-                        // only move links if waypoint positions have changed;
-                        final.Clear();
-                        final.InsertRange(0, offVectors);
-                        InsertCurves();
-
-                        if (baseL)
-                        {
-                            DrawLine(ListToArray(final), LW, false);
-                        }
-                        else
-                        {
-                            DrawLine(ListToArray(final), LW, false);
-                            //DrawTube(GlobalToLocal(transform, ListToArray(final)), LW * .5f, false);
-                        }
-
-                        // fix - > updates WPs again after link has been initialized;
-                        endWP.UpdateWPOrientation();
-
-                        if (SendingVar)
-                        {
-                            // fix for explosion;
-                            SendingVar.transform.position = startWP.transform.position;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
 }

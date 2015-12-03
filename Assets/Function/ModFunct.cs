@@ -18,9 +18,10 @@ public class ModFunct : Function {
         OpList[0].material.color = outlineColorList[2];
         yield return null;
     }
+
     public override IEnumerator GraphicalReturn(SemanticController source)
     {
-        yield return null;
+        yield return new WaitForSeconds(1);
     }
 
     void Awake() {

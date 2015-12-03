@@ -9,27 +9,27 @@ public class CompSemanticController : ExprListSemanticController
     public int c1;
     public int c2;
 
-    public override int Evaluate(SortedDictionary<string, int> table, List<SemanticController> breadcrumbs)
+    public override int Evaluate(SortedDictionary<string, int> table, List<KeyValuePair<SemanticController, int>> breadcrumbs)
     {
-        breadcrumbs.Add(this);
+        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 0));
+
+        int indx = 5;
 
         c1 = Children[1].Evaluate(table, breadcrumbs);
         c2 = Children[2].Evaluate(table, breadcrumbs);
         if (c1 < c2)
         {
-            val = Children[3].Evaluate(table, breadcrumbs);
-            return Children[3].Evaluate(table, breadcrumbs);
+            indx = 3;
         }
         else if (c1 == c2)
         {
-            val = Children[4].Evaluate(table, breadcrumbs);
-            return Children[4].Evaluate(table, breadcrumbs);
+            indx = 4;
         }
-        else
-        {
-            val = Children[5].Evaluate(table, breadcrumbs);
-            return Children[5].Evaluate(table, breadcrumbs);
-        }
+
+        val = Children[indx].Evaluate(table, breadcrumbs);
+        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 1));
+        return val;
+
     }
 
 
