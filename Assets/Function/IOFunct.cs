@@ -13,6 +13,8 @@ public class IOFunct : Function {
     public List<CallFunct> CallerList = new List<CallFunct>(); // list of call functions referencing this;
     LinkContainer centRetLink;
 
+    //public Waypoint escapeWaypoint;
+
     // State Vars;
     bool open = true;
     bool expa = false;
@@ -50,6 +52,15 @@ public class IOFunct : Function {
 
         centRetLink = Items.NewLinkContainer(baseF);
         centRetLink.LinkAB(inputWPs[0], returnWP);
+
+
+        //Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + name.ToString());
+        
+        
+        //float parAng = Mathf.Atan(routing1Pos.x / parentFunctCont.parentMem.memR) * 180f / Mathf.PI;
+        //float alpha = (parentFunctCont.transform.localEulerAngles.y - parAng) * Mathf.PI / 180f;
+        
+        //escapeWP.transform.localPosition =  new Vector3(-parentFunctCont.parentMem.memR * Mathf.Sin(alpha), 0f, parentFunctCont.parentMem.memR * Mathf.Cos(alpha));
 
     }
 

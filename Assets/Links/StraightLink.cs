@@ -17,5 +17,9 @@ public class StraightLink : Link {
         on.DrawLine(on.ListToArray(final), LW, false);
     }
 
+    public override float GetLength()
+    {
+        return Vector3.Distance(From.transform.position, To.transform.position);
+    }
 }
 

@@ -167,9 +167,11 @@ public class LinkController : MonoBehaviour
             }
 
             unorthodox.Add(to.parentObj.pubMem.condWPs[cw]);
+            unorthodox.AddCirc(to.ioFunct.routingWPs[1], to.parentMem.transform.position);
+            //unorthodox.Add(to.ioFunct.routingWPs[0]);
 
 
-            unorthodox.AddCirc(to.ioFunct.returnWP, to.parentMem.transform.position);
+            //unorthodox.AddCirc(to.ioFunct.returnWP, to.parentMem.transform.position);
 
         }
         //UpdateRouteEnd(false);
