@@ -46,14 +46,6 @@ public static class StringParse {
         return retInt;
     }
 
-    public static string WriteNucString(Nucleus passNuc) {
-        string ret = "Nucleus:";
-        foreach (HoldFunct hold in passNuc.NucList) {
-            ret = ret + hold.inputWPs[0].labelText.Text.ToString() + "," + hold.varList[0].labelText.Text.ToString() + ",";
-        }
-        ret = ret + ";\r\n";
-        return ret;
-    }
 
     public static string[] ParseFunctParam(string functString) {
         string[] retArr = new string[4];

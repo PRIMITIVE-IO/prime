@@ -1,8 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
 
-public class MultFunct : Function
-{
+public class MultFunct : Function {
 
     Polygon mult;
     Ring ring;
@@ -16,12 +15,11 @@ public class MultFunct : Function
     float sep = 3f;
 
     // INIT Functions;
-    public override IEnumerator GraphicalSolve(SemanticController source)
-    {
+    public override IEnumerator GraphicalSolve(SemanticController source) {
         yield return null;
     }
-    public override IEnumerator GraphicalReturn(SemanticController source)
-    {
+
+    public override IEnumerator GraphicalReturn(SemanticController source) {
         //data1 = (DataVec)varList[0];
         //data2 = (DataVec)varList[1];
 
@@ -35,8 +33,7 @@ public class MultFunct : Function
         yield return new WaitForSeconds(1);
     }
 
-    void Awake()
-    {
+    void Awake() {
         backType = 2;
         Waypoint retWay = Items.NewWaypoint(true, "U");
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
@@ -44,8 +41,7 @@ public class MultFunct : Function
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
     }
 
-    public override void DrawMachinery()
-    {
+    public override void DrawMachinery() {
         mult = Items.NewPoly(false);
         mult.DrawCirc(1f, 1f);
         mult.transform.parent = transform;
@@ -134,11 +130,9 @@ public class MultFunct : Function
         StartCoroutine(Rise(passCD));
     }
 
-    IEnumerator Spread(int passCD, MultFunct newMult)
-    {
+    IEnumerator Spread(int passCD, MultFunct newMult) {
         // animate;
-        for (int ii = passCD; ii > 0; ii--)
-        {
+        for (int ii = passCD; ii > 0; ii--) {
             MoveToLocal(Vector3.Lerp(transform.localPosition, localHomePos, (float)(passCD - ii) / passCD));
             newMult.MoveToLocal(Vector3.Lerp(newMult.transform.localPosition, newMult.localHomePos, (float)(passCD - ii) / passCD));
             yield return new WaitForFixedUpdate();
@@ -146,18 +140,15 @@ public class MultFunct : Function
 
         // On complete -> merge newMult;
         if (newMult.data2.tritArr.Count > 0)
-        {
             newMult.checkTrit = newMult.data2.tritArr[newMult.data2.tritArr.Count - 1];
-        }
+
         newMult.Merge(Settings.countDown);
 
     }
 
-    IEnumerator Merge(int passCD)
-    {
+    IEnumerator Merge(int passCD) {
         // animate;
-        for (int ii = passCD; ii > 0; ii--)
-        {
+        for (int ii = passCD; ii > 0; ii--) {
             data1.transform.localPosition = Vector3.Lerp(data1.transform.localPosition, new Vector3(data1.transform.localPosition.x, checkTrit.transform.localPosition.y, data1.transform.localPosition.z), (float)(passCD - ii) / passCD);
             data2.transform.position = Vector3.Lerp(data2.transform.position, new Vector3(data1.transform.position.x, data2.transform.position.y, data1.transform.position.z), (float)(passCD - ii) / passCD);
             ring.transform.position = checkTrit.transform.position;
@@ -172,8 +163,7 @@ public class MultFunct : Function
         data2.RemoveTritAt(data2.tritArr.Count - 1);
         Destroy(ring.gameObject);
 
-        for (int ii = 0; ii < data2.tritArr.Count; ii++)
-        {
+        for (int ii = 0; ii < data2.tritArr.Count; ii++) {
             data1.tritArr.Insert(0, data2.tritArr[ii]);
             data2.tritArr[ii].transform.parent = data1.transform;
             data2.tritArr[ii].parent = data1;
@@ -186,8 +176,7 @@ public class MultFunct : Function
 
         data1.transform.localPosition = Vector3.zero;
         data1.tritArr[0].transform.localPosition = Vector3.zero;
-        for (int jj = 1; jj < data1.tritArr.Count; jj++)
-        {
+        for (int jj = 1; jj < data1.tritArr.Count; jj++) {
             data1.tritArr[jj].transform.localPosition = new Vector3(0f, data1.tritArr[jj - 1].transform.localPosition.y + data1.exD, 0f);
         }
 
@@ -198,11 +187,9 @@ public class MultFunct : Function
 
     }
 
-    IEnumerator Rise(int passCD)
-    {
+    IEnumerator Rise(int passCD) {
         // animate;
-        for (int ii = passCD; ii > 0; ii--)
-        {
+        for (int ii = passCD; ii > 0; ii--) {
             ring.transform.position = Vector3.Lerp(ring.transform.position, checkTrit.transform.position, (float)(passCD - ii) / passCD);
             yield return new WaitForFixedUpdate();
         }

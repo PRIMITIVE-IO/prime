@@ -39,19 +39,14 @@ public abstract class Function : Monad {
     protected Color[] outlineColorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.onColor };
     protected Color[] backColorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.backColor };
 
-
-
-
     // INIT Functions;
     public virtual void DrawBase() {
         // gets overridden by Hold/NSplit;
         Back back = new Back();
-        if (backType == 0) {
+        if (backType == 0)
             back.DrawBackCirc(baseF);
-        }
-        else if (backType == 2) {
+        else if (backType == 2)
             back.DrawBackTwo(baseF);
-        }
 
 
         foreach (Polygon outline in back.outlines) {
@@ -83,46 +78,33 @@ public abstract class Function : Monad {
         label.gameObject.SetActive(false);
     }
 
-    public void GroupChildren()
-    {
+    public void GroupChildren() {
         GameObject graphicalGO = new GameObject();
         graphicalGO.transform.parent = transform;
         graphicalGO.name = "Models";
 
-        foreach (var model in outlineModels)
-        {
+        foreach (var model in outlineModels) {
             var rover = model.transform;
             while (rover.parent != transform)
-            {
                 rover = rover.parent.transform;
-            }
             rover.parent = graphicalGO.transform;
         }
-        foreach (var model in backModels)
-        {
+        foreach (var model in backModels) {
             var rover = model.transform;
             while (rover.parent != transform)
-            {
                 rover = rover.parent.transform;
-            }
             rover.parent = graphicalGO.transform;
         }
-        foreach (var model in OpList)
-        {
+        foreach (var model in OpList) {
             var rover = model.transform;
             while (rover.parent != transform)
-            {
                 rover = rover.parent.transform;
-            }
             rover.parent = graphicalGO.transform;
         }
-        foreach (var model in machineModels)
-        {
+        foreach (var model in machineModels) {
             var rover = model.transform;
             while (rover.parent != transform)
-            {
                 rover = rover.parent.transform;
-            }
             rover.parent = graphicalGO.transform;
         }
 
@@ -134,64 +116,16 @@ public abstract class Function : Monad {
         graphicalGO.transform.parent = CloneParent.transform;
     }
 
-
     // ACTION Functions;
-    public virtual void SmartReturn()
-    {
-#warning i dont know what this even does..
+    public virtual void SmartReturn() {
         ExprSemanticController esc = GetComponent<ExprSemanticController>();
 
         // base return function ensures that final var0 gets moved to parent function;
         StartCoroutine(SetState(0, Settings.countDown));
 
-//#warning value in data vec will be wrong.
-       // DataVec sendMe = Items.NewData(esc.val);
-
-        // give Var0 to return function;
-        if (returnLinks.Count > 0)
-        {
-            // if return has a link -> send var along path;     
-            //returnWP.transform.parent = returnLinks[0].transform;
-            //returnWP.SendVec(Settings.countDown);
-            //returnLinks[0].StartCoroutine(returnLinks[0].SendAB(sendMe, Settings.countDown));
-        }
-        else
-        {
-            // add var to function var list and WP transform;
-            //returnToWP.Show(true, true, false);
-            //returnToWP.ReceiveVec(returnWP.passenger, 0);
-            //throw new System.Exception();
-        }
     }
 
-
-    //public virtual void Return() {
-    //    throw new System.Exception();
-    //    // base return function ensures that final var0 gets moved to parent function;
-    //    StartCoroutine(SetState(0, Settings.countDown));
-
-    //    // give Var0 to return function;
-    //    if (returnLink) {
-    //        // if return has a link -> send var along path;     
-    //        returnWP.transform.parent = returnLink.transform;
-    //        returnLink.StartCoroutine(returnLink.SendAB(returnWP.passenger, Settings.countDown));
-    //    }
-    //    else {
-    //        // add var to function var list and WP transform;
-    //        returnToWP.Show(true, true, false);
-    //        returnToWP.ReceiveVec(returnWP.passenger, 0);
-    //    }
-    //}
-
-    //public virtual void Solve() {
-    //    // used by functions (exception: holding cont);
-    //    // each Solve() has own procedure;
-
-    //    throw new System.Exception();
-    //}
-
-    public virtual void SmartClone()
-    {
+    public virtual void SmartClone() {
         GameObject modelClone = Instantiate(Clones.Peek());
         modelClone.transform.parent = CloneParent.transform;
         modelClone.transform.position = new Vector3(Clones.Peek().transform.position.x + 1f, Clones.Peek().transform.position.y + 10f, Clones.Peek().transform.position.z + 1f);
@@ -203,50 +137,10 @@ public abstract class Function : Monad {
             rl.SmartClone();
     }
 
-    public virtual void SmartDestroy()
-    {
+    public virtual void SmartDestroy() {
         GameObject mc = Clones.Pop();
         Destroy(mc);
     }
-
-    //public virtual Function Clone(FunctCont cloneFuncCont, int numInp)
-    //{
-    //    throw new System.NotSupportedException();
-    //    // clones this function (IO not cloned);
-    //    Function newF = Items.NewFunct(name, false, numInp);
-
-    //    // find index of function to be returned to and match with subfunctlist of cloned FunctC;
-    //    int retToInd = GetIOFunct().parentFunctCont.monadList.IndexOf(returnTo);
-
-    //    // set clone's returnTo WP based on base returnTo WP;
-    //    if (returnTo)
-    //    {
-    //        if (returnTo.returnWP == returnToWP)
-    //        {
-    //            // return is return WP;
-    //            cloneFuncCont.AddFunct(newF, cloneFuncCont.monadList[retToInd].returnWP);
-    //        }
-    //        else
-    //        {
-    //            // return is in input WPs;
-    //            int wpInd = returnTo.inputWPs.IndexOf(returnToWP);
-    //            cloneFuncCont.AddFunct(newF, cloneFuncCont.monadList[retToInd].inputWPs[wpInd]);
-    //        }
-    //    }
-
-    //    // clone constants in funct;
-    //    Vector newDat;
-    //    int datWPind;
-    //    foreach (Vector dat in varList)
-    //    {
-    //        newDat = dat.Clone();
-    //        datWPind = inputWPs.IndexOf(dat.parentWay);
-    //        newF.inputWPs[datWPind].ReceiveVec(newDat, 0);
-    //        newF.KillLink(newF.inputWPs[datWPind]);
-    //    }
-
-    //    return newF;
-    //}
 
     public override void AddWaypoint(Waypoint passWay, Vector3 position, string wayType) {
         base.AddWaypoint(passWay, position, wayType);
@@ -333,22 +227,18 @@ public abstract class Function : Monad {
 
     public override void Show(bool passShow) {
         base.Show(passShow);
-        
-        foreach (var clone in Clones)
-        {
+
+        foreach (var clone in Clones) {
             clone.gameObject.SetActive(shown);
         }
 
 #warning not sure what these do
-        if (baseF)
-        {
-            foreach (Vector vec in varList)
-            {
+        if (baseF) {
+            foreach (Vector vec in varList) {
                 vec.Show(shown);
             }
         }
-        if (name == "CALL")
-        {
+        if (name == "CALL") {
             label.gameObject.SetActive(shown);
         }
     }
@@ -493,9 +383,8 @@ public abstract class Function : Monad {
         // restart cycle;
         if (cycling)
             StartCoroutine(Cycle());
-        else
-        {
-            SetColor(backModels, backColorList[1],0);
+        else {
+            SetColor(backModels, backColorList[1], 0);
         }
     }
 

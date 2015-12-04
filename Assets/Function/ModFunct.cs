@@ -2,10 +2,10 @@
 using System.Collections;
 
 public class ModFunct : Function {
-    
+
     Ring ring2;
     Ring ring1;
-    
+
     // Multiplying Vars;    
     DataVec data1;
     DataVec data2;
@@ -13,14 +13,12 @@ public class ModFunct : Function {
     int checkLevel;
 
     // INIT Functions;
-    public override IEnumerator GraphicalSolve(SemanticController source)
-    {
+    public override IEnumerator GraphicalSolve(SemanticController source) {
         OpList[0].material.color = outlineColorList[2];
         yield return null;
     }
 
-    public override IEnumerator GraphicalReturn(SemanticController source)
-    {
+    public override IEnumerator GraphicalReturn(SemanticController source) {
         yield return new WaitForSeconds(1);
     }
 
@@ -31,7 +29,7 @@ public class ModFunct : Function {
         returnWP = retWay;
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for modding Var;
     }
-    
+
     public override void DrawMachinery() {
         float slashW = .5f;
         float slashH = 3f;
@@ -41,7 +39,7 @@ public class ModFunct : Function {
         Polygon mod = Items.NewPoly(false);
         mod.DrawCirc(modR, 1f);
         mod.transform.parent = transform;
-        mod.transform.localPosition = new Vector3(slashH-modR*.5f, 0f, -Settings.varD1 * .5f+1f);
+        mod.transform.localPosition = new Vector3(slashH - modR * .5f, 0f, -Settings.varD1 * .5f + 1f);
         OpList.Add(mod.rend);
 
         mod = Items.NewPoly(false);
@@ -52,12 +50,12 @@ public class ModFunct : Function {
 
         Polygon slash = Items.NewPoly(false);
         slash.transform.parent = transform;
-        
-        Vector3[] vecArr = new Vector3[4] { new Vector3(slashH, 0f,-slashL + slashW) , new Vector3(slashH, 0f, -slashL - slashW), new Vector3(-slashH, 0f, slashL - slashW), new Vector3(-slashH, 0f, slashL + slashW) };
-        int[] indList = new int[6] { 0,1,2,2,3,0};
+
+        Vector3[] vecArr = new Vector3[4] { new Vector3(slashH, 0f, -slashL + slashW), new Vector3(slashH, 0f, -slashL - slashW), new Vector3(-slashH, 0f, slashL - slashW), new Vector3(-slashH, 0f, slashL + slashW) };
+        int[] indList = new int[6] { 0, 1, 2, 2, 3, 0 };
 
         slash.Draw3DPoly(vecArr, indList);
-        slash.transform.localPosition = new Vector3(0f,0f,-Settings.varD1*.5f);
+        slash.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1 * .5f);
         OpList.Add(slash.rend);
 
         ring1 = Items.NewRing();
@@ -65,14 +63,12 @@ public class ModFunct : Function {
         ring1.transform.localPosition = new Vector3(0f, .5f, 0f);
         machineModels.Add(ring1.rend);
         ring1.transform.Translate(Vector3.up * .5f);
-        
+
         ring2 = Items.NewRing();
         ring2.transform.parent = transform;
         ring2.transform.localPosition = new Vector3(0f, .5f, -Settings.varD1);
         machineModels.Add(ring2.rend);
         ring2.transform.Translate(Vector3.up * .5f);
-
-
 
         base.DrawMachinery();
     }

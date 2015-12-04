@@ -104,13 +104,11 @@ public class Polygon : MonoBehaviour {
             d = Vector3.Distance(prevPt, currPt);
 
             if (ii + 1 < points.Length || (ii + 1 == points.Length && closed)) {
-                if (ii + 1 < points.Length) {
+                if (ii + 1 < points.Length) 
                     nextPt = points[ii + 1];
-                }
-                else if (closed) {
+                else if (closed) 
                     // link last line to first line;
                     nextPt = points[0];
-                }
                 vec2 = nextPt - currPt;
                 alpha = Vector3.Angle(vec1, vec2) * .5f;
                 x = LW * .5f * Mathf.Atan(alpha * Mathf.PI / 180f);
@@ -120,9 +118,8 @@ public class Polygon : MonoBehaviour {
             backPt = Vector3.Lerp(prevPt, currPt, 1f - x / d);
 
             Line(fwdPt, backPt, LW).CopyTo(skinList, (ii - 1) * 4);
-            if (ii + 1 < points.Length) {
+            if (ii + 1 < points.Length) 
                 fwdPt = Vector3.Lerp(currPt, nextPt, x / Vector3.Distance(currPt, nextPt));
-            }
 
             // Tri 1;
             insInd = new int[3] { 0 + prevIndices, 2 + prevIndices, 3 + prevIndices };
@@ -134,12 +131,10 @@ public class Polygon : MonoBehaviour {
 
             // Joint;
             if (prevIndices >= 4) {
-                if (alpha <= 0) {
+                if (alpha <= 0) 
                     insInd = new int[3] { 0 + prevIndices, -2 + prevIndices, 1 + prevIndices };
-                }
-                else {
+                else 
                     insInd = new int[3] { 0 + prevIndices, 1 + prevIndices, -1 + prevIndices };
-                }
                 insInd.CopyTo(indList, (ii - 1) * 9 + 6 + modder);
             }
             prevIndices += 4;
@@ -180,9 +175,8 @@ public class Polygon : MonoBehaviour {
                 x = R * Mathf.Atan(alpha * Mathf.PI / 180f);
                 backPt = Vector3.Lerp(prevPt, currPt, 1f - x / Vector3.Distance(prevPt, currPt));
             }
-            else {
+            else 
                 backPt = currPt;
-            }
 
             // add tube;
             Tube(fwdPt, backPt, R).CopyTo(skinList, (ii - 1) * ringCount * 2);
@@ -209,9 +203,8 @@ public class Polygon : MonoBehaviour {
             prevIndices += ringCount * 2;
         }
 
-        if (indList.Length >= ringCount * 2) {
+        if (indList.Length >= ringCount * 2) 
             Draw3DPoly(skinList, indList);
-        }
     }
 
     public void Draw3DPoly(Vector3[] vertices, int[] indices) {
@@ -301,18 +294,16 @@ public class Polygon : MonoBehaviour {
 
     protected Vector3[] GlobalToLocal(Transform local, Vector3[] points) {
         Vector3[] localPts = new Vector3[points.Length];
-        for (int ii = 0; ii < points.Length; ii++) {
+        for (int ii = 0; ii < points.Length; ii++) 
             localPts[ii] = local.InverseTransformPoint(points[ii]);
-        }
 
         return localPts;
     }
 
     public Vector3[] ListToArray(List<Vector3> passList) {
         Vector3[] retArr = new Vector3[passList.Count];
-        for (int j = 0; j < retArr.Length; j++) {
+        for (int j = 0; j < retArr.Length; j++) 
             retArr[j] = passList[j];
-        }
         return retArr;
     }
 
@@ -381,7 +372,7 @@ public class Polygon : MonoBehaviour {
     public IEnumerator SetColor(Color passColor, int passCD) {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
-            Colorer(rend, passColor, (float)(passCD- ii) / passCD);
+            Colorer(rend, passColor, (float)(passCD - ii) / passCD);
             yield return new WaitForFixedUpdate();
         }
 

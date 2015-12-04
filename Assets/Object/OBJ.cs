@@ -8,7 +8,7 @@ using System.Collections.Generic;
  */
 
 public class OBJ : MonoBehaviour {
-    
+
     //  Persistent Objects;
     public Membrane pubMem;
     public Membrane privMem;
@@ -48,7 +48,7 @@ public class OBJ : MonoBehaviour {
         // create label;
         label = Items.NewText(name, 1, 0, 25f, TTextAlignment.Center, true);
         label.transform.parent.parent = transform;
-        label.gameObject.SetActive(false);
+        //label.gameObject.SetActive(false);
     }
 
     void Start() {
@@ -56,12 +56,9 @@ public class OBJ : MonoBehaviour {
         StartCoroutine(CenterMem(privMem, 0));
     }
 
-
-    public void LoadFunctionsFromAST(List<FunctionDeclSemanticController> functions)
-    {
+    public void LoadFunctionsFromAST(List<FunctionDeclSemanticController> functions) {
         //ignore nucleus for now.
-        foreach (FunctionDeclSemanticController f in functions)
-        {
+        foreach (FunctionDeclSemanticController f in functions) {
             //newFC = Items.NewFunctCont(f.ID, true);
             GameObject functContGO = f.gameObject;
             functContGO.tag = "FUNCTCONT";
@@ -80,16 +77,15 @@ public class OBJ : MonoBehaviour {
             functCont.parentObj = this;
 
             functCont.Explode(false, true, 0, false, false);
+            functCont.Comb();
 
         }
         pubMem.StartCoroutine(pubMem.Fan(0));
         privMem.StartCoroutine(privMem.Fan(0));
     }
 
-    public void LoadLinkagesFromAST()
-    {
-        foreach (FunctCont f in pubMem.functCList)
-        {
+    public void LoadLinkagesFromAST() {
+        foreach (FunctCont f in pubMem.functCList) {
             var fsc = f.GetComponent<FunctionDeclSemanticController>();
             //load main linkeage
             //int totalInpWPs = 0;
@@ -98,71 +94,16 @@ public class OBJ : MonoBehaviour {
             //    totalInpWPs += dependency.Value.GetComponent<FunctCont>().ioFunct.inputWPs.Count - 1;
             //}
 
-            
-            foreach (var dependency in fsc.Deps)
-            {
+            foreach (var dependency in fsc.Deps) {
                 CallFunct caller = dependency.Key.GetComponent<CallFunct>();
 
                 caller.LinkABbyClass(dependency.Value.GetComponent<FunctCont>());
             }
 
         }
-    }
-
-    //public void LoadFunctionsFromString(string objBlock) {
-    //    // Load Nucleus Data;
-    //    string nucLine = StringParse.TextAfterChar(StringParse.GetLine(objBlock, "Nucleus"), ":");
-    //    List<string> nucInts = StringParse.ParseCommaString(nucLine);
-    //    for (int ii = 0; ii < nucInts.Count; ii += 2) {
-    //        nucleus.AddData(nucInts[ii], int.Parse(nucInts[ii + 1]));
-    //    }
-
-    //    // Load Function Data;
-    //    FunctCont newFC;
-    //    List<string> nameAndPV;
-    //    while (objBlock.Contains("/Function")) {
-    //        // load new FC and place in membrane;
-    //        nameAndPV = StringParse.ParseCommaString(StringParse.TextAfterChar(StringParse.GetLine((objBlock), "Function"), ":"));
-    //        newFC = Items.NewFunctCont(nameAndPV[0], true);
-    //        if (nameAndPV[1] == "P") {
-    //            pubMem.AddFunctCont(newFC);
-    //        }
-    //        else {
-    //            privMem.AddFunctCont(newFC);
-    //        }
-
-    //        // load functions from block;
-    //        newFC.LoadFunctFromString(StringParse.Block(objBlock, "Function", "/Function"));
-    //        newFC.parentObj = this;
-
-    //        objBlock = StringParse.ChopBlock(objBlock, "/Function");
-    //    }
-
-    //    foreach (FunctCont fC in pubMem.functCList) {
-    //        fC.Explode(false, true, 0,false,false);
-    //    }
-    //    foreach (FunctCont fC2 in privMem.functCList) {
-    //        fC2.Explode(false, true, 0,false,false);
-    //    }
-
-    //    pubMem.StartCoroutine(pubMem.Fan(0));
-    //    privMem.StartCoroutine(privMem.Fan(0));
-    //}
+    }    
 
     // ACTION Functions;
-    //public OBJ Clone() {
-    //    OBJ cloneOBJ = Items.NewObj(name + "1");
-    //    foreach (DataVec dat in nucleus.varList) {
-    //        cloneOBJ.nucleus.AddData(dat.parentWay.name, int.Parse(dat.labelText.Text));
-    //    }
-
-    //    foreach (FunctCont fc in pubMem.functCList) {
-    //        pubMem.functCList.Add(fc.Clone());
-    //    }
-    //    ObjStack.Add(cloneOBJ);
-    //    return cloneOBJ;
-    //}
-
     public IEnumerator CenterMem(Membrane passMem, int passCD) {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
@@ -173,7 +114,7 @@ public class OBJ : MonoBehaviour {
         // on complete;
         Centerer(passMem, 1f);
     }
-    
+
     public void SetState(int passState, int passCD) {
         nucleus.StartCoroutine(nucleus.SetState(passState, passCD));
     }
@@ -192,13 +133,13 @@ public class OBJ : MonoBehaviour {
 
     float CenterAng(Membrane passMem) {
         float testAng = 0f;
-        foreach(FunctCont fC in passMem.functCList) {
+        foreach (FunctCont fC in passMem.functCList) {
             if (fC.transform.localEulerAngles.y > testAng) {
                 testAng = fC.transform.localEulerAngles.y;
             }
         }
 
-        return testAng*.5f;
+        return testAng * .5f;
     }
 
 }

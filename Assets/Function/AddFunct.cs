@@ -41,8 +41,8 @@ public class AddFunct : Function {
         // draw plus sign;
         float plusR = 2.5f;
         float sLW = .5f;
-        float outerChord = Mathf.Atan( LW / plusR);
-        float innerChord = Mathf.Atan( LW / sLW);
+        float outerChord = Mathf.Atan(LW / plusR);
+        float innerChord = Mathf.Atan(LW / sLW);
 
         // draw +;
         Vector3[] skinList = new Vector3[3 * 4];
@@ -103,9 +103,8 @@ public class AddFunct : Function {
     }
 
     // ACTION Functions;
-    public override IEnumerator GraphicalSolve(SemanticController source)
-    {
-        
+    public override IEnumerator GraphicalSolve(SemanticController source) {
+
         //OpList[0].material.color = outlineColorList[2];
         //set.data2 = data2;
 
@@ -119,8 +118,8 @@ public class AddFunct : Function {
 
         yield return new WaitForSeconds(1);
     }
-    public override IEnumerator GraphicalReturn(SemanticController source)
-    {
+
+    public override IEnumerator GraphicalReturn(SemanticController source) {
         AddSemanticController filth = GetComponent<AddSemanticController>();
 
         data1 = Items.NewData(filth.a1);
@@ -138,12 +137,9 @@ public class AddFunct : Function {
         yield return null;
     }
 
-    void MathlessAdder()
-    {
+    void MathlessAdder() {
 
     }
-
-
 
     void Adder(int passCD) {
         //SET;
@@ -152,14 +148,12 @@ public class AddFunct : Function {
         set.StartCoroutine(set.SetBits(adderTrit1, adderTrit2, passCD));
         adderLevel++;
 
-        if (adderLevel == data2.tritArr.Count) {
-            // last bit in anding process;
-            return;
-        }
+        if (adderLevel == data2.tritArr.Count)
+            return; // last bit in anding process;
 
-        if (adderLevel == data1.tritArr.Count) {
+        if (adderLevel == data1.tritArr.Count)
             data1.AddTrit(0); // add bit to top of Var1;
-        }
+
 
         if (data1.tritArr.Count > adderLevel && data2.tritArr.Count > adderLevel) {
             adderTrit1 = data1.tritArr[adderLevel];

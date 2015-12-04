@@ -31,8 +31,7 @@ public static class Items {
         return newLink;
     }
 
-    public static StraightLink NewStraightLink(GameObject from, GameObject to, Transform parent)
-    {
+    public static StraightLink NewStraightLink(GameObject from, GameObject to, Transform parent) {
         GameObject linkGO = new GameObject();
         linkGO.tag = "LINK";
         linkGO.name = linkGO.tag;
@@ -56,13 +55,10 @@ public static class Items {
         firstLink.rend = firstLink.GetComponent<Renderer>();
         firstLink.rend.material.color = Settings.linkOffColor;
 
-        
-
         return newLink;
     }
 
-    public static CircleLink NewCircleLink(GameObject from, GameObject to, Vector3 center, Transform parent)
-    {
+    public static CircleLink NewCircleLink(GameObject from, GameObject to, Vector3 center, Transform parent) {
         GameObject linkGO = new GameObject();
         linkGO.tag = "LINK";
         linkGO.name = linkGO.tag;
@@ -86,8 +82,6 @@ public static class Items {
 
         firstLink.rend = firstLink.GetComponent<Renderer>();
         firstLink.rend.material.color = Settings.linkOffColor;
-
-
 
         return newLink;
     }
@@ -172,9 +166,6 @@ public static class Items {
             case "COMP":
                 newGO.AddComponent<CompFunct>();
                 break;
-            case "HOLD":
-                newGO.AddComponent<HoldFunct>();
-                break;
             case "CALL":
                 CallFunct newCall = newGO.AddComponent<CallFunct>();
                 newCall.AddInpWPs(numInp);
@@ -186,7 +177,7 @@ public static class Items {
         newF.baseF = baseF;
         newF.DrawBase();
         newF.DrawMachinery();
-        newF.GroupChildren();      
+        newF.GroupChildren();
         newF.StartCoroutine(newF.SetState(1, 0));
         return newF;
     }
@@ -194,7 +185,7 @@ public static class Items {
     public static OBJ NewObj(string passName) {
         GameObject newObjGO = new GameObject();
         newObjGO.name = passName;
-        newObjGO.tag = "OBJECT";        
+        newObjGO.tag = "OBJECT";
         OBJ newObj = (OBJ)newObjGO.AddComponent<OBJ>();
         return newObj;
     }
@@ -203,7 +194,7 @@ public static class Items {
         GameObject newPolyGO = new GameObject();
         newPolyGO.tag = "POLYGON";
         newPolyGO.name = "Polygon";
-        
+
         Polygon newPoly = (Polygon)newPolyGO.AddComponent<Polygon>();
         AddMesh(newPolyGO, newPoly, collider);
         newPoly.rend = newPolyGO.GetComponent<Renderer>();
@@ -228,8 +219,6 @@ public static class Items {
             col.sharedMesh = msh;
             basePoly.meshCollider = col;
         }
-
-
     }
 
     public static TypogenicText NewText(string passText, int passState, int fontT, float fontSize, TTextAlignment align, bool outline) {
@@ -243,22 +232,19 @@ public static class Items {
         tt.Text = passText;
         if (fontT == 0) {
             tt.Font = Settings.mainFont;
-            if (outline) {
+            if (outline)
                 text.GetComponent<Renderer>().material = Settings.mainFontMatO;
-            }
-            else {
+            else
                 text.GetComponent<Renderer>().material = Settings.mainFontMat;
-            }
             tt.Size = fontSize * Settings.mainSizeMult;
         }
         else {
             tt.Font = Settings.secFont;
-            if (outline) {
+            if (outline)
                 text.GetComponent<Renderer>().material = Settings.secFontMatO;
-            }
-            else {
+            else
                 text.GetComponent<Renderer>().material = Settings.secFontMat;
-            }
+
             tt.Size = fontSize * Settings.secSizeMult;
         }
 

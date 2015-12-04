@@ -116,6 +116,7 @@ public class IOFunct : Function {
         //}
         yield return null;
     }
+
     public override IEnumerator GraphicalReturn(SemanticController source)
     {
 
@@ -137,57 +138,7 @@ public class IOFunct : Function {
         }
         yield return null;
     }
-
-
-
-
-    //    public override bool CheckSolve() {
-    //        if (returnWP.passenger) {
-    //#warning may cause problems
-    //            //Return();
-    //        }
-    //        if (varList.Count == totalInp && !baseF) {
-    //            if (open) {
-    //                    HoldChildren(false); // un-hold IO and all children in open branches -> solve will trigger;
-    //            }
-    //            else {
-    //                StartCoroutine(Toggle(true,Settings.countDown));
-    //                inputWPs[0].passenger.Toggle(false, Settings.countDown);
-    //                centRetLink.StartCoroutine(centRetLink.SendAB(inputWPs[0].passenger, Settings.countDown));
-    //            }
-    //            return true;
-    //        }
-
-    //        if (baseF) {
-    //            // base inputs have been entered -> clone and solve;
-    //            FunctCont cloneFC = parentFunctCont.Clone();
-    //            cloneFC.Explode(true, false, 0, false, false);
-    //            int count = 1;
-    //            for (int ii = 0; ii < varList.Count; ii++) {
-    //                cloneFC.ioFunct.inputWPs[count].ReceiveVec(varList[ii], 0);
-    //                count++;
-    //            }
-
-    //        }
-
-    //        return false;
-    //    }
-
-    //public override void AutoDestroy()
-    //{
-    //    if (parentFunctCont.parentFC)
-    //    {
-    //        parentFunctCont.parentFC.functCStack.Remove(parentFunctCont);
-    //    }
-
-    //    base.AutoDestroy();
-    //    Destroy(parentFunctCont.gameObject);
-    //}
-
-    //public override Function Clone(FunctCont cloneFuncCont, int numInp) {
-    //    return null; // blank override;
-    //}
-
+    
     public override void Select(bool select) {
         base.Select(select);
         int newState = 1;
@@ -208,24 +159,6 @@ public class IOFunct : Function {
             }
         }
     }
-
-    //not used??
-
-    //public void SendInput(Function target, Waypoint passWay) {
-    //    // create new inpWP and link and attach to function WP that is requesting;
-    //    Waypoint newInpWP = AddInput("I");
-
-    //    LinkContainer link = Items.NewLink(baseF);
-    //    link.transform.parent = transform;
-    //    //link.gameObject.SetActive(!baseF);
-    //    InpLinks.Add(link); // add link to main list;
-
-    //    // link between new inpWP and requesting wp;
-    //    link.LinkAB(newInpWP, passWay);
-
-    //    // thread link up through each parent function;
-    //    link.Thread(target);
-    //}
 
     public Waypoint AddInput(string passName) {
         Waypoint newInpWP = Items.NewWaypoint(true, passName);

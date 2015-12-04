@@ -6,10 +6,8 @@ using System.Text;
 using UnityEngine;
 
 
-public class StraightLink : Link
-{
-    protected override void Draw(Polygon on)
-    {
+public class StraightLink : Link {
+    protected override void Draw(Polygon on) {
         //List<Vector3> final = new List<Vector3>();
         final.Clear();
 

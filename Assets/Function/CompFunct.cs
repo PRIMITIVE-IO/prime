@@ -11,7 +11,7 @@ public class CompFunct : Function {
     // Comparing Vars;
     DataVec data1;
     DataVec data2;
-    int answer=-3;
+    int answer = -3;
     Trit compTrit1;
     Trit compTrit2;
     int compLevel;
@@ -196,33 +196,28 @@ public class CompFunct : Function {
     }
 
     // ACTION Functions;
-    public override IEnumerator GraphicalSolve(SemanticController source)
-    {
+    public override IEnumerator GraphicalSolve(SemanticController source) {
         if (!called)
-        {
             StartCoroutine(Cycle());
-        }
         called = true;
-
 
         yield return null;
     }
 
-    public override IEnumerator GraphicalReturn(SemanticController source)
-    {
-//        int passCD = System.Convert.ToInt32((float)(Settings.countDown) * .5f);
+    public override IEnumerator GraphicalReturn(SemanticController source) {
+        //        int passCD = System.Convert.ToInt32((float)(Settings.countDown) * .5f);
 
-//        data1 = Items.NewData(((CompSemanticController)source).c1);
-//        data2 = Items.NewData(((CompSemanticController)source).c2);
+        //        data1 = Items.NewData(((CompSemanticController)source).c1);
+        //        data2 = Items.NewData(((CompSemanticController)source).c2);
 
-//        compLevel = 0;
-//        compTrit1 = data1.tritArr[compLevel];
-//        compTrit2 = data2.tritArr[compLevel];
+        //        compLevel = 0;
+        //        compTrit1 = data1.tritArr[compLevel];
+        //        compTrit2 = data2.tritArr[compLevel];
 
-//        Comparer(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+        //        Comparer(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
 
-//#warning not working.
-//        cycling = false;
+        //#warning not working.
+        //        cycling = false;
 
         yield return new WaitForSeconds(1);
     }
@@ -249,35 +244,12 @@ public class CompFunct : Function {
             }
         }
         else {
-            if (inputWPs[channel].passenger) {
+            if (inputWPs[channel].passenger)
                 inputWPs[channel].SendVec(Settings.countDown);
-            }
         }
 
         StartCoroutine(Cycle());
     }
-
-    //public override bool CheckSolve() {
-    //    if (returnWP.passenger) {
-    //        Return();
-    //        return true;
-    //    }
-
-    //    if (inputWPs[0].passenger && inputWPs[1].passenger && !Hold && answer == -3) {
-    //        // both comp inputs have been held && open -> solve after delay to allow var exp;
-    //        inputWPs[0].passenger.Toggle(true, Settings.countDown);
-    //        inputWPs[1].passenger.Toggle(true, Settings.countDown);
-    //        StartCoroutine(DelaySolveCall(Settings.countDown));
-    //        return true;
-    //    }
-
-    //    if (!Hold && answer != -3) {
-    //        OpenChannel(answer);
-    //        return true;
-    //    }
-    //    return false;
-
-    //}
 
     void Comparer(int passCD) {
         // Compare current level of trits and raise to next level until top;
