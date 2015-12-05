@@ -20,8 +20,7 @@ public class CircleLink : Link {
         on.DrawLine(on.ListToArray(final), LW, false);
     }
 
-    public override float GetLength()
-    {
+    public override float GetLength() {
         float r = Vector3.Distance(From.transform.position, center);
 
         Vector3 realA = center - From.transform.position;
@@ -31,12 +30,14 @@ public class CircleLink : Link {
         return r * theta;
     }
 
-    Vector3[] CircleCurve(Vector3 start, Vector3 end, Vector3 center)
-    {
+    Vector3[] CircleCurve(Vector3 start, Vector3 end, Vector3 center) {
         int numCurv = Convert.ToInt32(Vector3.Distance(start, end) / 5f);
+        if (numCurv <= 1) {
+            numCurv = 2;
+        }
         Vector3[] curve = new Vector3[numCurv];
 
-        Vector3 realA = (start.z > end.z)? start - center : end - center;
+        Vector3 realA = (start.z > end.z) ? start - center : end - center;
         Vector3 realB = (start.z > end.z) ? end - center : start - center;
 
         float r = realA.magnitude;
@@ -47,8 +48,7 @@ public class CircleLink : Link {
 
         float startAngle = Mathf.Acos(realA.x / r);
 
-        for (int i = 0; i < numCurv; ++i)
-        {
+        for (int i = 0; i < numCurv; ++i) {
             if (center.z < 0)
                 curve[i] = new Vector3(center.x + r * Mathf.Cos(startAngle + alpha), center.y, center.z + r * Mathf.Sin(startAngle + alpha));
             else
@@ -58,8 +58,7 @@ public class CircleLink : Link {
         }
         if (start.z > end.z)
             return curve;
-        else
-        {
+        else {
             Vector3[] curveCP = new Vector3[numCurv];
             for (int i = 0; i < numCurv; ++i)
                 curveCP[i] = curve[numCurv - 1 - i];

@@ -83,25 +83,7 @@ public class OBJ : MonoBehaviour {
         pubMem.StartCoroutine(pubMem.Fan(0));
         privMem.StartCoroutine(privMem.Fan(0));
     }
-
-    public void LoadLinkagesFromAST() {
-        foreach (FunctCont f in pubMem.functCList) {
-            var fsc = f.GetComponent<FunctionDeclSemanticController>();
-            //load main linkeage
-            //int totalInpWPs = 0;
-            //foreach (var dependency in fsc.Deps)
-            //{
-            //    totalInpWPs += dependency.Value.GetComponent<FunctCont>().ioFunct.inputWPs.Count - 1;
-            //}
-            
-            foreach (var dependency in fsc.Deps) {
-                CallFunct caller = dependency.Key.GetComponent<CallFunct>();
-                
-                caller.LinkABbyClass(dependency.Value.GetComponent<FunctCont>());
-            }
-
-        }
-    }    
+ 
 
     // ACTION Functions;
     public IEnumerator CenterMem(Membrane passMem, int passCD) {

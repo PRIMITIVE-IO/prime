@@ -145,7 +145,7 @@ public class Membrane : MonoBehaviour {
                 escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, Vector3.Lerp(parentObj.transform.position, escWP.myCall.transform.position, memR / Vector3.Distance(parentObj.transform.position, escWP.myCall.transform.position)), lerp));
             }
 
-            escWP.myCall.UpdateRouteEnd(true);
+           // escWP.myCall.UpdateRouteEnd(true);
         }
 
         // update external linkages;
@@ -280,10 +280,7 @@ public class Membrane : MonoBehaviour {
                 d = memR / Vector3.Distance(transform.position, sysIO.transform.position);
                 Vector3 sysIOCondpos = Vector3.Lerp(condWP.transform.position, Vector3.Lerp(parentObj.transform.position, sysIO.transform.position, d), lerp);
                 condWP.transform.position = new Vector3(sysIOCondpos.x, parentObj.transform.position.y, sysIOCondpos.z);
-                foreach (Monad m in sysIO.monadList) {
-                    if (m is CallFunct)
-                        ((CallFunct)m).UpdateRouteEnd(true);
-                }
+
 
             }
         }

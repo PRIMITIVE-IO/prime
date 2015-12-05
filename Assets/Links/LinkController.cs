@@ -2,39 +2,26 @@
 using System.Collections;
 using System.Collections.Generic;
 
-class WP {
-
-}
-
 public class LinkController : MonoBehaviour {
+
+    // Persistent Objects;
     GameObject zeroObj;
-
     List<Link> ls = new List<Link>();
-
     public Dictionary<KeyValuePair<SemanticController, SemanticController>, LinkGroup> links = new Dictionary<KeyValuePair<SemanticController, SemanticController>, LinkGroup>();
+    LinkGroup linkG;
+    CallFunct caller;
+    FunctCont receiver;
 
     // state variables
     bool enterLeft = false;
+    bool intRnl = false;
 
-    // Use this for initialization
+    // INIT Functions;
     void Awake() {
         zeroObj = new GameObject();
         zeroObj.name = "ZeroObject";
         zeroObj.transform.parent = transform;
         zeroObj.transform.position = Vector3.zero;
-    }
-
-    void Start() {
-        //GameObject f = new GameObject();
-        //f.name = "f";
-        //f.transform.position = new Vector3(20, 0, 0);
-
-        //GameObject t = new GameObject();
-        //t.name = "t";
-        //t.transform.position = new Vector3(-20, 0, 0);
-
-        //ls.Add(Items.NewLink(f, t));
-        //ls[0].transform.parent = transform;
     }
 
     public void LoadLinkagesFromAST(ProgramSemanticController psc) {
@@ -48,116 +35,117 @@ public class LinkController : MonoBehaviour {
 
     }
 
+    // ACTION Functions;
     void AddLinks(KeyValuePair<ExprListSemanticController, FunctionDeclSemanticController> dependency) {
         GameObject useless = new GameObject();
         useless.name = "group";
         useless.transform.parent = transform;
-        LinkGroup unorthodox = useless.AddComponent<LinkGroup>();
+        linkG = useless.AddComponent<LinkGroup>();
 
-        CallFunct from = dependency.Key.GetComponent<CallFunct>();
-        FunctCont to = dependency.Value.GetComponent<FunctCont>();
 
-        if (from.GetIOFunct().parentFunctCont.parentObj) {
+        caller = dependency.Key.GetComponent<CallFunct>();
+        receiver = dependency.Value.GetComponent<FunctCont>();
+
+        if (caller.GetIOFunct().parentFunctCont.parentObj) {
             // not SysIO;
-            unorthodox.Add(from.GetIOFunct().inputWPs[0]);
-            unorthodox.Add(from.routingWPs[0]);
+            linkG.Add(caller.GetIOFunct().inputWPs[0]);
+            linkG.Add(caller.routingWPs[0]);
 
-            OBJ parentOBJ = from.GetIOFunct().parentFunctCont.parentObj;
+            OBJ parentOBJ = caller.GetIOFunct().parentFunctCont.parentObj;
 
-            unorthodox.Add(from.routingWPs[1]);
-            //unorthodox.Add(from.routingWPs[2]);
+            linkG.Add(caller.routingWPs[1]);
+            //linkG.Add(caller.routingWPs[2]);
 
-            if (parentOBJ != to.parentObj || from.GetIOFunct().parentFunctCont.parentMem == to.parentMem) {
-                // Call links to other IO in same mem or to other external IO on other OBJ;
-                Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + from.GetIOFunct().parentFunctCont.name.ToString());
-                escapeWP.transform.parent = from.GetIOFunct().parentFunctCont.parentMem.transform;
-                from.GetIOFunct().parentFunctCont.parentMem.escWPs.Add(escapeWP);
-                escapeWP.parentMem = from.GetIOFunct().parentFunctCont.parentMem;
-                escapeWP.centObj = from.GetIOFunct().parentFunctCont.parentObj;
-                escapeWP.myCall = from;
+            if (parentOBJ != receiver.parentObj || caller.GetIOFunct().parentFunctCont.parentMem == receiver.parentMem) {
+                // Call links receiver other IO in same mem or receiver other external IO on other OBJ;
+                Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + caller.GetIOFunct().parentFunctCont.name.ToString());
+                escapeWP.transform.parent = caller.GetIOFunct().parentFunctCont.parentMem.transform;
+                caller.GetIOFunct().parentFunctCont.parentMem.escWPs.Add(escapeWP);
+                escapeWP.parentMem = caller.GetIOFunct().parentFunctCont.parentMem;
+                escapeWP.centObj = caller.GetIOFunct().parentFunctCont.parentObj;
+                escapeWP.myCall = caller;
 
-                Vector3 m = PositionOnMembrane(parentOBJ.pubMem.memR, from.routingWPs[1].transform.localPosition, from.GetIOFunct().parentFunctCont.transform.localEulerAngles);
+                Vector3 m = PositionOnMembrane(parentOBJ.pubMem.memR, caller.routingWPs[1].transform.localPosition, caller.GetIOFunct().parentFunctCont.transform.localEulerAngles);
                 escapeWP.transform.localPosition = m;
 
-                if (from.GetIOFunct().transform.InverseTransformPoint(from.transform.position).x < -.5f)
-                    from.Mirror();
+                if (caller.GetIOFunct().transform.InverseTransformPoint(caller.transform.position).x < -.5f)
+                    caller.Mirror();
 
-                unorthodox.Add(escapeWP);
+                linkG.Add(escapeWP);
 
-                if (parentOBJ != to.parentObj) {
-                    // External LinkContainer to other IO on other OBJ;
+                if (parentOBJ != receiver.parentObj) {
+                    // External LinkContainer receiver other IO on other OBJ;
                     foreach (Waypoint condWP in parentOBJ.pubMem.condWPs) {
-                        if (condWP.myObj == to.parentObj) {
-                            from.conduitWP = condWP;
+                        if (condWP.myObj == receiver.parentObj) {
+                            caller.conduitWP = condWP;
                             break;
                         }
                     }
-                    unorthodox.AddCirc(from.conduitWP, parentOBJ.pubMem.transform.position);
-                    unorthodox.Add(from.conduitWP.pairCond);
+                    linkG.AddCirc(caller.conduitWP, parentOBJ.pubMem.transform.position);
+                    linkG.Add(caller.conduitWP.pairCond);
 
-                    unorthodox.AddCirc(to.ioFunct.returnWP, to.parentMem.transform.position);
+                    linkG.AddCirc(receiver.ioFunct.returnWP, receiver.parentMem.transform.position);
                 }
                 else
-                    unorthodox.Add(to.ioFunct.routingWPs[1]);
+                    linkG.Add(receiver.ioFunct.routingWPs[1]);
 
-                //unorthodox.AddCirc(to.ioFunct.returnWP, to.parentMem.transform.position);
+                //linkG.AddCirc(receiver.ioFunct.returnWP, receiver.parentMem.transform.position);
 
-                unorthodox.Add(to.ioFunct.returnWP);
+                linkG.Add(receiver.ioFunct.returnWP);
 
 
             }
             else {
                 // create internal route that switches membranes;  
-                Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + from.GetIOFunct().parentFunctCont.name.ToString());
+                Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + caller.GetIOFunct().parentFunctCont.name.ToString());
 
-                if (from.GetIOFunct().parentFunctCont.parentMem.pub == true) {
-                    escapeWP.transform.parent = from.GetIOFunct().parentFunctCont.parentMem.parentObj.privMem.transform;
-                    escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.privMem.memR, from.routingWPs[1].transform.localPosition, from.GetIOFunct().parentFunctCont.transform.localEulerAngles);
+                if (caller.GetIOFunct().parentFunctCont.parentMem.pub == true) {
+                    escapeWP.transform.parent = caller.GetIOFunct().parentFunctCont.parentMem.parentObj.privMem.transform;
+                    escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.privMem.memR, caller.routingWPs[1].transform.localPosition, caller.GetIOFunct().parentFunctCont.transform.localEulerAngles);
                 }
                 else {
-                    escapeWP.transform.parent = from.GetIOFunct().parentFunctCont.parentMem.parentObj.pubMem.transform;
-                    escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.pubMem.memR, from.routingWPs[1].transform.localPosition, from.GetIOFunct().parentFunctCont.transform.localEulerAngles);
+                    escapeWP.transform.parent = caller.GetIOFunct().parentFunctCont.parentMem.parentObj.pubMem.transform;
+                    escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.pubMem.memR, caller.routingWPs[1].transform.localPosition, caller.GetIOFunct().parentFunctCont.transform.localEulerAngles);
                 }
 
-                if (from.GetIOFunct().transform.InverseTransformPoint(from.transform.position).x < -.5f) {
-                    from.Mirror();
+                if (caller.GetIOFunct().transform.InverseTransformPoint(caller.transform.position).x < -.5f) {
+                    caller.Mirror();
                 }
 
-                unorthodox.Add(escapeWP);
+                linkG.Add(escapeWP);
 
-                //unorthodox.AddCirc(to.ioFunct.returnWP, to.parentMem.transform.position);
-                unorthodox.Add(to.ioFunct.routingWPs[1]);
-                unorthodox.Add(to.ioFunct.returnWP);
+                //linkG.AddCirc(receiver.ioFunct.returnWP, receiver.parentMem.transform.position);
+                linkG.Add(receiver.ioFunct.routingWPs[1]);
+                linkG.Add(receiver.ioFunct.returnWP);
             }
         }
         else {
             // SYSIO;
-            unorthodox.Add(from.GetIOFunct().inputWPs[0]);
-            unorthodox.Add(from.routingWPs[0]);
-            unorthodox.Add(from.routingWPs[1]);
+            linkG.Add(caller.GetIOFunct().inputWPs[0]);
+            linkG.Add(caller.routingWPs[0]);
+            linkG.Add(caller.routingWPs[1]);
 
             int cw = 0;
-            for (int i = 1; i < to.parentObj.pubMem.condWPs.Count; ++i) {
-                Waypoint condWP = to.parentObj.pubMem.condWPs[i];
-                if (Vector3.Distance(condWP.transform.position, from.routingWPs[0].transform.position) < Vector3.Distance(to.parentObj.pubMem.condWPs[cw].transform.position, from.routingWPs[0].transform.position))
+            for (int i = 1; i < receiver.parentObj.pubMem.condWPs.Count; ++i) {
+                Waypoint condWP = receiver.parentObj.pubMem.condWPs[i];
+                if (Vector3.Distance(condWP.transform.position, caller.routingWPs[0].transform.position) < Vector3.Distance(receiver.parentObj.pubMem.condWPs[cw].transform.position, caller.routingWPs[0].transform.position))
                     cw = i;
             }
 
-            unorthodox.Add(to.parentObj.pubMem.condWPs[cw]);
-<<<<<<< HEAD
-            unorthodox.AddCirc(to.ioFunct.returnWP, to.parentMem.transform.position);
-=======
-            unorthodox.AddCirc(to.ioFunct.routingWPs[1], to.parentMem.transform.position);
-            //unorthodox.Add(to.ioFunct.routingWPs[0]);
+            linkG.Add(receiver.parentObj.pubMem.condWPs[cw]);
+
+            linkG.AddCirc(receiver.ioFunct.returnWP, receiver.parentMem.transform.position);
+            //
+            linkG.AddCirc(receiver.ioFunct.routingWPs[1], receiver.parentMem.transform.position);
+            //linkG.Add(receiver.ioFunct.routingWPs[0]);
 
 
-            //unorthodox.AddCirc(to.ioFunct.returnWP, to.parentMem.transform.position);
->>>>>>> 7b85efe48dab4218504f355189e7832754d1f669
+            //linkG.AddCirc(receiver.ioFunct.returnWP, receiver.parentMem.transform.position);
 
         }
-       // from.UpdateRouteEnd(false);
+        UpdateRouteEnd(false);
 
-        links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), unorthodox);
+        links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
     }
 
     public IEnumerator Highlight(FunctCont fc, int state) {
@@ -172,108 +160,71 @@ public class LinkController : MonoBehaviour {
         yield return null;
     }
 
-    //public void UpdateRouteEnd(bool reRoute, FunctCont receiver, LinkGroup lg)
-    //{
-    //    // connect end of sequence with closest IO entry point;
-    //    bool swap = false;
-    //    Vector3 routeEndPos = routeSeq[routeSeq.Count - 1].transform.position; // first time;
-    //    Waypoint removal = null;
-    //    Waypoint addition = null;
-    //    if (reRoute)
-    //    {
-    //        throw new System.Exception();
-    //        //routeEndPos = routeSeq[routeSeq.Count - 2].transform.position; // IO is currently at end;
-    //    }
-    //    if (Vector3.Distance(routeEndPos, receiver.ioFunct.routingWPs[0].transform.position) < Vector3.Distance(routeEndPos, receiver.ioFunct.routingWPs[1].transform.position))
-    //    {
-    //        // right is smaller;
-    //        if (enterLeft || !reRoute)
-    //        {
-    //            // switch to right or first time;
-    //            if (reRoute)
-    //            {
-    //                // unplug from left;
-    //                removal = receiver.ioFunct.routingWPs[1];
-    //                routeSeq.Remove(removal);
-    //                swap = true;
-    //            }
-    //            addition = receiver.ioFunct.routingWPs[0];
-    //            routeSeq.Add(addition);
-    //            enterLeft = false;
-    //        }
-    //    }
-    //    else
-    //    {
-    //        // left is smaller;
-    //        if (!enterLeft)
-    //        {
-    //            // switch to left;
-    //            if (reRoute)
-    //            {
-    //                // unplug from right;
-    //                removal = receiver.ioFunct.routingWPs[0];
-    //                routeSeq.Remove(removal);
-    //                swap = true;
-    //            }
-    //            addition = receiver.ioFunct.routingWPs[1];
-    //            routeSeq.Add(addition);
-    //            enterLeft = true;
-    //        }
-    //    }
-
-    //    if (reRoute && swap)
-    //    {
-    //        // unplug;
-    //        int swapInd;
-    //        foreach (LinkContainer link in routeLinks)
-    //        {
-    //            if (link)
-    //            {
-    //                swapInd = link.waypoints.IndexOf(removal);
-    //                if (swapInd >= 0)
-    //                {
-    //                    link.AddWaypoint(addition, swapInd);
-    //                    link.RemoveWaypoint(removal);
-    //                    if (routeSeq[routeSeq.Count - 2].centObj == addition.centObj)
-    //                    {
-    //                        // curve;
-    //                        if (link.waypoints.IndexOf(routeSeq[routeSeq.Count - 2]) < link.waypoints.IndexOf(addition))
-    //                        {
-    //                            // sendL;
-    //                            link.curvePairs.Add(new Waypoint[2] { routeSeq[routeSeq.Count - 2], addition });
-    //                        }
-    //                        else
-    //                        {
-    //                            link.curvePairs.Insert(0, new Waypoint[2] { addition, routeSeq[routeSeq.Count - 2] });
-    //                        }
-    //                    }
-    //                }
-    //            }
-    //        }
-
-    //        removal.refRoutes.Remove(routeLinks);
-    //        addition.refRoutes.Add(routeLinks);
-    //    }
-
-    //}
-
-    // Update is called once per frame
+    // UPDATE;
     public void FixedUpdate() {
         foreach (var pair in links)
             StartCoroutine(pair.Value.UpdateLinks());
     }
 
+    public void UpdateRouteEnd(bool reRoute) {
+        // connect end of sequence with closest IO entry point;
+        bool swap = false;
+        Vector3 routeEndPos = linkG.routeSeq[linkG.routeSeq.Count - 1].transform.position; // first time;
+        Waypoint removal = null;
+        Waypoint addition = null;
+        if (reRoute)
+            routeEndPos = linkG.routeSeq[linkG.routeSeq.Count - 2].transform.position; // IO is currently at end;
+
+        if (Vector3.Distance(routeEndPos, receiver.ioFunct.routingWPs[0].transform.position) < Vector3.Distance(routeEndPos, receiver.ioFunct.routingWPs[1].transform.position)) {
+            // right is smaller;
+            if (enterLeft || !reRoute) {
+                // switch receiver right or first time;
+                if (reRoute) {
+                    // unplug caller left;
+                    removal = receiver.ioFunct.routingWPs[1];
+                    linkG.routeSeq.Remove(removal);
+                    swap = true;
+                }
+                addition = receiver.ioFunct.routingWPs[0];
+                linkG.routeSeq.Add(addition);
+                enterLeft = false;
+            }
+        }
+        else {
+            // left is smaller;
+            if (!enterLeft) {
+                // switch receiver left;
+                if (reRoute) {
+                    // unplug caller right;
+                    removal = receiver.ioFunct.routingWPs[0];
+                    linkG.routeSeq.Remove(removal);
+                    swap = true;
+                }
+                addition = receiver.ioFunct.routingWPs[1];
+                linkG.routeSeq.Add(addition);
+                enterLeft = true;
+            }
+        }
+
+        if (reRoute && swap) {
+            // unplug;
+
+        }
+
+    }
+
+    // REFERENCE Functions;
     Vector3 PositionOnMembrane(float memR, Vector3 routing1Pos, Vector3 functContLocalEulerAngles) {
         // find the parallel angle of the parent callF's side routingWP -> place WP directly above side routingWP;
         //parAng = Mathf.Atan(escWP.myCall.GetIOFunct().transform.InverseTransformPoint(routing1Pos).x / memR) * 180f / Mathf.PI;
         //if (this == escWP.myCall.GetIOFunct().parentFunctCont.parentMem)
         //{
-        //    // esc and parent are on same mem -> adjust to current angle of parentFC ->
+        //    // esc and parent are on same mem -> adjust receiver current angle of parentFC ->
         //    alpha = (escWP.myCall.GetIOFunct().parentFunctCont.parentFC.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
         //}
         //else
         //{
-        //    // esc is on pub and parent is on priv -> factor in angle diff between membranes;
+        //    // esc is on pub and parent is on priv -> facreceiverr in angle diff between membranes;
         //    float memDiff = this.transform.eulerAngles.y - escWP.myCall.GetIOFunct().parentFunctCont.parentMem.transform.eulerAngles.y;
         //    alpha = (escWP.myCall.GetIOFunct().parentFunctCont.parentFC.transform.localEulerAngles.y + parAng - memDiff) * Mathf.PI / 180f;
         // }
@@ -284,4 +235,5 @@ public class LinkController : MonoBehaviour {
 
         return new Vector3(-memR * Mathf.Sin(alpha), 0f, memR * Mathf.Cos(alpha));
     }
+
 }

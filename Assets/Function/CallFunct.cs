@@ -9,25 +9,16 @@ public class CallFunct : Function {
     public FunctCont receiver; // IO;   
 
     // Waypoints;
-    public List<Waypoint> routeSeq = new List<Waypoint>(); // route of WPs from call -> IO;
     public Waypoint escapeWP; // WP at edge of Public membrane;
     public Waypoint conduitWP; // WP between this OBJ and other OBJ at Pub mem radius;
 
     // Links;
-    public LinkContainer[] routeLinks;
-    LinkContainer receiveLink; // return link from receiver IO;
-    List<LinkContainer> sendLinks = new List<LinkContainer>(); // links to receiver IO;
+    // List<LinkContainer> sendLinks = new List<LinkContainer>(); // links to receiver IO;
 
     // Internal
     Polygon spinner;
     float spinRot = 0f;
-    bool intRnl = false;
     float spacing = 5f;
-
-    // state vars;
-    bool established = false;
-    public bool prelinked = false;
-    bool enterLeft = false;
 
     // calibration vars;
     float varD1 = Settings.varD1 * 2f / 3f;
@@ -85,15 +76,11 @@ public class CallFunct : Function {
 
     // ACTION Functions;
     public override void SmartClone() {
-        foreach (var link in sendLinks)
-            link.SmartClone();
 
         base.SmartClone();
     }
 
     public override void SmartDestroy() {
-        foreach (var link in sendLinks)
-            link.SmartDestroy();
 
         base.SmartDestroy();
     }
@@ -171,225 +158,6 @@ public class CallFunct : Function {
 
     }
 
-    public void PreLinkTo(FunctCont passReceiver) {
-        // link this to receiver FunctionContain's IO and create route;
-        prelinked = true;
-        receiver = passReceiver;
-        receiver.ioFunct.CallerList.Add(this);
-        IOFunct recIO = receiver.ioFunct;
-        routeLinks = new LinkContainer[1 + recIO.inputWPs.Count];
-
-        // Receive LinkContainer;
-        receiveLink = Items.NewLinkContainer(baseF);
-        receiveLink.transform.parent = transform;
-        routeLinks[routeLinks.Length - 1] = receiveLink;
-
-        // Send LinkContainer(s);
-        LinkContainer sendLink;
-        for (int ii = 1; ii < recIO.inputWPs.Count; ii++) {
-            sendLink = Items.NewLinkContainer(baseF);
-            sendLink.transform.parent = transform;
-            sendLinks.Add(sendLink);
-            routeLinks[ii] = sendLink;
-        }
-
-        if (GetIOFunct().parentFunctCont.parentObj) {
-            // create routes to receiver IO;
-            OBJ parentOBJ = GetIOFunct().parentFunctCont.parentObj;
-            
-            if (GetIOFunct().parentFunctCont.parentMem == receiver.parentMem || parentOBJ != receiver.parentObj) {
-                // this Call links to other IO in same mem or to other external IO on other OBJ;
-                if (parentOBJ != receiver.parentObj) {
-                    // External LinkContainer to other IO on other OBJ;
-                    foreach (Waypoint condWP in parentOBJ.pubMem.condWPs) {
-                        if (condWP.myObj == receiver.parentObj) {
-                            conduitWP = condWP;
-                            break;
-                        }
-                    }
-
-                    routeSeq.Insert(0, conduitWP.pairCond);
-                    routeSeq.Insert(0, conduitWP);
-
-                }
-
-                // create escape route WP to parent mem;
-                escapeWP = Items.NewWaypoint(false, "Escape" + name.ToString());
-                escapeWP.bundleRoutes = true;
-                escapeWP.myCall = this;
-                escapeWP.parentMem = GetIOFunct().parentFunctCont.parentMem;
-                escapeWP.transform.parent = escapeWP.parentMem.transform;
-                GetIOFunct().parentFunctCont.parentMem.escWPs.Add(escapeWP);
-                escapeWP.centObj = parentOBJ;
-                if (GetIOFunct().transform.InverseTransformPoint(transform.position).x < -.5f) {
-                    Mirror();
-                }
-                routeSeq.Insert(0, escapeWP);
-
-            }
-            else {
-                // create internal route that switches membranes;                
-                // create escape route WP;
-                escapeWP = Items.NewWaypoint(false, "Escape" + name.ToString());
-                escapeWP.bundleRoutes = true;
-                escapeWP.myCall = this;
-                if (GetIOFunct().parentFunctCont.parentMem == GetIOFunct().parentFunctCont.parentObj.pubMem) {
-                    // switch from pub to priv mem;
-                    intRnl = true;
-                    escapeWP.parentMem = GetIOFunct().parentFunctCont.parentObj.privMem;
-                    GetIOFunct().parentFunctCont.parentObj.privMem.escWPs.Add(escapeWP);
-                    escapeWP.escUp = false;
-                }
-                else {
-                    // switch from priv to pub Mem;
-                    escapeWP.parentMem = GetIOFunct().parentFunctCont.parentObj.pubMem;
-                    GetIOFunct().parentFunctCont.parentObj.pubMem.escWPs.Add(escapeWP);
-                }
-                escapeWP.transform.parent = escapeWP.parentMem.transform;
-                escapeWP.centObj = parentOBJ;
-
-                routeSeq.Insert(0, escapeWP);
-            }
-        }
-        else {
-            // for SISIO -> create echo WP on other OBJ (only once);
-            if (!conduitWP) {
-                conduitWP = receiver.parentObj.pubMem.AddConduitWP(null, false);
-                conduitWP.pairCond = conduitWP;
-                conduitWP.centObj = receiver.parentObj;
-            }
-            routeSeq.Insert(0, conduitWP);
-        }
-
-        // connect end of sequence with closest IO entry point;
-        UpdateRouteEnd(false);
-
-        // add route bundle to each WP for spacing;
-        foreach (Waypoint wp in routeSeq)
-            wp.refRoutes.Add(routeLinks);
-
-        if (GetIOFunct().parentFunctCont.parentObj)
-            GetIOFunct().parentFunctCont.parentMem.StartCoroutine(GetIOFunct().parentFunctCont.parentMem.Fan(0));
-
-    }
-
-    public void UpdateRouteEnd(bool reRoute) {
-        // connect end of sequence with closest IO entry point;
-        bool swap = false;
-        Vector3 routeEndPos = routeSeq[routeSeq.Count - 1].transform.position; // first time;
-        Waypoint removal = null;
-        Waypoint addition = null;
-        if (reRoute)
-            routeEndPos = routeSeq[routeSeq.Count - 2].transform.position; // IO is currently at end;
-
-        if (Vector3.Distance(routeEndPos, receiver.ioFunct.routingWPs[0].transform.position) < Vector3.Distance(routeEndPos, receiver.ioFunct.routingWPs[1].transform.position)) {
-            // right is smaller;
-            if (enterLeft || !reRoute) {
-                // switch to right or first time;
-                if (reRoute) {
-                    // unplug from left;
-                    removal = receiver.ioFunct.routingWPs[1];
-                    routeSeq.Remove(removal);
-                    swap = true;
-                }
-                addition = receiver.ioFunct.routingWPs[0];
-                routeSeq.Add(addition);
-                enterLeft = false;
-            }
-        }
-        else {
-            // left is smaller;
-            if (!enterLeft) {
-                // switch to left;
-                if (reRoute) {
-                    // unplug from right;
-                    removal = receiver.ioFunct.routingWPs[0];
-                    routeSeq.Remove(removal);
-                    swap = true;
-                }
-                addition = receiver.ioFunct.routingWPs[1];
-                routeSeq.Add(addition);
-                enterLeft = true;
-            }
-        }
-
-        if (reRoute && swap) {
-            // unplug;
-            int swapInd;
-            foreach (LinkContainer link in routeLinks) {
-                if (link) {
-                    swapInd = link.waypoints.IndexOf(removal);
-                    if (swapInd >= 0) {
-                        link.AddWaypoint(addition, swapInd);
-                        link.RemoveWaypoint(removal);
-                        if (routeSeq[routeSeq.Count - 2].centObj == addition.centObj) {
-                            // curve;
-                            if (link.waypoints.IndexOf(routeSeq[routeSeq.Count - 2]) < link.waypoints.IndexOf(addition))
-                                link.curvePairs.Add(new Waypoint[2] { routeSeq[routeSeq.Count - 2], addition }); // sendL;
-                            else
-                                link.curvePairs.Insert(0, new Waypoint[2] { addition, routeSeq[routeSeq.Count - 2] });
-
-                        }
-                    }
-                }
-            }
-
-            removal.refRoutes.Remove(routeLinks);
-            addition.refRoutes.Add(routeLinks);
-        }
-
-    }
-
-    public void EstablishLink() {
-        established = true;
-
-        // LinkContainer receiveLink;
-        receiveLink.LinkAB(receiver.ioFunct.returnWP, returnWP);
-
-        receiveLink.AddWaypoint(routingWPs[0], 1); // add route WPs inside of Caller (in reverse);
-        if (!intRnl)
-            receiveLink.AddWaypoint(routingWPs[1], 1); // side route;
-        else
-            receiveLink.AddWaypoint(routingWPs[2], 1); // down route;
-
-        // LinkContainer sendLink(s);
-        IOFunct recIO = receiver.ioFunct;
-        int count = 1;
-        foreach (LinkContainer sendL in sendLinks) {
-            if (count < inputWPs.Count && count < recIO.inputWPs.Count) {
-                sendL.LinkAB(inputWPs[count], recIO.inputWPs[count]);
-
-                sendL.AddWaypoint(routingWPs[0], sendL.waypoints.Count - 1); // add route WPs inside of Caller;
-                if (!intRnl)
-                    sendL.AddWaypoint(routingWPs[1], sendL.waypoints.Count - 1); // side route;
-                else
-                    sendL.AddWaypoint(routingWPs[2], sendL.waypoints.Count - 1); // down route;
-                sendL.Show(!baseF);
-            }
-            count++;
-        }
-
-        // add RouteSeq WPs;
-        count = 0;
-        foreach (Waypoint rtWP in routeSeq) {
-            receiveLink.AddWaypoint(rtWP, 1);
-            if (rtWP.centObj && count > 0) {
-                if (routeSeq[count - 1].centObj == rtWP.centObj)
-                    receiveLink.curvePairs.Insert(0, new Waypoint[2] { rtWP, routeSeq[count - 1] });
-            }
-            foreach (LinkContainer sendLink2 in sendLinks) {
-                sendLink2.AddWaypoint(rtWP, sendLink2.waypoints.Count - 1);
-                if (rtWP.centObj && count < routeSeq.Count - 1) {
-                    if (routeSeq[count + 1].centObj == rtWP.centObj)
-                        sendLink2.curvePairs.Add(new Waypoint[2] { rtWP, routeSeq[count + 1] });
-                }
-
-            }
-            count++;
-        }
-
-    }
-    
     public override void Select(bool select) {
         if (receiver) {
             if (select) {
@@ -403,15 +171,6 @@ public class CallFunct : Function {
     }
 
     public override IEnumerator SetState(int passState, int passCD) {
-        if (established && receiveLink) {
-            receiveLink.gameObject.SetActive(true);
-            // also set states of linkages to receiver;
-            //receiveLink.StartCoroutine(receiveLink.SetState(passState, passCD));
-            foreach (LinkContainer link in sendLinks) {
-                //StartCoroutine(link.SetState(passState, passCD));
-            }
-        }
-
         base.StartCoroutine(base.SetState(passState, passCD));
         yield break;
     }
@@ -424,70 +183,6 @@ public class CallFunct : Function {
         receiver.ioFunct.CallerList.Remove(this);
         base.AutoDestroy();
         */
-    }
-
-    public void LinkABbyClass(FunctCont b) {
-        string callLabel = "";
-        label.Text = callLabel + b.name.ToString();
-        label.SetState(1);
-
-        PreLinkTo(b);
-        EstablishLink();
-    }
-
-    public void LinkABbyName(string objB, string functB) {
-        // Links function by findint host object by name and function by name;
-        FunctCont findReceiver = null;
-        if (GetIOFunct().parentFunctCont.parentObj.name == objB) {
-            // funct is in this obj;
-            foreach (FunctCont functC in GetIOFunct().parentFunctCont.parentObj.pubMem.functCList) {
-                // search pub mem;
-                if (functC.name == functB) {
-                    findReceiver = functC;
-                    string callLabel = "";
-                    label.Text = callLabel + functC.name.ToString();
-                    label.SetState(1);
-                    break;
-                }
-            }
-            foreach (FunctCont functC in GetIOFunct().parentFunctCont.parentObj.privMem.functCList) {
-                // search priv mem;
-                if (functC.name == functB) {
-                    findReceiver = functC;
-                    string callLabel = "";
-                    label.Text = callLabel + functC.name.ToString();
-                    label.SetState(1);
-                    break;
-                }
-            }
-        }
-        else {
-            // search all objects;
-            Main main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
-            foreach (OBJ obj in main.OBJarr) {
-                if (obj.name == objB) {
-                    foreach (FunctCont functC in obj.pubMem.functCList) {
-                        // search only pub mem;
-                        if (functC.name == functB) {
-                            findReceiver = functC;
-                            string callLabel = "";
-                            if (obj.name != GetIOFunct().parentFunctCont.parentObj.name)
-                                callLabel += obj.name.ToString() + ".";
-                            label.Text = callLabel + functC.name.ToString();
-                            label.SetState(1);
-                            break;
-                        }
-                    }
-                    break;
-                }
-            }
-        }
-
-        if (!findReceiver)
-            return;
-
-        PreLinkTo(findReceiver);
-        EstablishLink();
     }
 
     public void AddInpWPs(int numInp) {
