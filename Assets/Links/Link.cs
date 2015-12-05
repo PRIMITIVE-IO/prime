@@ -17,6 +17,13 @@ public abstract class Link : MonoBehaviour {
 
     protected List<Vector3> final = new List<Vector3>();
 
+    // state vars;
+    // 1 means color off
+    // 2 means color on
+    int state = 1;
+
+    HashSet<IEnumerator> runningSS = new HashSet<IEnumerator>();
+
     // Calibration Vars;   
     protected float LW = .5f;
     Color[] colorList = new Color[3] { Settings.noColor, Settings.linkOffColor, Settings.onColor };
@@ -32,13 +39,13 @@ public abstract class Link : MonoBehaviour {
     //}
 
     // ACTION functions;
-    public IEnumerator SendAB(bool forwards) {
+    public IEnumerator SendAB(bool forwards, int sendCD) {
         // send a var from start point to end point along waypoint path;
         //SmartClone();
 
         DataVec SendingVar = Items.NewData(1);
         SendingVar.transform.parent = transform;
-        SendingVar.StartCoroutine(SetState(2, 0));
+       // SendingVar.StartCoroutine(SetState(2, 0));
 
         // StartCoroutine(SetState(2, Settings.countDown));
 
@@ -50,16 +57,16 @@ public abstract class Link : MonoBehaviour {
 
 
         Vector3[] lerpPts;
-        for (int ii = 1; ii < Settings.countDown; ii++) {
+        for (int ii = 1; ii < sendCD; ii++) {
 
             if (forwards) {
                 Clones.Peek().DrawLine(Clones.Peek().ListToArray(final), LW, false);
-                lerpPts = Clones.Peek().LerpLine(Clones.Peek().ListToArray(final), (float)ii / Settings.countDown, 0f);
+                lerpPts = Clones.Peek().LerpLine(Clones.Peek().ListToArray(final), (float)ii / sendCD, 0f);
             }
             else {
                 final.Reverse();
                 Clones.Peek().DrawLine(Clones.Peek().ListToArray(final), LW, false);
-                lerpPts = Clones.Peek().LerpLine(Clones.Peek().ListToArray(final), (float)ii / Settings.countDown, 0f);
+                lerpPts = Clones.Peek().LerpLine(Clones.Peek().ListToArray(final), (float)ii / sendCD, 0f);
                 final.Reverse();
             }
             Clones.Peek().DrawLine(lerpPts, LW, false);
@@ -88,20 +95,40 @@ public abstract class Link : MonoBehaviour {
         //}
 
         // animate;
+        //if (passState == 2)
+        //{
+        //    state = 4;
+
+        //    yield return StartCoroutine(Clones.Peek().SetColor(colorList[passState], passCD));
+
+        //    state = 2;
+        //}
+        //else if (passState == 1)
+        //{
+
+        //    yield return StartCoroutine(Clones.Peek().SetColor(colorList[passState], passCD));
+        //    SmartDestroy();
+
+        //    state = 2;
+        //}
+
         StartCoroutine(Clones.Peek().SetColor(colorList[passState], passCD));
         //startWP.StartCoroutine(startWP.SetState(state, passCD));
         //if (endWP.gameObject.activeInHierarchy)
         //    endWP.StartCoroutine(endWP.SetState(state, passCD));
-        for (int ii = passCD; ii >= 0; ii--) {
-            yield return new WaitForFixedUpdate();
-        }
-
+        //for (int ii = passCD; ii >= 0; ii--) {
+        //    yield return new WaitForFixedUpdate();
+        //}
         // on complete;
         //if (state == 0)
         //{
         //     gameObject.SetActive(false);
         //}
+        yield return null;
     }
+
+
+
 
     public void SmartClone() {
         GameObject cloneThang = Instantiate(Clones.Peek().gameObject);
@@ -124,7 +151,7 @@ public abstract class Link : MonoBehaviour {
             Polygon deleteMe = Clones.Pop();
             Destroy(deleteMe.gameObject);
         }
-        //else throw new System.Exception();
+        else throw new System.Exception();
     }
 
     // Update functions;
@@ -164,6 +191,8 @@ public abstract class Link : MonoBehaviour {
     // REFERENCE functions;
 
     protected abstract void Draw(Polygon on);
+
+    public abstract float GetLength();
 
     //void DrawStraightLine(Polygon on)
     //{

@@ -7,6 +7,8 @@ using System.Text;
 using UnityEngine;
 //note: needs to extend graphical controller but ignores game object
 public class LinkGroup : GraphicalController {
+    float speedFactor = 50f;
+
     private List<Waypoint> routeSeq = new List<Waypoint>();
     public ReadOnlyCollection<Waypoint> RouteSeq {
         get { return routeSeq.AsReadOnly(); }
@@ -52,8 +54,9 @@ public class LinkGroup : GraphicalController {
             link.SmartClone();
             link.StartCoroutine(link.SetState(2, 0));
         }
+
         foreach (var link in Links) {
-            yield return link.StartCoroutine(link.SendAB(true));
+            yield return link.StartCoroutine(link.SendAB(true, (int)(link.GetLength() * Settings.countDown / speedFactor)));
         }
     }
 
@@ -64,7 +67,7 @@ public class LinkGroup : GraphicalController {
         }
 
         for (int i = Links.Count - 1; i >= 0; --i) {
-            yield return Links[i].StartCoroutine(Links[i].SendAB(false));
+            yield return Links[i].StartCoroutine(Links[i].SendAB(false, (int)(Links[i].GetLength() * Settings.countDown / speedFactor)));
         }
     }
 }
