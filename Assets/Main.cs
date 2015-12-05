@@ -44,7 +44,7 @@ public class Main : MonoBehaviour {
     public Camera cam;  // diU;
     GameObject ioGO;
     GameObject obGO;
-    Vector3 overheadPos = new Vector3(0f, 260f, 40f);
+    Vector3 overheadPos;
 
     // Selection Vars;
     public OBJ selectedOBJ;
@@ -83,7 +83,7 @@ public class Main : MonoBehaviour {
         StartCoroutine(Fan(0, 0));
         float sysAlpha = Mathf.PI * .25f;
         sysIO.transform.position = new Vector3(minObjR * Mathf.Sin(sysAlpha), 0f, minObjR * Mathf.Cos(sysAlpha));
-        sysIO.transform.rotation = Quaternion.Euler(new Vector3(0f, sysAlpha * 180f / Mathf.PI - 180f, 0f));
+        sysIO.transform.rotation = Quaternion.Euler(new Vector3(0f, sysAlpha * 180f / Mathf.PI, 0f));
 
         StartCoroutine(DelayAction(program));
 
@@ -96,25 +96,19 @@ public class Main : MonoBehaviour {
         // LinkContainer all calls and IOs / fan membranes;
         GenerateConduitWPs();
         foreach (OBJ obj in OBJarr) {
-            if (obj.privMem.functCList.Count > 0) {
+            if (obj.privMem.functCList.Count > 0)
                 obj.privMem.StartCoroutine(obj.privMem.Fan(0));
-            }
-            else {
+            else
                 obj.pubMem.StartCoroutine(obj.pubMem.Fan(0));
-            }
         }
 
-#warning not loading links
-        //  LoadLinkagesFromAST(psc);
         LC.LoadLinkagesFromAST(psc);
 
         foreach (OBJ obj in OBJarr) {
-            if (obj.privMem.functCList.Count > 0) {
+            if (obj.privMem.functCList.Count > 0)
                 obj.privMem.StartCoroutine(obj.privMem.Fan(0));
-            }
-            else {
+            else
                 obj.pubMem.StartCoroutine(obj.pubMem.Fan(0));
-            }
         }
 
         SetLargestObjR();
@@ -123,9 +117,8 @@ public class Main : MonoBehaviour {
     }
 
     void LoadFromAST(ProgramSemanticController program) {
-        foreach (var obj in program.Objects) {
+        foreach (var obj in program.Objects)
             OBJarr.Add(ObjFromAST(obj));
-        }
     }
 
     OBJ ObjFromAST(ObjectSemanticController obj) {
@@ -156,29 +149,9 @@ public class Main : MonoBehaviour {
         newGO.name = "SYSIO";
         newGO.transform.position = new Vector3(0f, 0f, 5f);
 
-
         return functCont;
     }
 
-    void LoadLinkagesFromAST(ProgramSemanticController psc) {
-        foreach (var obj in OBJarr) {
-            obj.LoadLinkagesFromAST();
-        }
-        //load main linkeage
-        int totalInpWPs = 0;
-        foreach (var dependency in psc.MainFunction.Deps) {
-            totalInpWPs += dependency.Value.GetComponent<FunctCont>().ioFunct.inputWPs.Count - 1;
-        }
-
-        foreach (var dependency in psc.MainFunction.Deps) {
-            CallFunct caller = dependency.Key.GetComponent<CallFunct>();
-
-            if (caller != null)
-                caller.LinkABbyClass(dependency.Value.GetComponent<FunctCont>());
-        }
-
-    }
-    
     // ACTION Functions;
     IEnumerator Execute() {
         List<KeyValuePair<SemanticController, int>> breadcrumbs = new List<KeyValuePair<SemanticController, int>>();
@@ -190,7 +163,7 @@ public class Main : MonoBehaviour {
         foreach (var crumb in breadcrumbs) {
             GraphicalController man = crumb.Key.GetComponent<GraphicalController>();
 
-            if (man != null) {
+            if (man) {
                 switch (crumb.Value) {
                     case 0:
                         yield return man.StartCoroutine(man.GraphicalSolve(crumb.Key));
@@ -205,15 +178,6 @@ public class Main : MonoBehaviour {
 
             prev = man;
         }
-
-        //for (int i = breadcrumbs.Count - 1; i >= 0; --i)
-        //{
-        //    GraphicalController man = breadcrumbs[i].GetComponent<GraphicalController>();
-        //    if (man != null)
-        //    {
-        //        yield return man.StartCoroutine(man.GraphicalReturn(breadcrumbs[i]));
-        //    }
-        //}
 
         yield return null;
     }
@@ -233,9 +197,10 @@ public class Main : MonoBehaviour {
     }
 
     IEnumerator ZoomTo(GameObject target, int passCD) {
-        if (vrMode == true) {
-            //return; // disable zoom function;
+        if (vrMode) {
+        //    yield break; // disable zoom function;
         }
+
         if (target.tag == "FUNCTCONT") {
             FunctCont functCont = target.transform.GetComponent<FunctCont>();
             ioGO = functCont.ioFunct.gameObject;  // temp GO to get local to world location of center;
@@ -257,11 +222,10 @@ public class Main : MonoBehaviour {
     }
 
     void HoverHighlight(GameObject target) {
-        if (hovTarget) {
-            if (target == hovTarget.gameObject) {
+        if (hovTarget)
+            if (target == hovTarget.gameObject)
                 return; // mouse has not left current target;
-            }
-        }
+
         switch (target.tag) {
             case "FUNCT":
                 Function tempFunct = target.transform.GetComponent<Function>();
@@ -304,7 +268,6 @@ public class Main : MonoBehaviour {
                 break;
             case "WAYPOINT":
                 selectedWP = target.GetComponent<Waypoint>();
-
                 break;
             case "MAIN":
                 return;
@@ -375,9 +338,8 @@ public class Main : MonoBehaviour {
         foreach (OBJ obj in OBJarr) {
             if (obj.pubMem.AllCollapse() && obj.privMem.AllCollapse()) {
                 testR = obj.pubMem.memR + objRPad;
-                if (testR > minObjR) {
+                if (testR > minObjR)
                     minObjR = testR;
-                }
             }
         }
     }
@@ -388,9 +350,8 @@ public class Main : MonoBehaviour {
         float biggestR = 0f;
         foreach (OBJ obj in OBJarr) {
             testR = Vector3.Distance(Vector3.zero, obj.transform.position);
-            if (testR > biggestR) {
+            if (testR > biggestR)
                 biggestR = testR;
-            }
         }
 
         if (biggestR != largestObjR) {
@@ -411,9 +372,8 @@ public class Main : MonoBehaviour {
             foreach (Monad subF in passIO.GetIOFunct().parentFunctCont.monadList) {
                 if (subF.name == "CALL") {
                     tempCall = (CallFunct)subF;
-                    if (tempCall.receiver) {
+                    if (tempCall.receiver)
                         tempCall.receiver.ioFunct.StartCoroutine(tempCall.receiver.ioFunct.SetState(passState, Settings.countDown));
-                    }
                     tempCall.StartCoroutine(tempCall.SetState(passState, Settings.countDown));
                 }
             }
@@ -444,9 +404,8 @@ public class Main : MonoBehaviour {
         OBJ tempObj;
         for (int ii = 0; ii < OBJarr.Count; ii++) {
             tempObj = OBJarr[ii];
-            for (int jj = ii + 1; jj < OBJarr.Count; jj++) {
+            for (int jj = ii + 1; jj < OBJarr.Count; jj++)
                 tempObj.pubMem.AddConduitWP(OBJarr[jj], true);
-            }
         }
     }
 
@@ -456,9 +415,8 @@ public class Main : MonoBehaviour {
         // MOUSE..............
         // HIGHLIGHT: create ray from mouse point and test if it intersects with object;
         ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-        if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity))
             HoverHighlight(hit.transform.gameObject); // highlight target;
-        }
         else {
             if (hovTarget) {
                 // ray has passed out of hov Target -> de-highlight;
@@ -473,48 +431,36 @@ public class Main : MonoBehaviour {
         if (Input.GetMouseButtonDown(0)) {
             // deselect;
             Deselect();
-            if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
+            if (Physics.Raycast(ray, out hit, Mathf.Infinity))
                 SelectUp(hit.transform.gameObject); // get parent function/obj/data -> select;
-            }
-            else {
+            else
                 StartCoroutine(ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
-            }
         }
 
         // KEYBOARD............
-        if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return)) {
+        if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))
             StartCoroutine(Execute());
-        }
 
         if (Input.GetKeyDown(KeyCode.Keypad0) || Input.GetKeyDown(KeyCode.Keypad1) || Input.GetKeyDown(KeyCode.Keypad2) || Input.GetKeyDown(KeyCode.Keypad3) || Input.GetKeyDown(KeyCode.Keypad4) || Input.GetKeyDown(KeyCode.Keypad5) || Input.GetKeyDown(KeyCode.Keypad6) || Input.GetKeyDown(KeyCode.Keypad7) || Input.GetKeyDown(KeyCode.Keypad8) || Input.GetKeyDown(KeyCode.Keypad9)) {
             int tempVal = 0;
-            if (Input.GetKeyDown(KeyCode.Keypad1)) {
+            if (Input.GetKeyDown(KeyCode.Keypad1))
                 tempVal = 1;
-            }
-            else if (Input.GetKeyDown(KeyCode.Keypad2)) {
+            else if (Input.GetKeyDown(KeyCode.Keypad2))
                 tempVal = 2;
-            }
-            else if (Input.GetKeyDown(KeyCode.Keypad3)) {
+            else if (Input.GetKeyDown(KeyCode.Keypad3))
                 tempVal = 3;
-            }
-            else if (Input.GetKeyDown(KeyCode.Keypad4)) {
+            else if (Input.GetKeyDown(KeyCode.Keypad4))
                 tempVal = 4;
-            }
-            else if (Input.GetKeyDown(KeyCode.Keypad5)) {
+            else if (Input.GetKeyDown(KeyCode.Keypad5))
                 tempVal = 5;
-            }
-            else if (Input.GetKeyDown(KeyCode.Keypad6)) {
+            else if (Input.GetKeyDown(KeyCode.Keypad6))
                 tempVal = 6;
-            }
-            else if (Input.GetKeyDown(KeyCode.Keypad7)) {
+            else if (Input.GetKeyDown(KeyCode.Keypad7))
                 tempVal = 7;
-            }
-            else if (Input.GetKeyDown(KeyCode.Keypad8)) {
+            else if (Input.GetKeyDown(KeyCode.Keypad8))
                 tempVal = 8;
-            }
-            else if (Input.GetKeyDown(KeyCode.Keypad9)) {
+            else if (Input.GetKeyDown(KeyCode.Keypad9))
                 tempVal = 9;
-            }
 
             if (selectedWP) {
                 accumulator *= 10;
@@ -524,36 +470,30 @@ public class Main : MonoBehaviour {
         }
 
         // Speed adjustment;
-        if (Input.GetKeyDown(KeyCode.RightBracket)) {
+        if (Input.GetKeyDown(KeyCode.RightBracket))
             Time.timeScale += .2f;
-        }
-        if (Input.GetKeyDown(KeyCode.LeftBracket)) {
+        if (Input.GetKeyDown(KeyCode.LeftBracket))
             Time.timeScale -= .2f;
-        }
-        if (Input.GetKeyDown(KeyCode.Space)) {
+        if (Input.GetKeyDown(KeyCode.Space))
             Settings.SetPause(); //pause/unpause;
-        }
 
         if (Input.GetKeyDown(KeyCode.F7)) {
             // Explode/Collapse;
             bool allCollapse = true;
             foreach (OBJ obj in OBJarr) {
-                if (!obj.pubMem.AllCollapse()) {
+                if (!obj.pubMem.AllCollapse())
                     allCollapse = false;
-                }
-                if (!obj.privMem.AllCollapse()) {
+                if (!obj.privMem.AllCollapse())
                     allCollapse = false;
-                }
             }
 
             foreach (OBJ obj in OBJarr) {
-                foreach (FunctCont fC in obj.pubMem.functCList) {
+                foreach (FunctCont fC in obj.pubMem.functCList)
                     fC.Explode(allCollapse, true, Settings.countDown, false, false);
-                }
-                foreach (FunctCont fC in obj.privMem.functCList) {
+                foreach (FunctCont fC in obj.privMem.functCList)
                     fC.Explode(allCollapse, true, Settings.countDown, false, false);
-                }
             }
+            StartCoroutine(ZoomTo(gameObject, Settings.camCD));
 
         }
 

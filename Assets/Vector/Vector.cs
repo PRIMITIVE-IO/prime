@@ -20,12 +20,11 @@ public class Vector : Monad {
     public float bigR = Settings.tritD * 2f;
 
     // ACTION Functions;
-    public override IEnumerator GraphicalSolve(SemanticController source)
-    {
+    public override IEnumerator GraphicalSolve(SemanticController source) {
         yield return null;
     }
-    public override IEnumerator GraphicalReturn(SemanticController source)
-    {
+
+    public override IEnumerator GraphicalReturn(SemanticController source) {
         yield return null;
     }
 
@@ -38,12 +37,10 @@ public class Vector : Monad {
                 parentWay.StartCoroutine(parentWay.SetState(2, passCD));
             }
 
-            if (exp) {
+            if (exp) 
                 StartCoroutine(Expand(passCD));
-            }
-            else {
+            else 
                 StartCoroutine(Collapse(passCD));
-            }
 
         }
     }
@@ -56,7 +53,7 @@ public class Vector : Monad {
     public virtual Vector Clone() {
         return this;
     }
-    
+
     // ANIMATION Functions
     protected virtual IEnumerator Expand(int passCD) {
         //overwritten;

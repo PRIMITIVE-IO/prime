@@ -71,8 +71,6 @@ public abstract class Function : Monad {
         // init colors of machine models;
         SetColor(machineModels, backColorList[1], 1f);
 
-        // determine function bounding box as last init step;
-        GetBoundingBox();
         label = Items.NewText(name, 0, 0, 20f, TTextAlignment.Left, true);
         label.transform.parent.parent = transform;
         label.gameObject.SetActive(false);
@@ -83,26 +81,26 @@ public abstract class Function : Monad {
         graphicalGO.transform.parent = transform;
         graphicalGO.name = "Models";
 
-        foreach (var model in outlineModels) {
-            var rover = model.transform;
+        foreach (Renderer model in outlineModels) {
+            Transform rover = model.transform;
             while (rover.parent != transform)
                 rover = rover.parent.transform;
             rover.parent = graphicalGO.transform;
         }
-        foreach (var model in backModels) {
-            var rover = model.transform;
+        foreach (Renderer model in backModels) {
+            Transform rover = model.transform;
             while (rover.parent != transform)
                 rover = rover.parent.transform;
             rover.parent = graphicalGO.transform;
         }
-        foreach (var model in OpList) {
-            var rover = model.transform;
+        foreach (Renderer model in OpList) {
+            Transform rover = model.transform;
             while (rover.parent != transform)
                 rover = rover.parent.transform;
             rover.parent = graphicalGO.transform;
         }
-        foreach (var model in machineModels) {
-            var rover = model.transform;
+        foreach (Renderer model in machineModels) {
+            Transform rover = model.transform;
             while (rover.parent != transform)
                 rover = rover.parent.transform;
             rover.parent = graphicalGO.transform;
@@ -114,6 +112,11 @@ public abstract class Function : Monad {
         CloneParent.transform.parent = transform;
         CloneParent.name = "clones";
         graphicalGO.transform.parent = CloneParent.transform;
+
+        // determine function bounding box as last init step;
+
+        GetBoundingBox();
+
     }
 
     // ACTION Functions;
@@ -128,7 +131,7 @@ public abstract class Function : Monad {
     public virtual void SmartClone() {
         GameObject modelClone = Instantiate(Clones.Peek());
         modelClone.transform.parent = CloneParent.transform;
-        modelClone.transform.position = new Vector3(Clones.Peek().transform.position.x + 1f, Clones.Peek().transform.position.y + 10f, Clones.Peek().transform.position.z + 1f);
+        modelClone.transform.position = new Vector3(Clones.Peek().transform.position.x + 1f, Clones.Peek().transform.position.y + 3f, Clones.Peek().transform.position.z + 1f);
         modelClone.transform.rotation = CloneParent.transform.rotation;
 
         Clones.Push(modelClone);
@@ -266,22 +269,18 @@ public abstract class Function : Monad {
         Hold = passHold;
 
         if (name != "COMP") {
-            foreach (Monad child in inputs) {
-                if (child.GetComponent<Function>()) {
+            foreach (Monad child in inputs)
+                if (child.GetComponent<Function>())
                     child.GetComponent<Function>().HoldChildren(passHold);
-                }
-            }
         }
         else {
             if (inputWPs[0].childFunct) {
-                if (inputWPs[0].childFunct.GetComponent<Function>()) {
+                if (inputWPs[0].childFunct.GetComponent<Function>())
                     inputWPs[0].childFunct.GetComponent<Function>().HoldChildren(passHold);
-                }
             }
             if (inputWPs[1].childFunct) {
-                if (inputWPs[1].childFunct.GetComponent<Function>()) {
+                if (inputWPs[1].childFunct.GetComponent<Function>())
                     inputWPs[1].childFunct.GetComponent<Function>().HoldChildren(passHold);
-                }
             }
         }
 
@@ -296,9 +295,8 @@ public abstract class Function : Monad {
         if (varList.Count == totalInp && !Hold) {
             // all inputs and open -> solve after delay to allow var exp;
             if (varList.Count > 1) {
-                foreach (Vector vec in varList) {
+                foreach (Vector vec in varList)
                     vec.Toggle(true, Settings.countDown);
-                }
                 StartCoroutine(DelaySolveCall(Settings.countDown));
             }
             else {
@@ -328,20 +326,16 @@ public abstract class Function : Monad {
 
         // either move function to "home position" in overall function / or local zero;
         foreach (Waypoint inpWP in inputWPs) {
-            if (exp) {
+            if (exp)
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, inpWP.homePos, lerp));
-            }
-            else {
+            else
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, Vector3.zero, lerp));
-            }
         }
         foreach (Waypoint rouWP in routingWPs) {
-            if (exp) {
+            if (exp)
                 rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, rouWP.homePos, lerp));
-            }
-            else {
+            else
                 rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, Vector3.zero, lerp));
-            }
         }
     }
 
@@ -355,9 +349,8 @@ public abstract class Function : Monad {
 
     protected void SetColor(List<Renderer> passRendList, Color setColor, float lerp) {
         foreach (Renderer rend in passRendList) {
-            if (rend.material.HasProperty("_Color") && rend.tag != "TRIT") {
+            if (rend.material.HasProperty("_Color") && rend.tag != "TRIT")
                 rend.material.SetColor("_Color", Color.Lerp(rend.material.color, setColor, lerp));
-            }
         }
     }
 
@@ -383,16 +376,48 @@ public abstract class Function : Monad {
         // restart cycle;
         if (cycling)
             StartCoroutine(Cycle());
-        else {
+        else
             SetColor(backModels, backColorList[1], 0);
-        }
+    }
+
+    // BOUNDS Computation;
+    public override void GetBoundingBox() {
+        // get bounding box of function AFTER all sub GOs have been initialized;
+        boundingBox = Items.NewBoundingBox();
+        Bounds bounds = GetBounds();
+        boundingBox.SetSize(bounds.center, bounds.size);
+        boundingBox.transform.parent = transform;
+        boundingBox.transform.localRotation = Quaternion.Euler(Vector3.zero);
+        boundingBox.rend.enabled = false;
+    }
+
+    Bounds GetBounds() {
+        // only get bounds once at Awake();
+        // save orientation values;
+        Quaternion curr = transform.rotation;
+        transform.rotation = Quaternion.Euler(Vector3.zero);
+
+        // First find a center for bounds;
+        Vector3 center = Vector3.zero;
+        foreach (Renderer model in outlineModels)
+            center += model.bounds.center;
+        center /= outlineModels.Count; //center is average center of children
+
+        //calculate the bounds by creating a zero sized 'Bounds' at center; 
+        Bounds bounds = new Bounds(center, Vector3.zero);
+
+        foreach (Renderer model in outlineModels)
+            bounds.Encapsulate(model.bounds);
+
+        // reset orientation;
+        transform.rotation = curr;
+        return bounds;
     }
 
     // REFERENCE Functions;
     public override IOFunct GetIOFunct() {
-        if (ioFunct) {
+        if (ioFunct)
             return ioFunct;  // if IO funct has been set -> return;
-        }
 
         // Recurse until top ioFunct is hit;
         if (name == "IO") {
@@ -400,9 +425,8 @@ public abstract class Function : Monad {
             return ioFunct;
         }
 
-        if (!returnTo) {
+        if (!returnTo)
             return null;
-        }
         else {
             ioFunct = returnTo.GetIOFunct();
             return ioFunct;

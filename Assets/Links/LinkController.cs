@@ -2,13 +2,11 @@
 using System.Collections;
 using System.Collections.Generic;
 
-class WP
-{
+class WP {
 
 }
 
-public class LinkController : MonoBehaviour
-{
+public class LinkController : MonoBehaviour {
     GameObject zeroObj;
 
     List<Link> ls = new List<Link>();
@@ -19,14 +17,14 @@ public class LinkController : MonoBehaviour
     bool enterLeft = false;
 
     // Use this for initialization
-    void Awake()
-    {
+    void Awake() {
         zeroObj = new GameObject();
         zeroObj.name = "ZeroObject";
         zeroObj.transform.parent = transform;
         zeroObj.transform.position = Vector3.zero;
     }
-    void Start () {
+
+    void Start() {
         //GameObject f = new GameObject();
         //f.name = "f";
         //f.transform.position = new Vector3(20, 0, 0);
@@ -37,29 +35,20 @@ public class LinkController : MonoBehaviour
 
         //ls.Add(Items.NewLink(f, t));
         //ls[0].transform.parent = transform;
-	}
-
-    public void LoadLinkagesFromAST(ProgramSemanticController psc)
-    {
-        foreach (var dependency in psc.MainFunction.Deps)
-        {
-            AddLinks(dependency);
-        }
-
-        foreach (ObjectSemanticController obj in psc.Objects)
-        {
-            foreach (FunctionDeclSemanticController fsc in obj.Functions)
-            {
-                foreach (var dependency in fsc.Deps)
-                {
-                    AddLinks(dependency);
-                }
-            }
-        }
     }
 
-    void AddLinks(KeyValuePair<ExprListSemanticController, FunctionDeclSemanticController> dependency)
-    {
+    public void LoadLinkagesFromAST(ProgramSemanticController psc) {
+        foreach (var dependency in psc.MainFunction.Deps)
+            AddLinks(dependency);
+
+        foreach (ObjectSemanticController obj in psc.Objects)
+            foreach (FunctionDeclSemanticController fsc in obj.Functions)
+                foreach (var dependency in fsc.Deps)
+                    AddLinks(dependency);
+
+    }
+
+    void AddLinks(KeyValuePair<ExprListSemanticController, FunctionDeclSemanticController> dependency) {
         GameObject useless = new GameObject();
         useless.name = "group";
         useless.transform.parent = transform;
@@ -68,42 +57,37 @@ public class LinkController : MonoBehaviour
         CallFunct from = dependency.Key.GetComponent<CallFunct>();
         FunctCont to = dependency.Value.GetComponent<FunctCont>();
 
-        if (from.GetIOFunct().parentFunctCont.parentObj)
-        {
+        if (from.GetIOFunct().parentFunctCont.parentObj) {
+            // not SysIO;
             unorthodox.Add(from.GetIOFunct().inputWPs[0]);
             unorthodox.Add(from.routingWPs[0]);
 
             OBJ parentOBJ = from.GetIOFunct().parentFunctCont.parentObj;
 
             unorthodox.Add(from.routingWPs[1]);
-
             //unorthodox.Add(from.routingWPs[2]);
 
-
-
-            if (parentOBJ != to.parentObj || from.GetIOFunct().parentFunctCont.parentMem == to.parentMem)
-            {
-
-                Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + name.ToString());
+            if (parentOBJ != to.parentObj || from.GetIOFunct().parentFunctCont.parentMem == to.parentMem) {
+                // Call links to other IO in same mem or to other external IO on other OBJ;
+                Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + from.GetIOFunct().parentFunctCont.name.ToString());
                 escapeWP.transform.parent = from.GetIOFunct().parentFunctCont.parentMem.transform;
+                from.GetIOFunct().parentFunctCont.parentMem.escWPs.Add(escapeWP);
+                escapeWP.parentMem = from.GetIOFunct().parentFunctCont.parentMem;
+                escapeWP.centObj = from.GetIOFunct().parentFunctCont.parentObj;
+                escapeWP.myCall = from;
+
                 Vector3 m = PositionOnMembrane(parentOBJ.pubMem.memR, from.routingWPs[1].transform.localPosition, from.GetIOFunct().parentFunctCont.transform.localEulerAngles);
                 escapeWP.transform.localPosition = m;
 
-
                 if (from.GetIOFunct().transform.InverseTransformPoint(from.transform.position).x < -.5f)
-                {
                     from.Mirror();
-                }
 
                 unorthodox.Add(escapeWP);
 
-                if (parentOBJ != to.parentObj)
-                {
+                if (parentOBJ != to.parentObj) {
                     // External LinkContainer to other IO on other OBJ;
-                    foreach (Waypoint condWP in parentOBJ.pubMem.condWPs)
-                    {
-                        if (condWP.myObj == to.parentObj)
-                        {
+                    foreach (Waypoint condWP in parentOBJ.pubMem.condWPs) {
+                        if (condWP.myObj == to.parentObj) {
                             from.conduitWP = condWP;
                             break;
                         }
@@ -114,34 +98,28 @@ public class LinkController : MonoBehaviour
                     unorthodox.AddCirc(to.ioFunct.returnWP, to.parentMem.transform.position);
                 }
                 else
-                {
                     unorthodox.Add(to.ioFunct.routingWPs[1]);
 
-                }
                 //unorthodox.AddCirc(to.ioFunct.returnWP, to.parentMem.transform.position);
 
                 unorthodox.Add(to.ioFunct.returnWP);
 
 
             }
-            else 
-            {
-                Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + name.ToString());
+            else {
+                // create internal route that switches membranes;  
+                Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + from.GetIOFunct().parentFunctCont.name.ToString());
 
-
-                if (from.GetIOFunct().parentFunctCont.parentMem.pub == true)
-                {
+                if (from.GetIOFunct().parentFunctCont.parentMem.pub == true) {
                     escapeWP.transform.parent = from.GetIOFunct().parentFunctCont.parentMem.parentObj.privMem.transform;
                     escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.privMem.memR, from.routingWPs[1].transform.localPosition, from.GetIOFunct().parentFunctCont.transform.localEulerAngles);
                 }
-                else
-                {
+                else {
                     escapeWP.transform.parent = from.GetIOFunct().parentFunctCont.parentMem.parentObj.pubMem.transform;
                     escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.pubMem.memR, from.routingWPs[1].transform.localPosition, from.GetIOFunct().parentFunctCont.transform.localEulerAngles);
                 }
 
-                if (from.GetIOFunct().transform.InverseTransformPoint(from.transform.position).x < -.5f)
-                {
+                if (from.GetIOFunct().transform.InverseTransformPoint(from.transform.position).x < -.5f) {
                     from.Mirror();
                 }
 
@@ -152,37 +130,32 @@ public class LinkController : MonoBehaviour
                 unorthodox.Add(to.ioFunct.returnWP);
             }
         }
-        else
-        {
+        else {
+            // SYSIO;
             unorthodox.Add(from.GetIOFunct().inputWPs[0]);
             unorthodox.Add(from.routingWPs[0]);
             unorthodox.Add(from.routingWPs[1]);
 
             int cw = 0;
-            for (int i = 1; i < to.parentObj.pubMem.condWPs.Count; ++i)
-            {
+            for (int i = 1; i < to.parentObj.pubMem.condWPs.Count; ++i) {
                 Waypoint condWP = to.parentObj.pubMem.condWPs[i];
                 if (Vector3.Distance(condWP.transform.position, from.routingWPs[0].transform.position) < Vector3.Distance(to.parentObj.pubMem.condWPs[cw].transform.position, from.routingWPs[0].transform.position))
                     cw = i;
             }
 
             unorthodox.Add(to.parentObj.pubMem.condWPs[cw]);
-
-
             unorthodox.AddCirc(to.ioFunct.returnWP, to.parentMem.transform.position);
 
         }
-        //UpdateRouteEnd(false);
+       // from.UpdateRouteEnd(false);
 
         links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), unorthodox);
     }
 
-    public IEnumerator Highlight(FunctCont fc, int state)
-    {
+    public IEnumerator Highlight(FunctCont fc, int state) {
         fc.SetState(state, Settings.countDown);
         var fdc = fc.GetComponent<FunctionDeclSemanticController>();
-        foreach (var dep in fdc.Deps)
-        {
+        foreach (var dep in fdc.Deps) {
             var a = links[new KeyValuePair<SemanticController, SemanticController>(dep.Key, dep.Value)];
             a.StartCoroutine(a.SetState(state, Settings.countDown));
 
@@ -277,16 +250,12 @@ public class LinkController : MonoBehaviour
     //}
 
     // Update is called once per frame
-    public void FixedUpdate()
-    {
+    public void FixedUpdate() {
         foreach (var pair in links)
-        {
             StartCoroutine(pair.Value.UpdateLinks());
-        }
     }
 
-    Vector3 PositionOnMembrane(float memR, Vector3 routing1Pos, Vector3 functContLocalEulerAngles) 
-    {
+    Vector3 PositionOnMembrane(float memR, Vector3 routing1Pos, Vector3 functContLocalEulerAngles) {
         // find the parallel angle of the parent callF's side routingWP -> place WP directly above side routingWP;
         //parAng = Mathf.Atan(escWP.myCall.GetIOFunct().transform.InverseTransformPoint(routing1Pos).x / memR) * 180f / Mathf.PI;
         //if (this == escWP.myCall.GetIOFunct().parentFunctCont.parentMem)
@@ -305,6 +274,6 @@ public class LinkController : MonoBehaviour
         float parAng = Mathf.Atan(routing1Pos.x / memR) * 180f / Mathf.PI;
         float alpha = (functContLocalEulerAngles.y - parAng) * Mathf.PI / 180f;
 
-        return new Vector3(- memR * Mathf.Sin(alpha), 0f, memR * Mathf.Cos(alpha));
+        return new Vector3(-memR * Mathf.Sin(alpha), 0f, memR * Mathf.Cos(alpha));
     }
 }

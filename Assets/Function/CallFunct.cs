@@ -196,6 +196,7 @@ public class CallFunct : Function {
         if (GetIOFunct().parentFunctCont.parentObj) {
             // create routes to receiver IO;
             OBJ parentOBJ = GetIOFunct().parentFunctCont.parentObj;
+            
             if (GetIOFunct().parentFunctCont.parentMem == receiver.parentMem || parentOBJ != receiver.parentObj) {
                 // this Call links to other IO in same mem or to other external IO on other OBJ;
                 if (parentOBJ != receiver.parentObj) {

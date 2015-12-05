@@ -32,14 +32,10 @@ public class CameraClickAndDrag : MonoBehaviour {
 
             //zoom
             if ((Input.GetAxis("Mouse ScrollWheel") > 0)) // in
-            {
                 transform.position = new Vector3(transform.position.x, transform.position.y - 0.5f * zoomSpeed, transform.position.z);
-            }
 
             if ((Input.GetAxis("Mouse ScrollWheel") < 0)) // out
-            {
                 transform.position = new Vector3(transform.position.x, transform.position.y + 0.5f * zoomSpeed, transform.position.z);
-            }
 
             lastPaused = true;
         }

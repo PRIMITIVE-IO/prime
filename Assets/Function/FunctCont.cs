@@ -308,15 +308,12 @@ public class FunctCont : GraphicalController {
         //}
         SmartDestroy();
 
-
-
         if (ioFunct.Clones.Count == 1) {
             if (Settings.ExplodeSolve)
                 Explode(false, true, Settings.countDown, false, false);
             yield return ioFunct.StartCoroutine(ioFunct.GraphicalReturn(null));
             ioFunct.StopAllCoroutines();
         }
-
 
         yield return null;
         //yield return ioFunct.GraphicalReturn(source);
@@ -411,43 +408,35 @@ public class FunctCont : GraphicalController {
     }
 
     void ShowAll(bool passShown) {
-        foreach (Monad funct in monadList) {
+        foreach (Monad funct in monadList)
             if (funct.name != "IO") {
                 funct.Show(passShown);
                 if (funct.name != "CALL") {
                     // show/hide recievelinks not in CallF's;
-                    foreach (Waypoint wp in funct.inputWPs) {
-                        if (wp.myReceiveLink) {
+                    foreach (Waypoint wp in funct.inputWPs)
+                        if (wp.myReceiveLink)
                             wp.myReceiveLink.Show(passShown);
-                        }
-                    }
                 }
             }
-        }
 
-        foreach (FunctCont fc in functCStack) {
-            foreach (Function funct2 in fc.monadList) {
+        foreach (FunctCont fc in functCStack)
+            foreach (Function funct2 in fc.monadList)
                 funct2.Show(passShown);
-            }
-        }
+
     }
 
     void ShowAllBounds(bool passShown) {
-        foreach (Monad funct in monadList) {
-            if (funct.name != "IO") {
-                if (funct.boundingBox) {
-                    funct.boundingBox.gameObject.SetActive(passShown);
-                }
-            }
-        }
 
-        foreach (FunctCont fc in functCStack) {
-            foreach (Monad funct2 in fc.monadList) {
-                if (funct2.boundingBox) {
+        foreach (Monad funct in monadList)
+            if (funct.name != "IO")
+                if (funct.boundingBox) 
+                    funct.boundingBox.gameObject.SetActive(passShown);
+
+        foreach (FunctCont fc in functCStack)
+            foreach (Monad funct2 in fc.monadList)
+                if (funct2.boundingBox)
                     funct2.boundingBox.gameObject.SetActive(passShown);
-                }
-            }
-        }
+
     }
 
     public void Comb() {
@@ -597,12 +586,10 @@ public class FunctCont : GraphicalController {
         // on complete;
         Exploder(1f);
         if (!exp) {
-            if (!setFanAng) {
+            if (!setFanAng)
                 ShowAll(false); // hide on collapse;            
-            }
-            else {
+            else
                 ShowAllBounds(false);
-            }
         }
 
     }
@@ -682,19 +669,17 @@ public class FunctCont : GraphicalController {
 
     bool Collision(Monad mon1, Monad mon2) {
         // checks bounds overlap;
-        if (mon1.boundingBox) {
+        if (mon1.boundingBox)
             if (mon1.boundingBox.gameObject.activeInHierarchy) {
                 BoundingBox bb1 = (BoundingBox)mon1.boundingBox.GetComponent<BoundingBox>();
-                if (mon2.boundingBox) {
+                if (mon2.boundingBox)
                     if (mon2.boundingBox.gameObject.activeInHierarchy) {
                         BoundingBox bb2 = (BoundingBox)mon2.boundingBox.GetComponent<BoundingBox>();
-                        if (bb1.Collides(bb2)) {
+                        if (bb1.Collides(bb2))
                             return true;
-                        }
                     }
-                }
             }
-        }
+
         return false;
     }
 

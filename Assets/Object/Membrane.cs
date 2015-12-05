@@ -45,9 +45,8 @@ public class Membrane : MonoBehaviour {
     }
 
     public void SetState(int passState, int passCD) {
-        foreach (FunctCont functC in functCList) {
+        foreach (FunctCont functC in functCList) 
             functC.SetState(passState, passCD);
-        }
     }
 
     public IEnumerator Fan(int passCD) {
@@ -57,9 +56,8 @@ public class Membrane : MonoBehaviour {
             SetFan1Angles();
             // start centering membrane;
             parentObj.StartCoroutine(parentObj.CenterMem(this, passCD));
-            if (!pub) {
+            if (!pub) 
                 parentObj.pubMem.StartCoroutine(parentObj.pubMem.Fan(passCD)); // fan public membrane if this is private;
-            }
 
             // animate;
             for (int ii = passCD; ii > 1; ii--) {
@@ -76,18 +74,17 @@ public class Membrane : MonoBehaviour {
     public Waypoint AddConduitWP(OBJ refOBJ, bool first) {
         // create a WP as a conduit from this OBJ to another OBJ;
         string labelN = "SYSIO->Conduit"; // conduit is from sysIO to obj;
-        if (refOBJ) {
+        if (refOBJ) 
             labelN = "Conduit" + parentObj.name.ToString() + "->" + refOBJ.name.ToString(); // conduit is from obj to obj;
-        }
+
         Waypoint newWP = Items.NewWaypoint(false, labelN);
         newWP.transform.parent = transform;
         newWP.parentMem = this;
         newWP.bundleRoutes = true;
         condWPs.Add(newWP);
         newWP.centObj = parentObj;
-        if (refOBJ) {
+        if (refOBJ) 
             newWP.myObj = refOBJ;
-        }
 
         if (first) {
             // create echo WP on other OBJ (only once);
@@ -104,9 +101,8 @@ public class Membrane : MonoBehaviour {
         int count = 0;
         foreach (FunctCont functC in functCList) {
             functC.ioFunct.transform.localPosition = Vector3.Lerp(functC.ioFunct.transform.localPosition, new Vector3(0f, 0f, memR - ioDrop), lerp);
-            foreach (FunctCont subFunctC in functC.functCStack) {
+            foreach (FunctCont subFunctC in functC.functCStack) 
                 subFunctC.ioFunct.transform.localPosition = Vector3.Lerp(subFunctC.ioFunct.transform.localPosition, new Vector3(0f, 0f, memR - ioDrop), lerp);
-            }
             functC.transform.localRotation = Quaternion.Lerp(functC.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[count], 0f)), lerp);
             count++;
         }
@@ -123,9 +119,8 @@ public class Membrane : MonoBehaviour {
             main.SetLargestObjR();
         }
 
-        if (pub) {
+        if (pub) 
             UpdateConduitWPs(lerp); // update conduit to conduit connections as OBJ position is changing;
-        }
 
         // realign escape WPs to be parallel with their respective functions;
         float alpha;
@@ -156,11 +151,9 @@ public class Membrane : MonoBehaviour {
         // update external linkages;
         //Main m = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
         //m.LC.UpdateLinks();
-        foreach (LinkContainer link in parentObj.extLinks) {
-            if (link.gameObject.activeInHierarchy) {
+        foreach (LinkContainer link in parentObj.extLinks) 
+            if (link.gameObject.activeInHierarchy) 
                 link.StartCoroutine(link.UpdateLink());
-            }
-        }
 
     }
 
@@ -170,7 +163,7 @@ public class Membrane : MonoBehaviour {
         float[] oldFanAngles = new float[functCList.Count];
         float[] oldRs = new float[functCList.Count];
         fanAngles = new float[functCList.Count];
-        FunctCont prevFunct = null;
+        FunctCont prevFC = null;
         int count = 0;
         float minAlpha = Mathf.Atan(minSpace / memR) * 180f / Mathf.PI;
 
@@ -181,40 +174,37 @@ public class Membrane : MonoBehaviour {
         }
 
 
-        foreach (FunctCont functC in functCList) {
+        foreach (FunctCont fC in functCList) {
             // save current position and rotation of functionC's for reference;
-            oldFanAngles.SetValue(functC.transform.localEulerAngles.y, count);
-            oldRs.SetValue(functC.ioFunct.transform.localPosition.z, count);
+            oldFanAngles.SetValue(fC.transform.localEulerAngles.y, count);
+            oldRs.SetValue(fC.ioFunct.transform.localPosition.z, count);
 
             // space fC's at final position and determine if they are colliding with neighbors -> space incrementally;
-            functC.ioFunct.transform.localPosition = new Vector3(0f, 0f, memR - ioDrop);
+            fC.ioFunct.transform.localPosition = new Vector3(0f, 0f, memR - ioDrop);
 
             if (count > 0) {
-                functC.transform.rotation = prevFunct.transform.rotation;
-                functC.transform.Rotate(Vector3.up * minAlpha);
+                fC.transform.rotation = prevFC.transform.rotation;
+                fC.transform.Rotate(Vector3.up * minAlpha);
 
                 // space incrementally;
                 int subCount = 0;
-                while (Collision(functC, prevFunct)) {
-                    functC.transform.Rotate(Vector3.up * 5f);
+                while (Collision(fC, prevFC)) {
+                    fC.transform.Rotate(Vector3.up * 5f);
                     subCount++;
-                    if (subCount > 10) {
+                    if (subCount > 10) 
                         break; // infinite loop protection;
-                    }
                 }
                 //  functC.transform.Rotate(Vector3.up * 5f);                
             }
-            else {
-                functC.transform.localRotation = Quaternion.Euler(Vector3.zero);
-            }
-            fanAngles.SetValue(functC.transform.localEulerAngles.y, count);
+            else
+                fC.transform.localRotation = Quaternion.Euler(Vector3.zero);
+            fanAngles.SetValue(fC.transform.localEulerAngles.y, count);
             count++;
-            prevFunct = functC;
+            prevFC = fC;
         }
 
-        foreach (FunctCont fC in functCList) {
+        foreach (FunctCont fC in functCList) 
             fC.ResumeExplode();
-        }
 
         // reset all rotational positions;
         count = 0;
@@ -227,60 +217,49 @@ public class Membrane : MonoBehaviour {
 
     public bool AllCollapse() {
         // determine if all fC's in membrane are currently collapsed;
-        foreach (FunctCont fC in functCList) {
-            if (fC.exp) {
+        foreach (FunctCont fC in functCList)
+            if (fC.exp)
                 return false;
-            }
-        }
         return true;
     }
 
     bool Collision(FunctCont functCont1, FunctCont functCont2) {
         // checks custom collision;
-        if (!functCont1.exp && !functCont2.exp) {
+        if (!functCont1.exp && !functCont2.exp)
             return functCont1.ioFunct.boundingBox.Collides(functCont2.ioFunct.boundingBox);
-        }
 
-        foreach (Monad funct1 in functCont1.monadList) {
-            if (funct1.boundingBox) {
+        foreach (Monad funct1 in functCont1.monadList)
+            if (funct1.boundingBox)
                 if (funct1.boundingBox.gameObject.activeInHierarchy) {
                     BoundingBox bb1 = (BoundingBox)funct1.boundingBox.GetComponent<BoundingBox>();
-                    foreach (Monad funct2 in functCont2.monadList) {
-                        if (funct2.boundingBox) {
+                    foreach (Monad funct2 in functCont2.monadList)
+                        if (funct2.boundingBox)
                             if (funct2.boundingBox.gameObject.activeInHierarchy) {
                                 BoundingBox bb2 = (BoundingBox)funct2.boundingBox.GetComponent<BoundingBox>();
-                                if (bb1.Collides(bb2)) {
+                                if (bb1.Collides(bb2)) 
                                     return true;
-                                }
                             }
-                        }
-                    }
                 }
-            }
-        }
+
         return false;
     }
 
     float GetLFunctH() {
         // find tallest functionC;
-        if (!pub && functCList.Count == 0) {
+        if (!pub && functCList.Count == 0)
             return minR - memPad; // return minR with memPad cancelled out as result of pubMem inquiry about empty privMem;
-        }
 
-        if (pub && parentObj.privMem) {
+        if (pub && parentObj.privMem)
             minR = parentObj.privMem.GetLFunctH() + memPad; // default pubMin starts at priv mem radius;            
-        }
         float largest = minR;
 
         float test;
-        foreach (FunctCont functC in functCList) {
+        foreach (FunctCont functC in functCList)
             if (functC.exp) {
                 test = functC.GetFCH() + minR;
-                if (test > largest) {
+                if (test > largest)
                     largest = test;
-                }
             }
-        }
 
         return largest;
 

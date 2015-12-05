@@ -93,10 +93,10 @@ public class OBJ : MonoBehaviour {
             //{
             //    totalInpWPs += dependency.Value.GetComponent<FunctCont>().ioFunct.inputWPs.Count - 1;
             //}
-
+            
             foreach (var dependency in fsc.Deps) {
                 CallFunct caller = dependency.Key.GetComponent<CallFunct>();
-
+                
                 caller.LinkABbyClass(dependency.Value.GetComponent<FunctCont>());
             }
 

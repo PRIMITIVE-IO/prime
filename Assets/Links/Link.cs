@@ -106,7 +106,7 @@ public abstract class Link : MonoBehaviour {
     public void SmartClone() {
         GameObject cloneThang = Instantiate(Clones.Peek().gameObject);
         cloneThang.transform.parent = transform;
-        cloneThang.transform.position = new Vector3(transform.position.x, transform.position.y + 10f, transform.position.z);
+        cloneThang.transform.position = new Vector3(transform.position.x, transform.position.y + 3f, transform.position.z);
         cloneThang.transform.rotation = transform.rotation;
 
         Polygon l = cloneThang.GetComponent<Polygon>();

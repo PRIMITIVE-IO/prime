@@ -3,8 +3,7 @@ using System.Collections.Generic;
 using UnityStandardAssets.ImageEffects;
 using System.Collections;
 
-public static class Settings
-{
+public static class Settings {
 
     // Mode and Speed Vars;
     public static bool ExplodeSolve = false;
@@ -54,8 +53,7 @@ public static class Settings
     public static float varD1 = 15f;
     public static float tritD = 3f;
 
-    public static void SetTheme(string passTheme, Main main, Camera cam)
-    {
+    public static void SetTheme(string passTheme, Main main, Camera cam) {
         Theme = passTheme;
         Bloom bloom = (Bloom)cam.transform.GetComponent<Bloom>();
         float reds = 255f;
@@ -64,8 +62,7 @@ public static class Settings
         float dimmer = .1f;
         float dimmer2 = .5f;
         float dimmer3 = .3f;
-        switch (Theme)
-        {
+        switch (Theme) {
             case "TRON":
                 // "I tried to picture clusters of information as they moved through the computer..."
                 reds = 170f;
@@ -264,15 +261,12 @@ public static class Settings
         cam.backgroundColor = background;
     }
 
-    public static void SetPause()
-    {
-        if (!paused)
-        {
+    public static void SetPause() {
+        if (!paused) {
             Time.timeScale = 0f;
             paused = true;
         }
-        else
-        {
+        else {
             Time.timeScale = 2f;
             paused = false;
         }

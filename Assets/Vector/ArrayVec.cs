@@ -59,9 +59,8 @@ public class ArrayVec : Vector {
 
     public override void Show(bool passShow) {
         base.Show(passShow);
-        foreach (Vector elem in elements) {
+        foreach (Vector elem in elements)
             elem.Show(passShow);
-        }
     }
 
     public override Vector Clone() {
@@ -69,23 +68,20 @@ public class ArrayVec : Vector {
     }
 
     public override IOFunct GetIOFunct() {
-        if (ioFunct) {
+        if (ioFunct)
             return ioFunct;  // if IO funct has been set -> return;
-        }
 
-        if (!returnTo) {
+        if (!returnTo)
             return null;
-        }
         else {
             ioFunct = returnTo.GetIOFunct();
             return ioFunct;
         }
     }
 
-    public void AddInps(int length) {        
-        for (int ii = 0; ii < length; ii++) {
+    public void AddInps(int length) {
+        for (int ii = 0; ii < length; ii++)
             AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(spacing * (-(float)length / 2f + ii + .5f), 0f, 0f), "I");
-        }
     }
 
     void SpaceInps() {
@@ -110,9 +106,8 @@ public class ArrayVec : Vector {
 
     protected override IEnumerator Collapse(int passCD) {
         for (int ii = passCD; ii > 0; ii--) {
-            foreach (Waypoint wp in inputWPs) {
+            foreach (Waypoint wp in inputWPs)
                 wp.transform.localPosition = Vector3.Lerp(wp.transform.localPosition, Vector3.zero, (passCD - ii) / passCD);
-            }
             yield return new WaitForFixedUpdate();
         }
     }
