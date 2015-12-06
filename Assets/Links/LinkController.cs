@@ -14,7 +14,6 @@ public class LinkController : MonoBehaviour {
 
     // state variables
     bool enterLeft = false;
-    bool intRnl = false;
 
     // INIT Functions;
     void Awake() {
@@ -47,16 +46,13 @@ public class LinkController : MonoBehaviour {
 
         if (caller.GetIOFunct().parentFunctCont.parentObj) {
             // not SysIO;
-            linkG.Add(caller.routingWPs[0]);
-            if (intRnl)
-                linkG.Add(caller.routingWPs[1]);
-            else
-                linkG.Add(caller.routingWPs[2]);
-
+            // add Call internal routing WPs;
             OBJ parentOBJ = caller.GetIOFunct().parentFunctCont.parentObj;
-
-
-            //linkG.Add(caller.routingWPs[2]);
+            linkG.Add(caller.routingWPs[0]);
+            if (!(parentOBJ != receiver.parentObj || caller.GetIOFunct().parentFunctCont.parentMem == receiver.parentMem) && caller.GetIOFunct().parentFunctCont.parentMem.pub)
+                linkG.Add(caller.routingWPs[2]); // drops from pub to priv;
+            else
+                linkG.Add(caller.routingWPs[1]); //escapes out;
 
             if (parentOBJ != receiver.parentObj || caller.GetIOFunct().parentFunctCont.parentMem == receiver.parentMem) {
                 // Call links receiver other IO in same mem or receiver other external IO on other OBJ;
@@ -66,6 +62,7 @@ public class LinkController : MonoBehaviour {
                 escapeWP.parentMem = caller.GetIOFunct().parentFunctCont.parentMem;
                 escapeWP.centObj = caller.GetIOFunct().parentFunctCont.parentObj;
                 escapeWP.myCall = caller;
+                escapeWP.myLC = this;
 
                 Vector3 m = PositionOnMembrane(parentOBJ.pubMem.memR, caller.routingWPs[1].transform.localPosition, caller.GetIOFunct().parentFunctCont.transform.localEulerAngles);
                 escapeWP.transform.localPosition = m;
@@ -76,24 +73,19 @@ public class LinkController : MonoBehaviour {
                 linkG.Add(escapeWP);
 
                 if (parentOBJ != receiver.parentObj) {
-                    // External LinkContainer receiver other IO on other OBJ;
+                    // External -> find corresponding conduit WP;
                     foreach (Waypoint condWP in parentOBJ.pubMem.condWPs) {
                         if (condWP.myObj == receiver.parentObj) {
                             caller.conduitWP = condWP;
                             break;
                         }
                     }
+
+                    // Add curves;
                     linkG.AddCirc(caller.conduitWP, parentOBJ.gameObject);
                     linkG.Add(caller.conduitWP.pairCond);
 
-                    linkG.AddCirc(receiver.ioFunct.returnWP, receiver.parentMem.parentObj.gameObject);
                 }
-                else
-                    linkG.Add(receiver.ioFunct.routingWPs[1]);
-
-                //linkG.AddCirc(receiver.ioFunct.returnWP, receiver.parentMem.transform.position);
-
-                linkG.Add(receiver.ioFunct.returnWP);
 
             }
             else {
@@ -102,7 +94,6 @@ public class LinkController : MonoBehaviour {
 
                 if (caller.GetIOFunct().parentFunctCont.parentMem.pub) {
                     // public to private;
-                    intRnl = true;
                     escapeWP.transform.parent = caller.GetIOFunct().parentFunctCont.parentMem.parentObj.privMem.transform;
                     escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.privMem.memR, caller.routingWPs[1].transform.localPosition, caller.GetIOFunct().parentFunctCont.transform.localEulerAngles);
                     escapeWP.escUp = false;
@@ -118,17 +109,13 @@ public class LinkController : MonoBehaviour {
 
                 linkG.Add(escapeWP);
 
-                //linkG.AddCirc(receiver.ioFunct.returnWP, receiver.parentMem.transform.position);
-                linkG.Add(receiver.ioFunct.routingWPs[1]);
-                linkG.Add(receiver.ioFunct.returnWP);
             }
         }
         else {
             // SYSIO;
             linkG.Add(caller.GetIOFunct().inputWPs[0]);
             linkG.Add(caller.routingWPs[0]);
-            linkG.Add(caller.routingWPs[1]);
-            intRnl = true;
+            linkG.Add(caller.routingWPs[2]);
 
             int cw = 0;
             for (int i = 1; i < receiver.parentObj.pubMem.condWPs.Count; ++i) {
@@ -138,14 +125,6 @@ public class LinkController : MonoBehaviour {
             }
 
             linkG.Add(receiver.parentObj.pubMem.condWPs[cw]);
-
-            linkG.AddCirc(receiver.ioFunct.returnWP, receiver.parentMem.parentObj.gameObject);
-            //
-            linkG.AddCirc(receiver.ioFunct.routingWPs[1], receiver.parentMem.parentObj.gameObject);
-            //linkG.Add(receiver.ioFunct.routingWPs[0]);
-
-
-            //linkG.AddCirc(receiver.ioFunct.returnWP, receiver.parentMem.transform.position);
 
         }
         UpdateRouteEnd(false);
@@ -187,11 +166,11 @@ public class LinkController : MonoBehaviour {
                 if (reRoute) {
                     // unplug caller left;
                     removal = receiver.ioFunct.routingWPs[1];
-                    linkG.routeSeq.Remove(removal);
+                    linkG.Remove(removal);
                     swap = true;
                 }
                 addition = receiver.ioFunct.routingWPs[0];
-                linkG.routeSeq.Add(addition);
+                linkG.AddCirc(addition, receiver.parentObj.gameObject);
                 enterLeft = false;
             }
         }
@@ -202,18 +181,37 @@ public class LinkController : MonoBehaviour {
                 if (reRoute) {
                     // unplug caller right;
                     removal = receiver.ioFunct.routingWPs[0];
-                    linkG.routeSeq.Remove(removal);
+                    linkG.Remove(removal);
                     swap = true;
                 }
                 addition = receiver.ioFunct.routingWPs[1];
-                linkG.routeSeq.Add(addition);
+                linkG.AddCirc(addition, receiver.parentObj.gameObject);
                 enterLeft = true;
             }
         }
 
         if (reRoute && swap) {
             // unplug;
+            Debug.Log("yes");            
+            int swapInd;
+            foreach (Link link in linkG.links) {
+                if (link) {                    
+                    swapInd = linkG.routeSeq.IndexOf(removal);
+                    if (swapInd >= 0) {
+                        linkG.AddAt(addition, swapInd);
+                        if (linkG.routeSeq[linkG.routeSeq.Count - 2].centObj == addition.centObj) {
+                            // curve;                            
+                            if (linkG.routeSeq.IndexOf(linkG.routeSeq[linkG.routeSeq.Count - 2]) < linkG.routeSeq.IndexOf(addition))
+                                linkG.AddCirc(addition, receiver.parentObj.gameObject); // sendL;
+                            else
+                                linkG.AddCircAt(addition, receiver.parentObj.gameObject, 0);
+                        }
+                    }
+                }
+            }
 
+            // removal.refRoutes.Remove(linkG.links);
+            //    addition.refRoutes.Add(linkG.links);
         }
 
     }

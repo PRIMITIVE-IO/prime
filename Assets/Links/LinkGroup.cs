@@ -51,12 +51,35 @@ public class LinkGroup : GraphicalController {
             links.Add(Items.NewStraightLink(routeSeq[routeSeq.Count - 2].gameObject, routeSeq[routeSeq.Count - 1].gameObject, transform));
     }
 
+    public void AddAt(Waypoint wp, int ind) {
+        routeSeq.Insert(ind,wp);
+        if (routeSeq.Count > 1)
+            links.Insert(ind,Items.NewStraightLink(routeSeq[routeSeq.Count - 2].gameObject, routeSeq[routeSeq.Count - 1].gameObject, transform));
+
+    }
+
+    public void Remove(Waypoint wp) {
+        int ind = routeSeq.IndexOf(wp);
+        routeSeq.Remove(wp);
+        Destroy(links[ind-1].gameObject);
+        links.RemoveAt(ind-1);
+
+    }
+
     public void AddCirc(Waypoint wp, GameObject center) {
         routeSeq.Add(wp);
         if (routeSeq.Count == 1)
             throw new System.Exception();
 
         links.Add(Items.NewCircleLink(routeSeq[routeSeq.Count - 2].gameObject, routeSeq[routeSeq.Count - 1].gameObject, center, transform));
+    }
+
+    public void AddCircAt(Waypoint wp, GameObject center, int ind) {
+        routeSeq.Insert(ind,wp);
+        if (routeSeq.Count == 1)
+            throw new System.Exception();
+
+        links.Insert(ind,Items.NewCircleLink(routeSeq[routeSeq.Count - 2].gameObject, routeSeq[routeSeq.Count - 1].gameObject, center, transform));
     }
 
     public IEnumerator SetState(int state, int cd) {
