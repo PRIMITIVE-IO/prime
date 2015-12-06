@@ -6,13 +6,12 @@ public class Ring : Polygon {
     public DataVec dat;
 
     void Start() {
-        DrawRing(Settings.varD1/3f, Settings.varD1 / 3f-.5f, 1f);
+        DrawRing(Settings.varD1 / 3f, Settings.varD1 / 3f - .5f, 1f);
     }
 
     public int Check(Trit passTrit) {
-        if(passTrit.state == 1) {
+        if (passTrit.state == 1)
             StartCoroutine(Discharge(GetComponent<Renderer>(), 20));
-        }
         return passTrit.state;
     }
 
@@ -32,7 +31,6 @@ public class Ring : Polygon {
 
     void Discharger(Renderer rend, float derp) {
         rend.material.color = Color.Lerp(rend.material.color, Settings.dimColor, derp);
-
     }
 
 }

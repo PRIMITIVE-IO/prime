@@ -18,17 +18,13 @@ public class Carry : MonoBehaviour {
         trit1.StartCoroutine(trit1.Set(0, Settings.countDown)); // switch off 1st carried bit;
         trit1.SetData();
 
-        if (carryInd == data1.tritArr.Count - 1) {
-            // create bit and turn on;
-            data1.AddTrit(0);
-        }
+        if (carryInd == data1.tritArr.Count - 1)
+            data1.AddTrit(0); // create bit and turn on;
 
         Trit nextTrit = data1.tritArr[carryInd + 1];
 
-        if (nextTrit.state == 1) {
-            // if bit above is on -> shut off bit 1 and carry to next;		
-            CarryBit(nextTrit);
-        }
+        if (nextTrit.state == 1)
+            CarryBit(nextTrit); // if bit above is on -> shut off bit 1 and carry to next;		
         else {
             // set next bit to 1;
             nextTrit.StartCoroutine(nextTrit.Set(1, Settings.countDown));

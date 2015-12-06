@@ -18,14 +18,12 @@ public class Back {
 
         // ring;
         Polygon ring = Items.NewPoly(false);
-        if (baseF) {
+        if (baseF)
             ring.DrawRing(inR + LW, inR, 1f);
-        }
         else {
             Vector3[] ptCirc = new Vector3[36];
-            for (int ii = 0; ii < 36; ii++) {
+            for (int ii = 0; ii < 36; ii++)
                 ptCirc[ii] = new Vector3(inR * Mathf.Sin(2f * ii * Mathf.PI / 36), 0f, inR * Mathf.Cos(2f * ii * Mathf.PI / 36));
-            }
             ring.DrawTube(ptCirc, LW * .5f, true);
         }
         outlines.Add(ring);
@@ -50,20 +48,17 @@ public class Back {
         skinList[1] = new Vector3(-x1, 0f, y1);
         skinList[2] = new Vector3(-x1, 0f, y2);
 
-        for (int ii = side - 1; ii >= 0; ii--) {
+        for (int ii = side - 1; ii >= 0; ii--)
             skinList[3 + side - 1 - ii] = outline.VectArc(x1, ii * 360f / side, prct, prct * .5f * 360f + 360f / side * .5f * .5f, 0f, y2);
-        }
 
         skinList[3 + side] = new Vector3(x1, 0f, y2);
         skinList[4 + side] = new Vector3(x1, 0f, y1);
 
         // draw outline;
-        if (baseF) {
+        if (baseF)
             outline.DrawLine(skinList, LW, true);
-        }
-        else {
+        else
             outline.DrawTube(skinList, LW * .5f, true);
-        }
 
         outlines.Add(outline);
 
@@ -73,6 +68,5 @@ public class Back {
         flatBases.Add(flatBase);
 
     }
-
-
+    
 }

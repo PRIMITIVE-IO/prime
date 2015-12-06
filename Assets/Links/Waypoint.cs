@@ -218,23 +218,19 @@ public class Waypoint : MonoBehaviour {
     public void UpdateAllLinks() {
         //Main m = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
         //m.LC.UpdateLinks();
-        for (int ii = 0; ii < refLinks.Count; ii++) {
-            if (refLinks[ii]) {
-                if (refLinks[ii].gameObject.activeInHierarchy) {
+        for (int ii = 0; ii < refLinks.Count; ii++) 
+            if (refLinks[ii]) 
+                if (refLinks[ii].gameObject.activeInHierarchy) 
                     refLinks[ii].StartCoroutine(refLinks[ii].UpdateLink());
-                }
-            }
-        }
-        foreach (LinkContainer sendL in mySendLinks) {
-            if (sendL.gameObject.activeInHierarchy) {
+
+        foreach (LinkContainer sendL in mySendLinks) 
+            if (sendL.gameObject.activeInHierarchy) 
                 sendL.StartCoroutine(sendL.UpdateLink());
-            }
-        }
-        if (myReceiveLink) {
-            if (myReceiveLink.gameObject.activeInHierarchy) {
+
+        if (myReceiveLink) 
+            if (myReceiveLink.gameObject.activeInHierarchy) 
                 myReceiveLink.StartCoroutine(myReceiveLink.UpdateLink());
-            }
-        }
+
     }
 
     public void Show(bool pointShow, bool handShow, bool labelShow) {
@@ -249,9 +245,9 @@ public class Waypoint : MonoBehaviour {
 
         // show/hide label;
         labelShown = labelShow;
-        if (labelText) {
+        if (labelText) 
             labelText.gameObject.SetActive(labelShown);
-        }
+
     }
 
     public void SetToReceive(int passCD) {
@@ -285,11 +281,10 @@ public class Waypoint : MonoBehaviour {
 
     public void AutoDestroy() {
         StopAllCoroutines();
-        if (parentMem) {
-            if (parentMem.escWPs.Contains(this)) {
+        if (parentMem) 
+            if (parentMem.escWPs.Contains(this)) 
                 parentMem.escWPs.Remove(this);
-            }
-        }
+
         Destroy(gameObject);
     }
 
@@ -299,28 +294,24 @@ public class Waypoint : MonoBehaviour {
         StartCoroutine(SetSize(smallR, passCD));
         if (mySendLinks.Count > 0) {
             // point handles towards link;
-            if (mySendLinks[0].waypoints[1].transform.position.z < transform.position.z) {
+            if (mySendLinks[0].waypoints[1].transform.position.z < transform.position.z) 
                 StartCoroutine(SetPhase(2, passCD));
-            }
-            else {
+            else 
                 StartCoroutine(SetPhase(0, passCD));
-            }
         }
-        else {
+        else 
             StartCoroutine(SetPhase(0, passCD));
-        }
+
     }
 
     public void Explode(bool passExp, int passCD) {
         // explode / collapse handles to big / small radius;
-        if (passExp) {
-            if (passenger.tag == "DATA") {
+        if (passExp) 
+            if (passenger.tag == "DATA") 
                 StartCoroutine(SetSize(bigR, passCD));
-            }
-        }
-        else {
+        else 
             StartCoroutine(SetSize(smallR, passCD));
-        }
+
     }
 
     public void Spread(Vector3 lPos, Vector3 rPos) {
@@ -383,13 +374,11 @@ public class Waypoint : MonoBehaviour {
     public IEnumerator SetState(int passState, int passCD) {
         state = passState;
         pointRend.material.color = colorList[passState];
-        if (labelText) {
+        if (labelText) 
             labelText.SetState(passState);
-        }
 
         if (hasHandles) {
             Color tempColor = colorList[state];
-
 
             arcL.gameObject.SetActive(handShown);
             arcR.gameObject.SetActive(handShown);
@@ -431,9 +420,8 @@ public class Waypoint : MonoBehaviour {
         float ang = 0f;
         if (myReceiveLink) {
             // rewrite ..point towards link;
-            if (myReceiveLink.waypoints.Count > 1) {
+            if (myReceiveLink.waypoints.Count > 1) 
                 ang = transform.rotation.eulerAngles.y - myReceiveLink.waypoints[myReceiveLink.waypoints.Count - 2].transform.rotation.eulerAngles.y;
-            }
         }
         arcL.transform.localEulerAngles = new Vector3(0f, Mathf.LerpAngle(arcL.transform.localEulerAngles.y, angArr[phase].x - ang, lerp), 0f);
         arcR.transform.localEulerAngles = new Vector3(0f, Mathf.LerpAngle(arcR.transform.localEulerAngles.y, angArr[phase].y - ang, lerp), 0f);
@@ -443,11 +431,9 @@ public class Waypoint : MonoBehaviour {
     public int RouteIndPos(LinkContainer passLink) {
         int count = 0;
         foreach (LinkContainer[] route in refRoutes) {
-            foreach (LinkContainer link in route) {
-                if (link == passLink) {
+            foreach (LinkContainer link in route) 
+                if (link == passLink) 
                     return count;
-                }
-            }
             count++;
         }
         return 0;

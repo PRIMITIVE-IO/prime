@@ -51,7 +51,7 @@ public class LinkGroup : GraphicalController {
             links.Add(Items.NewStraightLink(routeSeq[routeSeq.Count - 2].gameObject, routeSeq[routeSeq.Count - 1].gameObject, transform));
     }
 
-    public void AddCirc(Waypoint wp, Vector3 center) {
+    public void AddCirc(Waypoint wp, GameObject center) {
         routeSeq.Add(wp);
         if (routeSeq.Count == 1)
             throw new System.Exception();

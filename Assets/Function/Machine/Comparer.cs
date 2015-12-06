@@ -62,15 +62,12 @@ public class Comparer : MonoBehaviour {
 
     public int Compare(Trit trit1, Trit trit2) {
         int ret = 0;
-        if (trit1.state > trit2.state) {
+        if (trit1.state > trit2.state) 
             ret = -1;
-        }
-        else if (trit2.state > trit1.state) {
+        else if (trit2.state > trit1.state) 
             ret = 1;
-        }
-        else if (trit1.state == 1 && trit2.state == 1) {
+        else if (trit1.state == 1 && trit2.state == 1) 
             ret = 2;
-        }
 
         LightComp(ret);
 
@@ -100,9 +97,8 @@ public class Comparer : MonoBehaviour {
     public void SetEq(int passState) {
         answer = passState;
         int angVect = answer;
-        if (answer == -1) {
+        if (answer == -1) 
             angVect = 2;
-        }
         topEq.transform.Rotate(Vector3.up, eqAng[angVect].x);
         botEq.transform.Rotate(Vector3.up, eqAng[angVect].y);
     }

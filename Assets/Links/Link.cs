@@ -15,7 +15,9 @@ public abstract class Link : MonoBehaviour {
     public GameObject From;
     public GameObject To;
 
-    protected List<Vector3> final = new List<Vector3>();
+    bool update = false;
+
+    protected Vector3[] final;
 
     // state vars;
     // 1 means color off
@@ -28,16 +30,6 @@ public abstract class Link : MonoBehaviour {
     protected float LW = .5f;
     Color[] colorList = new Color[3] { Settings.noColor, Settings.linkOffColor, Settings.onColor };
 
-    //public override IEnumerator GraphicalSolve(SemanticController sem)
-    //{
-    //    yield return StartCoroutine(SendAB(true));
-    //}
-
-    //public override IEnumerator GraphicalReturn(SemanticController sem)
-    //{
-    //    yield return StartCoroutine(SendAB(false));
-    //}
-
     // ACTION functions;
     public IEnumerator SendAB(bool forwards, int sendCD) {
         // send a var from start point to end point along waypoint path;
@@ -45,7 +37,7 @@ public abstract class Link : MonoBehaviour {
 
         DataVec SendingVar = Items.NewData(1);
         SendingVar.transform.parent = transform;
-       // SendingVar.StartCoroutine(SetState(2, 0));
+        // SendingVar.StartCoroutine(SetState(2, 0));
 
         // StartCoroutine(SetState(2, Settings.countDown));
 
@@ -54,23 +46,20 @@ public abstract class Link : MonoBehaviour {
         //final.Add(From.transform.position);
         //final.Add(To.transform.position);
 
-
-
         Vector3[] lerpPts;
         for (int ii = 1; ii < sendCD; ii++) {
 
             if (forwards) {
-                Clones.Peek().DrawLine(Clones.Peek().ListToArray(final), LW, false);
-                lerpPts = Clones.Peek().LerpLine(Clones.Peek().ListToArray(final), (float)ii / sendCD, 0f);
+                Clones.Peek().DrawLine(final, LW, false);
+                lerpPts = Clones.Peek().LerpLine(final, (float)ii / sendCD, 0f);
             }
             else {
-                final.Reverse();
-                Clones.Peek().DrawLine(Clones.Peek().ListToArray(final), LW, false);
-                lerpPts = Clones.Peek().LerpLine(Clones.Peek().ListToArray(final), (float)ii / sendCD, 0f);
-                final.Reverse();
+                final = Reverse(final);
+                Clones.Peek().DrawLine(final, LW, false);
+                lerpPts = Clones.Peek().LerpLine(final, (float)ii / sendCD, 0f);
+                final = Reverse(final);
             }
             Clones.Peek().DrawLine(lerpPts, LW, false);
-
 
             SendingVar.transform.localPosition = lerpPts[0];
             yield return new WaitForFixedUpdate();
@@ -85,6 +74,15 @@ public abstract class Link : MonoBehaviour {
         Destroy(SendingVar.gameObject);
         //  clean;
         SmartDestroy();
+    }
+
+    protected Vector3[] Reverse(Vector3[] pass) {
+        Vector3[] ret = new Vector3[pass.Length];
+        for (int ii = 0; ii < pass.Length; ii++) {
+            ret[ii] = pass[pass.Length - 1 - ii];
+        }
+
+        return ret;
     }
 
     public IEnumerator SetState(int passState, int passCD) {
@@ -127,9 +125,6 @@ public abstract class Link : MonoBehaviour {
         yield return null;
     }
 
-
-
-
     public void SmartClone() {
         GameObject cloneThang = Instantiate(Clones.Peek().gameObject);
         cloneThang.transform.parent = transform;
@@ -155,82 +150,37 @@ public abstract class Link : MonoBehaviour {
     }
 
     // Update functions;
-    //public IEnumerator UpdateLink()
     public IEnumerator UpdateLinks() {
-        //// accumulater for Update Requests;
-        //if (update)
-        //{
-        //    yield break;
-        //}
-        //update = true;
-        //Clones.i
-        foreach (var clone in Clones)
-            StartCoroutine(PerformUpdateLink(clone));
+        // accumulater for Update Requests;
+        if (update)
+            yield break;
 
-        //yield return new WaitForEndOfFrame();
-
-        //UpdateLink();
-        //update = false;
+        update = true;
         yield return null;
+        foreach (var clone in Clones)
+            PerformUpdateLink(clone);
+        update = false;
+
     }
 
-    IEnumerator PerformUpdateLink(Polygon on) {
-        if (lastF != From.transform.position || lastT != To.transform.position) {
-            //transform.position = From.transform.position;
-            // transform.rotation = From.transform.rotation;
+    void PerformUpdateLink(Polygon on) {
+        if (on.gameObject.activeInHierarchy && (lastF != From.transform.position || lastT != To.transform.position)) {
+            transform.position = From.transform.position;
+            transform.rotation = From.transform.rotation;
+
             Draw(on);
 
-            lastF = new Vector3(From.transform.position.x, From.transform.position.y, From.transform.position.z);
-            lastT = new Vector3(To.transform.position.x, To.transform.position.y, To.transform.position.z);
+            lastF = From.transform.position;
+            lastT = To.transform.position;
         }
 
-        yield return null;
     }
 
-
     // REFERENCE functions;
-
     protected abstract void Draw(Polygon on);
 
     public abstract float GetLength();
 
-    //void DrawStraightLine(Polygon on)
-    //{
-    //    List<Vector3> final = new List<Vector3>();
-    //    final.Add(From.transform.position);
-    //    final.Add(To.transform.position);
-
-    //    on.DrawLine(on.ListToArray(final), LW, false);
-    //}
-
-    //void DrawArc(Polygon on)
-    //{
-
-    //}
-
-    //void InsertCurves()
-    //{
-    //    int numCurv;
-    //    Vector3[] tpCurve;
-    //    int counter = 0;
-    //    Vector3 pos1;
-    //    Vector3 pos2;
-    //    int ind1;
-    //    foreach (Waypoint[] pair in curvePairs)
-    //    {
-    //        ind1 = waypoints.IndexOf(pair[0]);
-    //        pos1 = offVectors[ind1];
-    //        pos2 = offVectors[waypoints.IndexOf(pair[1])];
-    //        numCurv = System.Convert.ToInt32(Vector3.Distance(pos1, pos2) / 5f);
-    //        if (numCurv <= 1)
-    //        {
-    //            numCurv = 2;
-    //        }
-    //        tpCurve = ThreePtCurve(pos1, pos2, transform.InverseTransformPoint(pair[0].centObj.transform.position), numCurv);
-    //        final.InsertRange(ind1 + counter + 1, tpCurve);
-    //        counter += numCurv;
-    //    }
-    //}
     Vector3 Tangent(float R, Vector3 v1, Vector3 v2, Vector3 v3) {
         // calculate trig position of offset point in triangular corner;
         float d2 = Vector3.Distance(v1, v2);
@@ -268,56 +218,4 @@ public abstract class Link : MonoBehaviour {
         return A + (B - A) * t;
     }
 
-    Vector3[] ThreePtCurve(Vector3 start, Vector3 end, Vector3 center, int numCurv) {
-
-        Vector3[] curve = new Vector3[numCurv];
-        float d1 = Vector3.Distance(start, center);
-        float d2 = Vector3.Distance(end, center);
-        float rad = Mathf.Max(d1, d2);
-
-        float endAlpha = Mathf.Asin((end.x - center.x) / rad);
-        float alpha = Mathf.Asin((start.x - center.x) / rad);
-
-        float inc = (endAlpha - alpha) / (float)numCurv;
-        if (d1 >= d2) {
-            alpha += inc;
-        }
-        Vector3 pt;
-        for (int ii = 0; ii < numCurv; ii++) {
-            if (center.z > 0) {
-                pt = new Vector3(center.x + rad * Mathf.Sin(alpha), start.y, center.z - rad * Mathf.Cos(alpha));
-            }
-            else {
-                pt = new Vector3(center.x + rad * Mathf.Sin(alpha), start.y, center.z + rad * Mathf.Cos(alpha));
-            }
-            alpha += inc;
-            curve[ii] = pt;
-        }
-
-        return curve;
-    }
-
-    void InsertCurves() {
-        //int numCurv;
-        //Vector3[] tpCurve;
-        //int counter = 0;
-        //Vector3 pos1;
-        //Vector3 pos2;
-        //int ind1;
-        //foreach (Waypoint[] pair in curvePairs)
-        //{
-        //    ind1 = waypoints.IndexOf(pair[0]);
-        //    pos1 = offVectors[ind1];
-        //    pos2 = offVectors[waypoints.IndexOf(pair[1])];
-        //    numCurv = System.Convert.ToInt32(Vector3.Distance(pos1, pos2) / 5f);
-        //    if (numCurv <= 1)
-        //    {
-        //        numCurv = 2;
-        //    }
-        //    tpCurve = ThreePtCurve(pos1, pos2, transform.InverseTransformPoint(pair[0].centObj.transform.position), numCurv);
-        //    final.InsertRange(ind1 + counter + 1, tpCurve);
-        //    counter += numCurv;
-        //}
-
-    }
 }

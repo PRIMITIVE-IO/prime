@@ -84,16 +84,10 @@ public abstract class Monad : GraphicalController {
         passWay.transform.localPosition = position;
         passWay.transform.Translate(Vector3.up * wayH);  // raise WP up from function level to WP level;
 
-        switch (wayType) {
-            case "I":
-                inputWPs.Add(passWay);
-                break;
-            case "U":
-                returnWP = passWay;
-                break;
-            default:
-                break;
-        }
+        if (wayType == "I")
+            inputWPs.Add(passWay);
+        else if (wayType == "U")
+            returnWP = passWay;
 
         passWay.parFunct = true;
         passWay.homePos = passWay.transform.localPosition; // set reference position;

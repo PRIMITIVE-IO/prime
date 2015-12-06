@@ -58,7 +58,7 @@ public static class Items {
         return newLink;
     }
 
-    public static CircleLink NewCircleLink(GameObject from, GameObject to, Vector3 center, Transform parent) {
+    public static CircleLink NewCircleLink(GameObject from, GameObject to, GameObject center, Transform parent) {
         GameObject linkGO = new GameObject();
         linkGO.tag = "LINK";
         linkGO.name = linkGO.tag;

@@ -23,7 +23,7 @@ public class Set : MonoBehaviour {
         ring1 = Items.NewRing();
         ring1.transform.parent = transform;
         ring1.transform.Translate(Vector3.back * varD1);
-      
+
 
         // <=( ;
         float prct2 = 11f / 36f;
@@ -36,9 +36,8 @@ public class Set : MonoBehaviour {
         skinList[2] = new Vector3(arrW, 0f, -varD1 * .7f);
 
         arrow = Items.NewPoly(true);
-        for (int ii = side2 - 1; ii >= 0; ii--) {
-            skinList[2 + side2 - ii] = arrow.VectArc(varD1/3f, ii * 360f / side2, prct2, -prct2 * .5f * 360f + 360f / side2 * .5f * .5f, 0f, -varD1);
-        }
+        for (int ii = side2 - 1; ii >= 0; ii--)
+            skinList[2 + side2 - ii] = arrow.VectArc(varD1 / 3f, ii * 360f / side2, prct2, -prct2 * .5f * 360f + 360f / side2 * .5f * .5f, 0f, -varD1);
         skinList[3 + side2] = new Vector3(-arrW, 0f, -varD1 * .7f);
         skinList[4 + side2] = new Vector3(-arrW, 0f, -arrW);
 
@@ -50,25 +49,23 @@ public class Set : MonoBehaviour {
 
     // ACTION Functions;
     public IEnumerator SetBits(Trit trit1, Trit trit2, int passCD) {
-        if (trit2.state == 1) {
+        if (trit2.state == 1)
             StartCoroutine(Discharge(20));
-        }
 
         // animate;
         for (int ii = passCD; ii > 0; ii--) {
-            trit2.transform.position = Vector3.Lerp(trit2.transform.position, trit1.transform.position, (float)(passCD-ii)/passCD);
+            trit2.transform.position = Vector3.Lerp(trit2.transform.position, trit1.transform.position, (float)(passCD - ii) / passCD);
             yield return new WaitForFixedUpdate();
         }
-        
+
         // on complete;
-        if(trit2.state == 1) {
-            if(trit1.state == 0) {
+        if (trit2.state == 1) {
+            if (trit1.state == 0) {
                 StartCoroutine(trit1.Set(1, passCD));
                 trit1.SetData();
             }
-            else if(trit1.state == 1) {               
+            else if (trit1.state == 1)
                 carry.CarryBit(trit1); // carry;
-            }
         }
         trit2.gameObject.SetActive(false);
 
