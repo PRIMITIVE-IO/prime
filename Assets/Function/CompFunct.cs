@@ -6,7 +6,6 @@ public class CompFunct : Function {
 
     // Persistent Objects;
     Comparer comparer;
-    LinkContainer[] paths = new LinkContainer[3];
 
     // Comparing Vars;
     DataVec data1;
@@ -59,16 +58,6 @@ public class CompFunct : Function {
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, y2 - dropD), "I"); // point for Equal input;
 
         totalInp = 2;
-
-        LinkContainer newPath;
-        for (int ii = 0; ii < 3; ii++) {
-            newPath = Items.NewLinkContainer(baseF);
-            newPath.LinkAB(inputWPs[ii + 2], returnWP);
-            paths[ii] = newPath;
-        }
-
-        paths[0].AddWaypoint(routingWPs[0], 1);
-        paths[1].AddWaypoint(routingWPs[1], 1);
 
         returnWP.Show(true, false, true);
     }
@@ -243,10 +232,7 @@ public class CompFunct : Function {
                 inputWPs[channel].childFunct = null;
             }
         }
-        else {
-            if (inputWPs[channel].passenger)
-                inputWPs[channel].SendVec(Settings.countDown);
-        }
+
 
         StartCoroutine(Cycle());
     }
@@ -290,23 +276,7 @@ public class CompFunct : Function {
     public override void Select(bool select) {
         base.Select(select);
 
-        Waypoint way;
-        for (int ii = 0; ii <= 1; ii++) {
-            way = inputWPs[ii];
-            if (way.labelText && way.myReceiveLink) {
-                way.labelText.gameObject.SetActive(select);
-                way.myReceiveLink.waypoints[0].labelText.gameObject.SetActive(select);
-                if (select) {
-                    way.myReceiveLink.StartCoroutine(way.myReceiveLink.SetState(2, Settings.countDown));
-                    way.myReceiveLink.StartCoroutine(way.myReceiveLink.Blink(Settings.countDown));
-                    way.myReceiveLink.transform.localPosition = new Vector3(way.myReceiveLink.transform.localPosition.x, 1f, way.myReceiveLink.transform.localPosition.z);
-                }
-                else {
-                    way.myReceiveLink.StartCoroutine(way.myReceiveLink.SetState(1, 0));
-                    way.myReceiveLink.transform.localPosition = new Vector3(way.myReceiveLink.transform.localPosition.x, 0f, way.myReceiveLink.transform.localPosition.z);
-                }
-            }
-        }
+      
     }
 
     // ANIMATION Functions;

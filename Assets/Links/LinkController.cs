@@ -191,8 +191,7 @@ public class LinkController : MonoBehaviour {
         }
 
         if (reRoute && swap) {
-            // unplug;
-            Debug.Log("yes");            
+            // unplug;     
             int swapInd;
             foreach (Link link in linkG.links) {
                 if (link) {                    

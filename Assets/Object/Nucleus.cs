@@ -54,17 +54,11 @@ public class Nucleus : Function {
         passHold.transform.parent = transform;
         Waypoint holdWay = (Waypoint)passHold.inputWPs[0];
 
-        LinkContainer link = Items.NewLinkContainer(baseF);
-        link.Blocked = true;
-        passHold.returnLinks.Add(link);
-        link.LinkAB(returnWP, holdWay);
-        link.StartCoroutine(link.SetState(0, 0));
     }
 
     void SetDataHold(DataVec dataContScript, Waypoint holdWay) {
         VarList.Add(dataContScript);
         dataContScript.transform.position = holdWay.transform.position;
-        holdWay.ReceiveVec(dataContScript, 0);
         holdWay.AddName();
         holdWay.OrientName(1);
         holdWay.StartCoroutine(holdWay.SetState(1, 0));
@@ -111,7 +105,6 @@ public class Nucleus : Function {
                 tempHold.localEulerAngles = new Vector3(0f, count * 30f, 0f);
             }
             tempHoldScript.inputWPs[0].transform.localPosition = new Vector3(0f, 0f, nucR);
-            tempHoldScript.returnLinks[0].StartCoroutine(tempHoldScript.returnLinks[0].UpdateLink());
             count++;
         }
         yield break;

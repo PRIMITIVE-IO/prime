@@ -7,30 +7,6 @@ using System.Collections.Generic;
 
 public static class Items {
 
-    public static LinkContainer NewLinkContainer(bool baseL) {
-        GameObject linkGO = new GameObject();
-        linkGO.tag = "LINK";
-        linkGO.name = linkGO.tag;
-
-        // add link;
-        LinkContainer newLink = linkGO.AddComponent<LinkContainer>();
-
-        // newLink.Init();
-        GameObject firstLinkGO = new GameObject();
-        firstLinkGO.name = "meow?";
-        firstLinkGO.transform.parent = linkGO.transform;
-
-        Polygon firstLink = firstLinkGO.AddComponent<Polygon>();
-        newLink.Clones.Push(firstLink);
-
-        AddMesh(firstLinkGO, firstLink, false);
-
-        firstLink.rend = firstLink.GetComponent<Renderer>();
-        firstLink.rend.material.color = Settings.linkOffColor;
-
-        return newLink;
-    }
-
     public static StraightLink NewStraightLink(GameObject from, GameObject to, Transform parent) {
         GameObject linkGO = new GameObject();
         linkGO.tag = "LINK";

@@ -136,8 +136,6 @@ public abstract class Function : Monad {
 
         Clones.Push(modelClone);
 
-        foreach (var rl in returnLinks)
-            rl.SmartClone();
     }
 
     public virtual void SmartDestroy() {
@@ -160,24 +158,6 @@ public abstract class Function : Monad {
         }
     }
 
-    public void KillLink(Waypoint passWay) {
-        // kills the input link that function is landing on top of;
-        if (passWay.myReceiveLink) {
-            GetIOFunct().InpLinks.Remove(passWay.myReceiveLink); // remove this linkCont from IO list;
-            GetIOFunct().inputWPs.Remove(passWay.myReceiveLink.waypoints[0]); // remove 1st wp from IO list;
-            Destroy(passWay.myReceiveLink.waypoints[0].labelText.transform.parent.gameObject); // destroy wp0 name container;
-            Destroy(passWay.myReceiveLink.waypoints[0].labelText.gameObject); // destroy wp0 name;
-            passWay.myReceiveLink.waypoints[0].labelText = null;
-            passWay.myReceiveLink.waypoints[0].refLinks.Remove(passWay.myReceiveLink);
-            passWay.myReceiveLink.waypoints[1].refLinks.Remove(passWay.myReceiveLink);
-            Destroy(passWay.myReceiveLink.waypoints[0].gameObject);//destroy first wp -> io wp;				
-            Destroy(passWay.myReceiveLink.transform.gameObject);
-            passWay.myReceiveLink.waypoints.Clear();
-            passWay.myReceiveLink.StopAllCoroutines();
-            GetIOFunct().totalInp--;
-            passWay.myReceiveLink = null;
-        }
-    }
 
     public virtual void Select(bool select) {
         int newState = 1;
@@ -189,26 +169,7 @@ public abstract class Function : Monad {
             // only highlight if base function;
             StartCoroutine(SetState(newState, Settings.countDown));
 
-            if (name != "IO") {
-                // (De)ativate and blink each input link in function;
-                foreach (Waypoint way in inputWPs) {
-                    if (way.labelText && way.myReceiveLink) {
-                        way.labelText.gameObject.SetActive(select);
-                        way.myReceiveLink.startWP.labelText.gameObject.SetActive(select);
-                        if (select) {
-                            way.myReceiveLink.Show(select);
-                            way.myReceiveLink.StartCoroutine(way.myReceiveLink.SetState(2, Settings.countDown));
-                            way.myReceiveLink.StartCoroutine(way.myReceiveLink.Blink(Settings.countDown));
-                            way.myReceiveLink.transform.localPosition = new Vector3(way.myReceiveLink.transform.localPosition.x, 1f, way.myReceiveLink.transform.localPosition.z); // pop up;
-                        }
-                        else {
-                            way.myReceiveLink.StartCoroutine(way.myReceiveLink.SetState(1, 0));
-                            way.myReceiveLink.transform.localPosition = new Vector3(way.myReceiveLink.transform.localPosition.x, 0f, way.myReceiveLink.transform.localPosition.z); // set down;
-                            way.myReceiveLink.Show(select);
-                        }
-                    }
-                }
-            }
+            
         }
     }
 

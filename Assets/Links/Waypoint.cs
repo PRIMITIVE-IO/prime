@@ -20,13 +20,9 @@ public class Waypoint : MonoBehaviour {
     // external references;
     public Monad parent;
     public bool parFunct = false;
-    public List<LinkContainer> mySendLinks = new List<LinkContainer>(); // link to send data to;
-    public LinkContainer myReceiveLink; // link to recieve data from;    
-    public Vector passenger; // current Data/Array that WP contains;
-    public List<LinkContainer> refLinks = new List<LinkContainer>(); // linkCs that are depending on this;
+     public Vector passenger; // current Data/Array that WP contains;
     public Monad childFunct;
-    public List<LinkContainer[]> refRoutes = new List<LinkContainer[]>();
-
+ 
     // external routing references;
     public OBJ myObj; // if conduit -> reference OBJ;
     public Waypoint pairCond; // if conduit -> pair conduit;
@@ -113,125 +109,17 @@ public class Waypoint : MonoBehaviour {
         // (re)name WP and apply name to other end of link;
         wayName = passName;
         labelText.Text = wayName;
-        if (mySendLinks.Count > 0) {
-            foreach (LinkContainer sendL in mySendLinks) {
-                sendL.endWP.name = wayName;
-                sendL.endWP.labelText.Text = wayName; // apply name at far end of send;
-            }
-        }
-        if (myReceiveLink) {
-            myReceiveLink.startWP.name = wayName;
-            myReceiveLink.startWP.labelText.Text = wayName; // apply name at far end of recieve;
-        }
-    }
 
-    public void ReceiveVec(Vector passVec, int passCD) {
-        // add pass var and animate handles to "catch";
-        passenger = passVec;
-        passVec.transform.parent = transform;
-        passVec.parentWay = this;
-        passVec.transform.localPosition = Vector3.zero;
-        passVec.transform.localRotation = Quaternion.Euler(Vector3.zero);
-
-        if (parent) {
-            if (parent.GetComponent<Function>()) {
-                Function parentFunct = parent.GetComponent<Function>();
-                // add var to var list and check if full vars -> this will trigger Funct Solve();
-                parentFunct.varList.Add(passVec);
-                if (!parentFunct.baseF) {
-                    if (!parentFunct.CheckSolve()) {
-                        if (parentFunct.multStack && parentFunct.GetComponent<MultFunct>()) {
-
-                        }
-                        else {
-                            passVec.Toggle(false, Settings.countDown); // hide vector;
-                        }
-                    }
-                }
-                else {
-                    passVec.Toggle(false, Settings.countDown); // hide vector;
-                }
-
-                if (parentFunct.name == "SYSIO") {
-                    Debug.Log(passVec.labelText.Text.ToString()); // display result on console;
-                }
-
-            }
-        }
-
-        // start animations to "catch";
-        if (gameObject.activeInHierarchy) {
-            StartCoroutine(SetState(2, passCD));
-            StartCoroutine(SetPhase(1, passCD));
-            StartCoroutine(SetSize(smallR, passCD));
-        }
-
-
-    }
-
-    public void SendVec(int passCD) {
-        Vector[] cloneVec = new Vector[mySendLinks.Count];
-        cloneVec[0] = passenger;
-        for (int ii = 1; ii < cloneVec.Length; ii++) {
-            cloneVec[ii] = passenger.Clone();
-        }
-
-        List<LinkContainer> tempSendLinks = new List<LinkContainer>();
-        tempSendLinks.AddRange(mySendLinks);
-        int count = 0;
-        foreach (LinkContainer sendL in tempSendLinks) {
-            sendL.StartCoroutine(sendL.SendAB(cloneVec[count], passCD)); // animate drop;
-            count++;
-        }
-
-    }
-
-    public Vector SendNewVec(int passCD) {
-        Vector[] cloneVec = new Vector[mySendLinks.Count];
-        cloneVec[0] = Items.NewData(0);
-        for (int ii = 1; ii < cloneVec.Length; ii++) {
-            cloneVec[ii] = cloneVec[0].Clone();
-        }
-
-        List<LinkContainer> tempSendLinks = new List<LinkContainer>();
-        tempSendLinks.AddRange(mySendLinks);
-        int count = 0;
-        foreach (LinkContainer sendL in tempSendLinks) {
-            sendL.StartCoroutine(sendL.SendAB(cloneVec[count], passCD)); // animate drop;
-            count++;
-        }
-
-        return cloneVec[0];
     }
 
     public void MoveTo(Vector3 moveTo) {
         // Special move function so that every time WP is moved the corresponding routes and links are updated;
         transform.localPosition = moveTo;
-        UpdateAllLinks();
     }
 
     public void MoveToPos(Vector3 moveTo) {
         // Special move function so that every time WP is moved the corresponding routes and links are updated;
         transform.position = moveTo;
-        UpdateAllLinks();
-    }
-
-    public void UpdateAllLinks() {
-        //Main m = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
-        //m.LC.UpdateLinks();
-        for (int ii = 0; ii < refLinks.Count; ii++) 
-            if (refLinks[ii]) 
-                if (refLinks[ii].gameObject.activeInHierarchy) 
-                    refLinks[ii].StartCoroutine(refLinks[ii].UpdateLink());
-
-        foreach (LinkContainer sendL in mySendLinks) 
-            if (sendL.gameObject.activeInHierarchy) 
-                sendL.StartCoroutine(sendL.UpdateLink());
-
-        if (myReceiveLink) 
-            if (myReceiveLink.gameObject.activeInHierarchy) 
-                myReceiveLink.StartCoroutine(myReceiveLink.UpdateLink());
-
     }
 
     public void Show(bool pointShow, bool handShow, bool labelShow) {
@@ -293,14 +181,7 @@ public class Waypoint : MonoBehaviour {
         // animate handles to "release" vector;
         StartCoroutine(SetState(0, passCD));
         StartCoroutine(SetSize(smallR, passCD));
-        if (mySendLinks.Count > 0) {
-            // point handles towards link;
-            if (mySendLinks[0].waypoints[1].transform.position.z < transform.position.z) 
-                StartCoroutine(SetPhase(2, passCD));
-            else 
-                StartCoroutine(SetPhase(0, passCD));
-        }
-        else 
+
             StartCoroutine(SetPhase(0, passCD));
 
     }
@@ -324,25 +205,7 @@ public class Waypoint : MonoBehaviour {
     }
 
     public void Select(bool passSelect) {
-        if (myReceiveLink) {
-            myReceiveLink.Show(passSelect);
-            if (passSelect) {
-                myReceiveLink.StartCoroutine(myReceiveLink.SetState(2, 0));
-                myReceiveLink.StartCoroutine(myReceiveLink.Blink(Settings.countDown));
-                // myReceiveLink.StartCoroutine(myReceiveLink.UpdateLink());
-            }
-            else {
-                //   myReceiveLink.StartCoroutine(myReceiveLink.SetState(1, 0));
-            }
-        }
-        foreach (LinkContainer sendL in mySendLinks) {
-            sendL.Show(passSelect);
-            if (passSelect) {
-                sendL.StartCoroutine(sendL.SetState(2, 0));
-                sendL.StartCoroutine(sendL.Blink(Settings.countDown));
-                //  sendL.StartCoroutine(sendL.UpdateLink());
-            }
-        }
+
     }
 
     // ANIMATION Functions;
@@ -419,25 +282,10 @@ public class Waypoint : MonoBehaviour {
 
     void Phaser(float lerp) {
         float ang = 0f;
-        if (myReceiveLink) {
-            // rewrite ..point towards link;
-            if (myReceiveLink.waypoints.Count > 1) 
-                ang = transform.rotation.eulerAngles.y - myReceiveLink.waypoints[myReceiveLink.waypoints.Count - 2].transform.rotation.eulerAngles.y;
-        }
+
         arcL.transform.localEulerAngles = new Vector3(0f, Mathf.LerpAngle(arcL.transform.localEulerAngles.y, angArr[phase].x - ang, lerp), 0f);
         arcR.transform.localEulerAngles = new Vector3(0f, Mathf.LerpAngle(arcR.transform.localEulerAngles.y, angArr[phase].y - ang, lerp), 0f);
 
-    }
-
-    public int RouteIndPos(LinkContainer passLink) {
-        int count = 0;
-        foreach (LinkContainer[] route in refRoutes) {
-            foreach (LinkContainer link in route) 
-                if (link == passLink) 
-                    return count;
-            count++;
-        }
-        return 0;
     }
 
     // UPDATE;

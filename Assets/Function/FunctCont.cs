@@ -222,21 +222,14 @@ public class FunctCont : GraphicalController {
         else {
             ExprVarSemanticController cast = (ExprVarSemanticController)esc;
 
-            LinkContainer link = Items.NewLinkContainer(baseFC);
-            link.transform.parent = transform;
-            ioFunct.InpLinks.Add(link); // add link to main list;
-
             Waypoint inp1 = monadList[parent].inputWPs[ind];
             foreach (Waypoint wp in ioFunct.inputWPs) {
                 if (wp.gameObject.name == cast.ID) {
                     Waypoint inp2 = wp;
 
-                    // link between new inpWP and requesting wp;
-                    link.LinkAB(inp1, inp2);
+                    // link between new inpWP and requesting wp;                   
                     inp2.labelText.Text = inp1.labelText.Text;
 
-                    // thread link up through each parent function;
-                    link.Thread(inp2.parent);
                 }
             }
         }
@@ -247,16 +240,9 @@ public class FunctCont : GraphicalController {
     }
 
     void LinkIOInputs(Waypoint inp1, Waypoint inp2) {
-        LinkContainer link = Items.NewLinkContainer(baseFC);
-        link.transform.parent = transform;
-        ioFunct.InpLinks.Add(link); // add link to main list;
 
-        // link between new inpWP and requesting wp;
-        link.LinkAB(inp1, inp2);
         inp2.labelText.Text = inp1.labelText.Text;
 
-        // thread link up through each parent function;
-        link.Thread(inp2.parent);
 
     }
 
@@ -368,7 +354,6 @@ public class FunctCont : GraphicalController {
             vec.localHomePos = Vector3.zero; // array is inside WP so no need to adjust pos;
         }
 
-        attachWP.ReceiveVec(vec, 0);
         //funct.KillLink(way); // kill the input link that data is landing on;
     }
 
@@ -411,12 +396,6 @@ public class FunctCont : GraphicalController {
         foreach (Monad funct in monadList)
             if (funct.name != "IO") {
                 funct.Show(passShown);
-                if (funct.name != "CALL") {
-                    // show/hide recievelinks not in CallF's;
-                    foreach (Waypoint wp in funct.inputWPs)
-                        if (wp.myReceiveLink)
-                            wp.myReceiveLink.Show(passShown);
-                }
             }
 
         foreach (FunctCont fc in functCStack)
@@ -429,7 +408,7 @@ public class FunctCont : GraphicalController {
 
         foreach (Monad funct in monadList)
             if (funct.name != "IO")
-                if (funct.boundingBox) 
+                if (funct.boundingBox)
                     funct.boundingBox.gameObject.SetActive(passShown);
 
         foreach (FunctCont fc in functCStack)
@@ -470,14 +449,6 @@ public class FunctCont : GraphicalController {
                 xPos = mon.localHomePos.x;
                 origXPos = xPos;
                 if (mon.returnWP) {
-                    foreach (LinkContainer sendL in mon.returnWP.mySendLinks) {
-                        // no monad may be above a return parent (z vals are negative);
-                        zPos = Mathf.Min(zPos, mon.returnTo.transform.InverseTransformPoint(sendL.endWP.transform.position).z);
-                        xPos += mon.returnTo.transform.InverseTransformPoint(sendL.endWP.transform.position).x;
-                    }
-                    if (mon.returnWP.mySendLinks.Count > 1) {
-                        xPos /= mon.returnWP.mySendLinks.Count;
-                    }
                     if (origZPos != zPos || origXPos != xPos) {
                         zPos -= 5f; // drop additional 5;
                     }
@@ -516,11 +487,9 @@ public class FunctCont : GraphicalController {
 
             // realign WPs;
             foreach (Monad mon in bracket) {
-                if (mon.returnLinks.Count == 0) {
-                    mon.returnToWP.homePos = mon.localHomePos;
-                    mon.returnToWP.MoveTo(mon.returnToWP.homePos);
+                mon.returnToWP.homePos = mon.localHomePos;
+                mon.returnToWP.MoveTo(mon.returnToWP.homePos);
 
-                }
             }
 
         }

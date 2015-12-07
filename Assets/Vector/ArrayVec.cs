@@ -24,7 +24,6 @@ public class ArrayVec : Vector {
     // ACTION Functions;
     public void AddData(int val, Waypoint toWP) {
         DataVec newDat = Items.NewData(val);
-        toWP.ReceiveVec(newDat, 0);
         elements.Add(newDat);
     }
 

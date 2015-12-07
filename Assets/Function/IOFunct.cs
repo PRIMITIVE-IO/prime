@@ -9,9 +9,7 @@ public class IOFunct : Function {
     GameObject ioFlipL;
     GameObject ioFlipR;
     public FunctCont parentFunctCont;
-    public List<LinkContainer> InpLinks = new List<LinkContainer>();  // links feeding into function;
     public List<CallFunct> CallerList = new List<CallFunct>(); // list of call functions referencing this;
-    LinkContainer centRetLink;
 
     //public Waypoint escapeWaypoint;
 
@@ -39,9 +37,7 @@ public class IOFunct : Function {
         returnWP.labelText.transform.localPosition = new Vector3(returnWP.labelText.transform.localPosition.x, 0f, 40f * .05f);
         returnWP.Show(true, true, true);
 
-        LinkContainer retLink = Items.NewLinkContainer(baseF);
-        retLink.LinkAB(inputWPs[0], returnWP);
-        retLink.Show(false);
+      
 
         // L and R entry WPs;
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 5f), "O");
@@ -49,9 +45,6 @@ public class IOFunct : Function {
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 5f), "O");
         routingWPs[1].bundleRoutes = true;
 
-
-        centRetLink = Items.NewLinkContainer(baseF);
-        centRetLink.LinkAB(inputWPs[0], returnWP);
 
 
         //Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + name.ToString());
@@ -161,13 +154,9 @@ public class IOFunct : Function {
 
         if (baseF) {
             // (De)activate and blink IO's return link;
-            if (returnWP.myReceiveLink) {
-                StartCoroutine(returnWP.myReceiveLink.SetState(newState, Settings.countDown));
-            }
+           
             returnWP.labelText.gameObject.SetActive(true);
-            if (select) {
-                StartCoroutine(returnWP.myReceiveLink.Blink(Settings.countDown));
-            }
+           
         }
     }
 
@@ -200,18 +189,7 @@ public class IOFunct : Function {
 
     void SendVars() {
         // send all vars into funct;
-        int count = 0;
-        foreach (Waypoint inpWP in inputWPs) {
-            if (count > 0) {
-                if (expa) {
-                    inpWP.SendVec(Settings.countDown * Settings.midDMult);
-                }
-                else {
-                    inpWP.SendVec(0); // drop vectors immediately;
-                }
-            }
-            count++;
-        }        
+     
 
         if (expa) {
             StartCoroutine(Discharge(40));
@@ -228,7 +206,6 @@ public class IOFunct : Function {
 
         // setup IO for return route;
         varList.Clear();
-        InpLinks.Clear();
         totalInp = 1;
     }
 

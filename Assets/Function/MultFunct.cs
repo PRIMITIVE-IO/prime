@@ -79,18 +79,12 @@ public class MultFunct : Function {
             if (checkLevel > 0) {
                 // if not base add-> move up and link back down; 
                 newAdd.transform.Translate(Vector3.up * sep);
-                LinkContainer newLink = Items.NewLinkContainer(baseF);
-                newLink.LinkAB(newAdd.returnWP, returnToWP);
+
             }
 
             // re-attach this mult to newAdd;
             AttachTo(newAdd.inputWPs[0]);
             localHomePos = new Vector3(0f, sep, 0f);
-            if (returnLinks.Count == 0) {
-                returnLinks.Add(Items.NewLinkContainer(baseF));
-            }
-            returnLinks[0].LinkAB(returnWP, returnToWP);
-            returnLinks[0].StartCoroutine(returnLinks[0].UpdateLink());
 
             // create second Mult;
             MultFunct newMult = (MultFunct)Items.NewFunct("MULT", false, 0);
@@ -99,15 +93,10 @@ public class MultFunct : Function {
             newMult.AttachTo(newAdd.inputWPs[1]);
             newMult.transform.position = transform.position;
             newMult.localHomePos = new Vector3(0f, sep, -Settings.varD1 * 1.7f);
-            LinkContainer newLink2 = Items.NewLinkContainer(false);
-            newMult.returnLinks.Add(newLink2);
-            newLink2.LinkAB(newMult.returnWP, newMult.returnToWP);
-            newLink2.StartCoroutine(newLink2.UpdateLink());
 
             // clone v1 and put in new Mult;         
             DataVec cloneV1 = (DataVec)data1.Clone();
             cloneV1.Toggle(true, 0);
-            newMult.inputWPs[0].ReceiveVec(cloneV1, 0);
 
             // split v2 and put in new Mult;
             int splitVal = 1;
@@ -117,7 +106,6 @@ public class MultFunct : Function {
 
             DataVec split2 = Items.NewData(splitVal);
             split2.Toggle(true, 0);
-            newMult.inputWPs[1].ReceiveVec(split2, 0);
 
             checkTrit.StartCoroutine(checkTrit.Set(0, 0));
             checkTrit.SetData();

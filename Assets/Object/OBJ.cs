@@ -15,8 +15,7 @@ public class OBJ : MonoBehaviour {
     public Nucleus nucleus;
     public TypogenicText label;
     public List<OBJ> ObjStack = new List<OBJ>(); // list of cloned objs;
-    public List<LinkContainer> extLinks = new List<LinkContainer>(); // list of links that are external to object and need updating;
-
+  
     // Animation Vars;
     public float myAlpha; // current obj rotation relative to main fan;
 
@@ -77,7 +76,7 @@ public class OBJ : MonoBehaviour {
             functCont.parentObj = this;
 
             functCont.Explode(false, true, 0, false, false);
-            functCont.Comb();
+           // functCont.Comb();
 
         }
         pubMem.StartCoroutine(pubMem.Fan(0));
@@ -106,11 +105,7 @@ public class OBJ : MonoBehaviour {
         // find extreme angle - divide in half and center membrane;
         float centAng = CenterAng(passMem);
         passMem.transform.localRotation = Quaternion.Lerp(passMem.transform.localRotation, Quaternion.Euler(new Vector3(0f, -centAng, 0f)), lerp);
-        foreach (LinkContainer link in extLinks) {
-            if (link.gameObject.activeInHierarchy) {
-                link.StartCoroutine(link.UpdateLink());
-            }
-        }
+
     }
 
     float CenterAng(Membrane passMem) {

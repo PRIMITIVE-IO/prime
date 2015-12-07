@@ -151,9 +151,6 @@ public class Membrane : MonoBehaviour {
         // update external linkages;
         //Main m = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
         //m.LC.UpdateLinks();
-        foreach (LinkContainer link in parentObj.extLinks) 
-            if (link.gameObject.activeInHierarchy) 
-                link.StartCoroutine(link.UpdateLink());
 
     }
 
