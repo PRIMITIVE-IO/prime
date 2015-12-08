@@ -1,5 +1,5 @@
 (obj LOL 
-	(public def zero [j] 0)
+	(val zero 0)
 	(private def customAdd [a,b] (+ a b)) 
 	(public def customMod [a,b] (% a b))
 )
@@ -19,7 +19,7 @@
 	 (public def secondAdd [x] 
 		(+ x 100)
 	 )
- 	 (private def one [i] (+ (* 0 5) 1))
+ 	 (val one 1)
 	 (public def fact [z] 
 	     (comp z 0
 		1

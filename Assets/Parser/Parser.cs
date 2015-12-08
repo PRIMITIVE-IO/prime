@@ -55,8 +55,10 @@ public class Parser : PrimeStarBaseVisitor<SemanticController>
 
             if (ch.Count > 0)
             {
+                // a call to a function
                 try
                 {
+                    //library function
                     var ret = (ExprListSemanticController)go.AddComponent(TypeMap.Map[((ExprVarSemanticController)ch[0]).ID]);
                     ret.Children = ch;
 
@@ -69,6 +71,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController>
                 }
                 catch (KeyNotFoundException k)
                 {
+                    // user-defined function
                     var are = go.AddComponent<GenericCallSemanticController>();
                     are.Children = ch;
 
@@ -179,15 +182,26 @@ public class Parser : PrimeStarBaseVisitor<SemanticController>
 
         GameObject go = new GameObject();
         ObjectSemanticController ret = go.AddComponent<ObjectSemanticController>();
-        ret.ID = id;
+
         ret.Functions = funs;
         foreach (var f in ret.Functions)
         {
             f.transform.parent = ret.transform;
         }
 
+        List<ValDeclSemanticController> vdc = new List<ValDeclSemanticController>(); 
+        for (int i = 0; i < context.valDecl().Length; ++i)
+        {
+            vdc.Add((ValDeclSemanticController)Visit(context.valDecl(i)));
+        }
 
-        //st.Put(id, ret, "");
+        ret.Vals = vdc;
+        foreach (var v in vdc)
+        {
+            v.transform.parent = ret.transform;
+        }
+
+        ret.ID = id;
 
         parentObj = "";
         return ret;
@@ -225,6 +239,20 @@ public class Parser : PrimeStarBaseVisitor<SemanticController>
 
         return psc;
     }
+
+    public override SemanticController VisitValDecl(PrimeStarParser.ValDeclContext context)
+    {
+        GameObject go = new GameObject();
+
+        ValDeclSemanticController vdsc = go.AddComponent<ValDeclSemanticController>();
+        vdsc.ID = context.ID().GetText();
+        vdsc.value = Convert.ToInt32(context.INT().GetText());
+
+        st.Put(vdsc.ID, vdsc, parentObj);
+
+        return vdsc;
+    }
+
 
     Parser() { } // there should be a compiler error if default constructor is called. 
     public Parser(string fileName)

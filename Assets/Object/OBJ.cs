@@ -57,11 +57,13 @@ public class OBJ : MonoBehaviour {
 
     public void LoadFunctionsFromAST(List<FunctionDeclSemanticController> functions) {
         //ignore nucleus for now.
-        foreach (FunctionDeclSemanticController f in functions) {
+        foreach (FunctionDeclSemanticController f in functions)
+        {
             //newFC = Items.NewFunctCont(f.ID, true);
             GameObject functContGO = f.gameObject;
-            functContGO.tag = "FUNCTCONT";
             functContGO.name = f.ID;
+
+            functContGO.tag = "FUNCTCONT";
             FunctCont functCont = functContGO.AddComponent<FunctCont>();
 
             functCont.baseFC = true;
@@ -76,11 +78,22 @@ public class OBJ : MonoBehaviour {
             functCont.parentObj = this;
 
             functCont.Explode(false, true, 0, false, false);
-           // functCont.Comb();
+
+
+            // functCont.Comb();
 
         }
+
         pubMem.StartCoroutine(pubMem.Fan(0));
         privMem.StartCoroutine(privMem.Fan(0));
+    }
+
+    public void LoadNucleusFromAST(List<ValDeclSemanticController> vals)
+    {
+        foreach (ValDeclSemanticController v in vals)
+        {
+            nucleus.AddData(v);
+        }
     }
  
 

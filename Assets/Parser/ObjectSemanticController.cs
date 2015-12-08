@@ -7,6 +7,8 @@ public class ObjectSemanticController : SemanticController
 {
     public List<FunctionDeclSemanticController> Functions = new List<FunctionDeclSemanticController>();
 
+    public List<ValDeclSemanticController> Vals = new List<ValDeclSemanticController>();
+
     public string ID;
 
 

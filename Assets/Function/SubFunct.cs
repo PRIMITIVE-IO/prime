@@ -2,6 +2,12 @@
 using System.Collections;
 using System.Collections.Generic;
 
+//
+//  NOTE: SUBFUNCT IS CURRENTLY A CLONE OF ADDFUNCT.
+//
+//
+//
+
 public class SubFunct : Function {
 
     // Persistent Objects;

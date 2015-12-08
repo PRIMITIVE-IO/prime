@@ -42,11 +42,35 @@ public class Nucleus : Function {
         throw new NotImplementedException();
     }
 
-    public void AddData(string passName, int passData) {
-        HoldFunct tempHold = (HoldFunct)Items.NewFunct("HOLD", true, 0);
-        tempHold.inputWPs[0].SetName(passName);
+    //public void AddData(string passName, int passData) {
+    //    HoldFunct tempHold = (HoldFunct)Items.NewFunct("HOLD", true, 0);
+    //    tempHold.inputWPs[0].SetName(passName);
+    //    AttachHoldNuc(tempHold);
+    //    SetDataHold(Items.NewData(passData), tempHold.inputWPs[0]);
+    //}
+
+    public void AddData(ValDeclSemanticController data)
+    {
+        //
+        //Was "HoldFunct tempHold = (HoldFunct)Items.NewFunct("HOLD", true, 0);"
+        //I had to move that here because I don't want to make a new GameObject
+        //
+        HoldFunct tempHold = data.gameObject.AddComponent<HoldFunct>();
+        tempHold.baseF = baseF;
+        tempHold.DrawBase();
+        tempHold.DrawMachinery();
+        //tempHold.GroupChildren();  no children..
+        tempHold.StartCoroutine(tempHold.SetState(1, 0));
+
+        data.gameObject.tag = "FUNCT";
+        data.gameObject.name = "HOLD";
+
+        tempHold.inputWPs[0].SetName(data.ID);
         AttachHoldNuc(tempHold);
-        SetDataHold(Items.NewData(passData), tempHold.inputWPs[0]);
+
+        DataVec dv = Items.NewData(data.value);
+        dv.transform.parent = tempHold.returnWP.transform;
+        SetDataHold(dv, tempHold.inputWPs[0]);
     }
 
     void AttachHoldNuc(HoldFunct passHold) {

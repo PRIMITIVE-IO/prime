@@ -126,6 +126,7 @@ public class Main : MonoBehaviour {
         obj.gameObject.name = obj.ID;
         obj.gameObject.tag = "OBJECT";
         newObj.LoadFunctionsFromAST(obj.Functions);
+        newObj.LoadNucleusFromAST(obj.Vals);
         return newObj;
     }
 
