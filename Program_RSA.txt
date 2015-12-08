@@ -1,4 +1,4 @@
-(public def main (CallObj.encrypt 123 (CallObj.e) (CallObj.pubkey))
+(public def main (CallObj.encrypt 106 (CallObj.e) (CallObj.pubkey)) )
 
 
 (obj CallObj
@@ -78,6 +78,7 @@
 				(primeGen (- n 1))
 				(millerRabin (rand n 100) 10) 
 				()
+			)
 		)
 	)
 

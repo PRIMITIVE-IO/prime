@@ -14,7 +14,7 @@ public abstract class ExprListSemanticController : ExprSemanticController
     {
         get
         {
-            if (Symb == null)
+            if (Symb == null && Children.Count > 0)
             {
                 Symb = ((ExprVarSemanticController)Children[0]).ID; 
             }
@@ -26,7 +26,7 @@ public abstract class ExprListSemanticController : ExprSemanticController
     {
         get
         {
-            if (Scope == null)
+            if (Scope == null && Children.Count > 0)
             {
                 Scope = ((ExprVarSemanticController)Children[0]).Scope;
             }

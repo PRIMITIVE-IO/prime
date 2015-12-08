@@ -16,6 +16,7 @@ public static class TypeMap
     new Dictionary<string, Type>
     {
             {"+", typeof(AddSemanticController) },
+            {"-", typeof(SubSemanticController) },
             {"*", typeof(MultSemanticController) },
             {"%", typeof(ModSemanticController) },
             {"comp", typeof(CompSemanticController) },
@@ -81,8 +82,9 @@ public class Parser : PrimeStarBaseVisitor<SemanticController>
             }
             else
             {
-                //empty list. I don't think this  will break.
-                return null;
+                //empty list. 
+                EmptyList el = go.AddComponent<EmptyList>();
+                return el;
             }
         }
         else if (context.ID().Length != 0)
@@ -240,19 +242,28 @@ public class Parser : PrimeStarBaseVisitor<SemanticController>
 
         AntlrInputStream input = new AntlrInputStream(file);
         PrimeStarLexer lexer = new PrimeStarLexer(input);
-        CommonTokenStream tokens = new CommonTokenStream(lexer);
-        PrimeStarParser parser = new PrimeStarParser(tokens);
+        lexer.RemoveErrorListeners();
+        lexer.AddErrorListener(LexerErrorListener.INSTANCE);
 
+        CommonTokenStream tokens = new CommonTokenStream(lexer);
+
+        PrimeStarParser parser = new PrimeStarParser(tokens);
+        parser.RemoveErrorListeners();
+        parser.AddErrorListener(ParserErrorListener.INSTANCE);
+        //parser.RemoveErrorListeners();
+        //parser.AddErrorListener(DescriptiveErrorListener.INSTANCE);
         tree = parser.program();
     }
 
     void CheckSymbols()
     {
-        //go through the symbol table and double check that everything's okay.
+        //go through the symbol table and double-check that everything's okay.
+
     }
 
     void UpdateSymbols(SemanticController sc)
     {
+        // make sure every SC's symbol table is the same.
         sc.ST = st;
         if (sc is ProgramSemanticController)
         {
@@ -286,6 +297,53 @@ public class Parser : PrimeStarBaseVisitor<SemanticController>
         }
     }
 
+    public void LinkRefs(SemanticController sc)
+    {
+        if (sc is ProgramSemanticController)
+        {
+            var cast = (ProgramSemanticController)sc;
+            foreach (var f in cast.Objects)
+            {
+                LinkRefs(f);
+            }
+            LinkRefs(cast.MainFunction);
+        }
+        else if (sc is ObjectSemanticController)
+        {
+            var cast = (ObjectSemanticController)sc;
+            foreach (var f in cast.Functions)
+            {
+                LinkRefs(f);
+            }
+        }
+        else if (sc is FunctionDeclSemanticController)
+        {
+            var cast = (FunctionDeclSemanticController)sc;
+            LinkRefs(cast.Expr);
+        }
+        else if (sc is ExprListSemanticController)
+        {
+            var cast = (ExprListSemanticController)sc;
+            
+            if (cast is GenericCallSemanticController)
+            {
+                try
+                {
+                    var cap = st.GetSC(cast.symb, cast.scope);
+                }
+                catch (KeyNotFoundException k)
+                {
+                    throw new ParserException("Error! Call to undefined function \"" + cast.scope + "." + cast.symb + "\"");
+                }
+            }
+
+            foreach (var child in cast.Children)
+            {
+                LinkRefs(child);
+            }
+        }
+    }
+
     public ProgramSemanticController GetProgram(Transform t)
     {
         st = new SymbolTable();
@@ -295,7 +353,8 @@ public class Parser : PrimeStarBaseVisitor<SemanticController>
         ProgramSemanticController sc = (ProgramSemanticController)Visit(tree); //add stuff
         UpdateSymbols(sc);
 
-        CheckSymbols();
+        //CheckSymbols();
+        LinkRefs(sc);
 
         sc.transform.parent = t;
         return sc;

@@ -2,7 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-
+using Antlr4.Runtime;
+using Antlr4;
 
 public class ParserException : Exception
 {
@@ -12,4 +13,29 @@ public class ParserException : Exception
 
     }
 
+}
+
+public class LexerErrorListener : IAntlrErrorListener<int>
+{
+    public static LexerErrorListener INSTANCE = new LexerErrorListener();
+
+    string type = "lexer error! ";
+
+    public void SyntaxError(IRecognizer recognizer, int offendingSymbol, int line, int charPositionInLine, string msg, RecognitionException e)
+    {
+        throw new ParserException(type + "line " + line + ":" + charPositionInLine + " " + msg);
+    }
+}
+
+public class ParserErrorListener : IAntlrErrorListener<IToken>
+{
+    public static ParserErrorListener INSTANCE = new ParserErrorListener();
+
+    string type = "parser error! ";
+
+
+    public void SyntaxError(IRecognizer recognizer, IToken offendingSymbol, int line, int charPositionInLine, string msg, RecognitionException e)
+    {
+        throw new ParserException(type + "line " + line + ":" + charPositionInLine + " " + msg);
+    }
 }
