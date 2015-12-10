@@ -54,24 +54,24 @@ public class LinkController : MonoBehaviour {
             else
                 linkG.Add(caller.routingWPs[1]); //escapes out;
 
-            if (parentOBJ != receiver.parentObj || caller.GetIOFunct().parentFunctCont.parentMem == receiver.parentMem) {
-                // Call links receiver other IO in same mem or receiver other external IO on other OBJ;
-                Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + caller.GetIOFunct().parentFunctCont.name.ToString());
-                escapeWP.transform.parent = caller.GetIOFunct().parentFunctCont.parentMem.transform;
-                caller.GetIOFunct().parentFunctCont.parentMem.escWPs.Add(escapeWP);
-                escapeWP.parentMem = caller.GetIOFunct().parentFunctCont.parentMem;
-                escapeWP.centObj = caller.GetIOFunct().parentFunctCont.parentObj;
-                escapeWP.myCall = caller;
-                escapeWP.myLC = this;
+            // create escapeWP;
+            Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + caller.GetIOFunct().parentFunctCont.name.ToString());
+            escapeWP.transform.parent = caller.GetIOFunct().parentFunctCont.parentMem.transform;
+            caller.GetIOFunct().parentFunctCont.parentMem.escWPs.Add(escapeWP);
+            escapeWP.parentMem = caller.GetIOFunct().parentFunctCont.parentMem;
+            escapeWP.centObj = caller.GetIOFunct().parentFunctCont.parentObj;
+            escapeWP.myCall = caller;
+            escapeWP.myLC = this;
+            linkG.Add(escapeWP);
 
+            if (parentOBJ != receiver.parentObj || caller.GetIOFunct().parentFunctCont.parentMem == receiver.parentMem) {
+                // Call links receiver other IO in same mem or receiver other external IO on other OBJ;   
                 Vector3 m = PositionOnMembrane(parentOBJ.pubMem.memR, caller.routingWPs[1].transform.localPosition, caller.GetIOFunct().parentFunctCont.transform.localEulerAngles);
                 escapeWP.transform.localPosition = m;
 
                 if (caller.GetIOFunct().transform.InverseTransformPoint(caller.transform.position).x < -.5f)
                     caller.Mirror();
-
-                linkG.Add(escapeWP);
-
+                
                 if (parentOBJ != receiver.parentObj) {
                     // External -> find corresponding conduit WP;
                     foreach (Waypoint condWP in parentOBJ.pubMem.condWPs) {
@@ -84,31 +84,23 @@ public class LinkController : MonoBehaviour {
                     // Add curves;
                     linkG.AddCirc(caller.conduitWP, parentOBJ.gameObject);
                     linkG.Add(caller.conduitWP.pairCond);
-
                 }
 
             }
             else {
                 // create internal route that switches membranes;  
-                Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + caller.GetIOFunct().parentFunctCont.name.ToString());
-
                 if (caller.GetIOFunct().parentFunctCont.parentMem.pub) {
                     // public to private;
-                    escapeWP.transform.parent = caller.GetIOFunct().parentFunctCont.parentMem.parentObj.privMem.transform;
                     escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.privMem.memR, caller.routingWPs[1].transform.localPosition, caller.GetIOFunct().parentFunctCont.transform.localEulerAngles);
                     escapeWP.escUp = false;
                 }
                 else {
                     // private to public;
-                    escapeWP.transform.parent = caller.GetIOFunct().parentFunctCont.parentMem.parentObj.pubMem.transform;
                     escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.pubMem.memR, caller.routingWPs[1].transform.localPosition, caller.GetIOFunct().parentFunctCont.transform.localEulerAngles);
                 }
 
                 if (caller.GetIOFunct().transform.InverseTransformPoint(caller.transform.position).x < -.5f)
                     caller.Mirror();
-
-                linkG.Add(escapeWP);
-
             }
         }
         else {
@@ -159,7 +151,7 @@ public class LinkController : MonoBehaviour {
         float d1 = Vector3.Distance(test, receiver.ioFunct.routingWPs[0].transform.position);
         float d2 = Vector3.Distance(test, receiver.ioFunct.routingWPs[1].transform.position);
 
-        if ((d1 < d2 && !enterLeft) || (d1 >= d2 && enterLeft)) {            
+        if ((d1 < d2 && !enterLeft) || (d1 >= d2 && enterLeft)) {
             linkG.RemoveAt(linkG.routeSeq.Count - 1);
             linkG.RemoveAt(linkG.routeSeq.Count - 1);
 
