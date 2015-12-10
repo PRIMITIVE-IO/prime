@@ -66,6 +66,13 @@ public class LinkGroup : GraphicalController {
 
     }
 
+    public void RemoveAt(int ind) {
+        Destroy(links[ind - 1].gameObject);
+        links.RemoveAt(ind - 1);
+        routeSeq.RemoveAt(ind);
+    }
+
+
     public void AddCirc(Waypoint wp, GameObject center) {
         routeSeq.Add(wp);
         if (routeSeq.Count == 1)
@@ -97,4 +104,3 @@ public class LinkGroup : GraphicalController {
 
 
 }
-

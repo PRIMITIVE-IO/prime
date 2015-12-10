@@ -7,7 +7,6 @@ public class CircleLink : Link {
 
     protected override void Draw(Polygon on) {
         final = ThreePtCurve(Vector3.zero, transform.InverseTransformPoint(To.transform.position), transform.InverseTransformPoint(center.transform.position));
-
         on.DrawLine(final, LW, false);
     }
 
@@ -24,8 +23,8 @@ public class CircleLink : Link {
         if (d1 < d2) {
             Vector3 temp = startV;
             startV = endV;
-            
-            endV = Lerp(centV, temp, rad/d1);
+
+            endV = Lerp(centV, temp, rad / d1);
         }
 
 
@@ -33,36 +32,33 @@ public class CircleLink : Link {
         float C = Mathf.PI * rad * 2f;
         return (C * A) / (2f * Mathf.PI);
     }
-       
+
     Vector3[] ThreePtCurve(Vector3 start, Vector3 end, Vector3 center) {
         int numCurv = Convert.ToInt32(GetLength() / 5f);
-        if (numCurv <= 1) 
-            numCurv = 2;        
+        if (numCurv <= 1)
+            numCurv = 2;
 
-        Vector3[] curve = new Vector3[numCurv];
+        Vector3[] curve = new Vector3[numCurv + 1];
         float d1 = Vector3.Distance(start, center);
         float d2 = Vector3.Distance(end, center);
         float rad = Mathf.Max(d1, d2);
 
-        float endAlpha = Mathf.Asin((end.x - center.x) / rad);
-        float alpha = Mathf.Asin((start.x - center.x) / rad);
+        float endAlpha = Mathf.Atan2((end.x - center.x), (end.z - center.z));
+        float alpha = Mathf.Atan2((start.x - center.x), (start.z - center.z));
 
-        float inc = (endAlpha - alpha) / (float)numCurv;
-        if (d1 >= d2) {
+        float inc = (endAlpha - alpha) / (float)(numCurv - 1);
+        curve[0] = start;
+        if (d1 >= d2) 
             alpha += inc;
-        }
+
         Vector3 pt;
-        for (int ii = 0; ii < numCurv; ii++) {
-            if (center.z > 0) {
-                pt = new Vector3(center.x + rad * Mathf.Sin(alpha), start.y, center.z - rad * Mathf.Cos(alpha));
-            }
-            else {
-                pt = new Vector3(center.x + rad * Mathf.Sin(alpha), start.y, center.z + rad * Mathf.Cos(alpha));
-            }
+        for (int ii = 1; ii < numCurv; ii++) {
+            pt = new Vector3(center.x + rad * Mathf.Sin(alpha), start.y, center.z + rad * Mathf.Cos(alpha));
             alpha += inc;
             curve[ii] = pt;
         }
 
+        curve[curve.Length - 1] = end;
         return curve;
     }
 

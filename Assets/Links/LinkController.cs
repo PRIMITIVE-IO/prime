@@ -13,7 +13,7 @@ public class LinkController : MonoBehaviour {
     FunctCont receiver;
 
     // state variables
-    bool enterLeft = false;
+    bool enterLeft = true;
 
     // INIT Functions;
     void Awake() {
@@ -127,7 +127,10 @@ public class LinkController : MonoBehaviour {
             linkG.Add(receiver.parentObj.pubMem.condWPs[cw]);
 
         }
-        UpdateRouteEnd(false);
+
+        linkG.AddCirc(receiver.ioFunct.routingWPs[0], receiver.parentObj.gameObject);
+        linkG.Add(receiver.ioFunct.returnWP);
+        UpdateRouteEnd();
 
         links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
     }
@@ -150,67 +153,25 @@ public class LinkController : MonoBehaviour {
             StartCoroutine(pair.Value.UpdateLinks());
     }
 
-    public void UpdateRouteEnd(bool reRoute) {
+    public void UpdateRouteEnd() {
         // connect end of sequence with closest IO entry point;
-        bool swap = false;
-        Vector3 routeEndPos = linkG.routeSeq[linkG.routeSeq.Count - 1].transform.position; // first time;
-        Waypoint removal = null;
-        Waypoint addition = null;
-        if (reRoute)
-            routeEndPos = linkG.routeSeq[linkG.routeSeq.Count - 2].transform.position; // IO is currently at end;
+        Vector3 test = linkG.routeSeq[linkG.routeSeq.Count - 3].transform.position;
+        float d1 = Vector3.Distance(test, receiver.ioFunct.routingWPs[0].transform.position);
+        float d2 = Vector3.Distance(test, receiver.ioFunct.routingWPs[1].transform.position);
 
-        if (Vector3.Distance(routeEndPos, receiver.ioFunct.routingWPs[0].transform.position) < Vector3.Distance(routeEndPos, receiver.ioFunct.routingWPs[1].transform.position)) {
-            // right is smaller;
-            if (enterLeft || !reRoute) {
-                // switch receiver right or first time;
-                if (reRoute) {
-                    // unplug caller left;
-                    removal = receiver.ioFunct.routingWPs[1];
-                    linkG.Remove(removal);
-                    swap = true;
-                }
-                addition = receiver.ioFunct.routingWPs[0];
-                linkG.AddCirc(addition, receiver.parentObj.gameObject);
-                enterLeft = false;
-            }
-        }
-        else {
-            // left is smaller;
-            if (!enterLeft) {
-                // switch receiver left;
-                if (reRoute) {
-                    // unplug caller right;
-                    removal = receiver.ioFunct.routingWPs[0];
-                    linkG.Remove(removal);
-                    swap = true;
-                }
-                addition = receiver.ioFunct.routingWPs[1];
-                linkG.AddCirc(addition, receiver.parentObj.gameObject);
-                enterLeft = true;
-            }
-        }
+        if ((d1 < d2 && !enterLeft) || (d1 >= d2 && enterLeft)) {            
+            linkG.RemoveAt(linkG.routeSeq.Count - 1);
+            linkG.RemoveAt(linkG.routeSeq.Count - 1);
 
-        if (reRoute && swap) {
-            // unplug;     
-            int swapInd;
-            foreach (Link link in linkG.links) {
-                if (link) {                    
-                    swapInd = linkG.routeSeq.IndexOf(removal);
-                    if (swapInd >= 0) {
-                        linkG.AddAt(addition, swapInd);
-                        if (linkG.routeSeq[linkG.routeSeq.Count - 2].centObj == addition.centObj) {
-                            // curve;                            
-                            if (linkG.routeSeq.IndexOf(linkG.routeSeq[linkG.routeSeq.Count - 2]) < linkG.routeSeq.IndexOf(addition))
-                                linkG.AddCirc(addition, receiver.parentObj.gameObject); // sendL;
-                            else
-                                linkG.AddCircAt(addition, receiver.parentObj.gameObject, 0);
-                        }
-                    }
-                }
+            enterLeft = !enterLeft;
+            if (enterLeft) {
+                linkG.AddCirc(receiver.ioFunct.routingWPs[0], receiver.parentObj.gameObject);
+                linkG.Add(receiver.ioFunct.returnWP);
             }
-
-            // removal.refRoutes.Remove(linkG.links);
-            //    addition.refRoutes.Add(linkG.links);
+            else {
+                linkG.AddCirc(receiver.ioFunct.routingWPs[1], receiver.parentObj.gameObject);
+                linkG.Add(receiver.ioFunct.returnWP);
+            }
         }
 
     }

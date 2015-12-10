@@ -37,7 +37,7 @@ public class IOFunct : Function {
         returnWP.labelText.transform.localPosition = new Vector3(returnWP.labelText.transform.localPosition.x, 0f, 40f * .05f);
         returnWP.Show(true, true, true);
 
-      
+
 
         // L and R entry WPs;
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 5f), "O");
@@ -48,11 +48,11 @@ public class IOFunct : Function {
 
 
         //Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + name.ToString());
-        
-        
+
+
         //float parAng = Mathf.Atan(routing1Pos.x / parentFunctCont.parentMem.memR) * 180f / Mathf.PI;
         //float alpha = (parentFunctCont.transform.localEulerAngles.y - parAng) * Mathf.PI / 180f;
-        
+
         //escapeWP.transform.localPosition =  new Vector3(-parentFunctCont.parentMem.memR * Mathf.Sin(alpha), 0f, parentFunctCont.parentMem.memR * Mathf.Cos(alpha));
 
     }
@@ -67,9 +67,9 @@ public class IOFunct : Function {
         yield return new WaitForEndOfFrame();
 
         // init fC data after setup;
-        if (baseF) {
+        if (baseF)
             StartCoroutine(ExpandInps(false, 0));
-        }
+
         GetBoundingBox();
         parentFunctCont.GetFCH();
     }
@@ -92,8 +92,7 @@ public class IOFunct : Function {
     }
 
     // ACTION Functions;
-    public override IEnumerator GraphicalSolve(SemanticController source)
-    {
+    public override IEnumerator GraphicalSolve(SemanticController source) {
         //yield return StartCoroutine(SetState(2, Settings.countDown));
 
         //if (open)
@@ -121,8 +120,7 @@ public class IOFunct : Function {
         yield return null;
     }
 
-    public override IEnumerator GraphicalReturn(SemanticController source)
-    {
+    public override IEnumerator GraphicalReturn(SemanticController source) {
 
         StartCoroutine(SetState(1, Settings.countDown));
         //if (returnLinks.Count > 0)
@@ -134,15 +132,13 @@ public class IOFunct : Function {
 
         // remove from parent fC and collapse base if last solve state;
         if (parentFunctCont.parentFC)
-        {
             if (parentFunctCont.parentFC.functCStack.Count == 1)
-            {
                 parentFunctCont.parentFC.Explode(false, true, Settings.countDown, false, false);
-            }
-        }
+
+
         yield return null;
     }
-    
+
     public override void Select(bool select) {
         base.Select(select);
         int newState = 1;
@@ -152,12 +148,9 @@ public class IOFunct : Function {
             parentFunctCont.Explode(!parentFunctCont.exp, true, Settings.countDown, false, false);
         }
 
-        if (baseF) {
-            // (De)activate and blink IO's return link;
-           
-            returnWP.labelText.gameObject.SetActive(true);
-           
-        }
+        if (baseF)
+            returnWP.labelText.gameObject.SetActive(true); // (De)activate and blink IO's return link;
+
     }
 
     public Waypoint AddInput(string passName) {
@@ -181,19 +174,17 @@ public class IOFunct : Function {
 
         // on complete;
         Toggler(1f);
-        if (!open) {
+        if (!open)
             StartCoroutine(Cycle());
-        }
 
     }
 
     void SendVars() {
         // send all vars into funct;
-     
 
-        if (expa) {
+        if (expa)
             StartCoroutine(Discharge(40));
-        }
+
 #warning may cause problems
         //else {
         //    // instantly solve each sub Function;
@@ -225,9 +216,8 @@ public class IOFunct : Function {
 
     void Expander(float lerp) {
         float mySep = compSep;
-        if (expa) {
+        if (expa)
             mySep = expaSep;
-        }
 
         // expand input waypoints in long line or collapse in short line;
         Vector3 prevWPpos = new Vector3(0, 0f, inR * .5f + retPad);
@@ -263,9 +253,9 @@ public class IOFunct : Function {
 
     void Toggler(float tlerp) {
         int ind = 0;
-        if (!open) {
+        if (!open)
             ind = 1;
-        }
+
         ioFlipL.transform.localEulerAngles = new Vector3(0f, Mathf.LerpAngle(ioFlipL.transform.localEulerAngles.y, rotAngs[ind].x, tlerp), 0f);
         ioFlipR.transform.localEulerAngles = new Vector3(0f, Mathf.LerpAngle(ioFlipR.transform.localEulerAngles.y, rotAngs[ind].y, tlerp), 0f);
     }
