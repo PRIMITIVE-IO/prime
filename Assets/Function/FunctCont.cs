@@ -154,8 +154,8 @@ public class FunctCont : GraphicalController {
                         newGO.AddComponent<MultFunct>();
                         break;
                     case "-":
-                        newGO.name = "ADD";
-                        newGO.AddComponent<AddFunct>();
+                        newGO.name = "SUB";
+                        newGO.AddComponent<SubFunct>();
                         break;
                     case "+":
                         newGO.name = "ADD";
@@ -216,10 +216,8 @@ public class FunctCont : GraphicalController {
                 dataContScript.AttachTo(attachWP);
                 dataContScript.localHomePos = Vector3.zero; // array is inside WP so no need to adjust pos;
             }
-
-
         }
-        else {
+        else if (esc is ExprVarSemanticController) {
             ExprVarSemanticController cast = (ExprVarSemanticController)esc;
 
             Waypoint inp1 = monadList[parent].inputWPs[ind];
@@ -232,6 +230,17 @@ public class FunctCont : GraphicalController {
 
                 }
             }
+        }
+        else if (esc is LetExprSemanticController) {
+            LetExprSemanticController cast = (LetExprSemanticController)esc;
+
+            int i = 0;
+            foreach (var binding in cast.Bindings)
+            {
+                LoadFunctFromASTRec(binding.Value, parent, i);
+                ++i;
+            }
+            LoadFunctFromASTRec(cast.Expr, parent, i);
         }
 
         foreach (Waypoint w in ioFunct.inputWPs)

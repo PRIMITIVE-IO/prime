@@ -52,6 +52,25 @@ public class FunctionDeclSemanticController : SemanticController
 
             }
         }
+        else if (me is LetExprSemanticController)
+        {
+            var cast = (LetExprSemanticController)me;
+            var cap = helper(cast.Expr);
+            foreach (var fruit in cap)
+            {
+                ret.Add(fruit.Key, fruit.Value);
+            }
+
+            foreach (var binding in cast.Bindings)
+            {
+                var capture = helper(binding.Value);
+                foreach (var v in capture)
+                {
+                    ret.Add(v.Key, v.Value);
+                }
+            }
+
+        }
 
 
         return ret;

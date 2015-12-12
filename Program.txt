@@ -21,10 +21,12 @@
 	 )
  	 (val one 1)
 	 (public def fact [z] 
-	     (comp z 0
-		1
-  	 	1 
-		(* z (fact (- z 1)))
+	     (let [r (- z 1)]
+		(comp z 0
+		 1
+  	 	 1 
+		 (* z (fact r))
+		)
 	     )
          )
 )
@@ -37,4 +39,4 @@
 // WARNING: prime* does not currently accept empty lists.
 //
 
-(public def main (useless.gcd 100 75))
+(public def main (useless.gcd 100 (otherUselessObject.fact 5)))

@@ -122,9 +122,11 @@ public class AddFunct : Function {
     public override IEnumerator GraphicalReturn(SemanticController source) {
         AddSemanticController filth = GetComponent<AddSemanticController>();
 
+
         data1 = Items.NewData(filth.a1);
         data2 = Items.NewData(filth.a2);
 
+        
         OpList[0].material.color = outlineColorList[2];
         set.data2 = data2;
 
