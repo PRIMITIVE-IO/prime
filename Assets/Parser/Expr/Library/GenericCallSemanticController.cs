@@ -7,7 +7,7 @@ using UnityEngine;
 public class GenericCallSemanticController : ExprListSemanticController
 {
     public List<int> Args = new List<int>(); //needs to be more general later.
-
+    public Main SetMain;
     public override int Evaluate(SortedDictionary<string, int> table, List<KeyValuePair<SemanticController, int>> breadcrumbs)
     {
         breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 0));
@@ -22,8 +22,7 @@ public class GenericCallSemanticController : ExprListSemanticController
 
         var k = ST.GetSC(symb, scope);
 
-        Main m = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
-        LinkGroup links = m.LC.links[new KeyValuePair<SemanticController, SemanticController>(this, ((FunctionDeclSemanticController)k))];
+        LinkGroup links = SetMain.LC.links[new KeyValuePair<SemanticController, SemanticController>(this, ((FunctionDeclSemanticController)k))];
         breadcrumbs.Add(new KeyValuePair<SemanticController, int>(links, 0));
 
 

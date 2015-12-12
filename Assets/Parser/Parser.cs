@@ -43,7 +43,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController>
         GameObject go = new GameObject();
         go.name = "letexpr";
 
-        LetExprSemanticController lesc = go.AddComponent<LetExprSemanticController>();
+        ExprLetSemanticController lesc = go.AddComponent<ExprLetSemanticController>();
 
         foreach (var binding in context.bindings().binding())
         {
@@ -92,6 +92,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController>
                 // user-defined function
                 var are = go.AddComponent<GenericCallSemanticController>();
                 are.Children = ch;
+                are.SetMain = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
 
                 foreach (var c in ch)
                 {
@@ -343,9 +344,9 @@ public class Parser : PrimeStarBaseVisitor<SemanticController>
                 UpdateSymbols(child);
             }
         }
-        else if (sc is LetExprSemanticController)
+        else if (sc is ExprLetSemanticController)
         {
-            var cast = (LetExprSemanticController)sc;
+            var cast = (ExprLetSemanticController)sc;
 
             foreach (var binding in cast.Bindings)
             {

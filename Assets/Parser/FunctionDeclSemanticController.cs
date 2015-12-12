@@ -52,9 +52,9 @@ public class FunctionDeclSemanticController : SemanticController
 
             }
         }
-        else if (me is LetExprSemanticController)
+        else if (me is ExprLetSemanticController)
         {
-            var cast = (LetExprSemanticController)me;
+            var cast = (ExprLetSemanticController)me;
             var cap = helper(cast.Expr);
             foreach (var fruit in cap)
             {

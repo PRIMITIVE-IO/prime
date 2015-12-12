@@ -19,12 +19,5 @@ public class ExprVarSemanticController : ExprSemanticController
     }
 
 
-    public override List<ExprSemanticController> AllChildren()
-    {
-        var l = new List<ExprSemanticController>();
-        l.Add(this);
-        return l;
-    }
-
 }
 

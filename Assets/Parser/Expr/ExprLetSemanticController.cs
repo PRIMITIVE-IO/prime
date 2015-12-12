@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-public class LetExprSemanticController : ExprSemanticController
+public class ExprLetSemanticController : ExprSemanticController
 {
     //note: I eventually might want to do compile-side checking that there is not a conflict with variable names
 
@@ -28,25 +28,6 @@ public class LetExprSemanticController : ExprSemanticController
         return ret;
     }
 
-    public override List<ExprSemanticController> AllChildren()
-    {
-        var l = new List<ExprSemanticController>();
 
-        foreach (var v in Bindings)
-        {
-            var ac = v.Value.AllChildren();
-            foreach (var c in ac)
-            {
-                l.Add(c);
-            }
-        }
-
-        var cap = Expr.AllChildren();
-        foreach (var c in cap)
-        {
-            l.Add(c);
-        }
-        return l;
-    }
 }
 

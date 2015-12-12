@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
 using System.IO;
 
 /* PRIME;
@@ -156,21 +157,28 @@ public class Main : MonoBehaviour {
     // ACTION Functions;
     IEnumerator Execute() {
         List<KeyValuePair<SemanticController, int>> breadcrumbs = new List<KeyValuePair<SemanticController, int>>();
-        program.Execute(breadcrumbs);
 
-        //StartCoroutine(sysIO.Execute(null));
+//        Thread newThread = new Thread(program.Execute);
+  //      program.Execute(breadcrumbs);
+
+        Thread t = new Thread(() => { program.Execute(breadcrumbs); });
+        t.Start();
+
+#warning this is a tiny tiny bit dangerous.
+        Thread.Sleep(100);
 
         GraphicalController prev = null;
-        foreach (var crumb in breadcrumbs) {
-            GraphicalController man = crumb.Key.GetComponent<GraphicalController>();
+
+        for (int crumb = 0; crumb < breadcrumbs.Count; ++crumb) {
+            GraphicalController man = breadcrumbs[crumb].Key.GetComponent<GraphicalController>();
 
             if (man) {
-                switch (crumb.Value) {
+                switch (breadcrumbs[crumb].Value) {
                     case 0:
-                        yield return man.StartCoroutine(man.GraphicalSolve(crumb.Key));
+                        yield return man.StartCoroutine(man.GraphicalSolve(breadcrumbs[crumb].Key));
                         break;
                     case 1:
-                        yield return man.StartCoroutine(man.GraphicalReturn(crumb.Key));
+                        yield return man.StartCoroutine(man.GraphicalReturn(breadcrumbs[crumb].Key));
                         break;
                     default:
                         break;
@@ -179,6 +187,9 @@ public class Main : MonoBehaviour {
 
             prev = man;
         }
+        
+        //not necessary to join threads
+        //t.Join();
 
         yield return null;
     }

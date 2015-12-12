@@ -231,8 +231,8 @@ public class FunctCont : GraphicalController {
                 }
             }
         }
-        else if (esc is LetExprSemanticController) {
-            LetExprSemanticController cast = (LetExprSemanticController)esc;
+        else if (esc is ExprLetSemanticController) {
+            ExprLetSemanticController cast = (ExprLetSemanticController)esc;
 
             int i = 0;
             foreach (var binding in cast.Bindings)
@@ -243,8 +243,8 @@ public class FunctCont : GraphicalController {
             LoadFunctFromASTRec(cast.Expr, parent, i);
         }
 
-        foreach (Waypoint w in ioFunct.inputWPs)
-            ioFunct.Waypoints.Add(w.gameObject);
+        //foreach (Waypoint w in ioFunct.inputWPs)
+        //    ioFunct.Waypoints.Add(w.gameObject);
 
     }
 

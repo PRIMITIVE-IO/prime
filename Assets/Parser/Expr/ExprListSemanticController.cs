@@ -34,29 +34,6 @@ public abstract class ExprListSemanticController : ExprSemanticController
         }
     }
 
-    public override List<ExprSemanticController> AllChildren()
-    {
-        var l = new List<ExprSemanticController>();
-        for (int i = 1; i < Children.Count; ++i)
-        {
-            var cap = Children[i].AllChildren();
-            foreach (var thing in cap)
-            {
-                l.Add(thing);
-            }
-        }
-        l.Add(this);
-        return l;
-    }
 
-    public List<ExprSemanticController> DirectChildren()
-    {
-        var l = new List<ExprSemanticController>();
-        for (int i = 1; i < Children.Count; ++i)
-        {
-            l.Add(Children[i]);
-        }
-        return l;
-    }
 }
 
