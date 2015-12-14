@@ -72,35 +72,7 @@ public class FunctCont : GraphicalController {
             ShowAll(false);
         }
 
-        StartCoroutine(DelayAction());
-    }
-
-    IEnumerator DelayAction() {
-        yield return null;
-        // Major Kludge -> adding all waypoint labels at start causes crash somewhere;
-        foreach (Monad funct in monadList) {
-            foreach (Waypoint way in funct.inputWPs) {
-                way.AddName();
-                if (funct.name == "IO") {
-                    way.OrientName(1);
-                    way.Show(true, !baseFC, false);
-                }
-                else {
-                    way.OrientName(0);
-                }
-            }
-            if (funct.returnWP) {
-                funct.returnWP.AddName();
-            }
-            if (funct.name == "IO") {
-                funct.returnWP.OrientName(1);
-            }
-            else {
-                if (funct.returnWP) {
-                    funct.returnWP.OrientName(0);
-                }
-            }
-        }
+        
     }
 
     public void LoadFunctFromAST(ExprSemanticController esc, List<Param> paras) {
