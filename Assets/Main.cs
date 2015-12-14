@@ -158,7 +158,7 @@ public class Main : MonoBehaviour {
         t.Start();
 
 #warning this is a tiny tiny bit dangerous.
-        Thread.Sleep(1000);
+        Thread.Sleep(100);
 
         GraphicalController prev = null;
 
