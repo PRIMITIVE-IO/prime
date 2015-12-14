@@ -16,7 +16,7 @@ public class MultFunct : Function {
 
     // INIT Functions;
     public override IEnumerator GraphicalSolve(SemanticController source) {
-        yield return null;
+        yield return StartCoroutine(SetState(2, Settings.countDown));
     }
 
     public override IEnumerator GraphicalReturn(SemanticController source) {
@@ -30,7 +30,8 @@ public class MultFunct : Function {
         //checkTrit = data2.tritArr[checkLevel];
 
         //Checker(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
-        yield return new WaitForSeconds(1);
+        //yield return new WaitForSeconds(1);
+        yield return StartCoroutine(SetState(1, Settings.countDown));
     }
 
     void Awake() {

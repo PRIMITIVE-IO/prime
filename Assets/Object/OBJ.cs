@@ -79,8 +79,8 @@ public class OBJ : MonoBehaviour {
 
             functCont.Explode(false, true, 0, false, false);
 
-
-            // functCont.Comb();
+            //doesn't work correctly.
+            //functCont.Comb();
 
         }
 

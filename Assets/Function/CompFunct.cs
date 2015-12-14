@@ -186,11 +186,12 @@ public class CompFunct : Function {
 
     // ACTION Functions;
     public override IEnumerator GraphicalSolve(SemanticController source) {
-        if (!called)
-            StartCoroutine(Cycle());
-        called = true;
+        //if (!called)
+        //    StartCoroutine(Cycle());
+        //called = true;
+        yield return StartCoroutine(SetState(2, Settings.countDown));
 
-        yield return null;
+        //SetColor()
     }
 
     public override IEnumerator GraphicalReturn(SemanticController source) {
@@ -208,7 +209,7 @@ public class CompFunct : Function {
         //#warning not working.
         //        cycling = false;
 
-        yield return new WaitForSeconds(1);
+        yield return StartCoroutine(SetState(1, Settings.countDown));
     }
 
     public void OpenChannel(int passAnswer) {

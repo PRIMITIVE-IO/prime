@@ -154,9 +154,6 @@ public class Main : MonoBehaviour {
     IEnumerator Execute() {
         List<KeyValuePair<SemanticController, int>> breadcrumbs = new List<KeyValuePair<SemanticController, int>>();
 
-//        Thread newThread = new Thread(program.Execute);
-  //      program.Execute(breadcrumbs);
-
         Thread t = new Thread(() => { program.Execute(breadcrumbs); });
         t.Start();
 
