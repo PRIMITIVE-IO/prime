@@ -6,7 +6,7 @@ using System.Text;
 
 public class EmptyList : ExprListSemanticController
 {
-    public override int Evaluate(SortedDictionary<string, int> table, List<KeyValuePair<SemanticController, int>> breadcrumbs)
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs)
     {
         throw new NotImplementedException();
     }

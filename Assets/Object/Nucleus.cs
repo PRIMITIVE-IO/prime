@@ -34,11 +34,11 @@ public class Nucleus : Function {
     }
 
     // ACTION Functions;
-    public override IEnumerator GraphicalReturn(SemanticController sem) {
+    public override IEnumerator GraphicalReturn(int[] values) {
         throw new NotImplementedException();
     }
 
-    public override IEnumerator GraphicalSolve(SemanticController sem) {
+    public override IEnumerator GraphicalSolve(int[] values) {
         throw new NotImplementedException();
     }
 

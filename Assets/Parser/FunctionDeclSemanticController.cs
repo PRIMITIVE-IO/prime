@@ -93,9 +93,9 @@ public class FunctionDeclSemanticController : SemanticController
         }
     }
 
-    public int Evaluate(List<int> values, List<KeyValuePair<SemanticController, int>> breadcrumbs) 
+    public int Evaluate(List<int> values, Breadcrumbs breadcrumbs) 
     {
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 0));
+        breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
         SortedDictionary<string, int> t = new SortedDictionary<string, int>();
 
         if (values != null)
@@ -107,12 +107,9 @@ public class FunctionDeclSemanticController : SemanticController
         }
 
         int a = Expr.Evaluate(t, breadcrumbs);
-        //while (true)
-        //{
-        //    lock (Parallel.locker)
-        //    {
-        //        if (Parallel.message == "done")
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 1));
+
+        breadcrumbs.Add(this, Breadcrumbs.BType.Exit, a);
+
         result = a;
         return a;
                 

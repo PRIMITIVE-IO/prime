@@ -92,7 +92,7 @@ public class IOFunct : Function {
     }
 
     // ACTION Functions;
-    public override IEnumerator GraphicalSolve(SemanticController source) {
+    public override IEnumerator GraphicalSolve(int[] values) {
         //yield return StartCoroutine(SetState(2, Settings.countDown));
 
         //if (open)
@@ -120,7 +120,7 @@ public class IOFunct : Function {
         yield return null;
     }
 
-    public override IEnumerator GraphicalReturn(SemanticController source) {
+    public override IEnumerator GraphicalReturn(int[] values) {
 
         StartCoroutine(SetState(1, Settings.countDown));
         //if (returnLinks.Count > 0)

@@ -156,26 +156,26 @@ public class Main : MonoBehaviour {
 
     // ACTION Functions;
     IEnumerator Execute() {
-        List<KeyValuePair<SemanticController, int>> breadcrumbs = new List<KeyValuePair<SemanticController, int>>();
+        Breadcrumbs breadcrumbs = new Breadcrumbs();
 
         Thread t = new Thread(() => { program.Execute(breadcrumbs); });
         t.Start();
 
 #warning this is a tiny tiny bit dangerous.
-        Thread.Sleep(100);
+        Thread.Sleep(1000);
 
         GraphicalController prev = null;
 
         for (int crumb = 0; crumb < breadcrumbs.Count; ++crumb) {
-            GraphicalController man = breadcrumbs[crumb].Key.GetComponent<GraphicalController>();
+            GraphicalController man = breadcrumbs.Object(crumb).GetComponent<GraphicalController>();
 
             if (man) {
-                switch (breadcrumbs[crumb].Value) {
-                    case 0:
-                        yield return man.StartCoroutine(man.GraphicalSolve(breadcrumbs[crumb].Key));
+                switch (breadcrumbs.Tag(crumb)) {
+                    case Breadcrumbs.BType.Enter:
+                        yield return man.StartCoroutine(man.GraphicalSolve(breadcrumbs.Val(crumb)));
                         break;
-                    case 1:
-                        yield return man.StartCoroutine(man.GraphicalReturn(breadcrumbs[crumb].Key));
+                    case Breadcrumbs.BType.Exit:
+                        yield return man.StartCoroutine(man.GraphicalReturn(breadcrumbs.Val(crumb)));
                         break;
                     default:
                         break;

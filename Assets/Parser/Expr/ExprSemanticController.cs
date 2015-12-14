@@ -5,7 +5,7 @@ using System.Text;
 
 public abstract class ExprSemanticController : SemanticController
 {
-    public abstract int Evaluate(SortedDictionary<string, int> table, List<KeyValuePair<SemanticController, int>> breadcrumbs); //make this more general later
+    public abstract int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs); //make this more general later
 
     public int val;
 

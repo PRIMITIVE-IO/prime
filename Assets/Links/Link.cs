@@ -31,11 +31,11 @@ public abstract class Link : MonoBehaviour {
     Color[] colorList = new Color[3] { Settings.noColor, Settings.linkOffColor, Settings.onColor };
 
     // ACTION functions;
-    public IEnumerator SendAB(bool forwards, int sendCD) {
+    public IEnumerator SendAB(bool forwards, int sendCD, int dataValue) {
         // send a var from start point to end point along waypoint path;
         //SmartClone();
 
-        DataVec SendingVar = Items.NewData(1);
+        DataVec SendingVar = Items.NewData(dataValue);
         SendingVar.transform.parent = transform;
         // SendingVar.StartCoroutine(SetState(2, 0));
 

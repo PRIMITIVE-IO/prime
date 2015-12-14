@@ -20,11 +20,11 @@ public class Vector : Monad {
     public float bigR = Settings.tritD * 2f;
 
     // ACTION Functions;
-    public override IEnumerator GraphicalSolve(SemanticController source) {
+    public override IEnumerator GraphicalSolve(int[] values) {
         yield return null;
     }
 
-    public override IEnumerator GraphicalReturn(SemanticController source) {
+    public override IEnumerator GraphicalReturn(int[] values) {
         yield return null;
     }
 

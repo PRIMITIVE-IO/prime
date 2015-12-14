@@ -11,7 +11,7 @@ public class ProgramSemanticController : SemanticController
 
     public FunctionDeclSemanticController MainFunction;
 
-    public void Execute(List<KeyValuePair<SemanticController, int>> breadcrumbs)
+    public void Execute(Breadcrumbs breadcrumbs)
     {
         int i = MainFunction.Evaluate(null, breadcrumbs);
         Debug.Log(i);

@@ -4,14 +4,13 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-public class ModSemanticController : ExprListSemanticController
-{
-    public int a1;
-    public int a2;
+public class ModSemanticController : ExprListSemanticController {
 
-    public override int Evaluate(SortedDictionary<string, int> table, List<KeyValuePair<SemanticController, int>> breadcrumbs)
-    {
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 0));
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs) {
+        int a1;
+        int a2;
+
+        breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
 
         a1 = Children[1].Evaluate(table, breadcrumbs);
 
@@ -19,7 +18,7 @@ public class ModSemanticController : ExprListSemanticController
 
         val = a1 % a2;
 
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 1));
+        breadcrumbs.Add(this, Breadcrumbs.BType.Exit, a1, a2, val);
 
         return a1 % a2;
     }

@@ -6,11 +6,12 @@ using UnityEngine;
 
 public class SubSemanticController : ExprListSemanticController
 {
-    public int a1;
-    public int a2;
-    public override int Evaluate(SortedDictionary<string, int> table, List<KeyValuePair<SemanticController, int>> breadcrumbs)
+    
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs)
     {
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 0));
+        int a1;
+        int a2;
+        breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
 
         int sum = 0;
 
@@ -20,7 +21,7 @@ public class SubSemanticController : ExprListSemanticController
         a2 = Children[2].Evaluate(table, breadcrumbs);
         sum -= a2;
 
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 1));
+        breadcrumbs.Add(this, Breadcrumbs.BType.Exit, a1, a2, sum);
 
         val = sum;
         return sum;

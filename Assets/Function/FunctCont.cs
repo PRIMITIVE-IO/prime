@@ -273,7 +273,7 @@ public class FunctCont : GraphicalController {
         }
     }
 
-    public override IEnumerator GraphicalSolve(SemanticController source) {
+    public override IEnumerator GraphicalSolve(int[] values) {
         //if (gameObject.name != "SYSIO")
         SmartClone();
         yield return StartCoroutine(ioFunct.SetState(2, Settings.countDown));
@@ -282,7 +282,7 @@ public class FunctCont : GraphicalController {
             Explode(true, true, Settings.countDown, false, false);
     }
 
-    public override IEnumerator GraphicalReturn(SemanticController source) {
+    public override IEnumerator GraphicalReturn(int[] values) {
         StartCoroutine(ioFunct.SetState(1, Settings.countDown));
 
         //DataVec toSend = Items.NewData(((FunctionDeclSemanticController)source).result);

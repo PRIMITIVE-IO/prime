@@ -11,19 +11,18 @@ public class ExprLetSemanticController : ExprSemanticController
 
     public SortedDictionary<string, ExprSemanticController> Bindings = new SortedDictionary<string, ExprSemanticController>();
 
-    public override int Evaluate(SortedDictionary<string, int> table, List<KeyValuePair<SemanticController, int>> breadcrumbs)
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs)
     {
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 0));
+        breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
 
-        foreach (var v in Bindings)
-        {
+        foreach (var v in Bindings) {
             int i = v.Value.Evaluate(table, breadcrumbs);
             table.Add(v.Key, i);
         }
 
         int ret = Expr.Evaluate(table, breadcrumbs);
 
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 1));
+        breadcrumbs.Add(this, Breadcrumbs.BType.Exit, ret);
 
         return ret;
     }

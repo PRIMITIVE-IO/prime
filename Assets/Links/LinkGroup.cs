@@ -25,24 +25,24 @@ public class LinkGroup : GraphicalController {
     }
 
     // ACTION Functions;
-    public override IEnumerator GraphicalSolve(SemanticController sem) {
+    public override IEnumerator GraphicalSolve(int[] values) {
         foreach (var link in Links) {
             link.SmartClone();
             link.StartCoroutine(link.SetState(2, 0));
         }
 
         foreach (var link in Links)
-            yield return link.StartCoroutine(link.SendAB(true, (int)(link.GetLength() * Settings.countDown / speedFactor)));
+            yield return link.StartCoroutine(link.SendAB(true, (int)(link.GetLength() * Settings.countDown / speedFactor), values[0]));
     }
 
-    public override IEnumerator GraphicalReturn(SemanticController sem) {
+    public override IEnumerator GraphicalReturn(int[] values) {
         foreach (var link in Links) {
             link.SmartClone();
             link.StartCoroutine(link.SetState(2, 0));
         }
 
         for (int i = Links.Count - 1; i >= 0; --i)
-            yield return Links[i].StartCoroutine(Links[i].SendAB(false, (int)(Links[i].GetLength() * Settings.countDown / speedFactor)));
+            yield return Links[i].StartCoroutine(Links[i].SendAB(false, (int)(Links[i].GetLength() * Settings.countDown / speedFactor), values[0]));
     }
 
     public void Add(Waypoint wp) {

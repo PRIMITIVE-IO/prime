@@ -6,12 +6,14 @@ using UnityEngine;
 
 public class CompSemanticController : ExprListSemanticController
 {
-    public int c1;
-    public int c2;
+    
 
-    public override int Evaluate(SortedDictionary<string, int> table, List<KeyValuePair<SemanticController, int>> breadcrumbs)
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs)
     {
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 0));
+        int c1;
+        int c2;
+
+        breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
 
         int indx = 5;
 
@@ -27,7 +29,7 @@ public class CompSemanticController : ExprListSemanticController
         }
 
         val = Children[indx].Evaluate(table, breadcrumbs);
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 1));
+        breadcrumbs.Add(this, Breadcrumbs.BType.Exit, c1, c2, val);
         return val;
 
     }

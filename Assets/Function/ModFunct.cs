@@ -13,12 +13,12 @@ public class ModFunct : Function {
     int checkLevel;
 
     // INIT Functions;
-    public override IEnumerator GraphicalSolve(SemanticController source) {
+    public override IEnumerator GraphicalSolve(int[] values) {
         OpList[0].material.color = outlineColorList[2];
         yield return null;
     }
 
-    public override IEnumerator GraphicalReturn(SemanticController source) {
+    public override IEnumerator GraphicalReturn(int[] values) {
         yield return new WaitForSeconds(1);
     }
 

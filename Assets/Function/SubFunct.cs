@@ -111,7 +111,7 @@ public class SubFunct : Function {
     }
 
     // ACTION Functions;
-    public override IEnumerator GraphicalSolve(SemanticController source) {
+    public override IEnumerator GraphicalSolve(int[] values) {
 
         //OpList[0].material.color = outlineColorList[2];
         //set.data2 = data2;
@@ -127,7 +127,7 @@ public class SubFunct : Function {
         yield return StartCoroutine(SetState(2, Settings.countDown));
     }
 
-    public override IEnumerator GraphicalReturn(SemanticController source) {
+    public override IEnumerator GraphicalReturn(int[] values) {
         //AddSemanticController filth = GetComponent<AddSemanticController>();
 
         //data1 = Items.NewData(filth.a1);

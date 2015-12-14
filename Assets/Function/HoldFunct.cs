@@ -20,11 +20,11 @@ public class HoldFunct : Function {
         
     }
 
-    public override IEnumerator GraphicalSolve(SemanticController source)
+    public override IEnumerator GraphicalSolve(int[] values)
     {
         yield return null;
     }
-    public override IEnumerator GraphicalReturn(SemanticController source)
+    public override IEnumerator GraphicalReturn(int[] values)
     {
         yield return null;
     }

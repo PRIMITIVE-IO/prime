@@ -6,33 +6,31 @@ using UnityEngine;
 
 public class GenericCallSemanticController : ExprListSemanticController
 {
-    public List<int> Args = new List<int>(); //needs to be more general later.
     public Main SetMain;
-    public override int Evaluate(SortedDictionary<string, int> table, List<KeyValuePair<SemanticController, int>> breadcrumbs)
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs)
     {
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 0));
-        List<int> args = new List<int>();
+        breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
+        int[] args = new int[Children.Count - 1];
 
-        Args = args;
-    
+        
         for (int i = 1; i < Children.Count; ++i)
         {
-            args.Add(Children[i].Evaluate(table, breadcrumbs));
+            args[i - 1] = Children[i].Evaluate(table, breadcrumbs);
         }
 
         var k = ST.GetSC(symb, scope);
 
         LinkGroup links = SetMain.LC.links[new KeyValuePair<SemanticController, SemanticController>(this, ((FunctionDeclSemanticController)k))];
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(links, 0));
+        breadcrumbs.Add(links, Breadcrumbs.BType.Enter, args);
 
 
-        int ret = ((FunctionDeclSemanticController)k).Evaluate(args, breadcrumbs);
+        int ret = ((FunctionDeclSemanticController)k).Evaluate(args.ToList(), breadcrumbs);
 
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(links, 1));
+        breadcrumbs.Add(links, Breadcrumbs.BType.Exit, ret);
 
         val = ret;
 
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 1));
+        breadcrumbs.Add(this, Breadcrumbs.BType.Exit, ret);
 
         return ret;
     }

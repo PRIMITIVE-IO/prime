@@ -8,9 +8,9 @@ public class ExprLiteralSemanticController : ExprSemanticController
 {
     public int Value;
 
-    public override int Evaluate(SortedDictionary<string, int> A, List<KeyValuePair<SemanticController, int>> breadcrumbs)
+    public override int Evaluate(SortedDictionary<string, int> A, Breadcrumbs breadcrumbs)
     {
-        breadcrumbs.Add(new KeyValuePair<SemanticController, int>(this, 0));
+        breadcrumbs.Add(this, Breadcrumbs.BType.Enter, Value);
 
         val = Value;
         return Value;
