@@ -145,7 +145,8 @@ public class Membrane : MonoBehaviour {
                 escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, Vector3.Lerp(parentObj.transform.position, escWP.myCall.transform.position, parentObj.privMem.memR / Vector3.Distance(parentObj.transform.position, escWP.myCall.transform.position)), lerp));
             }
 
-            escWP.myLC.UpdateRouteEnd();
+#warning commented out because it's quite messy and has no visible effect
+            //escWP.myLC.UpdateRouteEnd();
         }
 
         // update external linkages;

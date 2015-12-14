@@ -24,6 +24,7 @@ public class LinkController : MonoBehaviour {
     }
 
     public void LoadLinkagesFromAST(ProgramSemanticController psc) {
+        //connect function calls to functions
         foreach (var dependency in psc.MainFunction.Deps)
             LinkCallToIO(dependency);
 
@@ -32,9 +33,61 @@ public class LinkController : MonoBehaviour {
                 foreach (var dependency in fsc.Deps)
                     LinkCallToIO(dependency);
 
+        //connect the insides of a function
+        foreach (ObjectSemanticController obj in psc.Objects)
+            foreach (FunctionDeclSemanticController fsc in obj.Functions)
+                LinkInsides(fsc, fsc.Expr);
     }
 
     // ACTION Functions;
+    void LinkInsides(SemanticController from, SemanticController to) {
+        //note: LinkInsides doesn't really work, yet.
+        if (to is ExprLetSemanticController) {
+            LinkInsides(from, ((ExprLetSemanticController)to).Expr);
+        } else if (to is ExprListSemanticController && !(to is EmptyList)) {
+            GameObject groupGO = new GameObject();
+            groupGO.name = "group";
+            groupGO.transform.parent = transform;
+            linkG = groupGO.AddComponent<LinkGroup>();
+
+            if (from is FunctionDeclSemanticController) {
+                FunctCont fromFunct = from.GetComponent<FunctCont>();
+                linkG.Add(fromFunct.ioFunct.returnWP);
+            } else {
+                Function fromFunct = from.GetComponent<Function>();
+                linkG.Add(fromFunct.returnWP);
+            }
+
+            Function toFunct = to.GetComponent<Function>();
+
+            switch (to.name) {
+                case "COMP":
+                    int wayIndx = 0;// toFunct.inputWPs.IndexOf(waypoints[1]);
+                    if (wayIndx == 0 || wayIndx == 2) {
+                        linkG.Add(toFunct.routingWPs[0]); //LHS link needs to go through LHS path and then to 0;
+                    } else if (wayIndx == 1 || wayIndx == 3) {
+                        linkG.Add(toFunct.routingWPs[1]); //RHS link needs to go through RHS path and then to 0;
+                    }
+                    linkG.Add(toFunct.returnWP);
+                    break;
+                case "CALL":
+                    linkG.Add(toFunct.returnWP);
+                    break;
+                default:
+                    linkG.Add(toFunct.inputWPs[0]);
+                    break;
+            }
+
+
+            links.Add(new KeyValuePair<SemanticController, SemanticController>(from, to), linkG);
+
+            ExprListSemanticController toCast = (ExprListSemanticController)to;
+            foreach (var child in toCast.Children) {
+                LinkInsides(to, child);
+            }
+        }
+    }
+
     void LinkCallToIO(KeyValuePair<ExprListSemanticController, FunctionDeclSemanticController> dependency) {
         GameObject groupGO = new GameObject();
         groupGO.name = "group";
@@ -71,7 +124,7 @@ public class LinkController : MonoBehaviour {
 
                 if (caller.GetIOFunct().transform.InverseTransformPoint(caller.transform.position).x < -.5f)
                     caller.Mirror();
-                
+
                 if (parentOBJ != receiver.parentObj) {
                     // External -> find corresponding conduit WP;
                     foreach (Waypoint condWP in parentOBJ.pubMem.condWPs) {
@@ -86,15 +139,13 @@ public class LinkController : MonoBehaviour {
                     linkG.Add(caller.conduitWP.pairCond);
                 }
 
-            }
-            else {
+            } else {
                 // create internal route that switches membranes;  
                 if (caller.GetIOFunct().parentFunctCont.parentMem.pub) {
                     // public to private;
                     escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.privMem.memR, caller.routingWPs[1].transform.localPosition, caller.GetIOFunct().parentFunctCont.transform.localEulerAngles);
                     escapeWP.escUp = false;
-                }
-                else {
+                } else {
                     // private to public;
                     escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.pubMem.memR, caller.routingWPs[1].transform.localPosition, caller.GetIOFunct().parentFunctCont.transform.localEulerAngles);
                 }
@@ -102,8 +153,7 @@ public class LinkController : MonoBehaviour {
                 if (caller.GetIOFunct().transform.InverseTransformPoint(caller.transform.position).x < -.5f)
                     caller.Mirror();
             }
-        }
-        else {
+        } else {
             // SYSIO;
             linkG.Add(caller.GetIOFunct().inputWPs[0]);
             linkG.Add(caller.routingWPs[0]);
@@ -159,8 +209,7 @@ public class LinkController : MonoBehaviour {
             if (enterLeft) {
                 linkG.AddCirc(receiver.ioFunct.routingWPs[0], receiver.parentObj.gameObject);
                 linkG.Add(receiver.ioFunct.returnWP);
-            }
-            else {
+            } else {
                 linkG.AddCirc(receiver.ioFunct.routingWPs[1], receiver.parentObj.gameObject);
                 linkG.Add(receiver.ioFunct.returnWP);
             }

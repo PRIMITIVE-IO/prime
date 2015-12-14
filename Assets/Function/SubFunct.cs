@@ -124,7 +124,7 @@ public class SubFunct : Function {
 
 
 
-        yield return new WaitForSeconds(1);
+        yield return StartCoroutine(SetState(2, Settings.countDown));
     }
 
     public override IEnumerator GraphicalReturn(SemanticController source) {
@@ -143,7 +143,7 @@ public class SubFunct : Function {
         //Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
         //throw new System.NotImplementedException();
 
-        yield return null;
+        yield return StartCoroutine(SetState(1, Settings.countDown));
     }
 
     void MathlessAdder() {
