@@ -60,6 +60,7 @@ public class IOFunct : Function {
     void Start() {
         // rename label after parent functC has been init;
         returnWP.labelText.Text = parentFunctCont.name;
+        returnWP.OrientName(1);
         StartCoroutine(DelayAction());
     }
 

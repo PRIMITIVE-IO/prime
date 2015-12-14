@@ -83,7 +83,6 @@ public class Nucleus : Function {
     void SetDataHold(DataVec dataContScript, Waypoint holdWay) {
         VarList.Add(dataContScript);
         dataContScript.transform.position = holdWay.transform.position;
-        holdWay.AddName();
         holdWay.OrientName(1);
         holdWay.StartCoroutine(holdWay.SetState(1, 0));
         UpdateR();

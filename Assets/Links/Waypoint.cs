@@ -91,17 +91,11 @@ public class Waypoint : MonoBehaviour {
         // - prepares name text to be added later (prevent crash);
         wayName = passName;
         labelText = Items.NewText(passName, 1, 0, 20f, TTextAlignment.Left, false);
-    }
-
-    public void AddName() {
-        // - adds names after initialization to prevent crash;
-        if (labelText) {
-            labelText.transform.parent.parent = transform;
-            labelText.transform.parent.localPosition = new Vector3(0f, 1f, 0f);
-            labelText.transform.parent.localEulerAngles = Vector3.zero;
-            labelText.gameObject.SetActive(labelShown);
-            OrientName(nameOrient);
-        }
+        labelText.transform.parent.parent = transform;
+        labelText.transform.parent.localPosition = new Vector3(0f, 1f, 0f);
+        labelText.transform.parent.localEulerAngles = Vector3.zero;
+        labelText.gameObject.SetActive(labelShown);
+        OrientName(nameOrient);
     }
 
     // ACTION Functions;
@@ -109,7 +103,6 @@ public class Waypoint : MonoBehaviour {
         // (re)name WP and apply name to other end of link;
         wayName = passName;
         labelText.Text = wayName;
-
     }
 
     public void MoveTo(Vector3 moveTo) {

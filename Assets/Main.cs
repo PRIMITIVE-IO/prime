@@ -82,10 +82,7 @@ public class Main : MonoBehaviour {
 
         // Clean up layout;
         StartCoroutine(Fan(0, 0));
-        float sysAlpha = Mathf.PI * .25f;
-        sysIO.transform.position = new Vector3(minObjR * Mathf.Sin(sysAlpha), 0f, minObjR * Mathf.Cos(sysAlpha));
-        sysIO.transform.rotation = Quaternion.Euler(new Vector3(0f, sysAlpha * 180f / Mathf.PI, 0f));
-
+       
         StartCoroutine(DelayAction(program));
 
     }
@@ -143,7 +140,6 @@ public class Main : MonoBehaviour {
 
         functCont.transform.parent = transform;
         functCont.ioFunct.transform.localPosition = new Vector3(0f, 0f, 0f);
-
 
         functCont.LoadFunctFromAST(fdsc.MainFunction.Expr, fdsc.MainFunction.Parameters);
 

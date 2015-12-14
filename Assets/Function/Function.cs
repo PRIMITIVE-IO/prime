@@ -74,6 +74,8 @@ public abstract class Function : Monad {
         label = Items.NewText(name, 0, 0, 20f, TTextAlignment.Left, true);
         label.transform.parent.parent = transform;
         label.gameObject.SetActive(false);
+
+        returnWP.OrientName(0);
     }
 
     public void GroupChildren() {
@@ -156,8 +158,8 @@ public abstract class Function : Monad {
             default:
                 break;
         }
+        passWay.OrientName(0);
     }
-
 
     public virtual void Select(bool select) {
         int newState = 1;
@@ -169,7 +171,7 @@ public abstract class Function : Monad {
             // only highlight if base function;
             StartCoroutine(SetState(newState, Settings.countDown));
 
-            
+
         }
     }
 
