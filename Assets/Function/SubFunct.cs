@@ -124,7 +124,9 @@ public class SubFunct : Function {
 
 
 
-        yield return StartCoroutine(SetState(2, Settings.countDown));
+        StartCoroutine(SetState(2, Settings.countDown));
+        yield return null;
+
     }
 
     public override IEnumerator GraphicalReturn(int[] values) {
@@ -143,7 +145,9 @@ public class SubFunct : Function {
         //Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
         //throw new System.NotImplementedException();
 
-        yield return StartCoroutine(SetState(1, Settings.countDown));
+        StartCoroutine(SetState(1, Settings.countDown));
+        yield return null;
+
     }
 
     void MathlessAdder() {

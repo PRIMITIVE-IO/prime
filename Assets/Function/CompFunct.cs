@@ -189,8 +189,8 @@ public class CompFunct : Function {
         //if (!called)
         //    StartCoroutine(Cycle());
         //called = true;
-        yield return StartCoroutine(SetState(2, Settings.countDown));
-
+        StartCoroutine(SetState(2, Settings.countDown));
+        yield return null;
         //SetColor()
     }
 
@@ -209,7 +209,8 @@ public class CompFunct : Function {
         //#warning not working.
         //        cycling = false;
 
-        yield return StartCoroutine(SetState(1, Settings.countDown));
+        StartCoroutine(SetState(1, Settings.countDown));
+        yield return null;
     }
 
     public void OpenChannel(int passAnswer) {
