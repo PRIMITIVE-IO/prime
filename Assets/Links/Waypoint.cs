@@ -30,7 +30,7 @@ public class Waypoint : MonoBehaviour {
     public CallFunct myCall; // if escape -> function that is;
     public OBJ centObj;
     public bool escUp = true;
-    public LinkController myLC;
+    public LinkGroup myLG;
 
     public string wayName;   // placeholder for name while initializing;
 

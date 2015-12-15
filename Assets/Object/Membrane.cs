@@ -144,9 +144,8 @@ public class Membrane : MonoBehaviour {
                 // drop wp straigt down to lower mem;               
                 escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, Vector3.Lerp(parentObj.transform.position, escWP.myCall.transform.position, parentObj.privMem.memR / Vector3.Distance(parentObj.transform.position, escWP.myCall.transform.position)), lerp));
             }
-
-#warning commented out because it's quite messy and has no visible effect
-            //escWP.myLC.UpdateRouteEnd();
+            
+            escWP.myLG.UpdateRouteEnd();
         }
 
         // update external linkages;
