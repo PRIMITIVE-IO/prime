@@ -478,7 +478,7 @@ public class FunctCont : GraphicalController {
 
     // EXPLODE Functions;
     public void Explode(bool passExp, bool upMem, int passCD, bool reExp, bool setFanAng) {
-        if (passExp == exp && passCD > 0)
+        if (passExp == exp && passCD > 0 || name == "SYSIO")
             return; // escape redundant explode call (unless it's instant - 0);
 
         exp = passExp;

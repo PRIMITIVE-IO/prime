@@ -18,6 +18,7 @@ public class Main : MonoBehaviour {
 
     // Persistent Objects;
     public FunctCont sysIO;
+    List<OBJ> allObjArr = new List<OBJ>();
     public List<OBJ> OBJarr = new List<OBJ>(); // array of all objects;    
 
     // Shaders, Materials, and Fonts Declared in Unity //;
@@ -78,11 +79,27 @@ public class Main : MonoBehaviour {
 
         // Create SysIO from AST;
         sysIO = SysIOFromAST(program, true);
-        sysIO.transform.position = new Vector3(0f, 0f, 5f);
+        sysIO.transform.localPosition = Vector3.zero;
+        sysIO.ioFunct.returnWP.Show(false, false, false);
+        foreach(Monad subF in sysIO.monadList) {
+            subF.localHomePos = Vector3.zero;
+            subF.MoveToLocal(Vector3.zero);
+            if(subF.tag == "FUNCT") {
+                Function subFF = (Function)subF;
+                foreach (Waypoint wp in subFF.routingWPs) {
+                    wp.homePos = Vector3.zero;
+                    wp.MoveTo(Vector3.zero);
+                }
+                foreach (Waypoint wp in subFF.inputWPs) {
+                    wp.homePos = Vector3.zero;
+                    wp.MoveTo(Vector3.zero);
+                }
+            }
+        }
 
         // Clean up layout;
         StartCoroutine(Fan(0, 0));
-       
+
         StartCoroutine(DelayAction(program));
 
     }
@@ -112,11 +129,20 @@ public class Main : MonoBehaviour {
         SetLargestObjR();
         StartCoroutine(ZoomTo(gameObject, 0));
 
+        sysIO.ioFunct.returnWP.Show(false, false, false);
+
+        foreach (Renderer mod in sysIO.ioFunct.sysIOmods) 
+            mod.enabled = false;
+
     }
 
     void LoadFromAST(ProgramSemanticController program) {
-        foreach (var obj in program.Objects)
-            OBJarr.Add(ObjFromAST(obj));
+        OBJ newObj;
+        foreach (var obj in program.Objects) {
+            newObj = ObjFromAST(obj);
+            OBJarr.Add(newObj);
+            allObjArr.Add(newObj);
+        }
     }
 
     OBJ ObjFromAST(ObjectSemanticController obj) {
@@ -130,22 +156,32 @@ public class Main : MonoBehaviour {
 
     FunctCont SysIOFromAST(ProgramSemanticController fdsc, bool baseF) {
         //CallFunct newSysIO = (CallFunct)Items.NewFunct("CALL", baseF, 0);
+        OBJ sysObj = Items.NewObj("SYSIO_obj");
+        sysObj.label.gameObject.SetActive(false);
+        sysObj.nucleus.gameObject.SetActive(false);
+        allObjArr.Insert(0, sysObj);
+        sysObj.transform.parent = transform;
+
         GameObject newGO = fdsc.MainFunction.gameObject;
         newGO.tag = "FUNCTCONT";
 
         FunctCont functCont = newGO.AddComponent<FunctCont>();
 
+
         functCont.baseFC = true;
         functCont.AddIO();
 
-        functCont.transform.parent = transform;
+
         functCont.ioFunct.transform.localPosition = new Vector3(0f, 0f, 0f);
 
         functCont.LoadFunctFromAST(fdsc.MainFunction.Expr, fdsc.MainFunction.Parameters);
 
-        functCont.Explode(false, true, 0, false, false);
+       // functCont.Explode(false, true, 0, false, false);
         newGO.name = "SYSIO";
         newGO.transform.position = new Vector3(0f, 0f, 5f);
+
+        sysObj.pubMem.AddFunctCont(functCont);
+        sysObj.transform.localPosition = Vector3.zero;
 
         return functCont;
     }
@@ -180,7 +216,7 @@ public class Main : MonoBehaviour {
 
             prev = man;
         }
-        
+
         //not necessary to join threads
         //t.Join();
 
@@ -203,7 +239,7 @@ public class Main : MonoBehaviour {
 
     IEnumerator ZoomTo(GameObject target, int passCD) {
         if (vrMode) {
-        //    yield break; // disable zoom function;
+            //    yield break; // disable zoom function;
         }
 
         if (target.tag == "FUNCTCONT") {
@@ -286,8 +322,8 @@ public class Main : MonoBehaviour {
     void Fanner(float lerp) {
         switch (fanState) {
             case 0: // Space OBJs evenly in circle;
-                int count = 0;
                 float alpha;
+                int count = 0;
                 foreach (OBJ obj in OBJarr) {
                     alpha = (float)(count) / (float)(OBJarr.Count) * 360f;
                     obj.myAlpha = alpha * Mathf.PI / 180f;
@@ -407,10 +443,10 @@ public class Main : MonoBehaviour {
 
     void GenerateConduitWPs() {
         OBJ tempObj;
-        for (int ii = 0; ii < OBJarr.Count; ii++) {
-            tempObj = OBJarr[ii];
-            for (int jj = ii + 1; jj < OBJarr.Count; jj++)
-                tempObj.pubMem.AddConduitWP(OBJarr[jj], true);
+        for (int ii = 0; ii < allObjArr.Count; ii++) {
+            tempObj = allObjArr[ii];
+            for (int jj = ii + 1; jj < allObjArr.Count; jj++)
+                tempObj.pubMem.AddConduitWP(allObjArr[jj], true);
         }
     }
 

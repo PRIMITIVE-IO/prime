@@ -8,6 +8,7 @@ public class IOFunct : Function {
     // Persistent Objects;
     GameObject ioFlipL;
     GameObject ioFlipR;
+    public List<Renderer> sysIOmods = new List<Renderer>();
     public FunctCont parentFunctCont;
     public List<CallFunct> CallerList = new List<CallFunct>(); // list of call functions referencing this;
 
@@ -61,11 +62,15 @@ public class IOFunct : Function {
         // rename label after parent functC has been init;
         returnWP.labelText.Text = parentFunctCont.name;
         returnWP.OrientName(1);
+        foreach (Renderer ma in machineModels) 
+            sysIOmods.Add(ma);
+
+        sysIOmods.Add(backModels[0]);
         StartCoroutine(DelayAction());
     }
 
     IEnumerator DelayAction() {
-        yield return new WaitForEndOfFrame();
+        yield return null;
 
         // init fC data after setup;
         if (baseF)
@@ -73,6 +78,7 @@ public class IOFunct : Function {
 
         GetBoundingBox();
         parentFunctCont.GetFCH();
+        
     }
 
     public override void DrawMachinery() {
