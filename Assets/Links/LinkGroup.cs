@@ -17,6 +17,7 @@ public class LinkGroup : GraphicalController {
 
     // state variables
     bool enterLeft = true;
+    public bool drawn = false;
 
     // Calibration vars;
     float speedFactor = 50f;
@@ -29,7 +30,7 @@ public class LinkGroup : GraphicalController {
     public ReadOnlyCollection<Link> Links {
         get { return links.AsReadOnly(); }
     }
-
+    
     // ACTION Functions;
     public void LinkCallToIO(CallFunct passCaller, FunctCont passReceiver) {
         caller = passCaller;
@@ -52,7 +53,6 @@ public class LinkGroup : GraphicalController {
             escapeWP.parentMem = caller.GetIOFunct().parentFunctCont.parentMem;
             escapeWP.centObj = caller.GetIOFunct().parentFunctCont.parentObj;
             escapeWP.myCall = caller;
-            escapeWP.myLG = this;
             Add(escapeWP);
 
             if (parentOBJ != receiver.parentObj || caller.GetIOFunct().parentFunctCont.parentMem == receiver.parentMem) {
@@ -124,7 +124,7 @@ public class LinkGroup : GraphicalController {
         }
 
         foreach (var link in Links)
-            yield return link.StartCoroutine(link.SendAB(true, (int)(link.GetLength() * Settings.countDown / speedFactor), values[0]));
+            yield return link.StartCoroutine(link.SendAB(true, (int)(link.GetLength() * Settings.countDown / speedFactor), (values != null) ? values[0] : 0));
     }
 
     public override IEnumerator GraphicalReturn(int[] values) {
@@ -134,7 +134,7 @@ public class LinkGroup : GraphicalController {
         }
 
         for (int i = Links.Count - 1; i >= 0; --i)
-            yield return Links[i].StartCoroutine(Links[i].SendAB(false, (int)(Links[i].GetLength() * Settings.countDown / speedFactor), values[0]));
+            yield return Links[i].StartCoroutine(Links[i].SendAB(false, (int)(Links[i].GetLength() * Settings.countDown / speedFactor), (values != null) ? values[0] : 0));
     }
 
     public void Add(Waypoint wp) {
@@ -194,6 +194,8 @@ public class LinkGroup : GraphicalController {
     }
 
     public void UpdateRouteEnd() {
+        if (!drawn)
+            return;
         // connect end of sequence with closest IO entry point;\
         if (routeSeq.Count > 2) {
             Vector3 test = routeSeq[routeSeq.Count - 3].transform.position;

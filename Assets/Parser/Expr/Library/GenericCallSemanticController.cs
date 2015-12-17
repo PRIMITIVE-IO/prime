@@ -6,7 +6,6 @@ using UnityEngine;
 
 public class GenericCallSemanticController : ExprListSemanticController
 {
-    public Main SetMain;
     public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs)
     {
         breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
@@ -20,7 +19,7 @@ public class GenericCallSemanticController : ExprListSemanticController
 
         var k = ST.GetSC(symb, scope);
 
-        LinkGroup links = SetMain.LC.links[new KeyValuePair<SemanticController, SemanticController>(this, ((FunctionDeclSemanticController)k))];
+        LinkGroup links = SetMain.LC.Links(this, ((FunctionDeclSemanticController)k));
         breadcrumbs.Add(links, Breadcrumbs.BType.Enter, args);
 
 

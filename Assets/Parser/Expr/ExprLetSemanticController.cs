@@ -17,6 +17,9 @@ public class ExprLetSemanticController : ExprSemanticController
 
         foreach (var v in Bindings) {
             int i = v.Value.Evaluate(table, breadcrumbs);
+            LinkGroup links = SetMain.LC.Links(v.Value, Expr);
+            breadcrumbs.Add(links, Breadcrumbs.BType.Enter, i);
+
             table.Add(v.Key, i);
         }
 

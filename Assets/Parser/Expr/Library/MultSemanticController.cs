@@ -15,19 +15,24 @@ public class MultSemanticController : ExprListSemanticController
 
         breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
 
-        int prod = 1;
 
+        LinkGroup links1 = SetMain.LC.Links(this, Children[1]);
+        LinkGroup links2 = SetMain.LC.Links(this, Children[2]);
+
+        breadcrumbs.Add(links1, Breadcrumbs.BType.Enter);
         a1 = Children[1].Evaluate(table, breadcrumbs);
-        prod *= a1;
+        breadcrumbs.Add(links1, Breadcrumbs.BType.Exit, a1);
 
+        breadcrumbs.Add(links2, Breadcrumbs.BType.Enter);
         a2 = Children[2].Evaluate(table, breadcrumbs);
-        prod *= a2;
+        breadcrumbs.Add(links2, Breadcrumbs.BType.Exit, a2);
 
-        val = prod;
+        
+        val = a1 * a2;
 
-        breadcrumbs.Add(this, Breadcrumbs.BType.Exit, a1, a2, prod);
+        breadcrumbs.Add(this, Breadcrumbs.BType.Exit, a1, a2, val);
 
-        return prod;
+        return val;
     }
 
 

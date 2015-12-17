@@ -201,7 +201,7 @@ public class Main : MonoBehaviour {
         for (int crumb = 0; crumb < breadcrumbs.Count; ++crumb) {
             GraphicalController man = breadcrumbs.Object(crumb).GetComponent<GraphicalController>();
 
-            if (man) {
+            if (man && man.enabled) {
                 switch (breadcrumbs.Tag(crumb)) {
                     case Breadcrumbs.BType.Enter:
                         yield return man.StartCoroutine(man.GraphicalSolve(breadcrumbs.Val(crumb)));

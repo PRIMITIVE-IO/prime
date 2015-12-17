@@ -7,9 +7,21 @@ public class LinkController : MonoBehaviour {
     // Persistent Objects;
     GameObject zeroObj;
     List<Link> ls = new List<Link>();
-    public Dictionary<KeyValuePair<SemanticController, SemanticController>, LinkGroup> links = new Dictionary<KeyValuePair<SemanticController, SemanticController>, LinkGroup>();
+    private Dictionary<KeyValuePair<SemanticController, SemanticController>, LinkGroup> links = new Dictionary<KeyValuePair<SemanticController, SemanticController>, LinkGroup>();
+    public LinkGroup Links(SemanticController from, SemanticController to) {
+        LinkGroup value;
+        if (links.TryGetValue(new KeyValuePair<SemanticController, SemanticController>(from, to), out value)) {
+            return value;
+        } else {
+            return emptyLG;
+        }
+    }
+
     LinkGroup linkG;
 
+
+    // Do not set outside of Awake..
+    LinkGroup emptyLG;
 
     // INIT Functions;
     void Awake() {
@@ -17,6 +29,11 @@ public class LinkController : MonoBehaviour {
         zeroObj.name = "ZeroObject";
         zeroObj.transform.parent = transform;
         zeroObj.transform.position = Vector3.zero;
+
+        GameObject usele = new GameObject();
+        usele.name = "useless";
+        usele.transform.parent = transform;
+        emptyLG = usele.AddComponent<LinkGroup>();
     }
 
     public void LoadLinkagesFromAST(ProgramSemanticController psc) {
@@ -39,9 +56,10 @@ public class LinkController : MonoBehaviour {
     void LinkInsides(SemanticController from, SemanticController to) {
         //note: LinkInsides doesn't really work, yet.
         if (to is ExprLetSemanticController) {
-            LinkInsides(from, ((ExprLetSemanticController)to).Expr);
-        }
-        else if (to is ExprListSemanticController && !(to is EmptyList)) {
+            ExprLetSemanticController cast = (ExprLetSemanticController)to;
+            foreach (var binding in cast.Bindings)
+                LinkInsides(binding.Value, ((ExprLetSemanticController)to).Expr);
+        } else if (to is ExprListSemanticController && !(to is EmptyList)) {
             GameObject groupGO = new GameObject();
             groupGO.name = "group";
             groupGO.transform.parent = transform;
@@ -50,8 +68,7 @@ public class LinkController : MonoBehaviour {
             if (from is FunctionDeclSemanticController) {
                 FunctCont fromFunct = from.GetComponent<FunctCont>();
                 linkG.Add(fromFunct.ioFunct.returnWP);
-            }
-            else {
+            } else {
                 Function fromFunct = from.GetComponent<Function>();
                 linkG.Add(fromFunct.returnWP);
             }
@@ -63,8 +80,7 @@ public class LinkController : MonoBehaviour {
                     int wayIndx = 0;// toFunct.inputWPs.IndexOf(waypoints[1]);
                     if (wayIndx == 0 || wayIndx == 2) {
                         linkG.Add(toFunct.routingWPs[0]); //LHS link needs to go through LHS path and then to 0;
-                    }
-                    else if (wayIndx == 1 || wayIndx == 3) {
+                    } else if (wayIndx == 1 || wayIndx == 3) {
                         linkG.Add(toFunct.routingWPs[1]); //RHS link needs to go through RHS path and then to 0;
                     }
                     linkG.Add(toFunct.returnWP);
@@ -94,7 +110,7 @@ public class LinkController : MonoBehaviour {
         linkG = groupGO.AddComponent<LinkGroup>();
 
         linkG.LinkCallToIO(dependency.Key.GetComponent<CallFunct>(), dependency.Value.GetComponent<FunctCont>());
-
+        linkG.drawn = true;
         links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
     }
 
@@ -110,10 +126,33 @@ public class LinkController : MonoBehaviour {
         yield return null;
     }
 
+
+
+    //void RecursiveToggleFunctContLinks(SemanticController prev, ExprSemanticController e, bool t) {
+    //    if (e is ExprListSemanticController) {
+    //        ExprListSemanticController cast = (ExprListSemanticController)e;
+    //        for (int i = 1; i < cast.Children.Count; ++i) {
+    //            RecursiveToggleFunctContLinks(cast, cast.Children[i], t);
+    //        }
+    //    } else if (e is ExprLetSemanticController) {
+    //        ExprLetSemanticController cast = (ExprLetSemanticController)e;
+    //        foreach (var binding in cast.Bindings) { 
+    //            RecursiveToggleFunctContLinks(binding.Value, cast.Expr, t);
+    //        }
+    //    }
+
+    //    Links(prev, e).enabled = t;
+    //}
+
+    //public void ToggleFunctContLinks(FunctionDeclSemanticController f, bool on) {
+    //    RecursiveToggleFunctContLinks(f, f.Expr, on);
+    //}
+
     // UPDATE;
-    public void Update() {
-        foreach (var pair in links)
-            StartCoroutine(pair.Value.UpdateLinks());
+    public void FixedUpdate() {
+        foreach (var pair in links) {
+            pair.Value.StartCoroutine(pair.Value.UpdateLinks());
+        }
     }
 
 }

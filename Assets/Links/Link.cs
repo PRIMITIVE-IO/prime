@@ -156,10 +156,12 @@ public abstract class Link : MonoBehaviour {
             yield break;
 
         update = true;
-        yield return null;
         foreach (var clone in Clones)
             PerformUpdateLink(clone);
         update = false;
+
+        yield return null;
+
 
     }
 

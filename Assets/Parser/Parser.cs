@@ -76,7 +76,6 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
                 // user-defined function
                 var are = go.AddComponent<GenericCallSemanticController>();
                 are.Children = ch;
-                are.SetMain = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
 
                 foreach (var c in ch)
                     c.transform.parent = are.transform;

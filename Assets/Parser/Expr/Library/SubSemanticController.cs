@@ -15,11 +15,18 @@ public class SubSemanticController : ExprListSemanticController
 
         int sum = 0;
 
+        LinkGroup links1 = SetMain.LC.Links(this, Children[1]);
+        LinkGroup links2 = SetMain.LC.Links(this, Children[2]);
+
+        breadcrumbs.Add(links1, Breadcrumbs.BType.Enter);
         a1 = Children[1].Evaluate(table, breadcrumbs);
         sum += a1;
+        breadcrumbs.Add(links1, Breadcrumbs.BType.Exit, a1);
 
+        breadcrumbs.Add(links2, Breadcrumbs.BType.Enter);
         a2 = Children[2].Evaluate(table, breadcrumbs);
         sum -= a2;
+        breadcrumbs.Add(links2, Breadcrumbs.BType.Exit, a2);
 
         breadcrumbs.Add(this, Breadcrumbs.BType.Exit, a1, a2, sum);
 

@@ -187,20 +187,20 @@ public class FunctCont : GraphicalController {
                 dataContScript.localHomePos = Vector3.zero; // array is inside WP so no need to adjust pos;
             }
         }
-        else if (esc is ExprVarSemanticController) {
-            ExprVarSemanticController cast = (ExprVarSemanticController)esc;
+        //else if (esc is ExprVarSemanticController) {
+        //    ExprVarSemanticController cast = (ExprVarSemanticController)esc;
 
-            Waypoint inp1 = monadList[parent].inputWPs[ind];
-            foreach (Waypoint wp in ioFunct.inputWPs) {
-                if (wp.gameObject.name == cast.ID) {
-                    Waypoint inp2 = wp;
+        //    Waypoint inp1 = monadList[parent].inputWPs[ind];
+        //    foreach (Waypoint wp in ioFunct.inputWPs) {
+        //        if (wp.gameObject.name == cast.ID) {
+        //            Waypoint inp2 = wp;
 
-                    // link between new inpWP and requesting wp;                   
-                    inp2.labelText.Text = inp1.labelText.Text;
+        //            // link between new inpWP and requesting wp;                   
+        //            inp2.labelText.Text = inp1.labelText.Text;
 
-                }
-            }
-        }
+        //        }
+        //    }
+        //}
         else if (esc is ExprLetSemanticController) {
             ExprLetSemanticController cast = (ExprLetSemanticController)esc;
 
@@ -209,7 +209,7 @@ public class FunctCont : GraphicalController {
                 LoadFunctFromASTRec(binding.Value, parent, i);
                 ++i;
             }
-            LoadFunctFromASTRec(cast.Expr, parent, i);
+            LoadFunctFromASTRec(cast.Expr, monadList.Count - 1, i);
         }
 
         //foreach (Waypoint w in ioFunct.inputWPs)
@@ -336,10 +336,11 @@ public class FunctCont : GraphicalController {
     public void AddIO() {
         // 0 - create IO Function;      
         ioFunct = (IOFunct)Items.NewFunct("IO", baseFC, 0);
+        ioFunct.parentFunctCont = this;
         ioFunct.transform.parent = transform;
         ioFunct.StartCoroutine(ioFunct.SetState(1, 0));
         ioFunct.StartCoroutine(ioFunct.Toggle(true, 0));
-        ioFunct.parentFunctCont = this;
+
         monadList.Add(ioFunct);
     }
 
