@@ -72,7 +72,7 @@ public class FunctCont : GraphicalController {
             ShowAll(false);
         }
 
-        
+
     }
 
     public void LoadFunctFromAST(ExprSemanticController esc, List<Param> paras) {
@@ -139,7 +139,6 @@ public class FunctCont : GraphicalController {
                         break;
                     default:
                         throw new System.NotImplementedException();
-                        break;
                 }
                 Function newF = newGO.transform.GetComponent<Function>();
 
@@ -152,20 +151,17 @@ public class FunctCont : GraphicalController {
                 monadList.Add(newF);
                 newF.AttachTo(monadList[parent].inputWPs[ind]);
 
-
             }
             int indx = monadList.Count - 1;
-            if (newGO.name != "COMP") {
+            if (newGO.name != "COMP")
                 for (int i = 1; i < cast.Children.Count; ++i)
                     LoadFunctFromASTRec(cast.Children[i], indx, i - 1);
-            }
             else {
                 LoadFunctFromASTRec(cast.Children[1], indx, 0);
                 LoadFunctFromASTRec(cast.Children[2], indx, 4);
                 LoadFunctFromASTRec(cast.Children[3], indx, 1);
                 LoadFunctFromASTRec(cast.Children[4], indx, 2);
                 LoadFunctFromASTRec(cast.Children[5], indx, 3);
-
             }
         }
         else if (esc is ExprLiteralSemanticController) {
@@ -179,6 +175,8 @@ public class FunctCont : GraphicalController {
             dataContScript.Toggle(false, 0);
 
             Waypoint attachWP = monadList[parent].inputWPs[ind];
+            if (monadList[parent].GetComponent<Function>())
+                monadList[parent].GetComponent<Function>().varList.Add(dataContScript);
 
             if (attachWP.childFunct)
                 attachWP.childFunct.AutoDestroy();
@@ -207,8 +205,7 @@ public class FunctCont : GraphicalController {
             ExprLetSemanticController cast = (ExprLetSemanticController)esc;
 
             int i = 0;
-            foreach (var binding in cast.Bindings)
-            {
+            foreach (var binding in cast.Bindings) {
                 LoadFunctFromASTRec(binding.Value, parent, i);
                 ++i;
             }
@@ -318,17 +315,15 @@ public class FunctCont : GraphicalController {
         monadList.Add(passFunct);
         passFunct.AttachTo(attachWP);
 
-        if (passFunct.name == "CALL") {
-            // attach and wait for IOLink to establish connection;
+        if (passFunct.name == "CALL") // attach and wait for IOLink to establish connection;
             parentMem.callFuncts.Add((CallFunct)passFunct);
-        }
 
     }
 
     void AddVec(Vector vec, Waypoint attachWP) {
-        if (attachWP.childFunct) {
+        if (attachWP.childFunct)
             attachWP.childFunct.AutoDestroy();
-        }
+
         if (vec.GetComponent<ArrayVec>()) {
             monadList.Add(vec);
             vec.AttachTo(attachWP);
@@ -375,8 +370,8 @@ public class FunctCont : GraphicalController {
 
     void ShowAll(bool passShown) {
         foreach (Monad funct in monadList)
-            if (funct.name != "IO") 
-                funct.Show(passShown);            
+            if (funct.name != "IO")
+                funct.Show(passShown);
 
         foreach (FunctCont fc in functCStack)
             foreach (Function funct2 in fc.monadList)
@@ -405,9 +400,8 @@ public class FunctCont : GraphicalController {
             if (mon.name != "IO") {
                 bracketInd = mon.GetLongestRoute();
 
-                while (bracketInd > bracketList.Count) {
+                while (bracketInd > bracketList.Count)
                     bracketList.Add(new List<Monad>());
-                }
 
                 bracketList[bracketInd - 1].Add(mon);
             }
@@ -427,11 +421,8 @@ public class FunctCont : GraphicalController {
                 origZPos = zPos;
                 xPos = mon.localHomePos.x;
                 origXPos = xPos;
-                if (mon.returnWP) {
-                    if (origZPos != zPos || origXPos != xPos) {
-                        zPos -= 5f; // drop additional 5;
-                    }
-                }
+                if (mon.returnWP && (origZPos != zPos || origXPos != xPos))
+                    zPos -= 5f; // drop additional 5;
 
                 mon.localHomePos.z = zPos;
                 mon.localHomePos.x = xPos;
@@ -459,18 +450,16 @@ public class FunctCont : GraphicalController {
                         mon.localHomePos = mon.returnTo.transform.InverseTransformPoint(mon.transform.position);
                     }
                 }
-                if (reCollide) {
+                if (reCollide) 
                     ii = -1; // reset check loop;
-                }
+
             }
 
             // realign WPs;
             foreach (Monad mon in bracket) {
                 mon.returnToWP.homePos = mon.localHomePos;
                 mon.returnToWP.MoveTo(mon.returnToWP.homePos);
-
             }
-
         }
     }
 
@@ -489,14 +478,13 @@ public class FunctCont : GraphicalController {
         }
 
         // explode all sub functions;
-        if (!reExp) {
+        if (!reExp) 
             foreach (Monad funct in monadList)
                 funct.Explode(passExp, passCD);
-        }
-        else {
+        else 
             foreach (Monad funct in monadList)
                 funct.ResumeExplode();
-        }
+
 
         // check if mem needs updating and perform update on inputs / explode stack fC's
         ioFunct.StartCoroutine(ioFunct.ExpandInps(passExp, passCD));
@@ -546,10 +534,8 @@ public class FunctCont : GraphicalController {
         currLerp = lerp;
         foreach (Monad funct in monadList) {
             if (funct.name != "IO") {
-                if (exp) {
-                    // set to combed position;
+                if (exp) // set to combed position;
                     funct.MoveToLocal(Vector3.Lerp(funct.transform.localPosition, funct.localHomePos, lerp));
-                }
                 else {
                     // set to collapsed possition;
                     Vector3 ioRouPos = ioFunct.inputWPs[0].transform.position;
@@ -557,12 +543,6 @@ public class FunctCont : GraphicalController {
                 }
             }
         }
-
-        // update IO input links;
-        //Main m = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
-        //m.LC.UpdateLinks();
-
-
     }
 
     public void PauseExplode() {
@@ -588,9 +568,9 @@ public class FunctCont : GraphicalController {
     public float GetFCH() {
         // Gets accurate H info;
         // save current exp and CD -> then fully explode;
-        if (hDet) {
+        if (hDet) 
             return H;
-        }
+
         PauseExplode();
         Explode(true, false, 0, false, true);
 
@@ -599,9 +579,8 @@ public class FunctCont : GraphicalController {
         foreach (Monad f in monadList) {
             if (f.name != "IO") {
                 temp = ioFunct.transform.InverseTransformPoint(f.transform.position);
-                if (temp.z < zH) {
+                if (temp.z < zH) 
                     zH = temp.z;
-                }
             }
         }
 

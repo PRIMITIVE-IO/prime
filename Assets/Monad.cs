@@ -48,9 +48,7 @@ public abstract class Monad : GraphicalController {
             // parathentical shift;
             transform.Translate(Vector3.left * 15f);
             transform.Translate(Vector3.back * 7.5f);
-
         }
-
 
         transform.Translate(Vector3.down * wayH); // drop function down from WP level;
         localHomePos = transform.localPosition;

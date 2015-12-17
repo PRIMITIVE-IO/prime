@@ -203,11 +203,20 @@ public class CallFunct : Function {
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, Vector3.zero, lerp));
         }
 
-        if (exp)
-            routingWPs[2].MoveTo(Vector3.Lerp(routingWPs[2].transform.localPosition, routingWPs[2].homePos, lerp));
-        else
-            routingWPs[2].MoveTo(Vector3.Lerp(routingWPs[2].transform.localPosition, new Vector3(0f, 0f, -varD1 * .5f), lerp));
-
+        int count = 0;
+        foreach (Waypoint rouWP in routingWPs) {
+            if (exp)
+                rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, rouWP.homePos, lerp));
+            else {
+                if (count == 0)
+                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(0f, 0f, 0f), lerp));
+                else if (count == 1)
+                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(10f, 0f, 0f), lerp));
+                else
+                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(0f, 0f, 0f), lerp));
+                count++;
+            }
+        }
     }
 
     IEnumerator DelaySwitch(int passCD) {

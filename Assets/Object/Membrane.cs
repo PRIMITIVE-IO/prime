@@ -27,7 +27,7 @@ public class Membrane : MonoBehaviour {
     float ioDrop = 15f; // distance from mem to IO;
     public float memR = 10f; // current absolute radius of membrane;
     float minR = 50f; // minimum radius from nuc center to membrane;
-    float memPad = 50f; // pad between priv and pub membrane;
+    float memPad = 45f; // pad between priv and pub membrane;
     float minSpace = 30f; // collapsed chordal distance between functions;
     float defaultMinObjR = 100f; // default minimum radius from program center to objects;
 
