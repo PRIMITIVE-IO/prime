@@ -60,9 +60,9 @@ public class Polygon : MonoBehaviour {
         }
         else if (indList.Length > 6) {
             int[] truncList = new int[indList.Length - 6];
-            for (int zz = 0; zz < truncList.Length; zz++) {
+            for (int zz = 0; zz < truncList.Length; zz++) 
                 truncList[zz] = indList[zz];
-            }
+
             indList = truncList;
         }
 

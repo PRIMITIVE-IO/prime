@@ -98,7 +98,7 @@ public class AddFunct : Function {
         set.carry = carry;
         set.parent = this;
 
-        newAdder.transform.parent = transform;
+        newAdder.transform.parent = graphicalGO.transform;
         return newAdder;
     }
 

@@ -4,8 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-public class FunctionDeclSemanticController : SemanticController
-{
+public class FunctionDeclSemanticController : SemanticController {
     public bool priv;
     public string ID;
     public string Scope;
@@ -13,98 +12,67 @@ public class FunctionDeclSemanticController : SemanticController
     public ExprSemanticController Expr;
     public int result;
 
-    Dictionary<ExprListSemanticController, FunctionDeclSemanticController> helper(ExprSemanticController me)
-    {
+    Dictionary<ExprListSemanticController, FunctionDeclSemanticController> helper(ExprSemanticController me) {
         var ret = new Dictionary<ExprListSemanticController, FunctionDeclSemanticController>();
 
-        if (me is ExprListSemanticController)
-        {
+        if (me is ExprListSemanticController) {
             var wev = (ExprListSemanticController)me;
-            for (int i = 1; i < wev.Children.Count; ++i)
-            {
+            for (int i = 1; i < wev.Children.Count; ++i) {
                 var cap = helper(wev.Children[i]);
                 foreach (var fruit in cap)
-                {
                     ret.Add(fruit.Key, fruit.Value);
-                }
             }
 
-            if (me is GenericCallSemanticController)
-            {
-
+            if (me is GenericCallSemanticController) {
                 var k = (GenericCallSemanticController)me;
-
-
-                if (k.Children.Count > 0 && ST.Contains(k.symb, k.scope))
-                {
+                if (k.Children.Count > 0 && ST.Contains(k.symb, k.scope)) {
                     FunctionDeclSemanticController fdsc = (FunctionDeclSemanticController)ST.GetSC(k.symb, k.scope);
                     ret.Add(k, fdsc);
-
 
                     //FunctionDeclSemanticController fs2 = ret[k];
                     //ret.Add(new KeyValuePair<ExprListSemanticController, FunctionDeclSemanticController>(k, fdsc));
 
-
                     //int i = 10;
-
                 }
-
-
             }
         }
-        else if (me is ExprLetSemanticController)
-        {
+        else if (me is ExprLetSemanticController) {
             var cast = (ExprLetSemanticController)me;
             var cap = helper(cast.Expr);
             foreach (var fruit in cap)
-            {
                 ret.Add(fruit.Key, fruit.Value);
-            }
 
-            foreach (var binding in cast.Bindings)
-            {
+            foreach (var binding in cast.Bindings) {
                 var capture = helper(binding.Value);
                 foreach (var v in capture)
-                {
                     ret.Add(v.Key, v.Value);
-                }
             }
-
         }
-
-
         return ret;
     }
 
     Dictionary<ExprListSemanticController, FunctionDeclSemanticController> deps;
+
     public Dictionary<ExprListSemanticController, FunctionDeclSemanticController> Deps
     {
         get
         {
             if (deps != null)
-            {
                 return deps;
-            }
-            else
-            {
+            else {
                 deps = helper(Expr);
                 return deps;
             }
         }
     }
 
-    public int Evaluate(List<int> values, Breadcrumbs breadcrumbs) 
-    {
+    public int Evaluate(List<int> values, Breadcrumbs breadcrumbs) {
         breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
         SortedDictionary<string, int> t = new SortedDictionary<string, int>();
 
         if (values != null)
-        {
             for (int i = 0; i < values.Count; ++i)
-            {
                 t[Parameters[i].ID] = values[i];
-            }
-        }
 
         int a = Expr.Evaluate(t, breadcrumbs);
 
@@ -112,7 +80,5 @@ public class FunctionDeclSemanticController : SemanticController
 
         result = a;
         return a;
-                
     }
-
 }

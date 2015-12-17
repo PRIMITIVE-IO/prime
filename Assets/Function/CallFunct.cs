@@ -64,7 +64,7 @@ public class CallFunct : Function {
         // );
         spinner = Items.NewPoly(false);
         spinner.DrawCirc(varD1 * .5f, .25f);
-        spinner.transform.parent = transform;
+        spinner.transform.parent = graphicalGO.transform;
         spinner.transform.localPosition = new Vector3(0f, .5f, -varD1 * .5f);
         spinner.transform.Rotate(Vector3.up, 90f);
 

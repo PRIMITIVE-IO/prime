@@ -19,7 +19,8 @@ public abstract class Function : Monad {
     protected List<Renderer> machineModels = new List<Renderer>(); // container of machinery models;
 
     public Stack<GameObject> Clones = new Stack<GameObject>();
-    GameObject CloneParent;
+    protected GameObject CloneParent;
+    protected GameObject graphicalGO;
 
     public TypogenicText label;
 
@@ -40,23 +41,38 @@ public abstract class Function : Monad {
     protected Color[] backColorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.backColor };
 
     // INIT Functions;
+    public void InitContGOs() {
+        graphicalGO = new GameObject();
+        graphicalGO.transform.parent = transform;
+        graphicalGO.transform.localPosition = Vector3.zero;
+        graphicalGO.name = "Models";
+
+        Clones.Push(graphicalGO);
+
+        CloneParent = new GameObject();
+        CloneParent.transform.parent = transform;
+        CloneParent.name = "clones";
+        graphicalGO.transform.parent = CloneParent.transform;
+    }
+
     public virtual void DrawBase() {
-        // gets overridden by Hold/NSplit;
+        // gets overridden by Hold, Comp;
         Back back = new Back();
         if (backType == 0)
             back.DrawBackCirc(baseF);
         else if (backType == 2)
             back.DrawBackTwo(baseF);
-
+        else if (backType == 3)
+            back.DrawCompBack(baseF);
 
         foreach (Polygon outline in back.outlines) {
-            outline.transform.parent = transform;
+            outline.transform.parent = graphicalGO.transform;
             outline.transform.localPosition = Vector3.zero;
             outlineModels.Add(outline.rend);
         }
 
         foreach (Polygon flatBase in back.flatBases) {
-            flatBase.transform.parent = transform;
+            flatBase.transform.parent = graphicalGO.transform;
             flatBase.transform.localPosition = Vector3.zero;
             backModels.Add(flatBase.rend);
         }
@@ -65,6 +81,7 @@ public abstract class Function : Monad {
             backModels[0].transform.localScale = new Vector3((Settings.varD1 - LW) / Settings.varD1, 0f, .9792f);
             backModels[0].transform.Translate(Vector3.back * LW * .5f);
         }
+
     }
 
     public virtual void DrawMachinery() {
@@ -76,49 +93,9 @@ public abstract class Function : Monad {
         label.gameObject.SetActive(false);
 
         returnWP.OrientName(0);
-    }
-
-    public void GroupChildren() {
-        GameObject graphicalGO = new GameObject();
-        graphicalGO.transform.parent = transform;
-        graphicalGO.name = "Models";
-
-        foreach (Renderer model in outlineModels) {
-            Transform rover = model.transform;
-            while (rover.parent != transform)
-                rover = rover.parent.transform;
-            rover.parent = graphicalGO.transform;
-        }
-        foreach (Renderer model in backModels) {
-            Transform rover = model.transform;
-            while (rover.parent != transform)
-                rover = rover.parent.transform;
-            rover.parent = graphicalGO.transform;
-        }
-        foreach (Renderer model in OpList) {
-            Transform rover = model.transform;
-            while (rover.parent != transform)
-                rover = rover.parent.transform;
-            rover.parent = graphicalGO.transform;
-        }
-        foreach (Renderer model in machineModels) {
-            Transform rover = model.transform;
-            while (rover.parent != transform)
-                rover = rover.parent.transform;
-            rover.parent = graphicalGO.transform;
-        }
-
-        Clones.Push(graphicalGO);
-
-        CloneParent = new GameObject();
-        CloneParent.transform.parent = transform;
-        CloneParent.name = "clones";
-        graphicalGO.transform.parent = CloneParent.transform;
 
         // determine function bounding box as last init step;
-
         GetBoundingBox();
-
     }
 
     // ACTION Functions;
@@ -194,19 +171,15 @@ public abstract class Function : Monad {
     public override void Show(bool passShow) {
         base.Show(passShow);
 
-        foreach (var clone in Clones) {
+        foreach (var clone in Clones)
             clone.gameObject.SetActive(shown);
-        }
 
-#warning not sure what these do
-        if (baseF) {
-            foreach (Vector vec in varList) {
-                vec.Show(shown);
-            }
-        }
-        if (name == "CALL") {
+        foreach (Vector vec in varList)
+            vec.Show(shown);
+
+        if (name == "CALL")
             label.gameObject.SetActive(shown);
-        }
+
     }
 
     protected IEnumerator Discharge(int passCD) {
@@ -303,10 +276,10 @@ public abstract class Function : Monad {
     }
 
     void Stater(float lerp) {
-        
+
         SetColor(outlineModels, outlineColorList[state], lerp);
         SetColor(backModels, backColorList[state], lerp);
-        
+
         // set all Operators to pass state;
         SetColor(OpList, outlineColorList[state], lerp);
     }

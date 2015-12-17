@@ -4,28 +4,22 @@ using System.Collections.Generic;
 
 public class HoldFunct : Function {
 
+    public bool pub;
+    public Polygon leg;
+
     // INIT Functions;
     void Awake() {
         totalInp = 1;
         Waypoint retWay = Items.NewWaypoint(true, "VAR");
-        AddWaypoint(retWay,Vector3.zero, "I");
+        AddWaypoint(retWay, Vector3.zero, "I");
         returnWP = retWay;
     }
 
-    public override void DrawBase() {
-        
-    }
-
-    public override void DrawMachinery() {
-        
-    }
-
-    public override IEnumerator GraphicalSolve(int[] values)
-    {
+    public override IEnumerator GraphicalSolve(int[] values) {
         yield return null;
     }
-    public override IEnumerator GraphicalReturn(int[] values)
-    {
+
+    public override IEnumerator GraphicalReturn(int[] values) {
         yield return null;
     }
 }

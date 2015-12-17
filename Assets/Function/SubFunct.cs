@@ -106,7 +106,7 @@ public class SubFunct : Function {
 #warning set parent not set. this is temp
         //set.parent = this;
 
-        newAdder.transform.parent = transform;
+        newAdder.transform.parent = graphicalGO.transform;
         return newAdder;
     }
 

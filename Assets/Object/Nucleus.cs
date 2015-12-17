@@ -9,28 +9,35 @@ using System;
 
 public class Nucleus : Function {
     // Persistent Objects;
-    public List<DataVec> VarList = new List<DataVec>(); // list of vars held by nucleus;
-    public List<Function> NucList = new List<Function>(); // list of Holding functions in nucleus;
-    public Polygon back;
-    public Polygon outline;
+    List<HoldFunct> NucList = new List<HoldFunct>(); // list of Holding functions in nucleus;
+    List<Polygon> sectionList = new List<Polygon>();
+    List<List<Vector>> groupList = new List<List<Vector>>();
+
+    GameObject ring;
+    Polygon filler;
 
     // State Vars;
-    int fanState; // 1 - collapse / 2 - equal spacing;
-    public float nucR;
+    public float nucR = 0f;
 
     // INIT Functions;
     void Awake() {
-        back = Items.NewPoly(false);
-        outline = Items.NewPoly(false);
-        AddWaypoint(Items.NewWaypoint(false, null), new Vector3(0f, 0f, 0f), "U");
-        UpdateR();
-        RedrawCirc();
-        back.rend.material.color = backColorList[1];
-        outline.rend.material.color = backColorList[1];
-    }
+        // Add return WP at zero;
+        AddWaypoint(Items.NewWaypoint(false, "U"), new Vector3(0f, 0f, 0f), "U");
 
-    public override void DrawMachinery() {
+        // init ring and filler;
+        ring = new GameObject();
+        ring.transform.parent = transform;
+        ring.name = "Ring";
+        filler = Items.NewPoly(false);
+        filler.transform.parent = ring.transform;
+        filler.rend.material.color = backColorList[1];
 
+        // create new group section (won't always be like this);
+        List<Vector> newList = NewVarGroup();
+        groupList.Add(newList);
+
+        // Update ring;
+        UpdateR(0);
     }
 
     // ACTION Functions;
@@ -42,94 +49,128 @@ public class Nucleus : Function {
         throw new NotImplementedException();
     }
 
-    //public void AddData(string passName, int passData) {
-    //    HoldFunct tempHold = (HoldFunct)Items.NewFunct("HOLD", true, 0);
-    //    tempHold.inputWPs[0].SetName(passName);
-    //    AttachHoldNuc(tempHold);
-    //    SetDataHold(Items.NewData(passData), tempHold.inputWPs[0]);
-    //}
-
-    public void AddData(ValDeclSemanticController data)
-    {
-        //
-        //Was "HoldFunct tempHold = (HoldFunct)Items.NewFunct("HOLD", true, 0);"
-        //I had to move that here because I don't want to make a new GameObject
-        //
-        HoldFunct tempHold = data.gameObject.AddComponent<HoldFunct>();
-        tempHold.baseF = baseF;
-        tempHold.DrawBase();
-        tempHold.DrawMachinery();
-        //tempHold.GroupChildren();  no children..
-        tempHold.StartCoroutine(tempHold.SetState(1, 0));
-
+    public void AddData(ValDeclSemanticController data) {
+        // create hold for data to live in;
+        HoldFunct newHold = data.gameObject.AddComponent<HoldFunct>();
+        newHold.baseF = baseF;
+        newHold.pub = false;
+        newHold.StartCoroutine(newHold.SetState(1, 0));
         data.gameObject.tag = "FUNCT";
         data.gameObject.name = "HOLD";
+        newHold.inputWPs[0].SetName(data.ID);
+        AttachHoldNuc(newHold);
+        newHold.leg = Items.NewPoly(false);
+        newHold.leg.transform.parent = newHold.transform;
+        newHold.leg.rend.material.color = outlineColorList[1];
 
-        tempHold.inputWPs[0].SetName(data.ID);
-        AttachHoldNuc(tempHold);
-
+        // create dataVec and insert;
         DataVec dv = Items.NewData(data.value);
-        dv.transform.parent = tempHold.returnWP.transform;
-        SetDataHold(dv, tempHold.inputWPs[0]);
+        newHold.returnWP.Hold(0);
+        dv.transform.parent = newHold.returnWP.transform;
+        SetDataHold(dv, newHold.inputWPs[0]);
+        groupList[0].Add(dv);
+
+        // update;
+        UpdateR(0);
     }
 
     void AttachHoldNuc(HoldFunct passHold) {
         NucList.Add(passHold);
         passHold.transform.parent = transform;
-        Waypoint holdWay = (Waypoint)passHold.inputWPs[0];
-
     }
 
     void SetDataHold(DataVec dataContScript, Waypoint holdWay) {
-        VarList.Add(dataContScript);
+        varList.Add(dataContScript);
         dataContScript.transform.position = holdWay.transform.position;
         holdWay.OrientName(1);
         holdWay.StartCoroutine(holdWay.SetState(1, 0));
-        UpdateR();
-        RedrawCirc();
-        StartCoroutine(Fan(2, 0));
+    }
+
+    public List<Vector> NewVarGroup() {
+        // create wedge that groups vars / also create empty list;
+        Polygon newGroup = Items.NewPoly(false);
+        newGroup.transform.parent = ring.transform;
+        newGroup.transform.localPosition = Vector3.zero;
+        newGroup.rend.material.color = backColorList[1];
+        sectionList.Add(newGroup);
+        return new List<Vector>();
     }
 
     // ANIMATION Functions;
-    void UpdateR() {
-        nucR = (float)(VarList.Count * .5f) / 2f * Mathf.PI + 3f;
-    }
+    void UpdateR(int passCD) {
+        nucR = (float)(varList.Count * .5f) / 2f * Mathf.PI + 3f;
 
-    void RedrawCirc() {
-        back.DrawCirc(nucR, 1f);
-        back.transform.parent = transform;
-
-        outline.DrawRing(nucR + .5f, nucR, 1f);
-        outline.transform.parent = transform;
+        if (varList.Count == 0) // plain ring;
+            filler.DrawRing(nucR + 1f, nucR, 1f);
+        else
+            StartCoroutine(Fan(passCD));
     }
 
     public override IEnumerator SetState(int passState, int passCD) {
         state = passState;
-
-        outline.rend.material.color = outlineColorList[state];
-        back.rend.material.color = backColorList[state];
+        filler.rend.material.color = outlineColorList[state];
+        foreach (Polygon sec in sectionList)
+            sec.rend.material.color = outlineColorList[state];
 
         yield break;
     }
 
-    IEnumerator Fan(int passState, int passCD) {
-        fanState = passState;
-        Transform tempHold;
+    IEnumerator Fan(int passCD) {
+        for (int ii = passCD; ii > 1; ii--) {
+            Fanner(1f / ii);
+            yield return new WaitForFixedUpdate();
+        }
+
+        Fanner(1f);
+    }
+
+    void Fanner(float lerp) {
+        // full ring divided into group sections;
+        float ringTh = 1f;
+
+        // Filler "fills in" empty space up to 8 vars;
+        float fillerAlph = 0f;
+        filler.gameObject.SetActive(false);
+        if (varList.Count < 8) {
+            fillerAlph = (float)(8 - varList.Count) * 360f / 8f;
+            filler.gameObject.SetActive(true);
+            filler.DrawRing(nucR + ringTh, nucR, fillerAlph / 360f);
+            transform.localEulerAngles = new Vector3(0f, -(360f - fillerAlph) * .5f + 20f, 0f);
+        }
+
+        // redraw group wedges;
+        float incAlph = (360f - fillerAlph) / (float)varList.Count;
+        float edgePad = incAlph * .5f - 5f;
+        float prct;
         int count = 0;
-        int length = NucList.Count;
-        foreach (HoldFunct tempHoldScript in NucList) {
-            tempHold = tempHoldScript.transform;
-            if (fanState == 2) {
-                // equal spacing;
-                tempHold.localEulerAngles = new Vector3(0f, 360f * ((float)count / (float)length), 0f);
-            }
-            else if (fanState == 1) {
-                // 30 deg spacing;
-                tempHold.localEulerAngles = new Vector3(0f, count * 30f, 0f);
-            }
-            tempHoldScript.inputWPs[0].transform.localPosition = new Vector3(0f, 0f, nucR);
+        int prevVars = 0;
+        int varCount;
+        foreach (Polygon sec in sectionList) {
+            varCount = groupList[count].Count;
+            prct = (float)varCount / (float)varList.Count * (1f - fillerAlph / 360f);
+            sec.DrawRing(nucR + ringTh, nucR, prct);
+            sec.transform.localEulerAngles = new Vector3(0f, prevVars * incAlph - edgePad, 0f);
+            prevVars += varCount;
             count++;
         }
-        yield break;
+        filler.transform.localEulerAngles = new Vector3(0f, prevVars * incAlph - edgePad, 0f);
+
+        // fan hold functs;
+        count = 0;
+        foreach (HoldFunct tempHold in NucList) {
+            tempHold.transform.localEulerAngles = new Vector3(0f, count * incAlph, 0f);
+
+            // private is at r4 / public is at r7;
+            float ext = 4f;
+            if (tempHold.pub)
+                ext = 7f;
+
+            tempHold.leg.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, ext) }, .5f, false);
+            tempHold.leg.transform.localPosition = new Vector3(0f,0f,nucR);
+            tempHold.inputWPs[0].transform.localPosition = new Vector3(0f, 0f, nucR + ext);
+
+            count++;
+        }
     }
+
 }

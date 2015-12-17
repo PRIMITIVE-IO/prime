@@ -151,9 +151,9 @@ public static class Items {
         }
         Function newF = (Function)newGO.transform.GetComponent<Function>();
         newF.baseF = baseF;
+        newF.InitContGOs();
         newF.DrawBase();
         newF.DrawMachinery();
-        newF.GroupChildren();
         newF.StartCoroutine(newF.SetState(1, 0));
         return newF;
     }

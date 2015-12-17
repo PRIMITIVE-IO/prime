@@ -15,9 +15,6 @@ public class CompFunct : Function {
     Trit compTrit2;
     int compLevel;
 
-    // state vars;
-    bool called = false;
-
     // Calibration Vars;
     float varD1 = 15f;
 
@@ -32,7 +29,7 @@ public class CompFunct : Function {
 
     // INIT Functions;
     void Awake() {
-        backType = 1;
+        backType = 3;
         x1 = varD1 * .5f * Mathf.Sqrt(2f);
         y1 = -varD1 * .5f * Mathf.Sqrt(2f);
         y2 = -varD1 * Mathf.Sqrt(2f);
@@ -41,7 +38,6 @@ public class CompFunct : Function {
         x2 = x1 * 1.4f;
         y3 = y1 - (x2 - x1);
         y4 = y2 - y3;
-        x3 = x1 * 2f;
 
         float dropD = 10f;
 
@@ -62,114 +58,11 @@ public class CompFunct : Function {
         returnWP.Show(true, false, true);
     }
 
-    public override void DrawBase() {
-        // draw cube back and outline <>;
-        Vector3[] skinCube = new Vector3[4];
-        skinCube[0] = Vector3.zero;
-        skinCube[1] = new Vector3(x1, 0f, y1);
-        skinCube[2] = new Vector3(0f, 0f, y2);
-        skinCube[3] = new Vector3(-x1, 0f, y1);
-        int[] indList = new int[6] { 0, 1, 2, 0, 2, 3 };
-
-        // draw cube outline;
-        Polygon cubeOut = Items.NewPoly(false);
-        if (baseF) {
-            cubeOut.DrawLine(skinCube, LW, true);
-        }
-        else {
-            cubeOut.DrawTube(skinCube, LW * .5f, true);
-        }
-        cubeOut.transform.parent = transform;
-        cubeOut.transform.localPosition = Vector3.zero;
-        outlineModels.Add(cubeOut.rend);
-
-        // draw cube back;        
-        Polygon cube = Items.NewPoly(true);
-        cube.Draw3DPoly(skinCube, indList);
-        backModels.Add(cube.rend);
-        cube.transform.parent = transform;
-        cube.transform.localPosition = Vector3.zero;
-
-        cube.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
-        cube.transform.Translate(Vector3.back * LW * .5f);
-
-        // draw outer ( > < ) outline and back;
-        float prct = .75f;
-        int side = (int)(36 * prct);
-
-        Vector3[] skinR = new Vector3[3 + side];
-        skinR[0] = new Vector3(x1, 0f, y1);
-        skinR[1] = new Vector3(x2, 0f, y3);
-
-        Polygon flatBaseOutline = Items.NewPoly(false);
-        for (int ii = side - 1; ii >= 0; ii--) {
-            skinR[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * 360f / side, prct, -45f, x3, y1);
-        }
-        skinR[2 + side] = new Vector3(x2, 0f, y4);
-
-        // draw L outline;
-        if (baseF) {
-            flatBaseOutline.DrawLine(skinR, LW, true);
-        }
-        else {
-            flatBaseOutline.DrawTube(skinR, LW * .5f, true);
-        }
-        flatBaseOutline.transform.parent = transform;
-        flatBaseOutline.transform.localPosition = Vector3.zero;
-
-        outlineModels.Add(flatBaseOutline.rend);
-
-        // draw L back;
-        Polygon flatBase = Items.NewPoly(true);
-        flatBase.Draw3DPoly(skinR, flatBase.Delauny2D(skinR));
-        backModels.Add(flatBase.rend);
-        flatBase.transform.parent = transform;
-        flatBase.transform.localPosition = Vector3.zero;
-        flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
-        flatBase.transform.Translate(Vector3.right * LW);
-        flatBase.transform.Translate(Vector3.back * LW * .5f);
-
-        // more points;
-        flatBaseOutline = Items.NewPoly(false);
-        prct = .75f;
-        side = (int)(36 * prct);
-
-        Vector3[] skinL = new Vector3[3 + side];
-        skinL[0] = new Vector3(-x1, 0f, y1);
-        skinL[1] = new Vector3(-x2, 0f, y4);
-        for (int ii = side - 1; ii >= 0; ii--) {
-            skinL[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * 360f / side, prct, 45f + 90f, -x3, y1);
-        }
-        skinL[2 + side] = new Vector3(-x2, 0f, y3);
-
-        // draw R outline;
-        if (baseF) {
-            flatBaseOutline.DrawLine(skinL, LW, true);
-        }
-        else {
-            flatBaseOutline.DrawTube(skinL, LW * .5f, true);
-        }
-        flatBaseOutline.transform.parent = transform;
-        flatBaseOutline.transform.localPosition = Vector3.zero;
-        outlineModels.Add(flatBaseOutline.rend);
-
-        // draw R back;
-        flatBase = Items.NewPoly(true);
-        flatBase.Draw3DPoly(skinL, flatBase.Delauny2D(skinL));
-        backModels.Add(flatBase.rend);
-        flatBase.transform.parent = transform;
-        flatBase.transform.localPosition = Vector3.zero;
-        flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
-        flatBase.transform.Translate(Vector3.left * LW);
-        flatBase.transform.Translate(Vector3.back * LW * .5f);
-
-    }
-
     public override void DrawMachinery() {
         // COMPARER;
         GameObject comparerGO = new GameObject();
         comparerGO.name = "Comparer";
-        comparerGO.transform.parent = transform;
+        comparerGO.transform.parent = graphicalGO.transform;
         comparer = comparerGO.AddComponent<Comparer>();
         comparer.DrawComparer(routingWPs[0].transform.localPosition.x, inputWPs[0].transform.localPosition.x);
         comparer.transform.localPosition = new Vector3(inputWPs[0].transform.localPosition.x, .5f, inputWPs[0].transform.localPosition.z);

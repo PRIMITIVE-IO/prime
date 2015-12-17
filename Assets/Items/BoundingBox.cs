@@ -33,9 +33,8 @@ public class BoundingBox : MonoBehaviour {
 
         diagonal = Mathf.Sqrt(longLeg * longLeg + shortLeg * shortLeg);
 
-        if (tSize.x > tSize.z) {
+        if (tSize.x > tSize.z)
             wide = true;
-        }
     }
 
     public bool CornerInside(BoundingBox passBox) {

@@ -9,7 +9,7 @@ public class LinkController : MonoBehaviour {
     List<Link> ls = new List<Link>();
     public Dictionary<KeyValuePair<SemanticController, SemanticController>, LinkGroup> links = new Dictionary<KeyValuePair<SemanticController, SemanticController>, LinkGroup>();
     LinkGroup linkG;
-    
+
 
     // INIT Functions;
     void Awake() {
@@ -40,7 +40,8 @@ public class LinkController : MonoBehaviour {
         //note: LinkInsides doesn't really work, yet.
         if (to is ExprLetSemanticController) {
             LinkInsides(from, ((ExprLetSemanticController)to).Expr);
-        } else if (to is ExprListSemanticController && !(to is EmptyList)) {
+        }
+        else if (to is ExprListSemanticController && !(to is EmptyList)) {
             GameObject groupGO = new GameObject();
             groupGO.name = "group";
             groupGO.transform.parent = transform;
@@ -49,7 +50,8 @@ public class LinkController : MonoBehaviour {
             if (from is FunctionDeclSemanticController) {
                 FunctCont fromFunct = from.GetComponent<FunctCont>();
                 linkG.Add(fromFunct.ioFunct.returnWP);
-            } else {
+            }
+            else {
                 Function fromFunct = from.GetComponent<Function>();
                 linkG.Add(fromFunct.returnWP);
             }
@@ -61,7 +63,8 @@ public class LinkController : MonoBehaviour {
                     int wayIndx = 0;// toFunct.inputWPs.IndexOf(waypoints[1]);
                     if (wayIndx == 0 || wayIndx == 2) {
                         linkG.Add(toFunct.routingWPs[0]); //LHS link needs to go through LHS path and then to 0;
-                    } else if (wayIndx == 1 || wayIndx == 3) {
+                    }
+                    else if (wayIndx == 1 || wayIndx == 3) {
                         linkG.Add(toFunct.routingWPs[1]); //RHS link needs to go through RHS path and then to 0;
                     }
                     linkG.Add(toFunct.returnWP);
@@ -92,7 +95,7 @@ public class LinkController : MonoBehaviour {
 
         linkG.LinkCallToIO(dependency.Key.GetComponent<CallFunct>(), dependency.Value.GetComponent<FunctCont>());
 
-                links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
+        links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
     }
 
     public IEnumerator Highlight(FunctCont fc, int state) {
@@ -112,5 +115,5 @@ public class LinkController : MonoBehaviour {
         foreach (var pair in links)
             StartCoroutine(pair.Value.UpdateLinks());
     }
-    
+
 }

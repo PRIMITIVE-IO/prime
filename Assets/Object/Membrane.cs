@@ -45,7 +45,7 @@ public class Membrane : MonoBehaviour {
     }
 
     public void SetState(int passState, int passCD) {
-        foreach (FunctCont functC in functCList) 
+        foreach (FunctCont functC in functCList)
             functC.SetState(passState, passCD);
     }
 
@@ -56,7 +56,7 @@ public class Membrane : MonoBehaviour {
             SetFan1Angles();
             // start centering membrane;
             parentObj.StartCoroutine(parentObj.CenterMem(this, passCD));
-            if (!pub) 
+            if (!pub)
                 parentObj.pubMem.StartCoroutine(parentObj.pubMem.Fan(passCD)); // fan public membrane if this is private;
 
             // animate;
@@ -74,7 +74,7 @@ public class Membrane : MonoBehaviour {
     public Waypoint AddConduitWP(OBJ refOBJ, bool first) {
         // create a WP as a conduit from this OBJ to another OBJ;
         string labelN = "SYSIO->Conduit"; // conduit is from sysIO to obj;
-        if (refOBJ) 
+        if (refOBJ)
             labelN = "Conduit" + parentObj.name.ToString() + "->" + refOBJ.name.ToString(); // conduit is from obj to obj;
 
         Waypoint newWP = Items.NewWaypoint(false, labelN);
@@ -83,7 +83,7 @@ public class Membrane : MonoBehaviour {
         newWP.bundleRoutes = true;
         condWPs.Add(newWP);
         newWP.centObj = parentObj;
-        if (refOBJ) 
+        if (refOBJ)
             newWP.myObj = refOBJ;
 
         if (first) {
@@ -101,7 +101,7 @@ public class Membrane : MonoBehaviour {
         int count = 0;
         foreach (FunctCont functC in functCList) {
             functC.ioFunct.transform.localPosition = Vector3.Lerp(functC.ioFunct.transform.localPosition, new Vector3(0f, 0f, memR - ioDrop), lerp);
-            foreach (FunctCont subFunctC in functC.functCStack) 
+            foreach (FunctCont subFunctC in functC.functCStack)
                 subFunctC.ioFunct.transform.localPosition = Vector3.Lerp(subFunctC.ioFunct.transform.localPosition, new Vector3(0f, 0f, memR - ioDrop), lerp);
             functC.transform.localRotation = Quaternion.Lerp(functC.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[count], 0f)), lerp);
             count++;
@@ -119,7 +119,7 @@ public class Membrane : MonoBehaviour {
             main.SetLargestObjR();
         }
 
-        if (pub) 
+        if (pub)
             UpdateConduitWPs(lerp); // update conduit to conduit connections as OBJ position is changing;
 
         // realign escape WPs to be parallel with their respective functions;
@@ -144,7 +144,7 @@ public class Membrane : MonoBehaviour {
                 // drop wp straigt down to lower mem;               
                 escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, Vector3.Lerp(parentObj.transform.position, escWP.myCall.transform.position, parentObj.privMem.memR / Vector3.Distance(parentObj.transform.position, escWP.myCall.transform.position)), lerp));
             }
-            
+
             escWP.myLG.UpdateRouteEnd();
         }
 
@@ -170,7 +170,6 @@ public class Membrane : MonoBehaviour {
             fC.Explode(fC.exp, false, 0, false, true);
         }
 
-
         foreach (FunctCont fC in functCList) {
             // save current position and rotation of functionC's for reference;
             oldFanAngles.SetValue(fC.transform.localEulerAngles.y, count);
@@ -188,7 +187,7 @@ public class Membrane : MonoBehaviour {
                 while (Collision(fC, prevFC)) {
                     fC.transform.Rotate(Vector3.up * 5f);
                     subCount++;
-                    if (subCount > 10) 
+                    if (subCount > 10)
                         break; // infinite loop protection;
                 }
                 //  functC.transform.Rotate(Vector3.up * 5f);                
@@ -200,7 +199,7 @@ public class Membrane : MonoBehaviour {
             prevFC = fC;
         }
 
-        foreach (FunctCont fC in functCList) 
+        foreach (FunctCont fC in functCList)
             fC.ResumeExplode();
 
         // reset all rotational positions;
@@ -233,7 +232,7 @@ public class Membrane : MonoBehaviour {
                         if (funct2.boundingBox)
                             if (funct2.boundingBox.gameObject.activeInHierarchy) {
                                 BoundingBox bb2 = (BoundingBox)funct2.boundingBox.GetComponent<BoundingBox>();
-                                if (bb1.Collides(bb2)) 
+                                if (bb1.Collides(bb2))
                                     return true;
                             }
                 }
@@ -248,7 +247,7 @@ public class Membrane : MonoBehaviour {
 
         if (pub && parentObj.privMem)
             minR = parentObj.privMem.GetLFunctH() + memPad; // default pubMin starts at priv mem radius;            
-        float largest = minR;
+        float largest = minR + parentObj.nucleus.nucR;
 
         float test;
         foreach (FunctCont functC in functCList)
@@ -288,6 +287,5 @@ public class Membrane : MonoBehaviour {
         float d = memR / Vector3.Distance(parentObj.transform.position, condWP.myObj.transform.position);
         condWP.transform.position = Vector3.Lerp(condWP.transform.position, Vector3.Lerp(parentObj.transform.position, condWP.myObj.transform.position, d), lerp);
     }
-
 
 }

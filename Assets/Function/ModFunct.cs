@@ -38,18 +38,18 @@ public class ModFunct : Function {
 
         Polygon mod = Items.NewPoly(false);
         mod.DrawCirc(modR, 1f);
-        mod.transform.parent = transform;
+        mod.transform.parent = graphicalGO.transform;
         mod.transform.localPosition = new Vector3(slashH - modR * .5f, 0f, -Settings.varD1 * .5f + 1f);
         OpList.Add(mod.rend);
 
         mod = Items.NewPoly(false);
         mod.DrawCirc(modR, 1f);
-        mod.transform.parent = transform;
+        mod.transform.parent = graphicalGO.transform;
         mod.transform.localPosition = new Vector3(-slashH + modR * .5f, 0f, -Settings.varD1 * .5f - 1f);
         OpList.Add(mod.rend);
 
         Polygon slash = Items.NewPoly(false);
-        slash.transform.parent = transform;
+        slash.transform.parent = graphicalGO.transform;
 
         Vector3[] vecArr = new Vector3[4] { new Vector3(slashH, 0f, -slashL + slashW), new Vector3(slashH, 0f, -slashL - slashW), new Vector3(-slashH, 0f, slashL - slashW), new Vector3(-slashH, 0f, slashL + slashW) };
         int[] indList = new int[6] { 0, 1, 2, 2, 3, 0 };
@@ -59,13 +59,13 @@ public class ModFunct : Function {
         OpList.Add(slash.rend);
 
         ring1 = Items.NewRing();
-        ring1.transform.parent = transform;
+        ring1.transform.parent = graphicalGO.transform;
         ring1.transform.localPosition = new Vector3(0f, .5f, 0f);
         machineModels.Add(ring1.rend);
         ring1.transform.Translate(Vector3.up * .5f);
 
         ring2 = Items.NewRing();
-        ring2.transform.parent = transform;
+        ring2.transform.parent = graphicalGO.transform;
         ring2.transform.localPosition = new Vector3(0f, .5f, -Settings.varD1);
         machineModels.Add(ring2.rend);
         ring2.transform.Translate(Vector3.up * .5f);

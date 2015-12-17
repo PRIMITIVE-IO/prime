@@ -38,15 +38,11 @@ public class IOFunct : Function {
         returnWP.labelText.transform.localPosition = new Vector3(returnWP.labelText.transform.localPosition.x, 0f, 40f * .05f);
         returnWP.Show(true, true, true);
 
-
-
         // L and R entry WPs;
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 5f), "O");
         routingWPs[0].bundleRoutes = true;
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 5f), "O");
         routingWPs[1].bundleRoutes = true;
-
-
 
         //Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + name.ToString());
 
@@ -85,13 +81,13 @@ public class IOFunct : Function {
         // draw flippers and place in containers;
         ioFlipL = new GameObject();
         ioFlipL.name = "IOFlipL";
-        ioFlipL.transform.parent = transform;
+        ioFlipL.transform.parent = graphicalGO.transform;
         NewHalf(ioFlipL);
         ioFlipL.transform.Translate(Vector3.up * .5f);
 
         ioFlipR = new GameObject();
         ioFlipR.name = "IOFlipR";
-        ioFlipR.transform.parent = transform;
+        ioFlipR.transform.parent = graphicalGO.transform;
         NewHalf(ioFlipR);
         ioFlipR.transform.Translate(Vector3.up * .5f);
 

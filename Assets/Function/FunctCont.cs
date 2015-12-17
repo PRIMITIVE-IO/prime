@@ -101,9 +101,9 @@ public class FunctCont : GraphicalController {
                 CallFunct funct = newGO.AddComponent<CallFunct>();
                 funct.AddInpWPs(cast.Children.Count - 1);
                 funct.baseF = baseFC;
+                funct.InitContGOs();
                 funct.DrawBase();
                 funct.DrawMachinery();
-                funct.GroupChildren();
                 funct.StartCoroutine(funct.SetState(1, 0));
 
                 monadList.Add(funct);
@@ -144,9 +144,9 @@ public class FunctCont : GraphicalController {
                 Function newF = newGO.transform.GetComponent<Function>();
 
                 newF.baseF = baseFC;
+                newF.InitContGOs();
                 newF.DrawBase();
                 newF.DrawMachinery();
-                newF.GroupChildren();
                 newF.StartCoroutine(newF.SetState(1, 0));
 
                 monadList.Add(newF);
@@ -375,14 +375,12 @@ public class FunctCont : GraphicalController {
 
     void ShowAll(bool passShown) {
         foreach (Monad funct in monadList)
-            if (funct.name != "IO") {
-                funct.Show(passShown);
-            }
+            if (funct.name != "IO") 
+                funct.Show(passShown);            
 
         foreach (FunctCont fc in functCStack)
             foreach (Function funct2 in fc.monadList)
                 funct2.Show(passShown);
-
     }
 
     void ShowAllBounds(bool passShown) {

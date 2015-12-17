@@ -15,7 +15,7 @@ public class OBJ : MonoBehaviour {
     public Nucleus nucleus;
     public TypogenicText label;
     public List<OBJ> ObjStack = new List<OBJ>(); // list of cloned objs;
-  
+
     // Animation Vars;
     public float myAlpha; // current obj rotation relative to main fan;
 
@@ -47,7 +47,7 @@ public class OBJ : MonoBehaviour {
         // create label;
         label = Items.NewText(name, 1, 0, 25f, TTextAlignment.Center, true);
         label.transform.parent.parent = transform;
-        //label.gameObject.SetActive(false);
+        label.gameObject.SetActive(false);
     }
 
     void Start() {
@@ -57,8 +57,7 @@ public class OBJ : MonoBehaviour {
 
     public void LoadFunctionsFromAST(List<FunctionDeclSemanticController> functions) {
         //ignore nucleus for now.
-        foreach (FunctionDeclSemanticController f in functions)
-        {
+        foreach (FunctionDeclSemanticController f in functions) {
             //newFC = Items.NewFunctCont(f.ID, true);
             GameObject functContGO = f.gameObject;
             functContGO.name = f.ID;
@@ -88,14 +87,11 @@ public class OBJ : MonoBehaviour {
         privMem.StartCoroutine(privMem.Fan(0));
     }
 
-    public void LoadNucleusFromAST(List<ValDeclSemanticController> vals)
-    {
-        foreach (ValDeclSemanticController v in vals)
-        {
+    public void LoadNucleusFromAST(List<ValDeclSemanticController> vals) {
+        foreach (ValDeclSemanticController v in vals) 
             nucleus.AddData(v);
-        }
+
     }
- 
 
     // ACTION Functions;
     public IEnumerator CenterMem(Membrane passMem, int passCD) {
@@ -123,12 +119,10 @@ public class OBJ : MonoBehaviour {
 
     float CenterAng(Membrane passMem) {
         float testAng = 0f;
-        foreach (FunctCont fC in passMem.functCList) {
-            if (fC.transform.localEulerAngles.y > testAng) {
+        foreach (FunctCont fC in passMem.functCList) 
+            if (fC.transform.localEulerAngles.y > testAng) 
                 testAng = fC.transform.localEulerAngles.y;
-            }
-        }
-
+        
         return testAng * .5f;
     }
 

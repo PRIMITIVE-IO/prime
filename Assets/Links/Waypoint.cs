@@ -20,9 +20,9 @@ public class Waypoint : MonoBehaviour {
     // external references;
     public Monad parent;
     public bool parFunct = false;
-     public Vector passenger; // current Data/Array that WP contains;
+    public Vector passenger; // current Data/Array that WP contains;
     public Monad childFunct;
- 
+
     // external routing references;
     public OBJ myObj; // if conduit -> reference OBJ;
     public Waypoint pairCond; // if conduit -> pair conduit;
@@ -127,7 +127,7 @@ public class Waypoint : MonoBehaviour {
 
         // show/hide label;
         labelShown = labelShow;
-        if (labelText) 
+        if (labelText)
             labelText.gameObject.SetActive(labelShown);
 
     }
@@ -138,6 +138,15 @@ public class Waypoint : MonoBehaviour {
             StartCoroutine(SetState(1, passCD));
             StartCoroutine(SetSize(smallR, passCD));
             StartCoroutine(SetPhase(0, passCD));
+        }
+    }
+
+    public void Hold(int passCD) {
+        // start animations to "catch";
+        if (gameObject.activeInHierarchy) {
+            StartCoroutine(SetState(2, passCD));
+            StartCoroutine(SetPhase(1, passCD));
+            StartCoroutine(SetSize(smallR, passCD));
         }
     }
 
@@ -163,8 +172,8 @@ public class Waypoint : MonoBehaviour {
 
     public void AutoDestroy() {
         StopAllCoroutines();
-        if (parentMem) 
-            if (parentMem.escWPs.Contains(this)) 
+        if (parentMem)
+            if (parentMem.escWPs.Contains(this))
                 parentMem.escWPs.Remove(this);
 
         Destroy(gameObject);
@@ -175,17 +184,17 @@ public class Waypoint : MonoBehaviour {
         StartCoroutine(SetState(0, passCD));
         StartCoroutine(SetSize(smallR, passCD));
 
-            StartCoroutine(SetPhase(0, passCD));
+        StartCoroutine(SetPhase(0, passCD));
 
     }
 
     public void Explode(bool passExp, int passCD) {
         // explode / collapse handles to big / small radius;
-        if (passExp) 
-            if (passenger.tag == "DATA") 
+        if (passExp)
+            if (passenger.tag == "DATA")
                 StartCoroutine(SetSize(bigR, passCD));
-        else 
-            StartCoroutine(SetSize(smallR, passCD));
+            else
+                StartCoroutine(SetSize(smallR, passCD));
 
     }
 
@@ -231,7 +240,7 @@ public class Waypoint : MonoBehaviour {
     public IEnumerator SetState(int passState, int passCD) {
         state = passState;
         pointRend.material.color = colorList[passState];
-        if (labelText) 
+        if (labelText)
             labelText.SetState(passState);
 
         if (hasHandles) {
