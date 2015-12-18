@@ -79,7 +79,7 @@ public class FunctCont : GraphicalController {
             ioFunct.AddInput(p.ID);
         LoadFunctFromASTRec(esc, 0, 0);
     }
-        
+
     void LoadFunctFromASTRec(ExprSemanticController esc, int parent, int ind) {
         //should definitely start at Expr, 0,0
         if (esc is ExprListSemanticController) {
@@ -442,7 +442,7 @@ public class FunctCont : GraphicalController {
                         mon.localHomePos = mon.returnTo.transform.InverseTransformPoint(mon.transform.position);
                     }
                 }
-                if (reCollide) 
+                if (reCollide)
                     ii = -1; // reset check loop;
 
             }
@@ -470,13 +470,13 @@ public class FunctCont : GraphicalController {
         }
 
         // explode all sub functions;
-        if (!reExp) 
+        if (!reExp)
             foreach (Monad funct in monadList)
                 funct.Explode(passExp, passCD);
-        else 
+        else
             foreach (Monad funct in monadList)
                 funct.ResumeExplode();
-        
+
         // check if mem needs updating and perform update on inputs / explode stack fC's
         ioFunct.StartCoroutine(ioFunct.ExpandInps(passExp, passCD));
         if (upMem) {
@@ -559,7 +559,7 @@ public class FunctCont : GraphicalController {
     public float GetFCH() {
         // Gets accurate H info;
         // save current exp and CD -> then fully explode;
-        if (hDet) 
+        if (hDet)
             return H;
 
         PauseExplode();
@@ -570,7 +570,7 @@ public class FunctCont : GraphicalController {
         foreach (Monad f in monadList) {
             if (f.name != "IO") {
                 temp = ioFunct.transform.InverseTransformPoint(f.transform.position);
-                if (temp.z < zH) 
+                if (temp.z < zH)
                     zH = temp.z;
             }
         }

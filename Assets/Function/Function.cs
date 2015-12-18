@@ -77,11 +77,15 @@ public abstract class Function : Monad {
             backModels.Add(flatBase.rend);
         }
 
-        if (backType == 2) {
-            backModels[0].transform.localScale = new Vector3((Settings.varD1 - LW) / Settings.varD1, 0f, .9792f);
-            backModels[0].transform.Translate(Vector3.back * LW * .5f);
-        }
+        if (backType == 2 || backType == 3)
+            back.flatBases[0].transform.Translate(Vector3.back * LW * .5f);
 
+        if (backType == 3) {
+            back.flatBases[1].transform.Translate(Vector3.back * LW * .5f);
+            back.flatBases[1].transform.Translate(Vector3.right * LW);
+            back.flatBases[2].transform.Translate(Vector3.back * LW * .5f);
+            back.flatBases[2].transform.Translate(Vector3.left * LW);
+        }
     }
 
     public virtual void DrawMachinery() {
@@ -371,7 +375,7 @@ public abstract class Function : Monad {
     }
 
     public int GetChildInd(Monad passMon) {
-        foreach (Waypoint wp in inputWPs) 
+        foreach (Waypoint wp in inputWPs)
             if (passMon == wp.childFunct)
                 return inputWPs.IndexOf(wp);
 

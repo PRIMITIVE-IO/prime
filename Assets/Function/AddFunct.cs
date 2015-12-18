@@ -17,7 +17,7 @@ public class AddFunct : Function {
     int adderLevel;
 
     // INIT Functions;
-    void Awake() {
+    protected new void Awake() {
         backType = 2;
         Waypoint retWay = Items.NewWaypoint(true, "U");
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
@@ -40,18 +40,23 @@ public class AddFunct : Function {
 
         // draw plus sign;
         float plusR = 2.5f;
-        float sLW = .5f;
-        float outerChord = Mathf.Atan(LW / plusR);
-        float innerChord = Mathf.Atan(LW / sLW);
+        float sLW = .6f;
+        float outerA = Mathf.Atan(.5f * LW / plusR);
 
         // draw +;
         Vector3[] skinList = new Vector3[3 * 4];
         int[] indList = new int[4 * 6 + 6];
         int[] insList;
+        float alph1;
+        float alph2;
+        float alph3;
         for (int ii = 0; ii < 4; ii++) {
-            skinList[ii * 3] = new Vector3(plusR * Mathf.Sin(ii * Mathf.PI * 2f / 4f - outerChord), 0f, plusR * Mathf.Cos(ii * Mathf.PI * 2f / 4f - outerChord));
-            skinList[ii * 3 + 1] = new Vector3(plusR * Mathf.Sin(ii * Mathf.PI * 2f / 4f + outerChord), 0f, plusR * Mathf.Cos(ii * Mathf.PI * 2f / 4f + outerChord));
-            skinList[ii * 3 + 2] = new Vector3(sLW * Mathf.Sin(ii * Mathf.PI * 2f / 4f + innerChord), 0f, sLW * Mathf.Cos(ii * Mathf.PI * 2f / 4f + innerChord));
+            alph1 = ii * Mathf.PI * 2f / 4f - outerA;
+            alph2 = ii * Mathf.PI * 2f / 4f + outerA;
+            alph3 = ii * Mathf.PI * 2f / 4f+Mathf.PI/4f;
+            skinList[ii * 3] = new Vector3(plusR * Mathf.Sin(alph1), 0f, plusR * Mathf.Cos(alph1));
+            skinList[ii * 3 + 1] = new Vector3(plusR * Mathf.Sin(alph2), 0f, plusR * Mathf.Cos(alph2));
+            skinList[ii * 3 + 2] = new Vector3(sLW * Mathf.Sin(alph3), 0f, sLW * Mathf.Cos(alph3));
 
             if (ii < 3) {
                 insList = new int[3] { ii * 3 + 0, ii * 3 + 1, ii * 3 + 2 };
