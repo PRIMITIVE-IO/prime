@@ -190,13 +190,14 @@ public class Main : MonoBehaviour {
     IEnumerator Execute() {
         Breadcrumbs breadcrumbs = new Breadcrumbs();
 
-        Thread t = new Thread(() => { program.Execute(breadcrumbs); });
-        t.Start();
+        //multi threading commented out because it makes prime harder to debug.
+        //        Thread t = new Thread(() => { program.Execute(breadcrumbs); });
+        //        t.Start();
 
-#warning this is a tiny tiny bit dangerous.
-        Thread.Sleep(100);
+        //#warning this is a tiny tiny bit dangerous.
+        //        Thread.Sleep(100);
 
-        GraphicalController prev = null;
+        program.Execute(breadcrumbs);
 
         for (int crumb = 0; crumb < breadcrumbs.Count; ++crumb) {
             GraphicalController man = breadcrumbs.Object(crumb).GetComponent<GraphicalController>();
@@ -214,7 +215,6 @@ public class Main : MonoBehaviour {
                 }
             }
 
-            prev = man;
         }
 
         //not necessary to join threads

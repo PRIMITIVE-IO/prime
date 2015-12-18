@@ -95,7 +95,7 @@ public class IOFunct : Function {
     }
 
     // ACTION Functions;
-    public override IEnumerator GraphicalSolve(int[] values) {
+    public override IEnumerator GraphicalSolve(params int[] values) {
         //yield return StartCoroutine(SetState(2, Settings.countDown));
 
         //if (open)
@@ -123,7 +123,7 @@ public class IOFunct : Function {
         yield return null;
     }
 
-    public override IEnumerator GraphicalReturn(int[] values) {
+    public override IEnumerator GraphicalReturn(params int[] values) {
 
         StartCoroutine(SetState(1, Settings.countDown));
         //if (returnLinks.Count > 0)

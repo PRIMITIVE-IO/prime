@@ -103,7 +103,7 @@ public class AddFunct : Function {
     }
 
     // ACTION Functions;
-    public override IEnumerator GraphicalSolve(int[] values) {
+    public override IEnumerator GraphicalSolve(params int[] values) {
 
         //OpList[0].material.color = outlineColorList[2];
         //set.data2 = data2;
@@ -122,7 +122,7 @@ public class AddFunct : Function {
         //yield return StartCoroutine(SetState())
     }
 
-    public override IEnumerator GraphicalReturn(int[] values) {
+    public override IEnumerator GraphicalReturn(params int[] values) {
         //AddSemanticController filth = GetComponent<AddSemanticController>();
 
 

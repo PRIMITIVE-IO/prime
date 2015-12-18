@@ -85,7 +85,7 @@ public class CallFunct : Function {
         base.SmartDestroy();
     }
 
-    public override IEnumerator GraphicalSolve(int[] values) {
+    public override IEnumerator GraphicalSolve(params int[] values) {
 
         //SmartClone();
 
@@ -136,7 +136,7 @@ public class CallFunct : Function {
         yield return null;
     }
 
-    public override IEnumerator GraphicalReturn(int[] values) {
+    public override IEnumerator GraphicalReturn(params int[] values) {
         //receiver.ioFunct.AutoDestroy();
 
         //was checking name != sysio

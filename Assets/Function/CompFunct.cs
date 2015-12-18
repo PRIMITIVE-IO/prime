@@ -79,7 +79,7 @@ public class CompFunct : Function {
     }
 
     // ACTION Functions;
-    public override IEnumerator GraphicalSolve(int[] values) {
+    public override IEnumerator GraphicalSolve(params int[] values) {
         //if (!called)
         //    StartCoroutine(Cycle());
         //called = true;
@@ -88,7 +88,7 @@ public class CompFunct : Function {
         //SetColor()
     }
 
-    public override IEnumerator GraphicalReturn(int[] values) {
+    public override IEnumerator GraphicalReturn(params int[] values) {
         //        int passCD = System.Convert.ToInt32((float)(Settings.countDown) * .5f);
 
         //        data1 = Items.NewData(((CompSemanticController)source).c1);

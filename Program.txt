@@ -34,6 +34,30 @@
 		)
 	     )
          )
+
+	 (public def ack [m, n]
+		(let [x (- m 1), y (- n 1)] 
+		 	(comp m 0
+				()
+				(+ n 1)
+				(comp n 0
+					()
+					(ack (- m 1) 1)
+					(ack (- m 1) (ack m (- n 1)))
+				)
+			)
+		)
+	 )
+	
+	 (private def largeNumber [n]
+		(comp n 0
+			()
+			1
+			(let [r (* (* (fact n) (ack n n)) (largeNumber (- n 1)))] 
+				(* (* (* r r) r) r)
+			)
+		)
+	)
 )
 
 //

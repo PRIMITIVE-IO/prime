@@ -15,13 +15,13 @@ public class MultFunct : Function {
     float sep = 3f;
 
     // INIT Functions;
-    public override IEnumerator GraphicalSolve(int[] values) {
+    public override IEnumerator GraphicalSolve(params int[] values) {
         StartCoroutine(SetState(2, Settings.countDown));
         yield return null;
 
     }
 
-    public override IEnumerator GraphicalReturn(int[] values) {
+    public override IEnumerator GraphicalReturn(params int[] values) {
         //data1 = (DataVec)varList[0];
         //data2 = (DataVec)varList[1];
 

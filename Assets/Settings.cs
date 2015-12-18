@@ -6,7 +6,7 @@ using System.Collections;
 public static class Settings {
 
     // Mode and Speed Vars;
-    public static bool ExplodeSolve = false;
+    public static bool ExplodeSolve = true;
     public static bool ExplodeTrits = true;
     public static int countDown = 40;
     public static int longDMult = 3;
