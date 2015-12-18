@@ -28,6 +28,7 @@ public class FunctCont : GraphicalController {
     public List<Monad> monadList = new List<Monad>(); // all computable monads in fC (no data);
     List<List<Monad>> bracketList = new List<List<Monad>>(); // levels of dependence;
     public List<FunctCont> functCStack = new List<FunctCont>(); // call stack of clone fCs;
+    public List<CallFunct> callList = new List<CallFunct>(); // used to assess spacing of routes at collapsed state;
     public FunctCont parentFC; // if cloned -> base fC;
     public Membrane parentMem; // if cloned -> base mem;
     public OBJ parentObj;
@@ -94,6 +95,7 @@ public class FunctCont : GraphicalController {
                 newGO.name = cast.scope + "." + cast.symb;
 
                 CallFunct funct = newGO.AddComponent<CallFunct>();
+                callList.Add(funct);
                 funct.AddInpWPs(cast.Children.Count - 1);
                 funct.baseF = baseFC;
                 funct.InitContGOs();

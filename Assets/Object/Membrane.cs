@@ -15,6 +15,7 @@ public class Membrane : MonoBehaviour {
     public List<Waypoint> escWPs = new List<Waypoint>(); // list of WPs used in escape routes;
     public List<CallFunct> callFuncts = new List<CallFunct>(); // list of call functions;
     Main main;
+    List<Polygon> memRing = new List<Polygon>();
 
     // State Vars;
     public bool pub = false;
@@ -30,10 +31,22 @@ public class Membrane : MonoBehaviour {
     float memPad = 45f; // pad between priv and pub membrane;
     float minSpace = 30f; // collapsed chordal distance between functions;
     float defaultMinObjR = 100f; // default minimum radius from program center to objects;
+    float ringTh = 1.5f;
 
     // INIT Functions;
     void Awake() {
         main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
+        AddEdgeRing(0);
+        AddEdgeRing(0);
+
+    }
+
+    void AddEdgeRing(int ind) {
+        Polygon edgRing = Items.NewPoly(false);
+        edgRing.curPrct = 0f;
+        edgRing.transform.parent = transform;
+        edgRing.rend.material.color = Settings.dimColor;
+        memRing.Insert(ind, edgRing);
     }
 
     // ACTION Functions;    
@@ -42,6 +55,8 @@ public class Membrane : MonoBehaviour {
         passFC.transform.parent = transform;
         passFC.parentMem = this;
         passFC.ioFunct.transform.localPosition = new Vector3(0f, 0f, memR);
+
+        AddEdgeRing(memRing.Count - 1);
     }
 
     public void SetState(int passState, int passCD) {
@@ -97,6 +112,15 @@ public class Membrane : MonoBehaviour {
 
     // ANIMATION Functions;
     void Fanner(float lerp) {
+        float chordA = 360f * 5f / ((memR - ioDrop) * 2f * Mathf.PI);
+
+        // set far left ring;
+        Polygon currRing = memRing[0];
+        currRing.curPrct = Mathf.Lerp(currRing.curPrct, chordA / 360f, lerp);
+        currRing.curR = Mathf.Lerp(currRing.curR, memR - ioDrop, lerp);
+        currRing.DrawRing(currRing.curR + 0f * ringTh, currRing.curR - .5f * ringTh, currRing.curPrct);
+        currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, -chordA * 2.1f, 0f)), lerp);
+
         // set all functCs and stack functCs to memR and fan angle;
         int count = 0;
         foreach (FunctCont functC in functCList) {
@@ -105,7 +129,23 @@ public class Membrane : MonoBehaviour {
                 subFunctC.ioFunct.transform.localPosition = Vector3.Lerp(subFunctC.ioFunct.transform.localPosition, new Vector3(0f, 0f, memR - ioDrop), lerp);
             functC.transform.localRotation = Quaternion.Lerp(functC.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[count], 0f)), lerp);
             count++;
+            if (count < functCList.Count) {
+                // update ring in between;
+                currRing = memRing[count];
+                currRing.curPrct = Mathf.Lerp(currRing.curPrct, (fanAngles[count] - 2.3f * chordA) / 360f, lerp);
+                currRing.curR = Mathf.Lerp(currRing.curR, memR - ioDrop, lerp);
+                currRing.DrawRing(currRing.curR + .5f * ringTh, currRing.curR - .5f * ringTh, currRing.curPrct);
+                currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[fanAngles.Length - 2] + chordA * 1.2f, 0f)), lerp);
+            }
+
         }
+
+        // set far right ring;
+        currRing = memRing[memRing.Count - 1];
+        currRing.curPrct = Mathf.Lerp(currRing.curPrct, chordA / 360f, lerp);
+        currRing.curR = Mathf.Lerp(currRing.curR, memR - ioDrop, lerp);
+        currRing.DrawRing(currRing.curR + 0f * ringTh, currRing.curR - .5f * ringTh, currRing.curPrct);
+        currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[fanAngles.Length - 1] + chordA * 1.2f, 0f)), lerp);
 
         // retract parent OBJ;     
         if (parentObj.pubMem.AllCollapse() && parentObj.privMem.AllCollapse()) {

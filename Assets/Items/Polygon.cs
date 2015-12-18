@@ -9,6 +9,8 @@ public class Polygon : MonoBehaviour {
     public Renderer rend;
 
     float numSegIn360 = 90f;
+    public float curPrct;
+    public float curR;
 
     // DRAW Functions;
     public void DrawCirc(float R, float prct) {

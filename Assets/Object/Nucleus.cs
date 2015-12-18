@@ -104,7 +104,7 @@ public class Nucleus : Function {
         nucR = (float)(varList.Count * .5f) / 2f * Mathf.PI + 3f;
 
         if (varList.Count == 0) // plain ring;
-            filler.DrawRing(nucR + 1f, nucR, 1f);
+            filler.DrawRing(nucR + .5f, nucR, 1f);
         else
             StartCoroutine(Fan(passCD));
     }
@@ -137,7 +137,9 @@ public class Nucleus : Function {
         if (varList.Count < 8) {
             fillerAlph = (float)(8 - varList.Count) * 360f / 8f;
             filler.gameObject.SetActive(true);
-            filler.DrawRing(nucR + ringTh, nucR, fillerAlph / 360f);
+            filler.curPrct = Mathf.Lerp(filler.curPrct, fillerAlph / 360f, lerp);
+            filler.curR = Mathf.Lerp(filler.curR, nucR, lerp);
+            filler.DrawRing(filler.curR + ringTh*.5f, filler.curR, filler.curPrct);
             transform.localEulerAngles = new Vector3(0f, -(360f - fillerAlph) * .5f + 20f, 0f);
         }
 
@@ -151,7 +153,9 @@ public class Nucleus : Function {
         foreach (Polygon sec in sectionList) {
             varCount = groupList[count].Count;
             prct = (float)varCount / (float)varList.Count * (1f - fillerAlph / 360f);
-            sec.DrawRing(nucR + ringTh, nucR, prct);
+            sec.curPrct = Mathf.Lerp(sec.curPrct, prct, lerp);
+            sec.curR = Mathf.Lerp(sec.curR, nucR, lerp);
+            sec.DrawRing(sec.curR + ringTh, sec.curR, sec.curPrct);
             sec.transform.localEulerAngles = new Vector3(0f, prevVars * incAlph - edgePad, 0f);
             prevVars += varCount;
             count++;

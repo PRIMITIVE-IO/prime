@@ -24,7 +24,8 @@ public class CallFunct : Function {
     float varD1 = Settings.varD1 * 2f / 3f;
 
     // INIT Functions;
-    void Awake() {
+    protected new void Awake() {
+        SetMain = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
         backType = 0;
         // add ret waypoint;
         AddWaypoint(Items.NewWaypoint(true, "U"), Vector3.zero, "U"); // point for return Var;
@@ -44,7 +45,6 @@ public class CallFunct : Function {
         Waypoint sideWP2 = Items.NewWaypoint(false, "O");
         sideWP2.bundleRoutes = true;
         AddWaypoint(sideWP2, new Vector3(varD1, 0f, -varD1 * .5f), "O");
-
 
         // dummy iWP;
         AddWaypoint(Items.NewWaypoint(true, "I"), Vector3.zero, "I");
@@ -208,12 +208,14 @@ public class CallFunct : Function {
             if (exp)
                 rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, rouWP.homePos, lerp));
             else {
+                int selfInd = GetIOFunct().parentFunctCont.callList.IndexOf(this);
+                float spc = -1.5f;
                 if (count == 0)
-                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(0f, 0f, 0f), lerp));
+                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(0f, 0f, spc*selfInd), lerp));
                 else if (count == 1)
-                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(10f, 0f, 0f), lerp));
+                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(10f, 0f, spc * selfInd), lerp));
                 else
-                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(0f, 0f, 0f), lerp));
+                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(0f, 0f, spc * selfInd), lerp));
                 count++;
             }
         }
