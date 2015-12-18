@@ -62,7 +62,7 @@ public class Polygon : MonoBehaviour {
         }
         else if (indList.Length > 6) {
             int[] truncList = new int[indList.Length - 6];
-            for (int zz = 0; zz < truncList.Length; zz++) 
+            for (int zz = 0; zz < truncList.Length; zz++)
                 truncList[zz] = indList[zz];
 
             indList = truncList;
@@ -78,74 +78,83 @@ public class Polygon : MonoBehaviour {
             skinLen += 4;
             indLen += 12;
         }
+
         Vector3[] skinList = new Vector3[skinLen];
         int[] indList = new int[indLen];
 
         Vector3 currPt;
         Vector3 prevPt;
-        Vector3 nextPt = Vector3.zero;
+        Vector3 nextPt;
         Vector3 vec1;
         Vector3 vec2;
-        float alpha = 0f;
-        float x = 0f;
-        Vector3 backPt = Vector3.zero;
-        Vector3 fwdPt = points[0];
-        if (closed) {
-            // link first line to last line;
-            //.. write this;
-        }
-        int prevIndices = 0;
+        float alpha;
+        float x;
 
+        int startInd = 1;
+        if (closed)
+            startInd = 0;
+
+        Vector3 backPt;
+        Vector3 fwdPt = GetPrev(startInd, points);
+
+        int prevIndices = 0;
         int[] insInd;
         int modder = 0;
         float d;
-        for (int ii = 1; ii < points.Length; ii++) {
-            prevPt = points[ii - 1];
+        for (int ii = startInd; ii < points.Length; ii++) {
+            prevPt = GetPrev(ii, points);
             currPt = points[ii];
+            nextPt = GetNext(ii, points);
+
+            // determine offset based on angle at joint;
             vec1 = currPt - prevPt;
+            vec2 = nextPt - currPt;
+            alpha = Vector3.Angle(vec1, vec2) * .5f;
+            x = LW * .5f * Mathf.Atan(alpha * Mathf.PI / 180f);
             d = Vector3.Distance(prevPt, currPt);
-
-            if (ii + 1 < points.Length || (ii + 1 == points.Length && closed)) {
-                if (ii + 1 < points.Length) 
-                    nextPt = points[ii + 1];
-                else if (closed) 
-                    // link last line to first line;
-                    nextPt = points[0];
-                vec2 = nextPt - currPt;
-                alpha = Vector3.Angle(vec1, vec2) * .5f;
-                x = LW * .5f * Mathf.Atan(alpha * Mathf.PI / 180f);
-            }
-
-            // add Line;            
             backPt = Vector3.Lerp(prevPt, currPt, 1f - x / d);
 
-            Line(fwdPt, backPt, LW).CopyTo(skinList, (ii - 1) * 4);
-            if (ii + 1 < points.Length) 
-                fwdPt = Vector3.Lerp(currPt, nextPt, x / Vector3.Distance(currPt, nextPt));
+            // add Line;    
+            Line(fwdPt, backPt, LW).CopyTo(skinList, (ii - startInd) * 4);
+
+            // set forward for next iteration;
+            fwdPt = Vector3.Lerp(currPt, nextPt, x / Vector3.Distance(currPt, nextPt));
 
             // Tri 1;
             insInd = new int[3] { 0 + prevIndices, 2 + prevIndices, 3 + prevIndices };
-            insInd.CopyTo(indList, (ii - 1) * 9 + modder);
+            insInd.CopyTo(indList, (ii - startInd) * 9 + modder);
 
             // Tri 2;
             insInd = new int[3] { 0 + prevIndices, 3 + prevIndices, 1 + prevIndices };
-            insInd.CopyTo(indList, (ii - 1) * 9 + 3 + modder);
+            insInd.CopyTo(indList, (ii - startInd) * 9 + 3 + modder);
 
             // Joint;
             if (prevIndices >= 4) {
-                if (alpha <= 0) 
+                if (alpha <= 0)
                     insInd = new int[3] { 0 + prevIndices, -2 + prevIndices, 1 + prevIndices };
-                else 
+                else
                     insInd = new int[3] { 0 + prevIndices, 1 + prevIndices, -1 + prevIndices };
-                insInd.CopyTo(indList, (ii - 1) * 9 + 6 + modder);
+                insInd.CopyTo(indList, (ii - startInd) * 9 + 6 + modder);
             }
             prevIndices += 4;
             modder = -3;
         }
 
-        if (indList.Length >= 6 && skinList.Length >= 4) {
+        if (indList.Length >= 6 && skinList.Length >= 4)
             Draw3DPoly(skinList, indList);
-        }
+
+    }
+
+    Vector3 GetPrev(int ind, Vector3[] passV) {
+        if (ind == 0)
+            return passV[passV.Length - 1];
+        return passV[ind - 1];
+    }
+
+    Vector3 GetNext(int ind, Vector3[] passV) {
+        if (ind == passV.Length - 1)
+            return passV[0];
+        return passV[ind + 1];
     }
 
     public void DrawTube(Vector3[] points, float R, bool closed) {
@@ -177,7 +186,7 @@ public class Polygon : MonoBehaviour {
                 x = R * Mathf.Atan(alpha * Mathf.PI / 180f);
                 backPt = Vector3.Lerp(prevPt, currPt, 1f - x / Vector3.Distance(prevPt, currPt));
             }
-            else 
+            else
                 backPt = currPt;
 
             // add tube;
@@ -205,7 +214,7 @@ public class Polygon : MonoBehaviour {
             prevIndices += ringCount * 2;
         }
 
-        if (indList.Length >= ringCount * 2) 
+        if (indList.Length >= ringCount * 2)
             Draw3DPoly(skinList, indList);
     }
 
@@ -236,8 +245,8 @@ public class Polygon : MonoBehaviour {
         }
 
         // Use the Delauny triangulator to get indices for creating triangles
-        Triangulator tr = new Triangulator(vertices2D);
-        return tr.Triangulate();
+        Triangulator tr = new Triangulator();
+        return tr.Triangulate(vertices2D);
     }
 
     public Vector3[] LerpLine(Vector3[] points, float frLerp, float bkLerp) {
@@ -296,7 +305,7 @@ public class Polygon : MonoBehaviour {
 
     protected Vector3[] GlobalToLocal(Transform local, Vector3[] points) {
         Vector3[] localPts = new Vector3[points.Length];
-        for (int ii = 0; ii < points.Length; ii++) 
+        for (int ii = 0; ii < points.Length; ii++)
             localPts[ii] = local.InverseTransformPoint(points[ii]);
 
         return localPts;
@@ -304,7 +313,7 @@ public class Polygon : MonoBehaviour {
 
     public Vector3[] ListToArray(List<Vector3> passList) {
         Vector3[] retArr = new Vector3[passList.Count];
-        for (int j = 0; j < retArr.Length; j++) 
+        for (int j = 0; j < retArr.Length; j++)
             retArr[j] = passList[j];
         return retArr;
     }

@@ -211,9 +211,9 @@ public class CallFunct : Function {
                 int selfInd = GetIOFunct().parentFunctCont.callList.IndexOf(this);
                 float spc = -1.5f;
                 if (count == 0)
-                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(0f, 0f, spc*selfInd), lerp));
+                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(0f, 0f, spc * selfInd), lerp));
                 else if (count == 1)
-                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(10f, 0f, spc * selfInd), lerp));
+                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(10f - spc * selfInd, 0f, spc * selfInd), lerp));
                 else
                     rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(0f, 0f, spc * selfInd), lerp));
                 count++;

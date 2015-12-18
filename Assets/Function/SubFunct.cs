@@ -23,7 +23,7 @@ public class SubFunct : Function {
     int adderLevel;
 
     // INIT Functions;
-    void Awake() {
+    protected new void Awake() {
         backType = 2;
         Waypoint retWay = Items.NewWaypoint(true, "U");
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
@@ -44,47 +44,8 @@ public class SubFunct : Function {
         GameObject newAdder = new GameObject();
         newAdder.name = "Adder";
 
-        // draw plus sign;
-        float plusR = 2.5f;
-        float sLW = .5f;
-        float outerChord = Mathf.Atan(LW / plusR);
-        float innerChord = Mathf.Atan(LW / sLW);
-
-        // draw +;
-        Vector3[] skinList = new Vector3[3 * 4];
-        int[] indList = new int[4 * 6 + 6];
-        int[] insList;
-        for (int ii = 0; ii < 4; ii++) {
-            skinList[ii * 3] = new Vector3(plusR * Mathf.Sin(ii * Mathf.PI * 2f / 4f - outerChord), 0f, plusR * Mathf.Cos(ii * Mathf.PI * 2f / 4f - outerChord));
-            skinList[ii * 3 + 1] = new Vector3(plusR * Mathf.Sin(ii * Mathf.PI * 2f / 4f + outerChord), 0f, plusR * Mathf.Cos(ii * Mathf.PI * 2f / 4f + outerChord));
-            skinList[ii * 3 + 2] = new Vector3(sLW * Mathf.Sin(ii * Mathf.PI * 2f / 4f + innerChord), 0f, sLW * Mathf.Cos(ii * Mathf.PI * 2f / 4f + innerChord));
-
-            if (ii < 3) {
-                insList = new int[3] { ii * 3 + 0, ii * 3 + 1, ii * 3 + 2 };
-                insList.CopyTo(indList, 6 * ii);
-
-                insList = new int[] { ii * 3 + 2, ii * 3 + 3, ii * 3 + 5 };
-                insList.CopyTo(indList, 6 * ii + 3);
-            }
-            else {
-                insList = new int[3] { ii * 3 + 0, ii * 3 + 1, ii * 3 + 2 };
-                insList.CopyTo(indList, 6 * ii);
-
-                insList = new int[] { ii * 3 + 2, 0, 2 };
-                insList.CopyTo(indList, 6 * ii + 3);
-            }
-
-        }
-
-        // center box;
-        insList = new int[3] { 2, 5, 8 };
-        insList.CopyTo(indList, 24);
-
-        insList = new int[3] { 8, 11, 2 };
-        insList.CopyTo(indList, 27);
-
         Polygon plus = Items.NewPoly(false);
-        plus.Draw3DPoly(skinList, indList);
+        plus.DrawLine(new Vector3[2] { new Vector3(0f,0f,-2.5f), new Vector3(0f, 0f, 2.5f) }, .6f, false);
         plus.transform.parent = newAdder.transform;
         plus.transform.Translate(Vector3.back * varD1 * .5f);
         OpList.Add(plus.rend);

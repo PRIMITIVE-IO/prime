@@ -66,6 +66,7 @@ public class Back {
         Polygon flatBase = Items.NewPoly(true);
         flatBase.Draw3DPoly(skinList, flatBase.Delauny2D(skinList));
         flatBases.Add(flatBase);
+        flatBase.transform.localScale = new Vector3((Settings.varD1 - LW) / Settings.varD1, 0f, .9792f);
 
     }
 
@@ -102,7 +103,6 @@ public class Back {
         flatBases.Add(cube);
 
         cube.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
-        cube.transform.Translate(Vector3.back * LW * .5f);
 
         // draw outer ( > < ) outline and back;
         float prct = .75f;
@@ -113,7 +113,7 @@ public class Back {
         skinR[1] = new Vector3(x2, 0f, y3);
 
         Polygon flatBaseOutline = Items.NewPoly(false);
-        flatBases.Add(flatBaseOutline);
+        outlines.Add(flatBaseOutline);
         for (int ii = side - 1; ii >= 0; ii--) 
             skinR[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * 360f / side, prct, -45f, x3, y1);
 
