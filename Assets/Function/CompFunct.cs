@@ -28,7 +28,8 @@ public class CompFunct : Function {
     float y4;
 
     // INIT Functions;
-    void Awake() {
+    protected new void Awake() {
+        SetMain = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
         backType = 3;
         x1 = varD1 * .5f * Mathf.Sqrt(2f);
         y1 = -varD1 * .5f * Mathf.Sqrt(2f);

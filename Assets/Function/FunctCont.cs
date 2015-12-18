@@ -71,21 +71,16 @@ public class FunctCont : GraphicalController {
             SetState(1, 0);
             ShowAll(false);
         }
-
-
     }
 
     public void LoadFunctFromAST(ExprSemanticController esc, List<Param> paras) {
         foreach (Param p in paras)
             ioFunct.AddInput(p.ID);
-
         LoadFunctFromASTRec(esc, 0, 0);
-
     }
-
-    //should definitely start at Expr, 0,0
+        
     void LoadFunctFromASTRec(ExprSemanticController esc, int parent, int ind) {
-
+        //should definitely start at Expr, 0,0
         if (esc is ExprListSemanticController) {
             ExprListSemanticController cast = (ExprListSemanticController)esc;
             GameObject newGO = cast.gameObject;
@@ -218,10 +213,7 @@ public class FunctCont : GraphicalController {
     }
 
     void LinkIOInputs(Waypoint inp1, Waypoint inp2) {
-
         inp2.labelText.Text = inp1.labelText.Text;
-
-
     }
 
     // ACTION Functions;
@@ -231,7 +223,6 @@ public class FunctCont : GraphicalController {
             if (m is Function)
                 ((Function)m).SmartClone();
         }
-
     }
 
     void SmartDestroy() {
@@ -380,7 +371,6 @@ public class FunctCont : GraphicalController {
     }
 
     void ShowAllBounds(bool passShown) {
-
         foreach (Monad funct in monadList)
             if (funct.name != "IO")
                 if (funct.boundingBox)
@@ -390,7 +380,6 @@ public class FunctCont : GraphicalController {
             foreach (Monad funct2 in fc.monadList)
                 if (funct2.boundingBox)
                     funct2.boundingBox.gameObject.SetActive(passShown);
-
     }
 
     public void Comb() {
@@ -485,8 +474,7 @@ public class FunctCont : GraphicalController {
         else 
             foreach (Monad funct in monadList)
                 funct.ResumeExplode();
-
-
+        
         // check if mem needs updating and perform update on inputs / explode stack fC's
         ioFunct.StartCoroutine(ioFunct.ExpandInps(passExp, passCD));
         if (upMem) {

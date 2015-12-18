@@ -20,7 +20,9 @@ public class Nucleus : Function {
     public float nucR = 0f;
 
     // INIT Functions;
-    void Awake() {
+   protected new void Awake() {
+        SetMain = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
+        
         // Add return WP at zero;
         AddWaypoint(Items.NewWaypoint(false, "U"), new Vector3(0f, 0f, 0f), "U");
 
@@ -57,7 +59,8 @@ public class Nucleus : Function {
         newHold.StartCoroutine(newHold.SetState(1, 0));
         data.gameObject.tag = "FUNCT";
         data.gameObject.name = "HOLD";
-        newHold.inputWPs[0].SetName(data.ID);
+        newHold.returnWP.SetName(data.ID);
+        newHold.returnWP.Show(true, false, true);
         AttachHoldNuc(newHold);
         newHold.leg = Items.NewPoly(false);
         newHold.leg.transform.parent = newHold.transform;

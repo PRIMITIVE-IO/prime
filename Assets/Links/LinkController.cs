@@ -12,13 +12,13 @@ public class LinkController : MonoBehaviour {
         LinkGroup value;
         if (links.TryGetValue(new KeyValuePair<SemanticController, SemanticController>(from, to), out value)) {
             return value;
-        } else {
+        }
+        else {
             return emptyLG;
         }
     }
 
     LinkGroup linkG;
-
 
     // Do not set outside of Awake..
     LinkGroup emptyLG;
@@ -59,7 +59,8 @@ public class LinkController : MonoBehaviour {
             ExprLetSemanticController cast = (ExprLetSemanticController)to;
             foreach (var binding in cast.Bindings)
                 LinkInsides(binding.Value, ((ExprLetSemanticController)to).Expr);
-        } else if (to is ExprListSemanticController && !(to is EmptyList)) {
+        }
+        else if (to is ExprListSemanticController && !(to is EmptyList)) {
             GameObject groupGO = new GameObject();
             groupGO.name = "group";
             groupGO.transform.parent = transform;
@@ -68,31 +69,22 @@ public class LinkController : MonoBehaviour {
             if (from is FunctionDeclSemanticController) {
                 FunctCont fromFunct = from.GetComponent<FunctCont>();
                 linkG.Add(fromFunct.ioFunct.returnWP);
-            } else {
+            }
+            else {
                 Function fromFunct = from.GetComponent<Function>();
                 linkG.Add(fromFunct.returnWP);
             }
 
             Function toFunct = to.GetComponent<Function>();
 
-            switch (to.name) {
-                case "COMP":
-                    int wayIndx = 0;// toFunct.inputWPs.IndexOf(waypoints[1]);
-                    if (wayIndx == 0 || wayIndx == 2) {
-                        linkG.Add(toFunct.routingWPs[0]); //LHS link needs to go through LHS path and then to 0;
-                    } else if (wayIndx == 1 || wayIndx == 3) {
-                        linkG.Add(toFunct.routingWPs[1]); //RHS link needs to go through RHS path and then to 0;
-                    }
-                    linkG.Add(toFunct.returnWP);
-                    break;
-                case "CALL":
-                    linkG.Add(toFunct.returnWP);
-                    break;
-                default:
-                    linkG.Add(toFunct.inputWPs[0]);
-                    break;
-            }
-
+            if (from.name == "COMP") {
+                CompFunct fromComp = from.GetComponent<CompFunct>();
+                int wayIndx = fromComp.GetChildInd(to.GetComponent<Monad>());// toFunct.inputWPs.IndexOf(waypoints[1]);
+                if (wayIndx == 0 || wayIndx == 2)
+                    linkG.Add(fromComp.routingWPs[0]); //LHS link needs to go through LHS path and then to 0;
+                else if (wayIndx == 1 || wayIndx == 3)
+                    linkG.Add(fromComp.routingWPs[1]); //RHS link needs to go through RHS path and then to 0;                    
+            }     
 
             links.Add(new KeyValuePair<SemanticController, SemanticController>(from, to), linkG);
 
@@ -126,8 +118,6 @@ public class LinkController : MonoBehaviour {
         yield return null;
     }
 
-
-
     //void RecursiveToggleFunctContLinks(SemanticController prev, ExprSemanticController e, bool t) {
     //    if (e is ExprListSemanticController) {
     //        ExprListSemanticController cast = (ExprListSemanticController)e;
@@ -149,10 +139,10 @@ public class LinkController : MonoBehaviour {
     //}
 
     // UPDATE;
+
     public void FixedUpdate() {
-        foreach (var pair in links) {
+        foreach (var pair in links) 
             pair.Value.StartCoroutine(pair.Value.UpdateLinks());
-        }
     }
 
 }

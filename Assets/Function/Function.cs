@@ -370,4 +370,11 @@ public abstract class Function : Monad {
         }
     }
 
+    public int GetChildInd(Monad passMon) {
+        foreach (Waypoint wp in inputWPs) 
+            if (passMon == wp.childFunct)
+                return inputWPs.IndexOf(wp);
+
+        return -1;
+    }
 }

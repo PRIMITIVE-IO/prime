@@ -23,14 +23,16 @@ public class LinkGroup : GraphicalController {
     float speedFactor = 50f;
 
     // GET Functions;
-    public ReadOnlyCollection<Waypoint> RouteSeq {
+    public ReadOnlyCollection<Waypoint> RouteSeq
+    {
         get { return routeSeq.AsReadOnly(); }
     }
 
-    public ReadOnlyCollection<Link> Links {
+    public ReadOnlyCollection<Link> Links
+    {
         get { return links.AsReadOnly(); }
     }
-    
+
     // ACTION Functions;
     public void LinkCallToIO(CallFunct passCaller, FunctCont passReceiver) {
         caller = passCaller;
@@ -53,6 +55,7 @@ public class LinkGroup : GraphicalController {
             escapeWP.parentMem = caller.GetIOFunct().parentFunctCont.parentMem;
             escapeWP.centObj = caller.GetIOFunct().parentFunctCont.parentObj;
             escapeWP.myCall = caller;
+            escapeWP.myLG = this;
             Add(escapeWP);
 
             if (parentOBJ != receiver.parentObj || caller.GetIOFunct().parentFunctCont.parentMem == receiver.parentMem) {
@@ -196,6 +199,7 @@ public class LinkGroup : GraphicalController {
     public void UpdateRouteEnd() {
         if (!drawn)
             return;
+
         // connect end of sequence with closest IO entry point;\
         if (routeSeq.Count > 2) {
             Vector3 test = routeSeq[routeSeq.Count - 3].transform.position;
@@ -203,23 +207,22 @@ public class LinkGroup : GraphicalController {
             float d2 = Vector3.Distance(test, receiver.ioFunct.routingWPs[1].transform.position);
 
             if ((d1 < d2 && !enterLeft) || (d1 >= d2 && enterLeft)) {
-                RemoveAt(routeSeq.Count - 1);
-                RemoveAt(routeSeq.Count - 1);
-
+                // swap end waypoints to link to other IO rouWP;
                 enterLeft = !enterLeft;
                 if (enterLeft) {
-                    AddCirc(receiver.ioFunct.routingWPs[0], receiver.parentObj.gameObject);
-                    Add(receiver.ioFunct.returnWP);
+                    links[links.Count - 2].To = receiver.ioFunct.routingWPs[0].gameObject;
+                    links[links.Count - 1].From = receiver.ioFunct.routingWPs[0].gameObject;
                 }
                 else {
-                    AddCirc(receiver.ioFunct.routingWPs[1], receiver.parentObj.gameObject);
-                    Add(receiver.ioFunct.returnWP);
+                    links[links.Count - 2].To = receiver.ioFunct.routingWPs[1].gameObject;
+                    links[links.Count - 1].From = receiver.ioFunct.routingWPs[1].gameObject;
                 }
+                links[links.Count - 2].UpdateLinks();
+                links[links.Count - 1].UpdateLinks();
             }
         }
-
     }
-    
+
     // REFERENCE Functions;
     Vector3 PositionOnMembrane(float memR, Vector3 routing1Pos, Vector3 functContLocalEulerAngles) {
         // find the parallel angle of the parent callF's side routingWP -> place WP directly above side routingWP;
