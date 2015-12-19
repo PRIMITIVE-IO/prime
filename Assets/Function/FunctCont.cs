@@ -74,11 +74,15 @@ public class FunctCont : GraphicalController {
         }
     }
 
-    public void LoadFunctFromAST(ExprSemanticController esc, List<Param> paras) {
-        foreach (Param p in paras)
-            ioFunct.AddInput(p.ID);
+    public void LoadFunctFromAST(ExprSemanticController esc, List<string> paras) {
+
+        Dictionary<ExprSemanticController, int> placement = new Dictionary<ExprSemanticController, int>();
+
+        foreach (string p in paras)
+            ioFunct.AddInput(p);
         LoadFunctFromASTRec(esc, 0, 0);
     }
+
 
     void LoadFunctFromASTRec(ExprSemanticController esc, int parent, int ind) {
         //should definitely start at Expr, 0,0
@@ -184,29 +188,16 @@ public class FunctCont : GraphicalController {
                 dataContScript.localHomePos = Vector3.zero; // array is inside WP so no need to adjust pos;
             }
         }
-        //else if (esc is ExprVarSemanticController) {
-        //    ExprVarSemanticController cast = (ExprVarSemanticController)esc;
-
-        //    Waypoint inp1 = monadList[parent].inputWPs[ind];
-        //    foreach (Waypoint wp in ioFunct.inputWPs) {
-        //        if (wp.gameObject.name == cast.ID) {
-        //            Waypoint inp2 = wp;
-
-        //            // link between new inpWP and requesting wp;                   
-        //            inp2.labelText.Text = inp1.labelText.Text;
-
-        //        }
-        //    }
-        //}
         else if (esc is ExprLetSemanticController) {
             ExprLetSemanticController cast = (ExprLetSemanticController)esc;
 
             int i = 0;
+            LoadFunctFromASTRec(cast.Expr, parent, i);
             foreach (var binding in cast.Bindings) {
-                LoadFunctFromASTRec(binding.Value, parent, i);
+                LoadFunctFromASTRec(binding.Value, monadList.Count - 1, i);
                 ++i;
             }
-            LoadFunctFromASTRec(cast.Expr, monadList.Count - 1, i);
+            
         }
 
         //foreach (Waypoint w in ioFunct.inputWPs)
@@ -235,7 +226,7 @@ public class FunctCont : GraphicalController {
         }
     }
 
-    public override IEnumerator GraphicalSolve(int[] values) {
+    public override IEnumerator GraphicalSolve(params int[] values) {
         //if (gameObject.name != "SYSIO")
         SmartClone();
         yield return StartCoroutine(ioFunct.SetState(2, Settings.countDown));
@@ -244,7 +235,7 @@ public class FunctCont : GraphicalController {
             Explode(true, true, Settings.countDown, false, false);
     }
 
-    public override IEnumerator GraphicalReturn(int[] values) {
+    public override IEnumerator GraphicalReturn(params int[] values) {
         StartCoroutine(ioFunct.SetState(1, Settings.countDown));
 
         //DataVec toSend = Items.NewData(((FunctionDeclSemanticController)source).result);

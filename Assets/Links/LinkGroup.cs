@@ -11,6 +11,7 @@ public class LinkGroup : GraphicalController {
     // Persistent objects;
     public List<Waypoint> routeSeq = new List<Waypoint>();
     public List<Link> links = new List<Link>();
+    List<LinkGroup> afterSplit = new List<LinkGroup>();
 
     CallFunct caller;
     FunctCont receiver;
@@ -38,7 +39,7 @@ public class LinkGroup : GraphicalController {
     public void LinkCallToIO(CallFunct passCaller, FunctCont passReceiver) {
         caller = passCaller;
         receiver = passReceiver;
-        
+
         receiver.parentObj.extLinkGs.Add(this);
 
         if (caller.GetIOFunct().parentFunctCont.parentObj) {
@@ -124,7 +125,7 @@ public class LinkGroup : GraphicalController {
 
     }
 
-    public override IEnumerator GraphicalSolve(int[] values) {
+    public override IEnumerator GraphicalSolve(params int[] values) {
         foreach (var link in Links) {
             link.SmartClone();
             link.StartCoroutine(link.SetState(2, 0));
@@ -132,9 +133,15 @@ public class LinkGroup : GraphicalController {
 
         foreach (var link in Links)
             yield return link.StartCoroutine(link.SendAB(true, (int)(link.GetLength() * Settings.countDown / speedFactor), (values != null) ? values[0] : 0));
+
+        for (int g = 0; g < afterSplit.Count - 1; ++g) {
+            afterSplit[g].StartCoroutine(afterSplit[g].GraphicalSolve(1));
+        }
+        if (afterSplit.Count > 0)
+            yield return afterSplit[afterSplit.Count - 1].StartCoroutine(afterSplit[afterSplit.Count - 1].GraphicalSolve(1));
     }
 
-    public override IEnumerator GraphicalReturn(int[] values) {
+    public override IEnumerator GraphicalReturn(params int[] values) {
         foreach (var link in Links) {
             link.SmartClone();
             link.StartCoroutine(link.SetState(2, 0));
@@ -142,6 +149,13 @@ public class LinkGroup : GraphicalController {
 
         for (int i = Links.Count - 1; i >= 0; --i)
             yield return Links[i].StartCoroutine(Links[i].SendAB(false, (int)(Links[i].GetLength() * Settings.countDown / speedFactor), (values != null) ? values[0] : 0));
+
+        for (int g = 0; g < afterSplit.Count - 1; ++g) {
+            afterSplit[g].StartCoroutine(afterSplit[g].GraphicalReturn(1));
+        }
+        if (afterSplit.Count > 0)
+            yield return afterSplit[afterSplit.Count - 1].StartCoroutine(afterSplit[afterSplit.Count - 1].GraphicalReturn(1));
+
     }
 
     public void Add(Waypoint wp) {
@@ -149,7 +163,7 @@ public class LinkGroup : GraphicalController {
         if (routeSeq.Count > 1)
             links.Add(Items.NewStraightLink(routeSeq[routeSeq.Count - 2], routeSeq[routeSeq.Count - 1], transform));
     }
-   
+
     public void AddCirc(Waypoint wp, OBJ center) {
         routeSeq.Add(wp);
         if (routeSeq.Count == 1)
@@ -157,10 +171,29 @@ public class LinkGroup : GraphicalController {
 
         links.Add(Items.NewCircleLink(routeSeq[routeSeq.Count - 2], routeSeq[routeSeq.Count - 1], center, transform));
     }
-    
+
+    public void AddSubPath(string n, params Waypoint[] wps) {
+        if (wps.Length < 2)
+            throw new NotImplementedException();
+        GameObject go = new GameObject();
+        go.name = n;
+        go.transform.parent = transform;
+        go.transform.parent.name = n;
+        LinkGroup lg = go.AddComponent<LinkGroup>();
+        foreach (Waypoint wp in wps) 
+            lg.Add(wp);
+
+        afterSplit.Add(lg);
+    }
+
     public IEnumerator SetState(int state, int cd) {
         foreach (Link l in Links)
             l.StartCoroutine(l.SetState(state, cd));
+
+        foreach (LinkGroup g in afterSplit) {
+            g.StartCoroutine(g.UpdateLinks());
+        }
+
         yield return null;
     }
 

@@ -131,12 +131,10 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
     public override SemanticController VisitFunctionDecl([NotNull] PrimeStarParser.FunctionDeclContext context) {
         string name = context.ID().GetText();
 
-        List<Param> paras = new List<Param>();
+        List<string> paras = new List<string>();
         if (context.@params() != null) {
             for (int i = 0; i < context.@params().param().Length; ++i) {
-                Param p = new Param();
-                p.Type = PrimeStarType.PrimeStarInt; // type inference will be done LATER.
-                p.ID = context.@params().param(i).ID().GetText();
+                string p = context.@params().param(i).ID().GetText();
 
                 paras.Add(p);
             }

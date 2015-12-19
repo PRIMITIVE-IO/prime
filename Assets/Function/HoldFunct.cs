@@ -15,11 +15,11 @@ public class HoldFunct : Function {
         returnWP = retWay;
     }
 
-    public override IEnumerator GraphicalSolve(int[] values) {
+    public override IEnumerator GraphicalSolve(params int[] values) {
         yield return null;
     }
 
-    public override IEnumerator GraphicalReturn(int[] values) {
+    public override IEnumerator GraphicalReturn(params int[] values) {
         yield return null;
     }
 }

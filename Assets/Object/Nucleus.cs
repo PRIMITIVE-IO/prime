@@ -43,11 +43,11 @@ public class Nucleus : Function {
     }
 
     // ACTION Functions;
-    public override IEnumerator GraphicalReturn(int[] values) {
+    public override IEnumerator GraphicalReturn(params int[] values) {
         throw new NotImplementedException();
     }
 
-    public override IEnumerator GraphicalSolve(int[] values) {
+    public override IEnumerator GraphicalSolve(params int[] values) {
         throw new NotImplementedException();
     }
 

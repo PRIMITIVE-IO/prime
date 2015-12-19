@@ -7,7 +7,18 @@ using System.Text;
 public abstract class ExprListSemanticController : ExprSemanticController
 {
     public List<ExprSemanticController> Children = new List<ExprSemanticController>();
+    
+    public List<string> VariablesNeededByThis() {
+        List<string> vars = new List<string>();
 
+        for (int child = 1; child < Children.Count; ++child) {
+            if (Children[child] is ExprVarSemanticController) {
+                vars.Add(((ExprVarSemanticController)Children[child]).ID); 
+            }
+        }
+
+        return vars;
+    }
 
     string Symb; 
     public string symb
