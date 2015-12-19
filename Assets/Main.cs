@@ -64,7 +64,7 @@ public class Main : MonoBehaviour {
     float objRPad = 60f;
     float largestObjR = 0f;
 
-    string parseFile = "Program.txt";
+    string parseFile = "Program_RSA.txt";
 
     // INIT Functions;
     void Awake() {
@@ -78,13 +78,13 @@ public class Main : MonoBehaviour {
         LoadFromAST(program);
 
         // Create SysIO from AST;
-        sysIO = SysIOFromAST(program, true);
+        SysIOFromAST(program, true);
         sysIO.transform.localPosition = Vector3.zero;
         sysIO.ioFunct.returnWP.Show(false, false, false);
-        foreach(Monad subF in sysIO.monadList) {
+        foreach (Monad subF in sysIO.monadList) {
             subF.localHomePos = Vector3.zero;
             subF.MoveToLocal(Vector3.zero);
-            if(subF.tag == "FUNCT") {
+            if (subF.tag == "FUNCT") {
                 Function subFF = (Function)subF;
                 foreach (Waypoint wp in subFF.routingWPs) {
                     wp.homePos = Vector3.zero;
@@ -131,8 +131,13 @@ public class Main : MonoBehaviour {
 
         sysIO.ioFunct.returnWP.Show(false, false, false);
 
-        foreach (Renderer mod in sysIO.ioFunct.sysIOmods) 
+        foreach (Renderer mod in sysIO.ioFunct.sysIOmods)
             mod.enabled = false;
+
+        LC.UpdateAllLinks();
+
+        yield return null;
+        LC.UpdateAllLinks();
 
     }
 
@@ -154,36 +159,32 @@ public class Main : MonoBehaviour {
         return newObj;
     }
 
-    FunctCont SysIOFromAST(ProgramSemanticController fdsc, bool baseF) {
+    void SysIOFromAST(ProgramSemanticController fdsc, bool baseF) {
         //CallFunct newSysIO = (CallFunct)Items.NewFunct("CALL", baseF, 0);
+        GameObject newGO = fdsc.MainFunction.gameObject;
+        newGO.tag = "FUNCTCONT";
+
+        sysIO = newGO.AddComponent<FunctCont>();
+
+        sysIO.baseFC = true;
+        sysIO.AddIO();
+
+        sysIO.ioFunct.transform.localPosition = new Vector3(0f, 0f, 0f);
+
+        sysIO.LoadFunctFromAST(fdsc.MainFunction.Expr, fdsc.MainFunction.Parameters);
+
+        // functCont.Explode(false, true, 0, false, false);
+        newGO.name = "SYSIO";
+        newGO.transform.position = new Vector3(0f, 0f, 5f);        
+
         OBJ sysObj = Items.NewObj("SYSIO_obj");
         sysObj.label.gameObject.SetActive(false);
         sysObj.nucleus.gameObject.SetActive(false);
         allObjArr.Insert(0, sysObj);
         sysObj.transform.parent = transform;
 
-        GameObject newGO = fdsc.MainFunction.gameObject;
-        newGO.tag = "FUNCTCONT";
-
-        FunctCont functCont = newGO.AddComponent<FunctCont>();
-
-
-        functCont.baseFC = true;
-        functCont.AddIO();
-
-
-        functCont.ioFunct.transform.localPosition = new Vector3(0f, 0f, 0f);
-
-        functCont.LoadFunctFromAST(fdsc.MainFunction.Expr, fdsc.MainFunction.Parameters);
-
-       // functCont.Explode(false, true, 0, false, false);
-        newGO.name = "SYSIO";
-        newGO.transform.position = new Vector3(0f, 0f, 5f);
-
-        sysObj.pubMem.AddFunctCont(functCont);
+        sysObj.pubMem.AddFunctCont(sysIO);
         sysObj.transform.localPosition = Vector3.zero;
-
-        return functCont;
     }
 
     // ACTION Functions;

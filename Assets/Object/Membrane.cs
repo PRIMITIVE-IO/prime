@@ -26,7 +26,7 @@ public class Membrane : MonoBehaviour {
 
     // Calibration Vars;
     float ioDrop = 15f; // distance from mem to IO;
-    public float memR = 10f; // current absolute radius of membrane;
+    public float memR = 50f; // current absolute radius of membrane;
     float minR = 50f; // minimum radius from nuc center to membrane;
     float memPad = 45f; // pad between priv and pub membrane;
     float minSpace = 30f; // collapsed chordal distance between functions;
@@ -45,7 +45,8 @@ public class Membrane : MonoBehaviour {
         Polygon edgRing = Items.NewPoly(false);
         edgRing.curPrct = 0f;
         edgRing.transform.parent = transform;
-        edgRing.rend.material.color = Settings.dimColor;
+        edgRing.transform.localPosition = Vector3.zero;
+        edgRing.rend.material.color = Settings.memColor;
         memRing.Insert(ind, edgRing);
     }
 
@@ -84,6 +85,16 @@ public class Membrane : MonoBehaviour {
             Fanner(1f);
             main.SetLargestObjR();
         }
+        else {
+            // only update ring tips;
+            Polygon currRing = memRing[0];
+            UpdateEdgeRing(currRing, .03f, 1f, false);
+            currRing.transform.localEulerAngles = new Vector3(0f, -7f, 0f);
+
+            currRing = memRing[memRing.Count - 1];
+            UpdateEdgeRing(currRing, .03f, 1f, false);
+            currRing.transform.localEulerAngles = new Vector3(0f, 2f, 0f);
+        }
     }
 
     public Waypoint AddConduitWP(OBJ refOBJ, bool first) {
@@ -116,9 +127,7 @@ public class Membrane : MonoBehaviour {
 
         // set far left ring;
         Polygon currRing = memRing[0];
-        currRing.curPrct = Mathf.Lerp(currRing.curPrct, chordA / 360f, lerp);
-        currRing.curR = Mathf.Lerp(currRing.curR, memR - ioDrop, lerp);
-        currRing.DrawRing(currRing.curR + 0f * ringTh, currRing.curR - .5f * ringTh, currRing.curPrct);
+        UpdateEdgeRing(currRing, chordA / 360f, lerp, false);
         currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, -chordA * 2.1f, 0f)), lerp);
 
         // set all functCs and stack functCs to memR and fan angle;
@@ -132,19 +141,14 @@ public class Membrane : MonoBehaviour {
             if (count < functCList.Count) {
                 // update ring in between;
                 currRing = memRing[count];
-                currRing.curPrct = Mathf.Lerp(currRing.curPrct, (fanAngles[count] - 2.3f * chordA) / 360f, lerp);
-                currRing.curR = Mathf.Lerp(currRing.curR, memR - ioDrop, lerp);
-                currRing.DrawRing(currRing.curR + .5f * ringTh, currRing.curR - .5f * ringTh, currRing.curPrct);
-                currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[fanAngles.Length - 2] + chordA * 1.2f, 0f)), lerp);
+                UpdateEdgeRing(currRing, (fanAngles[count] - 2.3f * chordA - functC.transform.localEulerAngles.y) / 360f, lerp, true);
+                currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[count - 1] + chordA * 1.2f, 0f)), lerp);
             }
-
         }
 
         // set far right ring;
         currRing = memRing[memRing.Count - 1];
-        currRing.curPrct = Mathf.Lerp(currRing.curPrct, chordA / 360f, lerp);
-        currRing.curR = Mathf.Lerp(currRing.curR, memR - ioDrop, lerp);
-        currRing.DrawRing(currRing.curR + 0f * ringTh, currRing.curR - .5f * ringTh, currRing.curPrct);
+        UpdateEdgeRing(currRing, chordA / 360f, lerp, false);
         currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[fanAngles.Length - 1] + chordA * 1.2f, 0f)), lerp);
 
         // retract parent OBJ;     
@@ -185,9 +189,9 @@ public class Membrane : MonoBehaviour {
                 escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, Vector3.Lerp(parentObj.transform.position, escWP.myCall.transform.position, parentObj.privMem.memR / Vector3.Distance(parentObj.transform.position, escWP.myCall.transform.position)), lerp));
             }
 
-            escWP.myLG.UpdateRouteEnd();
-
         }
+
+        parentObj.UpdateAllExtLinkGs();
 
         // update external linkages;
         //Main m = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
@@ -284,10 +288,11 @@ public class Membrane : MonoBehaviour {
     float GetLFunctH() {
         // find tallest functionC;
         if (!pub && functCList.Count == 0)
-            return minR - memPad; // return minR with memPad cancelled out as result of pubMem inquiry about empty privMem;
+            return minR - memPad * .5f; // return minR with memPad cancelled out as result of pubMem inquiry about empty privMem;
 
         if (pub && parentObj.privMem)
             minR = parentObj.privMem.GetLFunctH() + memPad; // default pubMin starts at priv mem radius;            
+
         float largest = minR + parentObj.nucleus.nucR;
 
         float test;
@@ -302,6 +307,7 @@ public class Membrane : MonoBehaviour {
 
     }
 
+    // UPDATE Functions;
     void UpdateConduitWPs(float lerp) {
         // center all conduit WPs between two OBJs and space at memR;
         float d;
@@ -327,6 +333,15 @@ public class Membrane : MonoBehaviour {
         // center pass conduitWP on line between centers of two OBJs and lerp to parent OBJ public mem radius;
         float d = memR / Vector3.Distance(parentObj.transform.position, condWP.myObj.transform.position);
         condWP.transform.position = Vector3.Lerp(condWP.transform.position, Vector3.Lerp(parentObj.transform.position, condWP.myObj.transform.position, d), lerp);
+    }
+
+    void UpdateEdgeRing(Polygon currRing, float prct, float lerp, bool thick) {
+        currRing.curPrct = Mathf.Lerp(currRing.curPrct, prct, lerp);
+        currRing.curR = Mathf.Lerp(currRing.curR, memR - ioDrop, lerp);
+        if (thick)
+            currRing.DrawRing(currRing.curR + .5f * ringTh, currRing.curR - .5f * ringTh, currRing.curPrct);
+        else
+            currRing.DrawRing(currRing.curR + .5f * ringTh, currRing.curR - 0f * ringTh, currRing.curPrct);
     }
 
 }

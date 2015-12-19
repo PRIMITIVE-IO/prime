@@ -12,8 +12,8 @@ public abstract class Link : MonoBehaviour {
     protected Vector3 lastF;
     protected Vector3 lastT;
 
-    public GameObject From;
-    public GameObject To;
+    public Waypoint From;
+    public Waypoint To;
 
     bool update = false;
 
@@ -150,22 +150,21 @@ public abstract class Link : MonoBehaviour {
     }
 
     // Update functions;
-    public IEnumerator UpdateLinks() {
+    public IEnumerator UpdateLink() {
         // accumulater for Update Requests;
         if (update)
             yield break;
 
         update = true;
+        yield return null;
+
         foreach (var clone in Clones)
             PerformUpdateLink(clone);
         update = false;
-
-        yield return null;
-
-
+        
     }
 
-    void PerformUpdateLink(Polygon on) {
+    protected virtual void PerformUpdateLink(Polygon on) {
         if (on.gameObject.activeInHierarchy && (lastF != From.transform.position || lastT != To.transform.position)) {
             transform.position = From.transform.position;
             transform.rotation = From.transform.rotation;

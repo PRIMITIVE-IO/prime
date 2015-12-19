@@ -18,6 +18,7 @@ public class LinkGroup : GraphicalController {
     // state variables
     bool enterLeft = true;
     public bool drawn = false;
+    bool update = false;
 
     // Calibration vars;
     float speedFactor = 50f;
@@ -37,8 +38,11 @@ public class LinkGroup : GraphicalController {
     public void LinkCallToIO(CallFunct passCaller, FunctCont passReceiver) {
         caller = passCaller;
         receiver = passReceiver;
+        
+        receiver.parentObj.extLinkGs.Add(this);
 
         if (caller.GetIOFunct().parentFunctCont.parentObj) {
+            caller.GetIOFunct().parentFunctCont.parentObj.extLinkGs.Add(this);
             // not SysIO;
             // add Call internal routing WPs;
             OBJ parentOBJ = caller.GetIOFunct().parentFunctCont.parentObj;
@@ -55,7 +59,6 @@ public class LinkGroup : GraphicalController {
             escapeWP.parentMem = caller.GetIOFunct().parentFunctCont.parentMem;
             escapeWP.centObj = caller.GetIOFunct().parentFunctCont.parentObj;
             escapeWP.myCall = caller;
-            escapeWP.myLG = this;
             Add(escapeWP);
 
             if (parentOBJ != receiver.parentObj || caller.GetIOFunct().parentFunctCont.parentMem == receiver.parentMem) {
@@ -76,7 +79,7 @@ public class LinkGroup : GraphicalController {
                     }
 
                     // Add curves;
-                    AddCirc(caller.conduitWP, parentOBJ.gameObject);
+                    AddCirc(caller.conduitWP, parentOBJ);
                     Add(caller.conduitWP.pairCond);
                 }
 
@@ -111,11 +114,12 @@ public class LinkGroup : GraphicalController {
             }
 
             Add(receiver.parentObj.pubMem.condWPs[cw]);
-
         }
 
-        AddCirc(receiver.ioFunct.routingWPs[0], receiver.parentObj.gameObject);
+        AddCirc(receiver.ioFunct.routingWPs[0], receiver.parentObj);
         Add(receiver.ioFunct.returnWP);
+
+        links[links.Count - 2].GetComponent<CircleLink>().myUpdateLG = this;
         UpdateRouteEnd();
 
     }
@@ -143,46 +147,17 @@ public class LinkGroup : GraphicalController {
     public void Add(Waypoint wp) {
         routeSeq.Add(wp);
         if (routeSeq.Count > 1)
-            links.Add(Items.NewStraightLink(routeSeq[routeSeq.Count - 2].gameObject, routeSeq[routeSeq.Count - 1].gameObject, transform));
+            links.Add(Items.NewStraightLink(routeSeq[routeSeq.Count - 2], routeSeq[routeSeq.Count - 1], transform));
     }
-
-    public void AddAt(Waypoint wp, int ind) {
-        routeSeq.Insert(ind, wp);
-        if (routeSeq.Count > 1)
-            links.Insert(ind, Items.NewStraightLink(routeSeq[routeSeq.Count - 2].gameObject, routeSeq[routeSeq.Count - 1].gameObject, transform));
-
-    }
-
-    public void Remove(Waypoint wp) {
-        int ind = routeSeq.IndexOf(wp);
-        routeSeq.Remove(wp);
-        Destroy(links[ind - 1].gameObject);
-        links.RemoveAt(ind - 1);
-
-    }
-
-    public void RemoveAt(int ind) {
-        Destroy(links[ind - 1].gameObject);
-        links.RemoveAt(ind - 1);
-        routeSeq.RemoveAt(ind);
-    }
-
-    public void AddCirc(Waypoint wp, GameObject center) {
+   
+    public void AddCirc(Waypoint wp, OBJ center) {
         routeSeq.Add(wp);
         if (routeSeq.Count == 1)
             throw new System.Exception();
 
-        links.Add(Items.NewCircleLink(routeSeq[routeSeq.Count - 2].gameObject, routeSeq[routeSeq.Count - 1].gameObject, center, transform));
+        links.Add(Items.NewCircleLink(routeSeq[routeSeq.Count - 2], routeSeq[routeSeq.Count - 1], center, transform));
     }
-
-    public void AddCircAt(Waypoint wp, GameObject center, int ind) {
-        routeSeq.Insert(ind, wp);
-        if (routeSeq.Count == 1)
-            throw new System.Exception();
-
-        links.Insert(ind, Items.NewCircleLink(routeSeq[routeSeq.Count - 2].gameObject, routeSeq[routeSeq.Count - 1].gameObject, center, transform));
-    }
-
+    
     public IEnumerator SetState(int state, int cd) {
         foreach (Link l in Links)
             l.StartCoroutine(l.SetState(state, cd));
@@ -191,16 +166,21 @@ public class LinkGroup : GraphicalController {
 
     // UPDATE Functions;
     public IEnumerator UpdateLinks() {
-        foreach (Link l in Links)
-            l.StartCoroutine(l.UpdateLinks());
+        if (update)
+            yield break;
+
+        update = true;
         yield return null;
+        foreach (Link l in Links)
+            l.StartCoroutine(l.UpdateLink());
+        update = false;
     }
 
     public void UpdateRouteEnd() {
         if (!drawn)
             return;
 
-        // connect end of sequence with closest IO entry point;\
+        // connect end of sequence with closest IO entry point;
         if (routeSeq.Count > 2) {
             Vector3 test = routeSeq[routeSeq.Count - 3].transform.position;
             float d1 = Vector3.Distance(test, receiver.ioFunct.routingWPs[0].transform.position);
@@ -210,15 +190,15 @@ public class LinkGroup : GraphicalController {
                 // swap end waypoints to link to other IO rouWP;
                 enterLeft = !enterLeft;
                 if (enterLeft) {
-                    links[links.Count - 2].To = receiver.ioFunct.routingWPs[0].gameObject;
-                    links[links.Count - 1].From = receiver.ioFunct.routingWPs[0].gameObject;
+                    links[links.Count - 2].To = receiver.ioFunct.routingWPs[0];
+                    links[links.Count - 1].From = receiver.ioFunct.routingWPs[0];
                 }
                 else {
-                    links[links.Count - 2].To = receiver.ioFunct.routingWPs[1].gameObject;
-                    links[links.Count - 1].From = receiver.ioFunct.routingWPs[1].gameObject;
+                    links[links.Count - 2].To = receiver.ioFunct.routingWPs[1];
+                    links[links.Count - 1].From = receiver.ioFunct.routingWPs[1];
                 }
-                links[links.Count - 2].UpdateLinks();
-                links[links.Count - 1].UpdateLinks();
+                links[links.Count - 2].UpdateLink();
+                links[links.Count - 1].UpdateLink();
             }
         }
     }

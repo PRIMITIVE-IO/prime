@@ -32,7 +32,7 @@ public class Nucleus : Function {
         ring.name = "Ring";
         filler = Items.NewPoly(false);
         filler.transform.parent = ring.transform;
-        filler.rend.material.color = backColorList[1];
+        filler.rend.material.color = Settings.memColor;
 
         // create new group section (won't always be like this);
         List<Vector> newList = NewVarGroup();
@@ -64,7 +64,7 @@ public class Nucleus : Function {
         AttachHoldNuc(newHold);
         newHold.leg = Items.NewPoly(false);
         newHold.leg.transform.parent = newHold.transform;
-        newHold.leg.rend.material.color = outlineColorList[1];
+        newHold.leg.rend.material.color = Settings.memColor;
 
         // create dataVec and insert;
         DataVec dv = Items.NewData(data.value);
@@ -94,7 +94,7 @@ public class Nucleus : Function {
         Polygon newGroup = Items.NewPoly(false);
         newGroup.transform.parent = ring.transform;
         newGroup.transform.localPosition = Vector3.zero;
-        newGroup.rend.material.color = backColorList[1];
+        newGroup.rend.material.color = Settings.memColor;
         sectionList.Add(newGroup);
         return new List<Vector>();
     }

@@ -33,6 +33,7 @@ public static class Settings {
     public static Color posColor;
 
     public static Color linkOffColor;
+    public static Color memColor;
 
     // Theme Text Vars;
     public static TypogenicFont mainFont;
@@ -83,12 +84,14 @@ public static class Settings {
                 posColor = new Color(200f / 255f, 200f / 255f, 255f / 255f, 1f);
 
                 linkOffColor = new Color((reds * dimmer3) / 255f, (greens * dimmer3) / 255f, (blues * dimmer3) / 255f, 1f);
+                memColor = new Color((reds * dimmer3) / 255f, (greens * dimmer3) / 255f, (blues * dimmer3) / 255f, 1f);
+
 
                 mainFont = main.franklinGMC;
                 mainFontMat = main.franklinGMC_Mat;
                 mainFontMatO = main.franklinGMC_Mat;
                 mainSizeMult = 1f;
-                textOff = new Color(.1f / 255f, .1f / 255f, .1f / 255f, 1f);
+                textOff = new Color(200f / 255f, 200f / 255f, 230f / 255f, 1f);
 
                 secFont = main.flynn;
                 secFontMat = main.flynn_Mat;
@@ -122,6 +125,7 @@ public static class Settings {
                 posColor = new Color(1f, 1f, 1f, 1f);
 
                 linkOffColor = new Color(240f / 255f, 240f / 255f, 240f / 255f, 1f);
+                memColor = new Color(180f / 255f, 180f / 255f, 180f / 255f, 1f);
 
                 mainFont = main.dataGoth;
                 mainFontMat = main.dataGoth_Mat;
@@ -161,7 +165,8 @@ public static class Settings {
                 negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
                 posColor = new Color(200f / 255f, 200f / 255f, 255f / 255f, 1f);
 
-                linkOffColor = new Color(60f / 255f, 60f / 255f, 130f / 255f, 1f);
+                linkOffColor = new Color(100f / 255f, 100f / 255f, 150f / 255f, 1f);
+                memColor = new Color(80f / 255f, 80f / 255f, 150f / 255f, 1f);
 
                 mainFont = main.franklinGMC;
                 mainFontMat = main.franklinGMC_Mat;
@@ -198,6 +203,7 @@ public static class Settings {
                 posColor = new Color(1f, 1f, 1f, 1f);
 
                 linkOffColor = new Color(250f / 255f, 240f / 255f, 200f / 255f, 1f);
+                memColor = new Color(250f / 255f, 240f / 255f, 200f / 255f, 1f);
 
                 mainFont = main.daniel;
                 mainFontMat = main.daniel_Mat;
@@ -216,44 +222,7 @@ public static class Settings {
                 cam.hdr = false;
                 bloom.enabled = false;
                 QualitySettings.antiAliasing = 4;
-                break;
-            case "ROBOCOP":
-                // Blueprints;
-                background = new Color(0f / 255f, 0f / 255f, 0f / 255f, 1f);
-                backColor = new Color(0f / 255f, 0f / 255f, 0f / 255f, .8f);
-
-                offs = 240f;
-                noColor = new Color(0f, 0f, 0f, 0f);
-                offColor = new Color(255f / 255f, 255f / 255f, 255f / 255f, .5f);
-                offColor2 = new Color(255f / 255f, 255f / 255f, 255f / 255f, .3f);
-                dimColor = new Color(255f / 255f, 255f / 255f, 255f / 255f, .7f);
-                dimColor2 = new Color(255f / 255f, 255f / 255f, 255f / 255f, .4f);
-                onColor = new Color(255f / 255f, 255f / 255f, 255f / 255f, 1f);
-
-                negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
-                posColor = new Color(200f / 255f, 200f / 255f, 255f / 255f, 1f);
-
-                float linkOff = 120f;
-                linkOffColor = new Color(linkOff / 255f, linkOff / 255f, linkOff / 255f, 1f);
-
-                mainFont = main.dataGoth;
-                mainFontMat = main.dataGoth_Mat;
-                mainFontMatO = main.dataGothO_Mat;
-                mainSizeMult = 1f;
-                textOff = new Color(offs / 255f, offs / 255f, offs / 255f, 1f);
-
-                secFont = main.flynn;
-                secFontMat = main.flynn_Mat;
-                secFontMatO = main.flynnO_Mat;
-                secSizeMult = 1f;
-
-                backMat = new Material(main.toonShaderO);
-                mainMat = new Material(main.toonShaderO);
-
-                cam.hdr = true;
-                bloom.enabled = true;
-                QualitySettings.antiAliasing = 0;
-                break;
+                break;           
             default:
                 break;
         }

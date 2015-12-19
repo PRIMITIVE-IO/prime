@@ -140,7 +140,7 @@ public class LinkController : MonoBehaviour {
 
     // UPDATE;
 
-    public void FixedUpdate() {
+    public void UpdateAllLinks() {
         foreach (var pair in links) 
             pair.Value.StartCoroutine(pair.Value.UpdateLinks());
     }

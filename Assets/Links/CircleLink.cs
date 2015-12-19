@@ -3,10 +3,12 @@ using UnityEngine;
 
 
 public class CircleLink : Link {
-    public GameObject center;
+
+    public OBJ center;
+    public LinkGroup myUpdateLG;
 
     protected override void Draw(Polygon on) {
-        final = ThreePtCurve(Vector3.zero, transform.InverseTransformPoint(To.transform.position), transform.InverseTransformPoint(center.transform.position));
+        final = ThreePtCurve(transform.InverseTransformPoint(From.transform.position), transform.InverseTransformPoint(To.transform.position), transform.InverseTransformPoint(center.transform.position));
         on.DrawLine(final, LW, false);
     }
 
@@ -47,8 +49,9 @@ public class CircleLink : Link {
         float alpha = Mathf.Atan2((start.x - center.x), (start.z - center.z));
 
         float inc = (endAlpha - alpha) / (float)(numCurv - 1);
+
         curve[0] = start;
-        if (d1 >= d2) 
+        if (d1 >= d2)
             alpha += inc;
 
         Vector3 pt;
@@ -64,6 +67,21 @@ public class CircleLink : Link {
 
     Vector3 Lerp(Vector3 A, Vector3 B, float t) {
         return A + (B - A) * t;
+    }
+
+    protected override void PerformUpdateLink(Polygon on) {
+        if (on.gameObject.activeInHierarchy && (lastF != From.transform.position || lastT != To.transform.position)) {
+            transform.position = center.transform.position;
+            transform.rotation = center.transform.rotation;
+
+            Draw(on);
+
+            lastF = From.transform.position;
+            lastT = To.transform.position;
+        }
+
+        if (myUpdateLG)
+            myUpdateLG.UpdateRouteEnd();
     }
 
 }

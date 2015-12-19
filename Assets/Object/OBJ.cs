@@ -15,6 +15,7 @@ public class OBJ : MonoBehaviour {
     public Nucleus nucleus;
     public TypogenicText label;
     public List<OBJ> ObjStack = new List<OBJ>(); // list of cloned objs;
+    public List<LinkGroup> extLinkGs = new List<LinkGroup>();
 
     // Animation Vars;
     public float myAlpha; // current obj rotation relative to main fan;
@@ -126,4 +127,8 @@ public class OBJ : MonoBehaviour {
         return testAng * .5f;
     }
 
+    public void UpdateAllExtLinkGs() {
+        foreach (LinkGroup linkG in extLinkGs)
+            linkG.StartCoroutine(linkG.UpdateLinks());
+    }
 }

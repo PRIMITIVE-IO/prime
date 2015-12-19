@@ -22,6 +22,10 @@ public class Waypoint : MonoBehaviour {
     public bool parFunct = false;
     public Vector passenger; // current Data/Array that WP contains;
     public Monad childFunct;
+    public List<Link> mySendLinks = new List<Link>(); // link to send data to;
+    public Link myReceiveLink; // link to recieve data from;    
+    public List<Link> refLinks = new List<Link>(); // linkCs that are depending on this;
+
 
     // external routing references;
     public OBJ myObj; // if conduit -> reference OBJ;
@@ -30,9 +34,6 @@ public class Waypoint : MonoBehaviour {
     public CallFunct myCall; // if escape -> function that is;
     public OBJ centObj;
     public bool escUp = true;
-    public LinkGroup myLG;
-
-    public string wayName;   // placeholder for name while initializing;
 
     // State Vars;
     int state = 1;
@@ -89,7 +90,6 @@ public class Waypoint : MonoBehaviour {
 
     public void DrawName(string passName) {
         // - prepares name text to be added later (prevent crash);
-        wayName = passName;
         labelText = Items.NewText(passName, 1, 0, 20f, TTextAlignment.Left, false);
         labelText.transform.parent.parent = transform;
         labelText.transform.parent.localPosition = new Vector3(0f, 1f, 0f);
@@ -101,18 +101,34 @@ public class Waypoint : MonoBehaviour {
     // ACTION Functions;
     public void SetName(string passName) {
         // (re)name WP and apply name to other end of link;
-        wayName = passName;
-        labelText.Text = wayName;
+        labelText.Text = passName;
     }
 
     public void MoveTo(Vector3 moveTo) {
         // Special move function so that every time WP is moved the corresponding routes and links are updated;
         transform.localPosition = moveTo;
+        UpdateAllLinks();
     }
 
     public void MoveToPos(Vector3 moveTo) {
         // Special move function so that every time WP is moved the corresponding routes and links are updated;
         transform.position = moveTo;
+        UpdateAllLinks();
+    }
+
+    public void UpdateAllLinks() {
+        foreach (Link link in refLinks)
+            if (link.gameObject.activeInHierarchy)
+                link.StartCoroutine(link.UpdateLink());
+
+        foreach (Link sendL in mySendLinks)
+            if (sendL.gameObject.activeInHierarchy)
+                sendL.StartCoroutine(sendL.UpdateLink());
+
+        if (myReceiveLink)
+            if (myReceiveLink.gameObject.activeInHierarchy)
+                myReceiveLink.StartCoroutine(myReceiveLink.UpdateLink());
+
     }
 
     public void Show(bool pointShow, bool handShow, bool labelShow) {

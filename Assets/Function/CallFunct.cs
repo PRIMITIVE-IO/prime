@@ -209,7 +209,7 @@ public class CallFunct : Function {
                 rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, rouWP.homePos, lerp));
             else {
                 int selfInd = GetIOFunct().parentFunctCont.callList.IndexOf(this);
-                float spc = -1.5f;
+                float spc = -1f;
                 if (count == 0)
                     rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(0f, 0f, spc * selfInd), lerp));
                 else if (count == 1)

@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 public static class Items {
 
-    public static StraightLink NewStraightLink(GameObject from, GameObject to, Transform parent) {
+    public static StraightLink NewStraightLink(Waypoint from, Waypoint to, Transform parent) {
         GameObject linkGO = new GameObject();
         linkGO.tag = "LINK";
         linkGO.name = linkGO.tag;
@@ -17,6 +17,8 @@ public static class Items {
         StraightLink newLink = linkGO.AddComponent<StraightLink>();
         newLink.From = from;
         newLink.To = to;
+        from.refLinks.Add(newLink);
+        to.refLinks.Add(newLink);
 
         // newLink.Init();
         GameObject firstLinkGO = new GameObject();
@@ -34,7 +36,7 @@ public static class Items {
         return newLink;
     }
 
-    public static CircleLink NewCircleLink(GameObject from, GameObject to, GameObject center, Transform parent) {
+    public static CircleLink NewCircleLink(Waypoint from, Waypoint to, OBJ center, Transform parent) {
         GameObject linkGO = new GameObject();
         linkGO.tag = "LINK";
         linkGO.name = linkGO.tag;
@@ -44,6 +46,8 @@ public static class Items {
         newLink.center = center;
         newLink.From = from;
         newLink.To = to;
+        from.refLinks.Add(newLink);
+        to.refLinks.Add(newLink);
         newLink.transform.parent = parent;
 
         // newLink.Init();

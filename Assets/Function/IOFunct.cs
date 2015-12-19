@@ -26,7 +26,7 @@ public class IOFunct : Function {
     Vector3[] rotAngs = new Vector3[2] { new Vector3(60, -60, -120), new Vector3(120, -120, -120) };
 
     // INIT Functions;
-    void Awake() {
+    protected new void Awake() {
         backType = 0;
         // drop route WP;
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -inR - 5f), "I");
