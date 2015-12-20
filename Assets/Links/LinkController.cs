@@ -115,7 +115,7 @@ public class LinkController : MonoBehaviour {
 
             GameObject groupGO = new GameObject();
             groupGO.name = "group";
-            groupGO.transform.parent = transform;
+            groupGO.transform.parent = from.transform;
             linkG = groupGO.AddComponent<LinkGroup>();
 
 #warning unssafe. 
@@ -127,7 +127,7 @@ public class LinkController : MonoBehaviour {
         else if (to is ExprListSemanticController && !(to is EmptyList)) {
             GameObject groupGO = new GameObject();
             groupGO.name = "group";
-            groupGO.transform.parent = transform;
+            groupGO.transform.parent = to.transform;
             linkG = groupGO.AddComponent<LinkGroup>();
 
             if (from is FunctionDeclSemanticController) {
@@ -169,7 +169,7 @@ public class LinkController : MonoBehaviour {
     void LinkCallToIO(KeyValuePair<ExprListSemanticController, FunctionDeclSemanticController> dependency) {
         GameObject groupGO = new GameObject();
         groupGO.name = "group";
-        groupGO.transform.parent = transform;
+        groupGO.transform.parent = dependency.Key.transform;
         linkG = groupGO.AddComponent<LinkGroup>();
 
         linkG.LinkCallToIO(dependency.Key.GetComponent<CallFunct>(), dependency.Value.GetComponent<FunctCont>());

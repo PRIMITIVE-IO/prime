@@ -42,7 +42,7 @@ public class LinkGroup : GraphicalController {
 
         receiver.parentObj.extLinkGs.Add(this);
 
-        if (caller.GetIOFunct().parentFunctCont.parentObj) {
+        if (caller.GetIOFunct().parentFunctCont.name != "SYSIO") {
             caller.GetIOFunct().parentFunctCont.parentObj.extLinkGs.Add(this);
             // not SysIO;
             // add Call internal routing WPs;

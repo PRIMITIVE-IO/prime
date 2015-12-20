@@ -2,7 +2,9 @@
 
 
 (obj CallObj
-	
+	(val PubKey 5)
+	(val PrivKey 0)
+	(val m 30)
 	(public def p (Utility.primeGen 10))
 	(public def q (Utility.primeGen 12))
 	(public def e 23)
