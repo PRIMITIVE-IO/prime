@@ -18,7 +18,9 @@ public static class Items {
         newLink.From = from;
         newLink.To = to;
         from.refLinks.Add(newLink);
+  
         to.refLinks.Add(newLink);
+  
 
         // newLink.Init();
         GameObject firstLinkGO = new GameObject();

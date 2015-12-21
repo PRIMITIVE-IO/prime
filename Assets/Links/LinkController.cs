@@ -47,124 +47,68 @@ public class LinkController : MonoBehaviour {
         //connect the insides of a function
         foreach (ObjectSemanticController obj in psc.Objects)
             foreach (FunctionDeclSemanticController fsc in obj.Functions)
-                LinkInsides(fsc, fsc.Expr);
+                LinkIntraFunction(fsc.Expr);
     }
 
-#warning this will not work if I have a plain old variable. like (f [x] x). also breaks for let within a let. I think.
-    void LinkBindingsAndParams(SemanticController from, ExprListSemanticController to, LinkGroup parent) {
-        List<string> lst = to.VariablesNeededByThis();
+    void LinkIntraFunction(ExprSemanticController parent) {
+        if (parent is ExprLetSemanticController) {
+            var cast = parent as ExprLetSemanticController;
 
-        Function toFunct = to.GetComponent<Function>();
+            //li parent's child and bindings
+            LinkIntraFunction(cast.Expr);
+            foreach (var binding in cast.Bindings) {
+                LinkIntraFunction(binding.Value);
+            }
 
-        if (from is FunctionDeclSemanticController) {
-            var cast = from as FunctionDeclSemanticController;
+            //link parent to its child
+#warning not doing this.
 
-            FunctCont fc = cast.GetComponent<FunctCont>();
+        } else if (parent is ExprListSemanticController) {
+            var cast = parent as ExprListSemanticController;
 
-            for (int s = 0; s < lst.Count; ++s)
-                if (cast.Parameters.Contains(lst[s])) {
-                    int i = cast.Parameters.IndexOf(lst[s]);
+            for (int i = 1; i < cast.Children.Count; ++i) {
+                //link parent to its children
+                if (!(cast.Children[i] is ExprLetSemanticController)) {
+                    GameObject go = new GameObject();
+                    go.name = "group";
+                    go.transform.parent = cast.transform;
+                    LinkGroup lg = go.AddComponent<LinkGroup>();
 
-                    string asfdsflkj = lst[s] + "->" + to.ToString();
-                    parent.AddSubPath(asfdsflkj, fc.ioFunct.inputWPs[i + 1],  toFunct.inputWPs[s]);
+                    lg.Add(cast.GetComponent<Function>().inputWPs[i - 1]);
+                    if (cast.Children[i].GetComponent<Function>())
+                        lg.Add(cast.Children[i].GetComponent<Function>().returnWP);
+
+                    links.Add(new KeyValuePair<SemanticController, SemanticController>(cast, cast.Children[i]), lg);
+                }
+                //li parent's children
+                LinkIntraFunction(cast.Children[i]);
+            }
+        } else if (parent is ExprVarSemanticController) {
+            var cast = parent as ExprVarSemanticController;
+            
+            //try to link it to its source. 
+            if (cast.Source) {
+                GameObject go = new GameObject();
+                go.name = "group";
+                go.transform.parent = cast.Source.transform;
+                LinkGroup lg = go.AddComponent<LinkGroup>();
+                
+                if (cast.Source is FunctionDeclSemanticController) {
+                    FunctCont graph = cast.Source.GetComponent<FunctCont>();
+                    lg.Add(graph.ioFunct.InputWPByName(cast.ID));
+                } else {
+                    Function graph = cast.Source.GetComponent<Function>();
+                    lg.Add(graph.returnWP);
                 }
 
-        }
-        else if (from is ExprLetSemanticController) {
-            var cast = from as ExprLetSemanticController;
-            foreach (var v in cast.Bindings) {
-                if (v.Value is ExprListSemanticController && !(v.Value is EmptyList)) {
-                    Function fFunct = v.Value.GetComponent<Function>();
+                lg.Add(cast.GetComponent<Idk>().returnWP);
 
-                    List<string> bindings = new List<string>();
-                    foreach (var binding in cast.Bindings) 
-                        bindings.Add(binding.Key);
-
-                    for (int s = 0; s < lst.Count; ++s)
-                        if (cast.Bindings.ContainsKey(lst[s])) {
-                            string sadf = lst[s] + "->" + to.ToString();
-                            parent.AddSubPath(sadf, fFunct.returnWP, toFunct.inputWPs[s]);
-                        }
-                }
-                else if (v.Value is ExprLiteralSemanticController) {
-#warning not drawing link because I don't know how
-                }
-                else 
-                    throw new System.NotImplementedException();
+                links.Add(new KeyValuePair<SemanticController, SemanticController>(cast.Source, cast), lg);
             }
         }
-        else 
-            throw new System.NotImplementedException();
-
-        for (int i = 1; i < to.Children.Count; ++i) 
-            if (to.Children[i] is ExprListSemanticController)
-                LinkBindingsAndParams(from, (ExprListSemanticController)to.Children[i], parent);
-
     }
 
-    // ACTION Functions;
-    void LinkInsides(SemanticController from, SemanticController to) {
-        //note: LinkInsides doesn't really work, yet.
-        if (to is ExprLetSemanticController) {
-            ExprLetSemanticController cast = (ExprLetSemanticController)to;
-
-            foreach (var binding in cast.Bindings) 
-                LinkInsides(from, binding.Value);
-
-            LinkInsides(from, cast.Expr);
-
-            GameObject groupGO = new GameObject();
-            groupGO.name = "group";
-            groupGO.transform.parent = from.transform;
-            linkG = groupGO.AddComponent<LinkGroup>();
-
-#warning unssafe. 
-            LinkBindingsAndParams(cast, (ExprListSemanticController)cast.Expr, linkG);
-
-            links.Add(new KeyValuePair<SemanticController, SemanticController>(to, cast.Expr), linkG);
-
-        }
-        else if (to is ExprListSemanticController && !(to is EmptyList)) {
-            GameObject groupGO = new GameObject();
-            groupGO.name = "group";
-            groupGO.transform.parent = to.transform;
-            linkG = groupGO.AddComponent<LinkGroup>();
-
-            if (from is FunctionDeclSemanticController) {
-                //linkG.Add(fromFunct.ioFunct.returnWP);
-
-                LinkBindingsAndParams(from, (ExprListSemanticController)to, linkG);
-
-
-            }
-            else if (from is ExprLetSemanticController) {
-                //var kcast = from as ExprLetSemanticController;
-            }
-            else {
-                Function fromFunct = from.GetComponent<Function>();
-                linkG.Add(fromFunct.returnWP);
-
-                Function toFunct = to.GetComponent<Function>();
-
-                if (from.name == "COMP") {
-                    CompFunct fromComp = from.GetComponent<CompFunct>();
-                    int wayIndx = fromComp.GetChildInd(to.GetComponent<Monad>());// toFunct.inputWPs.IndexOf(waypoints[1]);
-                    if (wayIndx == 0 || wayIndx == 2)
-                        linkG.Add(fromComp.routingWPs[0]); //LHS link needs to go through LHS path and then to 0;
-                    else if (wayIndx == 1 || wayIndx == 3)
-                        linkG.Add(fromComp.routingWPs[1]); //RHS link needs to go through RHS path and then to 0;                    
-                }
-
-            }
-
-
-            links.Add(new KeyValuePair<SemanticController, SemanticController>(from, to), linkG);
-
-            ExprListSemanticController toCast = (ExprListSemanticController)to;
-            foreach (var child in toCast.Children) 
-                LinkInsides(to, child);
-        }
-    }
+    
 
     void LinkCallToIO(KeyValuePair<ExprListSemanticController, FunctionDeclSemanticController> dependency) {
         GameObject groupGO = new GameObject();

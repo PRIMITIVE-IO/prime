@@ -33,6 +33,8 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
     List<ExprVarSemanticController> encountered;
 
+    FunctionDeclSemanticController parentF;
+    Stack<ExprLetSemanticController> letParents = new Stack<ExprLetSemanticController>();
     // expressions
     public override SemanticController VisitLetExpr([NotNull] PrimeStarParser.LetExprContext context) {
         GameObject go = new GameObject();
@@ -129,6 +131,11 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
     // non-expressions:
     public override SemanticController VisitFunctionDecl([NotNull] PrimeStarParser.FunctionDeclContext context) {
+        GameObject go = new GameObject();
+        FunctionDeclSemanticController ret = go.AddComponent<FunctionDeclSemanticController>();
+
+        parentF = ret;
+
         string name = context.ID().GetText();
 
         List<string> paras = new List<string>();
@@ -141,8 +148,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         }
         ExprSemanticController expression = (ExprSemanticController)Visit(context.expr());
 
-        GameObject go = new GameObject();
-        FunctionDeclSemanticController ret = go.AddComponent<FunctionDeclSemanticController>();
+
 
         ret.priv = context.privacyInd().GetText() == "private";
         ret.ID = name;
@@ -153,6 +159,8 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
         st.Put(name, ret, parentObj);
 
+
+        parentF = null;
         return ret;
     }
 
@@ -273,7 +281,9 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         }
         else if (sc is FunctionDeclSemanticController) {
             var cast = (FunctionDeclSemanticController)sc;
+            parentF = cast;
             UpdateSymbols(cast.Expr);
+            parentF = null;
         }
         else if (sc is ExprListSemanticController) {
             var cast = (ExprListSemanticController)sc;
@@ -282,11 +292,31 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         }
         else if (sc is ExprLetSemanticController) {
             var cast = (ExprLetSemanticController)sc;
-
+            letParents.Push(cast);
             foreach (var binding in cast.Bindings)
                 UpdateSymbols(binding.Value);
 
             UpdateSymbols(cast.Expr);
+            letParents.Pop();
+        } else if (sc is ExprVarSemanticController) {
+            var cast = sc as ExprVarSemanticController;
+            if (st.IsLocal(cast.ID, cast.Scope)) {
+                if (parentF.Parameters.Contains(cast.ID)) {
+                    cast.Source = parentF;
+                } else {
+                    bool flag = false;
+                    foreach (var let in letParents) {
+                        if (let.Bindings.ContainsKey(cast.ID)) {
+                            if (flag)
+                                throw new ParserException("two declarations of variable " + cast.ID);
+                            cast.Source = let.Bindings[cast.ID];
+                            flag = true;
+                        }
+                    }
+                    if (!flag)
+                        throw new ParserException("variable " + cast.ID + "not found.");
+                }
+            }
         }
     }
 

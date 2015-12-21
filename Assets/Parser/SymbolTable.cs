@@ -8,6 +8,14 @@ public class SymbolTable
 {
     //instead just make the key the name concatenated with a dot and the scope..
     SortedDictionary<string, SemanticController> table;
+    HashSet<string> library =
+        new HashSet<string> {
+            "+",
+            "-",
+            "*",
+            "%",
+            "comp"
+        };
 
     public SymbolTable()
     {
@@ -39,6 +47,13 @@ public class SymbolTable
             throw new System.NotImplementedException();
         //if (table.ContainsKey(scope + "." + name) && table[scope. )
         return table.ContainsKey(scope + "." + name);
+    }
+
+    public bool IsLocal(string name, string scope) {
+        if (name == "comp")
+            return false;
+        else
+            return !(library.Contains(name) || table.ContainsKey(scope + "." + name));
     }
 
     public void Del(string name, string scope)

@@ -165,6 +165,12 @@ public class FunctCont : GraphicalController {
                 LoadFunctFromASTRec(cast.Children[5], indx, 3);
             }
         }
+        else if (esc is ExprVarSemanticController) {
+            ExprVarSemanticController cast = esc as ExprVarSemanticController;
+            Idk i = esc.gameObject.AddComponent<Idk>();
+            esc.transform.parent = monadList[parent].inputWPs[ind].transform;
+            i.returnWP = monadList[parent].inputWPs[ind];
+        }
         else if (esc is ExprLiteralSemanticController) {
             ExprLiteralSemanticController cast = (ExprLiteralSemanticController)esc;
 

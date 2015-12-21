@@ -12,5 +12,7 @@ public abstract class GraphicalController : SemanticController {
 
     public abstract IEnumerator GraphicalReturn(params int[] values);
 
+    public bool shown = true;
+
 }
 

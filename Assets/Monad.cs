@@ -18,7 +18,6 @@ public abstract class Monad : GraphicalController {
     public bool baseF;
     public bool multStack = false;
     protected float wayH = .3f;
-    public bool shown = true;
 
     // Explode vars;
     Coroutine Exploding;
@@ -187,4 +186,11 @@ public abstract class Monad : GraphicalController {
         return 1;
     }
 
+    public Waypoint InputWPByName(string n) {
+        foreach (var wp in inputWPs) {
+            if (wp.name == n)
+                return wp;
+        }
+        return null;
+    }
 }
