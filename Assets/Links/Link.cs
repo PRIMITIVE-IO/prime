@@ -165,14 +165,14 @@ public abstract class Link : MonoBehaviour {
     }
 
     protected virtual void PerformUpdateLink(Polygon on) {
-        if (on.gameObject.activeInHierarchy && (lastF != From.transform.position || lastT != To.transform.position)) {
+        if (on.gameObject.activeInHierarchy && (lastF != transform.InverseTransformPoint(From.transform.position) || lastT != transform.InverseTransformPoint(To.transform.position))) {
             transform.position = From.transform.position;
             transform.rotation = From.transform.rotation;
 
             Draw(on);
 
-            lastF = From.transform.position;
-            lastT = To.transform.position;
+            lastF = transform.InverseTransformPoint(From.transform.position);
+            lastT = transform.InverseTransformPoint(To.transform.position);
         }
 
     }

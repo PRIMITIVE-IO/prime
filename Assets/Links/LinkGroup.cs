@@ -41,31 +41,63 @@ public class LinkGroup : GraphicalController {
         receiver = passReceiver;
 
         receiver.parentObj.extLinkGs.Add(this);
+        caller.receiver = receiver;
+        FunctCont parentFunctC = caller.GetIOFunct().parentFunctCont;
+        if (parentFunctC == receiver) {
+            caller.selfInd = 0;
+            caller.recursive = true;
+            caller.routingWPs[0].recursive = true;
+            caller.routingWPs[1].recursive = true;
+        }
 
-        if (caller.GetIOFunct().parentFunctCont.name != "SYSIO") {
-            caller.GetIOFunct().parentFunctCont.parentObj.extLinkGs.Add(this);
+        if (parentFunctC.name != "SYSIO") {            
+            parentFunctC.parentObj.extLinkGs.Add(this);
+            if (!caller.recursive) {
+                bool newAdd = true;
+                foreach (List<CallFunct> brackCall in parentFunctC.callList)
+                    if (newAdd) {
+                        foreach (CallFunct callF in brackCall)
+                            if (callF.receiver)
+                                if (callF.receiver == receiver) {
+                                    brackCall.Add(caller);
+                                    newAdd = false;
+                                    break;
+                                }
+                    }
+                    else
+                        break;
+
+                if (newAdd) {
+                    List<CallFunct> brackCall = new List<CallFunct>();
+                    brackCall.Add(caller);
+                    parentFunctC.callList.Add(brackCall);
+                }
+            }
             // not SysIO;
             // add Call internal routing WPs;
-            OBJ parentOBJ = caller.GetIOFunct().parentFunctCont.parentObj;
+            OBJ parentOBJ = parentFunctC.parentObj;
             Add(caller.routingWPs[0]);
-            if (!(parentOBJ != receiver.parentObj || caller.GetIOFunct().parentFunctCont.parentMem == receiver.parentMem) && caller.GetIOFunct().parentFunctCont.parentMem.pub)
+            if (!(parentOBJ != receiver.parentObj || parentFunctC.parentMem == receiver.parentMem) && parentFunctC.parentMem.pub)
                 Add(caller.routingWPs[2]); // drops from pub to priv;
             else
                 Add(caller.routingWPs[1]); //escapes out;
 
             // create escapeWP;
-            Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + caller.GetIOFunct().parentFunctCont.name.ToString());
-            escapeWP.transform.parent = caller.GetIOFunct().parentFunctCont.parentMem.transform;
-            caller.GetIOFunct().parentFunctCont.parentMem.escWPs.Add(escapeWP);
-            escapeWP.parentMem = caller.GetIOFunct().parentFunctCont.parentMem;
-            escapeWP.centObj = caller.GetIOFunct().parentFunctCont.parentObj;
+            Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + parentFunctC.name.ToString());
+            escapeWP.transform.parent = parentFunctC.parentMem.transform;
+            parentFunctC.parentMem.escWPs.Add(escapeWP);
+            escapeWP.parentMem = parentFunctC.parentMem;
+            escapeWP.centObj = parentFunctC.parentObj;
             escapeWP.myCall = caller;
             Add(escapeWP);
 
-            if (parentOBJ != receiver.parentObj || caller.GetIOFunct().parentFunctCont.parentMem == receiver.parentMem) {
+            if (parentOBJ != receiver.parentObj || parentFunctC.parentMem == receiver.parentMem) {
                 // Call links receiver other IO in same mem or receiver other external IO on other OBJ;   
-                Vector3 m = PositionOnMembrane(parentOBJ.pubMem.memR, caller.routingWPs[1].transform.localPosition, caller.GetIOFunct().parentFunctCont.transform.localEulerAngles);
+                Vector3 m = PositionOnMembrane(parentOBJ.pubMem.memR, caller.routingWPs[1].transform.localPosition, parentFunctC.transform.localEulerAngles);
                 escapeWP.transform.localPosition = m;
+                if (parentFunctC == receiver) {
+                    escapeWP.recursive = true;
+                }
 
                 if (caller.GetIOFunct().transform.InverseTransformPoint(caller.transform.position).x < -.5f)
                     caller.Mirror();
@@ -87,14 +119,14 @@ public class LinkGroup : GraphicalController {
             }
             else {
                 // create internal route that switches membranes;  
-                if (caller.GetIOFunct().parentFunctCont.parentMem.pub) {
+                if (parentFunctC.parentMem.pub) {
                     // public to private;
-                    escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.privMem.memR, caller.routingWPs[1].transform.localPosition, caller.GetIOFunct().parentFunctCont.transform.localEulerAngles);
+                    escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.privMem.memR, caller.routingWPs[1].transform.localPosition, parentFunctC.transform.localEulerAngles);
                     escapeWP.escUp = false;
                 }
                 else {
                     // private to public;
-                    escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.pubMem.memR, caller.routingWPs[1].transform.localPosition, caller.GetIOFunct().parentFunctCont.transform.localEulerAngles);
+                    escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.pubMem.memR, caller.routingWPs[1].transform.localPosition, parentFunctC.transform.localEulerAngles);
                 }
 
                 if (caller.GetIOFunct().transform.InverseTransformPoint(caller.transform.position).x < -.5f)

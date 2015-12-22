@@ -63,14 +63,15 @@ public class LinkController : MonoBehaviour {
             //link parent to its child
 #warning not doing this.
 
-        } else if (parent is ExprListSemanticController) {
+        }
+        else if (parent is ExprListSemanticController) {
             var cast = parent as ExprListSemanticController;
 
             for (int i = 1; i < cast.Children.Count; ++i) {
                 //link parent to its children
                 if (!(cast.Children[i] is ExprLetSemanticController)) {
                     GameObject go = new GameObject();
-                    go.name = "group";
+                    go.name = "linkGroup";
                     go.transform.parent = cast.transform;
                     LinkGroup lg = go.AddComponent<LinkGroup>();
 
@@ -83,20 +84,25 @@ public class LinkController : MonoBehaviour {
                 //li parent's children
                 LinkIntraFunction(cast.Children[i]);
             }
-        } else if (parent is ExprVarSemanticController) {
+        }
+        else if (parent is ExprVarSemanticController) {
             var cast = parent as ExprVarSemanticController;
-            
+
             //try to link it to its source. 
             if (cast.Source) {
                 GameObject go = new GameObject();
-                go.name = "group";
-                go.transform.parent = cast.Source.transform;
+                go.name = "linkGroup";
+                if (cast.Source.GetComponent<FunctCont>())
+                    go.transform.parent = cast.Source.GetComponent<FunctCont>().ioFunct.transform;
+                else
+                    go.transform.parent = cast.Source.transform;
                 LinkGroup lg = go.AddComponent<LinkGroup>();
-                
+
                 if (cast.Source is FunctionDeclSemanticController) {
                     FunctCont graph = cast.Source.GetComponent<FunctCont>();
                     lg.Add(graph.ioFunct.InputWPByName(cast.ID));
-                } else {
+                }
+                else {
                     Function graph = cast.Source.GetComponent<Function>();
                     lg.Add(graph.returnWP);
                 }
@@ -107,8 +113,6 @@ public class LinkController : MonoBehaviour {
             }
         }
     }
-
-    
 
     void LinkCallToIO(KeyValuePair<ExprListSemanticController, FunctionDeclSemanticController> dependency) {
         GameObject groupGO = new GameObject();

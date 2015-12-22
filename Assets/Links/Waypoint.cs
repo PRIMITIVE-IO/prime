@@ -34,6 +34,7 @@ public class Waypoint : MonoBehaviour {
     public CallFunct myCall; // if escape -> function that is;
     public OBJ centObj;
     public bool escUp = true;
+    public bool recursive = false;
 
     // State Vars;
     int state = 1;

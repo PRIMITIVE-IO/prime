@@ -28,7 +28,7 @@ public class FunctCont : GraphicalController {
     public List<Monad> monadList = new List<Monad>(); // all computable monads in fC (no data);
     List<List<Monad>> bracketList = new List<List<Monad>>(); // levels of dependence;
     public List<FunctCont> functCStack = new List<FunctCont>(); // call stack of clone fCs;
-    public List<CallFunct> callList = new List<CallFunct>(); // used to assess spacing of routes at collapsed state;
+    public List<List<CallFunct>> callList = new List<List<CallFunct>>(); // used to assess spacing of routes at collapsed state;
     public FunctCont parentFC; // if cloned -> base fC;
     public Membrane parentMem; // if cloned -> base mem;
     public OBJ parentObj;
@@ -82,8 +82,7 @@ public class FunctCont : GraphicalController {
             ioFunct.AddInput(p);
         LoadFunctFromASTRec(esc, 0, 0);
     }
-
-
+    
     void LoadFunctFromASTRec(ExprSemanticController esc, int parent, int ind) {
         //should definitely start at Expr, 0,0
         if (esc is ExprListSemanticController) {
@@ -99,7 +98,6 @@ public class FunctCont : GraphicalController {
                 newGO.name = cast.scope + "." + cast.symb;
 
                 CallFunct funct = newGO.AddComponent<CallFunct>();
-                callList.Add(funct);
                 funct.AddInpWPs(cast.Children.Count - 1);
                 funct.baseF = baseFC;
                 funct.InitContGOs();
@@ -235,14 +233,15 @@ public class FunctCont : GraphicalController {
     public override IEnumerator GraphicalSolve(params int[] values) {
         //if (gameObject.name != "SYSIO")
         SmartClone();
-        yield return StartCoroutine(ioFunct.SetState(2, Settings.countDown));
-        StartCoroutine(ioFunct.Toggle(false, Settings.countDown));
+        yield return ioFunct.StartCoroutine(ioFunct.SetState(2, Settings.countDown));
+
+        ioFunct.StartCoroutine(ioFunct.Cycle());
         if (Settings.ExplodeSolve)
             Explode(true, true, Settings.countDown, false, false);
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
-        StartCoroutine(ioFunct.SetState(1, Settings.countDown));
+        ioFunct.StartCoroutine(ioFunct.SetState(1, 0));
 
         //DataVec toSend = Items.NewData(((FunctionDeclSemanticController)source).result);
 
@@ -596,6 +595,15 @@ public class FunctCont : GraphicalController {
             }
 
         return false;
+    }
+
+    public int GetBrackCallInd(CallFunct passCall) {
+        foreach(List<CallFunct> brackCall in callList) {
+            foreach (CallFunct callF in brackCall)
+                if (passCall == callF)
+                    return callList.IndexOf(brackCall);
+        }
+        return -2;
     }
 
 }

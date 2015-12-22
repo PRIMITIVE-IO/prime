@@ -20,6 +20,9 @@ public class CallFunct : Function {
     float spinRot = 0f;
     float spacing = 5f;
 
+    public int selfInd = -1;
+    public bool recursive = false;
+
     // calibration vars;
     float varD1 = Settings.varD1 * 2f / 3f;
 
@@ -31,17 +34,17 @@ public class CallFunct : Function {
         AddWaypoint(Items.NewWaypoint(true, "U"), Vector3.zero, "U"); // point for return Var;
         returnWP.SetToReceive(0);
 
-        // add mid routing wp;
+        // add mid routing wp - 0;
         Waypoint midWP = Items.NewWaypoint(false, "O");
         AddWaypoint(midWP, new Vector3(0f, 0f, -varD1 * .5f), "O");
         midWP.transform.Rotate(Vector3.up, 90f);
 
-        // add side routing wp;
+        // add side routing wp - 1;
         Waypoint sideWP = Items.NewWaypoint(false, "O");
         sideWP.bundleRoutes = true;
         AddWaypoint(sideWP, new Vector3(varD1, 0f, -varD1 * .5f), "O");
 
-        // internal side routing wp (used for straight drop);
+        // internal side routing wp (used for straight drop) - 2;
         Waypoint sideWP2 = Items.NewWaypoint(false, "O");
         sideWP2.bundleRoutes = true;
         AddWaypoint(sideWP2, new Vector3(varD1, 0f, -varD1 * .5f), "O");
@@ -208,7 +211,8 @@ public class CallFunct : Function {
             if (exp)
                 rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, rouWP.homePos, lerp));
             else {
-                int selfInd = GetIOFunct().parentFunctCont.callList.IndexOf(this);
+                if (selfInd < 0)
+                    selfInd = GetIOFunct().parentFunctCont.GetBrackCallInd(this) + 1; // only set once;
                 float spc = -1f;
                 if (count == 0)
                     rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(0f, 0f, spc * selfInd), lerp));

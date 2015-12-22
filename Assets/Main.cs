@@ -64,7 +64,7 @@ public class Main : MonoBehaviour {
     float objRPad = 60f;
     float largestObjR = 0f;
 
-    string parseFile = "Program.txt";
+    string parseFile = "Program_RSA.txt";
 
     // INIT Functions;
     void Awake() {

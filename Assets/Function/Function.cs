@@ -231,35 +231,6 @@ public abstract class Function : Monad {
 
     }
 
-    public virtual bool CheckSolve() {
-        if (varList.Count == totalInp && !Hold) {
-            // all inputs and open -> solve after delay to allow var exp;
-            if (varList.Count > 1) {
-                foreach (Vector vec in varList)
-                    vec.Toggle(true, Settings.countDown);
-                StartCoroutine(DelaySolveCall(Settings.countDown));
-            }
-            else {
-#warning may cause problems
-                //Solve();
-            }
-            return true;
-        }
-        return false;
-    }
-
-    protected IEnumerator DelaySolveCall(int passCD) {
-        StartCoroutine(SetState(2, 0));
-        for (int ii = passCD; ii > 0; ii--) {
-            yield return new WaitForFixedUpdate();
-        }
-
-        //on complete;
-#warning may cause problems
-        // Solve();
-
-    }
-
     // ANIMATION Functions;
     protected override void Exploder(float lerp) {
         currLerp = lerp;
@@ -295,7 +266,7 @@ public abstract class Function : Monad {
         }
     }
 
-    protected IEnumerator Cycle() {
+    public IEnumerator Cycle() {
         // toggle between on color and 1/2 off color to display "waiting" state;
         cycling = true;
         int cycCD = Settings.cycleCD;

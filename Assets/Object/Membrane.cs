@@ -38,7 +38,6 @@ public class Membrane : MonoBehaviour {
         main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
         AddEdgeRing(0);
         AddEdgeRing(0);
-
     }
 
     void AddEdgeRing(int ind) {
@@ -169,12 +168,15 @@ public class Membrane : MonoBehaviour {
         // realign escape WPs to be parallel with their respective functions;
         float alpha;
         float parAng;
+        float adj = 0f;
         foreach (Waypoint escWP in escWPs) {
             if (escWP.escUp) {
                 // find the parallel angle of the parent callF's side routingWP -> place WP directly above side routingWP;
                 parAng = Mathf.Atan(escWP.myCall.GetIOFunct().transform.InverseTransformPoint(escWP.myCall.routingWPs[1].transform.position).x / memR) * 180f / Mathf.PI;
                 if (this == escWP.myCall.GetIOFunct().parentFunctCont.parentMem) {
                     // esc and parent are on same mem -> adjust to current angle of parentFC ->
+                    if (escWP.recursive)
+                        adj = 2f;
                     alpha = (escWP.myCall.GetIOFunct().parentFunctCont.parentFC.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
                 }
                 else {
@@ -182,7 +184,8 @@ public class Membrane : MonoBehaviour {
                     float memDiff = this.transform.eulerAngles.y - escWP.myCall.GetIOFunct().parentFunctCont.parentMem.transform.eulerAngles.y;
                     alpha = (escWP.myCall.GetIOFunct().parentFunctCont.parentFC.transform.localEulerAngles.y + parAng - memDiff) * Mathf.PI / 180f;
                 }
-                escWP.MoveTo(Vector3.Lerp(escWP.transform.localPosition, new Vector3(memR * Mathf.Sin(alpha), 0f, memR * Mathf.Cos(alpha)), lerp));
+                escWP.MoveTo(Vector3.Lerp(escWP.transform.localPosition, new Vector3((memR - adj) * Mathf.Sin(alpha), 0f, (memR - adj) * Mathf.Cos(alpha)), lerp));
+                adj = 0f;
             }
             else {
                 // drop wp straigt down to lower mem;               
