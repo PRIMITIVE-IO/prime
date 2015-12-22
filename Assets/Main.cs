@@ -14,9 +14,10 @@ using System.IO;
 public class Main : MonoBehaviour {
     // the AST
     ProgramSemanticController program;
-    public LinkController LC;
 
     // Persistent Objects;
+    public CodeEditor CE;
+    public LinkController LC;
     public FunctCont sysIO;
     List<OBJ> allObjArr = new List<OBJ>();
     public List<OBJ> OBJarr = new List<OBJ>(); // array of all objects;    
@@ -319,6 +320,20 @@ public class Main : MonoBehaviour {
         }
     }
 
+    SemanticController FindUp(GameObject original) {
+        switch (original.tag) {
+            case "MAIN":
+                return null;
+            default:
+                var a = original.GetComponent<SemanticController>();
+                if (a) {
+                    return a;
+                } else {
+                    return FindUp(original.transform.parent.gameObject);
+                }
+        }
+    }
+
     // ANIMATION Functions;
     void Fanner(float lerp) {
         switch (fanState) {
@@ -477,6 +492,15 @@ public class Main : MonoBehaviour {
                 SelectUp(hit.transform.gameObject); // get parent function/obj/data -> select;
             else
                 StartCoroutine(ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
+        }
+        if (Input.GetMouseButtonDown(1)) {
+            if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
+                CE.Open(FindUp(hit.transform.gameObject));
+                
+            }
+            else {
+                int wtf = 0;
+            }
         }
 
         // KEYBOARD............

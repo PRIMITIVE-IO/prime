@@ -12,7 +12,7 @@ public class Breadcrumbs {
     }
 
     //first int is val, second is tag.
-    private List<KeyValuePair<KeyValuePair<SemanticController, int[]>, BType>> list = new List<KeyValuePair<KeyValuePair<SemanticController, int[]>, BType>>();
+    private List<KeyValuePair<KeyValuePair<Controller, int[]>, BType>> list = new List<KeyValuePair<KeyValuePair<Controller, int[]>, BType>>();
 
     public int Count {
         get {
@@ -20,7 +20,7 @@ public class Breadcrumbs {
         }
     }
 
-    public SemanticController Object(int i) {
+    public Controller Object(int i) {
         return list[i].Key.Key;
     }
 
@@ -32,12 +32,12 @@ public class Breadcrumbs {
         return list[i].Value;
     }
 
-    public void Add(SemanticController obj, BType tag) {
-        list.Add(new KeyValuePair<KeyValuePair<SemanticController, int[]>, BType>(new KeyValuePair<SemanticController, int[]>(obj, null), tag));
+    public void Add(Controller obj, BType tag) {
+        list.Add(new KeyValuePair<KeyValuePair<Controller, int[]>, BType>(new KeyValuePair<Controller, int[]>(obj, null), tag));
     }
 
-    public void Add(SemanticController obj, BType tag, params int[] vals) {
-        list.Add(new KeyValuePair<KeyValuePair<SemanticController, int[]>, BType>(new KeyValuePair<SemanticController, int[]>(obj, vals), tag));
+    public void Add(Controller obj, BType tag, params int[] vals) {
+        list.Add(new KeyValuePair<KeyValuePair<Controller, int[]>, BType>(new KeyValuePair<Controller, int[]>(obj, vals), tag));
     } 
 
     //public Breadcrumbs(SemanticController obj, int val, int tag) {

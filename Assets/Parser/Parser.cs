@@ -23,9 +23,27 @@ public static class TypeMap {
     };
 }
 
+public static class PrimeStarVisited {
+    public static Dictionary<ParserRuleContext, ProgramSemanticController> Visited = new Dictionary<ParserRuleContext, ProgramSemanticController>();
+}
+
+public class Highlighter : PrimeStarBaseListener {
+    private CommonTokenStream tokens;
+    private TokenStreamRewriter rewriter;
+
+    public Highlighter(CommonTokenStream _tokens) {
+        tokens = _tokens;
+        rewriter = new TokenStreamRewriter(tokens);
+    }
+}
+
 public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
+    private TokenStreamRewriter rewriter;
+
     IParseTree tree;
+    CommonTokenStream tokens;
+
     string parentObj = "";
     SymbolTable st;
 
@@ -35,6 +53,8 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
     FunctionDeclSemanticController parentF;
     Stack<ExprLetSemanticController> letParents = new Stack<ExprLetSemanticController>();
+
+
     // expressions
     public override SemanticController VisitLetExpr([NotNull] PrimeStarParser.LetExprContext context) {
         GameObject go = new GameObject();
@@ -47,6 +67,8 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
         lesc.Expr = (ExprSemanticController)Visit(context.expr());
         lesc.Expr.transform.parent = go.transform;
+
+        lesc.Original = ExtractOriginalText(context);
 
         return lesc;
     }
@@ -72,6 +94,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
                 foreach (var c in ch)
                     c.transform.parent = ret.transform;
 
+                ret.Original = ExtractOriginalText(context);
                 return ret;
             }
             catch (KeyNotFoundException k) {
@@ -82,11 +105,17 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
                 foreach (var c in ch)
                     c.transform.parent = are.transform;
 
+                are.Original = ExtractOriginalText(context);
+
                 return are;
             }
         }
         else //empty list. 
-            return go.AddComponent<EmptyList>();
+            {
+            var a = go.AddComponent<EmptyList>();
+            a.Original = ExtractOriginalText(context);
+            return a;
+        }
 
     }
 
@@ -95,6 +124,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         go.name = "constexpr";
         var ret = go.AddComponent<ExprLiteralSemanticController>();
         ret.Value = Convert.ToInt32(context.literal().GetText());
+        ret.Original = ExtractOriginalText(context);
 
         return ret;
     }
@@ -105,6 +135,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         var ret = go.AddComponent<ExprVarSemanticController>();
         ret.ID = context.OP().GetText();
         ret.Scope = "op";
+        ret.Original = ExtractOriginalText(context);
 
         return ret;
     }
@@ -115,6 +146,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         var ret = go.AddComponent<ExprVarSemanticController>();
         ret.ID = context.ID(1).GetText();
         ret.Scope = context.ID(0).GetText();
+        ret.Original = ExtractOriginalText(context);
 
         return ret;
     }
@@ -125,6 +157,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         var ret = go.AddComponent<ExprVarSemanticController>();
         ret.ID = context.ID().GetText();
         ret.Scope = parentObj;
+        ret.Original = ExtractOriginalText(context);
 
         return ret;
     }
@@ -155,10 +188,12 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         ret.Parameters = paras;
         ret.Expr = expression;
 
+
+        ret.Original = ExtractOriginalText(context);
+
         ret.Expr.transform.parent = ret.transform;
 
         st.Put(name, ret, parentObj);
-
 
         parentF = null;
         return ret;
@@ -190,6 +225,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
             v.transform.parent = ret.transform;
 
         ret.ID = id;
+        ret.Original = ExtractOriginalText(context);
 
         parentObj = "";
         return ret;
@@ -227,6 +263,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         vdsc.value = Convert.ToInt32(context.INT().GetText());
 
         st.Put(vdsc.ID, vdsc, parentObj);
+        vdsc.Original = ExtractOriginalText(context);
 
         return vdsc;
     }
@@ -250,7 +287,9 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         lexer.RemoveErrorListeners();
         lexer.AddErrorListener(LexerErrorListener.INSTANCE);
 
-        CommonTokenStream tokens = new CommonTokenStream(lexer);
+        tokens = new CommonTokenStream(lexer);
+
+        rewriter = new TokenStreamRewriter(tokens);
 
         PrimeStarParser parser = new PrimeStarParser(tokens);
         parser.RemoveErrorListeners();
@@ -258,6 +297,26 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         //parser.RemoveErrorListeners();
         //parser.AddErrorListener(DescriptiveErrorListener.INSTANCE);
         tree = parser.program();
+
+    }
+
+    public Parser(string content, int uselessInt) {
+        AntlrInputStream input = new AntlrInputStream(content);
+        PrimeStarLexer lexer = new PrimeStarLexer(input);
+        lexer.RemoveErrorListeners();
+        lexer.AddErrorListener(LexerErrorListener.INSTANCE);
+
+        tokens = new CommonTokenStream(lexer);
+
+        rewriter = new TokenStreamRewriter(tokens);
+
+        PrimeStarParser parser = new PrimeStarParser(tokens);
+        parser.RemoveErrorListeners();
+        parser.AddErrorListener(ParserErrorListener.INSTANCE);
+        //parser.RemoveErrorListeners();
+        //parser.AddErrorListener(DescriptiveErrorListener.INSTANCE);
+        tree = parser.program();
+
     }
 
     void CheckSymbols() {
@@ -367,6 +426,46 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
         sc.transform.parent = t;
         return sc;
+    }
+
+    public T GetGenericSC<T>(T whichType, Transform t) where T : SemanticController {
+        st = new SymbolTable();
+        encountered = new List<ExprVarSemanticController>();
+        parentTransform = t;
+
+        SemanticController sc = Visit(tree);
+        UpdateSymbols(sc);
+
+        //not linking refs because it will break
+
+        sc.transform.parent = t;
+        return (T)sc;
+    }
+
+    //reference
+    void RewriteText() {
+        //if (cmt.Type == PrimeStarLexer.INT) {
+        //    rewriter.InsertBefore(cmt, "<color=000080ff>");
+        //    rewriter.InsertAfter(cmt, "</color>");
+        //}
+    }
+
+    string ExtractOriginalText(Antlr4.Runtime.ParserRuleContext context) {
+
+        string s = "";
+
+        IToken semi = context.Start;
+        int ir = semi.TokenIndex;
+        var cmtChannel = tokens.GetTokens(context.Start.TokenIndex, context.Stop.TokenIndex);
+        if (cmtChannel != null) {
+            for (int i = 0; i < cmtChannel.Count; ++i) {
+                IToken cmt = cmtChannel[i];
+                if (cmt != null) {
+                    s += cmt.Text;
+                }
+            }
+        }
+        return s;
     }
 }
 

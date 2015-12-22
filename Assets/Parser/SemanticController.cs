@@ -1,13 +1,18 @@
 ﻿using UnityEngine;
 using System.Collections;
 
-public abstract class SemanticController : MonoBehaviour
+public abstract class SemanticController : Controller
 {
-    protected Main SetMain; 
 
-    protected void Awake() {
-        SetMain = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
+    public string Original = "";
+
+    public void ReCompile(string fromText) {
+        //Parser miniParser = new Parser(fromText, 0);
+        //miniParser.GetGenericSC(this, transform);
+
     }
+
+
 
     SymbolTable st;
 
