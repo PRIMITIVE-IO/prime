@@ -16,10 +16,31 @@ public class ExprVarSemanticController : ExprSemanticController
     public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs)
     {
         LinkGroup l = SetMain.LC.Links(Source, this);
-        breadcrumbs.Add(l, Breadcrumbs.BType.Enter, table[ID]);
-        breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
-        val = table[ID];
-        return table[ID];
+        if (table.ContainsKey(ID)) {
+            val = table[ID];
+            breadcrumbs.Add(l, Breadcrumbs.BType.Enter, table[ID]);
+            breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
+            return table[ID];
+        } else {
+            if (Source is ValDeclSemanticController) {
+                breadcrumbs.Add(l, Breadcrumbs.BType.Enter);
+                val = (Source as ValDeclSemanticController).value;
+                breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
+                return val;
+            } else if (Source is FunctionDeclSemanticController) {
+                breadcrumbs.Add(l, Breadcrumbs.BType.Enter);
+                val = (Source as FunctionDeclSemanticController).Evaluate(new List<int>(), breadcrumbs);
+                breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
+                return val;
+            } else { // if (source is exprlistsemanticcontroller)
+                breadcrumbs.Add(l, Breadcrumbs.BType.Enter);
+                val = (Source as ExprListSemanticController).Evaluate(table, breadcrumbs);
+                breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
+                return val;
+            }
+
+        }
+
     }
 
 

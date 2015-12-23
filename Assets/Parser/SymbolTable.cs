@@ -49,6 +49,10 @@ public class SymbolTable
         return table.ContainsKey(scope + "." + name);
     }
 
+    public bool LibContains(string name) {
+        return library.Contains(name);
+    }
+
     public bool IsLocal(string name, string scope) {
         if (name == "comp")
             return false;

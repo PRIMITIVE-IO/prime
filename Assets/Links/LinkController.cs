@@ -100,14 +100,17 @@ public class LinkController : MonoBehaviour {
 
                 if (cast.Source is FunctionDeclSemanticController) {
                     FunctCont graph = cast.Source.GetComponent<FunctCont>();
-                    lg.Add(graph.ioFunct.InputWPByName(cast.ID));
+                    if (cast.ID != (cast.Source as FunctionDeclSemanticController).ID)
+                        lg.Add(graph.ioFunct.InputWPByName(cast.ID));
+                    else
+                        lg.Add(graph.ioFunct.returnWP);
                 }
                 else {
                     Function graph = cast.Source.GetComponent<Function>();
                     lg.Add(graph.returnWP);
                 }
-
-                lg.Add(cast.GetComponent<Idk>().returnWP);
+                Idk idk = cast.GetComponent<Idk>();
+                lg.Add(idk.returnWP);
 
                 links.Add(new KeyValuePair<SemanticController, SemanticController>(cast.Source, cast), lg);
             }
