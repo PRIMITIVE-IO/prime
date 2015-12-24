@@ -28,7 +28,9 @@ public class FunctCont : GraphicalController {
     public List<Monad> monadList = new List<Monad>(); // all computable monads in fC (no data);
     List<List<Monad>> bracketList = new List<List<Monad>>(); // levels of dependence;
     public List<FunctCont> functCStack = new List<FunctCont>(); // call stack of clone fCs;
-    public List<List<CallFunct>> callList = new List<List<CallFunct>>(); // used to assess spacing of routes at collapsed state;
+    public List<List<CallFunct>> extCallList = new List<List<CallFunct>>(); // used to assess spacing of routes at collapsed state;
+    public List<List<CallFunct>> intCallList = new List<List<CallFunct>>(); // used to assess spacing of routes at collapsed state;
+
     public FunctCont parentFC; // if cloned -> base fC;
     public Membrane parentMem; // if cloned -> base mem;
     public OBJ parentObj;
@@ -598,10 +600,19 @@ public class FunctCont : GraphicalController {
     }
 
     public int GetBrackCallInd(CallFunct passCall) {
-        foreach(List<CallFunct> brackCall in callList) {
-            foreach (CallFunct callF in brackCall)
-                if (passCall == callF)
-                    return callList.IndexOf(brackCall);
+        if (passCall.intRnl) {
+            foreach (List<CallFunct> brackCall in intCallList) {
+                foreach (CallFunct callF in brackCall)
+                    if (passCall == callF)
+                        return intCallList.IndexOf(brackCall)-1;
+            }
+        }
+        else {
+            foreach (List<CallFunct> brackCall in extCallList) {
+                foreach (CallFunct callF in brackCall)
+                    if (passCall == callF)
+                        return extCallList.IndexOf(brackCall);
+            }
         }
         return -2;
     }

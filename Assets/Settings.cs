@@ -37,6 +37,7 @@ public static class Settings {
 
     // Theme Text Vars;
     public static TypogenicFont mainFont;
+    public static Font mainFont2;
     public static Material mainFontMat;
     public static Material mainFontMatO;
     public static float mainSizeMult;
@@ -145,7 +146,7 @@ public static class Settings {
                 bloom.enabled = false;
                 QualitySettings.antiAliasing = 4;
                 break;
-            case "BLUE":
+            case "BLUEPRINT":
                 // Blueprints;
                 reds = 200f;
                 greens = 200f;
@@ -173,6 +174,7 @@ public static class Settings {
                 mainFontMatO = main.franklinGMC_Mat;
                 mainSizeMult = 1f;
                 textOff = new Color(offs / 255f, offs / 255f, offs / 255f, 1f);
+                mainFont2 = (Font) Resources.Load("UI/Fonts/FRADM");
 
                 secFont = main.flynn;
                 secFontMat = main.flynn_Mat;

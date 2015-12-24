@@ -14,6 +14,9 @@ public class Membrane : MonoBehaviour {
     public List<Waypoint> condWPs = new List<Waypoint>(); // list of WPs used in conduits;
     public List<Waypoint> escWPs = new List<Waypoint>(); // list of WPs used in escape routes;
     public List<CallFunct> callFuncts = new List<CallFunct>(); // list of call functions;
+    public Waypoint memCondLeft; // edge-of-membrane conduit for priv->pub escape;
+    public Waypoint memCondRight;
+    public List<LinkGroup> privPubLinkGs = new List<LinkGroup>();
     Main main;
     List<Polygon> memRing = new List<Polygon>();
 
@@ -38,6 +41,12 @@ public class Membrane : MonoBehaviour {
         main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
         AddEdgeRing(0);
         AddEdgeRing(0);
+
+        memCondLeft = Items.NewWaypoint(false, "memCond");
+        memCondLeft.transform.parent = transform;
+
+        memCondRight = Items.NewWaypoint(false, "memCond");
+        memCondRight.transform.parent = transform;
     }
 
     void AddEdgeRing(int ind) {
@@ -149,6 +158,18 @@ public class Membrane : MonoBehaviour {
         currRing = memRing[memRing.Count - 1];
         UpdateEdgeRing(currRing, chordA / 360f, lerp, false);
         currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[fanAngles.Length - 1] + chordA * 1.2f, 0f)), lerp);
+        memCondRight.MoveTo(new Vector3());
+
+        float pad = .1f;
+        if (pub) {
+            // place conduitWPs at edges of pub membrane;
+            memCondLeft.MoveTo(new Vector3(memR * Mathf.Sin(-pad), 0f, memR * Mathf.Cos(-pad)));
+            memCondRight.MoveTo(new Vector3(memR * Mathf.Sin(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad), 0f, memR * Mathf.Cos(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad)));
+        }
+        else {
+            memCondLeft.MoveToPos(Vector3.Lerp(parentObj.pubMem.memCondLeft.transform.position, parentObj.transform.position, memR/parentObj.pubMem.memR));
+            memCondRight.MoveToPos(Vector3.Lerp(parentObj.pubMem.memCondRight.transform.position, parentObj.transform.position, memR / parentObj.pubMem.memR));
+        }
 
         // retract parent OBJ;     
         if (parentObj.pubMem.AllCollapse() && parentObj.privMem.AllCollapse()) {
@@ -164,7 +185,11 @@ public class Membrane : MonoBehaviour {
 
         if (pub)
             UpdateConduitWPs(lerp); // update conduit to conduit connections as OBJ position is changing;
-
+        else
+            foreach (LinkGroup lG in privPubLinkGs)
+                lG.UpdatePrivPubCond();
+        
+    
         // realign escape WPs to be parallel with their respective functions;
         float alpha;
         float parAng;
@@ -189,7 +214,7 @@ public class Membrane : MonoBehaviour {
             }
             else {
                 // drop wp straigt down to lower mem;               
-                escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, Vector3.Lerp(parentObj.transform.position, escWP.myCall.transform.position, parentObj.privMem.memR / Vector3.Distance(parentObj.transform.position, escWP.myCall.transform.position)), lerp));
+                escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, Vector3.Lerp(parentObj.transform.position, escWP.myCall.routingWPs[2].transform.position, parentObj.privMem.memR / Vector3.Distance(parentObj.transform.position, escWP.myCall.transform.position)), lerp));
             }
 
         }

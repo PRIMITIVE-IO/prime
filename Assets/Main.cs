@@ -71,7 +71,7 @@ public class Main : MonoBehaviour {
     void Awake() {
         // initialize Theme and speed settings;
         Time.timeScale = 2f;
-        Settings.SetTheme("BLUE", this, cam);
+        Settings.SetTheme("BLUEPRINT", this, cam);
 
         // Parse grammar and create program -> create layout from AST;
         Parser p = new Parser(parseFile);
@@ -154,6 +154,7 @@ public class Main : MonoBehaviour {
     OBJ ObjFromAST(ObjectSemanticController obj) {
         OBJ newObj = obj.gameObject.AddComponent<OBJ>();
         obj.gameObject.name = obj.ID;
+        newObj.label.Text = obj.ID;
         obj.gameObject.tag = "OBJECT";
         newObj.LoadFunctionsFromAST(obj.Functions);
         newObj.LoadNucleusFromAST(obj.Vals);

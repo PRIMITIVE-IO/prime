@@ -44,11 +44,13 @@ public class OBJ : MonoBehaviour {
         newNuc.name = newNuc.tag;
         newNuc.transform.parent = transform;
         nucleus = newNuc.AddComponent<Nucleus>();
+        nucleus.parentObj = this;
 
         // create label;
-        label = Items.NewText(name, 1, 0, 25f, TTextAlignment.Center, true);
+        label = Items.NewText(name, 1, 0, 25f, TTextAlignment.Left, true);
         label.transform.parent.parent = transform;
-        label.gameObject.SetActive(false);
+        label.transform.parent.Rotate(Vector3.up * 90f);
+        //label.gameObject.SetActive(false);
     }
 
     void Start() {

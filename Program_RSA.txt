@@ -4,23 +4,27 @@
 (obj CallObj
 	(val PubKey 5)
 	(val PrivKey 0)
-	(val m 30)
-	(public def p (Utility.primeGen 10))
-	(public def q (Utility.primeGen 12))
-	(public def e 23)
+	(val m 30)	
 	
-	(public def pubkey (* (- (p) 1) (- (q) 1)) )
 	(private def privkey (RSA.inverse (e) (pubkey)) )
+	(private def decrypt [c,d,n]
+	    (RSA.power c d n)
+	)
+
+	(private def p (Utility.primeGen 10))
+	(private def q (Utility.primeGen 12))
 
 	//takes an integer alongside public keys E and N and returns the encrypted integer
 	(public def encrypt [message, e, n] 
 		(RSA.power message e n) 
 	)
-	
+
+	(public def e 23)
+
+	(public def pubkey (* (- (p) 1) (- (q) 1)) )
+
 	//takes an integer alongside private keysand returns the encrypted integer
-	(private def decrypt [c,d,n]
-	    (RSA.power c d n)
-	)
+
 )
 
 (obj RSA
@@ -30,11 +34,11 @@
 	        1
 	        (comp (% b 2) 0
 	            ()
-	            (% (Utility.exp (power a (Utility.quot b 2) n) 2) n)
+	            (% (exp (power a (Utility.quot b 2) n) 2) n)
 	            (% 
 	                (*  
 				a 
-	               		(Utility.exp 
+	               		(exp 
 					(power a 
 						(Utility.quot 
 							(- b 1) 
@@ -56,6 +60,15 @@
 	        (inverseHelper 0 1 n a)
 	    )
 	)
+
+	(private def exp [a, b]
+		(comp b 0
+			()
+			1
+			(* a (exp a (- b 1)))
+		)
+	)
+
 	(private def inverseHelper [t, newT, r, newR]
 	    (comp newR 0
 	        ()
@@ -98,16 +111,8 @@
 		)
 	)
 
-	(public def rand [seed, max]
+	(private def rand [seed, max]
 		(randHelper 3 23478 23894 seed max)
-	)
-	
-	(public def exp [a, b]
-		(comp b 0
-			()
-			1
-			(* a (exp a (- b 1)))
-		)
 	)
 	
 	(public def quot [a, b]

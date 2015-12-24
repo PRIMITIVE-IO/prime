@@ -15,6 +15,13 @@ public class LinkGroup : GraphicalController {
 
     CallFunct caller;
     FunctCont receiver;
+    FunctCont parentFunctC;
+    OBJ parentOBJ;
+
+    Waypoint escapeWP;
+    Waypoint privCond;
+    Waypoint pubCond;
+    bool leftSide;
 
     // state variables
     bool enterLeft = true;
@@ -42,19 +49,94 @@ public class LinkGroup : GraphicalController {
 
         receiver.parentObj.extLinkGs.Add(this);
         caller.receiver = receiver;
-        FunctCont parentFunctC = caller.GetIOFunct().parentFunctCont;
-        if (parentFunctC == receiver) {
-            caller.selfInd = 0;
-            caller.recursive = true;
-            caller.routingWPs[0].recursive = true;
-            caller.routingWPs[1].recursive = true;
-        }
+        parentFunctC = caller.GetIOFunct().parentFunctCont;
 
-        if (parentFunctC.name != "SYSIO") {            
+        if (parentFunctC.name != "SYSIO") {
+            // not SysIO;
             parentFunctC.parentObj.extLinkGs.Add(this);
+            if (parentFunctC == receiver) {
+                caller.selfInd = 0;
+                caller.recursive = true;
+                caller.routingWPs[0].recursive = true;
+                caller.routingWPs[1].recursive = true;
+            }
+
+            // add Call internal routing WPs;
+            parentOBJ = parentFunctC.parentObj;
+            Add(caller.routingWPs[0]);
+            if (!(parentOBJ != receiver.parentObj || parentFunctC.parentMem == receiver.parentMem) && parentFunctC.parentMem.pub)
+                Add(caller.routingWPs[2]); // drops from pub to priv;
+            else
+                Add(caller.routingWPs[1]); //escapes out;
+
+            // create escapeWP;
+            escapeWP = Items.NewWaypoint(false, "Escape" + parentFunctC.name.ToString());
+            escapeWP.transform.parent = parentFunctC.parentMem.transform;
+            parentFunctC.parentMem.escWPs.Add(escapeWP);
+            escapeWP.parentMem = parentFunctC.parentMem;
+            escapeWP.centObj = parentFunctC.parentObj;
+            escapeWP.myCall = caller;
+            Add(escapeWP);
+
+            if (!parentFunctC.parentMem.pub && parentFunctC.parentMem != receiver.parentMem) {
+                // private to public;
+                parentFunctC.parentMem.privPubLinkGs.Add(this);
+                Waypoint memCondLeft = parentFunctC.parentMem.memCondLeft;
+                Waypoint memCondRight = parentFunctC.parentMem.memCondRight;
+                if (Vector3.Distance(escapeWP.transform.position, memCondLeft.transform.position) < Vector3.Distance(escapeWP.transform.position, memCondRight.transform.position)) {
+                    privCond = memCondLeft;
+                    pubCond = parentFunctC.parentObj.pubMem.memCondLeft;
+                    AddCirc(memCondLeft, parentOBJ);
+                    Add(parentFunctC.parentObj.pubMem.memCondLeft);
+                    leftSide = true;
+                }
+                else {
+                    privCond = memCondRight;
+                    pubCond = parentFunctC.parentObj.pubMem.memCondRight;
+                    AddCirc(memCondRight, parentOBJ);
+                    Add(parentFunctC.parentObj.pubMem.memCondRight);
+                    leftSide = false;
+                }
+
+            }
+
+            if (parentOBJ != receiver.parentObj || parentFunctC.parentMem == receiver.parentMem) {
+                // Call links receiver other IO in same mem or receiver other external IO on other OBJ;   
+                if (parentFunctC == receiver)
+                    escapeWP.recursive = true;
+
+
+                if (parentOBJ != receiver.parentObj) {
+                    // External -> find corresponding conduit WP;
+                    foreach (Waypoint condWP in parentOBJ.pubMem.condWPs)
+                        if (condWP.myObj == receiver.parentObj) {
+                            caller.conduitWP = condWP;
+                            break;
+                        }
+
+                    // Add curves;
+                    AddCirc(caller.conduitWP, parentOBJ);
+                    Add(caller.conduitWP.pairCond);
+                }
+
+            }
+            else if (parentFunctC.parentMem.pub) {
+                // create internal route that switches membranes;  
+                // public to private;
+                caller.intRnl = true;
+                escapeWP.escUp = false;
+
+            }
+            
+            if (caller.GetIOFunct().transform.InverseTransformPoint(caller.transform.position).x < -.5f)
+                caller.Mirror();
+
             if (!caller.recursive) {
+                List<List<CallFunct>> searchList = parentFunctC.extCallList;
+                if (caller.intRnl)
+                    searchList = parentFunctC.intCallList;
                 bool newAdd = true;
-                foreach (List<CallFunct> brackCall in parentFunctC.callList)
+                foreach (List<CallFunct> brackCall in searchList)
                     if (newAdd) {
                         foreach (CallFunct callF in brackCall)
                             if (callF.receiver)
@@ -70,68 +152,10 @@ public class LinkGroup : GraphicalController {
                 if (newAdd) {
                     List<CallFunct> brackCall = new List<CallFunct>();
                     brackCall.Add(caller);
-                    parentFunctC.callList.Add(brackCall);
+                    searchList.Add(brackCall);
                 }
             }
-            // not SysIO;
-            // add Call internal routing WPs;
-            OBJ parentOBJ = parentFunctC.parentObj;
-            Add(caller.routingWPs[0]);
-            if (!(parentOBJ != receiver.parentObj || parentFunctC.parentMem == receiver.parentMem) && parentFunctC.parentMem.pub)
-                Add(caller.routingWPs[2]); // drops from pub to priv;
-            else
-                Add(caller.routingWPs[1]); //escapes out;
 
-            // create escapeWP;
-            Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + parentFunctC.name.ToString());
-            escapeWP.transform.parent = parentFunctC.parentMem.transform;
-            parentFunctC.parentMem.escWPs.Add(escapeWP);
-            escapeWP.parentMem = parentFunctC.parentMem;
-            escapeWP.centObj = parentFunctC.parentObj;
-            escapeWP.myCall = caller;
-            Add(escapeWP);
-
-            if (parentOBJ != receiver.parentObj || parentFunctC.parentMem == receiver.parentMem) {
-                // Call links receiver other IO in same mem or receiver other external IO on other OBJ;   
-                Vector3 m = PositionOnMembrane(parentOBJ.pubMem.memR, caller.routingWPs[1].transform.localPosition, parentFunctC.transform.localEulerAngles);
-                escapeWP.transform.localPosition = m;
-                if (parentFunctC == receiver) {
-                    escapeWP.recursive = true;
-                }
-
-                if (caller.GetIOFunct().transform.InverseTransformPoint(caller.transform.position).x < -.5f)
-                    caller.Mirror();
-
-                if (parentOBJ != receiver.parentObj) {
-                    // External -> find corresponding conduit WP;
-                    foreach (Waypoint condWP in parentOBJ.pubMem.condWPs) {
-                        if (condWP.myObj == receiver.parentObj) {
-                            caller.conduitWP = condWP;
-                            break;
-                        }
-                    }
-
-                    // Add curves;
-                    AddCirc(caller.conduitWP, parentOBJ);
-                    Add(caller.conduitWP.pairCond);
-                }
-
-            }
-            else {
-                // create internal route that switches membranes;  
-                if (parentFunctC.parentMem.pub) {
-                    // public to private;
-                    escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.privMem.memR, caller.routingWPs[1].transform.localPosition, parentFunctC.transform.localEulerAngles);
-                    escapeWP.escUp = false;
-                }
-                else {
-                    // private to public;
-                    escapeWP.transform.localPosition = PositionOnMembrane(parentOBJ.pubMem.memR, caller.routingWPs[1].transform.localPosition, parentFunctC.transform.localEulerAngles);
-                }
-
-                if (caller.GetIOFunct().transform.InverseTransformPoint(caller.transform.position).x < -.5f)
-                    caller.Mirror();
-            }
         }
         else {
             // SYSIO;
@@ -212,7 +236,7 @@ public class LinkGroup : GraphicalController {
         go.transform.parent = transform;
         go.transform.parent.name = n;
         LinkGroup lg = go.AddComponent<LinkGroup>();
-        foreach (Waypoint wp in wps) 
+        foreach (Waypoint wp in wps)
             lg.Add(wp);
 
         afterSplit.Add(lg);
@@ -268,26 +292,63 @@ public class LinkGroup : GraphicalController {
         }
     }
 
-    // REFERENCE Functions;
-    Vector3 PositionOnMembrane(float memR, Vector3 routing1Pos, Vector3 functContLocalEulerAngles) {
-        // find the parallel angle of the parent callF's side routingWP -> place WP directly above side routingWP;
-        //parAng = Mathf.Atan(escWP.myCall.GetIOFunct().transform.InverseTransformPoint(routing1Pos).x / memR) * 180f / Mathf.PI;
-        //if (this == escWP.myCall.GetIOFunct().parentFunctCont.parentMem)
-        //{
-        //    // esc and parent are on same mem -> adjust receiver current angle of parentFC ->
-        //    alpha = (escWP.myCall.GetIOFunct().parentFunctCont.parentFC.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
-        //}
-        //else
-        //{
-        //    // esc is on pub and parent is on priv -> facreceiverr in angle diff between membranes;
-        //    float memDiff = this.transform.eulerAngles.y - escWP.myCall.GetIOFunct().parentFunctCont.parentMem.transform.eulerAngles.y;
-        //    alpha = (escWP.myCall.GetIOFunct().parentFunctCont.parentFC.transform.localEulerAngles.y + parAng - memDiff) * Mathf.PI / 180f;
-        // }
+    public void UpdatePrivPubCond() {
+        Waypoint memCondLeft = parentFunctC.parentMem.memCondLeft;
+        Waypoint memCondRight = parentFunctC.parentMem.memCondRight;
+        int ind;
+        if (Vector3.Distance(escapeWP.transform.position, memCondLeft.transform.position) < Vector3.Distance(escapeWP.transform.position, memCondRight.transform.position)) {
+            if (!leftSide) {
+                foreach (Waypoint wp in routeSeq) {
+                    if (wp == privCond) {
+                        ind = routeSeq.IndexOf(wp);
+                        links[ind].From = memCondLeft;
+                        links[ind - 1].To = memCondLeft;
+                        routeSeq[ind] = memCondLeft;
+                        break;
+                    }
+                }
+                foreach (Waypoint wp in routeSeq) {
+                    if (wp == pubCond) {
+                        ind = routeSeq.IndexOf(wp);
+                        pubCond = parentFunctC.parentObj.pubMem.memCondLeft;
+                        links[ind].From = pubCond;
+                        links[ind - 1].To = pubCond;
+                        routeSeq[ind] = pubCond;
+                        break;
+                    }
+                }
 
+                privCond = memCondLeft;
+                leftSide = true;
+            }
+        }
+        else {
+            if (leftSide) {
+                foreach (Waypoint wp in routeSeq) {
+                    if (wp == privCond) {
+                        ind = routeSeq.IndexOf(wp);
+                        links[ind].From = memCondRight;
+                        links[ind - 1].To = memCondRight;
+                        routeSeq[ind] = memCondRight;
+                        break;
+                    }
+                }
+                foreach (Waypoint wp in routeSeq) {
+                    if (wp == pubCond) {
+                        ind = routeSeq.IndexOf(wp);
+                        pubCond = parentFunctC.parentObj.pubMem.memCondRight;
+                        links[ind].From = pubCond;
+                        links[ind - 1].To = pubCond;
+                        routeSeq[ind] = pubCond;
+                        break;
+                    }
+                }
 
-        float parAng = Mathf.Atan(routing1Pos.x / memR) * 180f / Mathf.PI;
-        float alpha = (functContLocalEulerAngles.y - parAng) * Mathf.PI / 180f;
-
-        return new Vector3(-memR * Mathf.Sin(alpha), 0f, memR * Mathf.Cos(alpha));
+                privCond = memCondRight;
+                leftSide = false;
+            }
+        }
+        StartCoroutine(UpdateLinks());
     }
+
 }

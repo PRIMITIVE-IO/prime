@@ -22,6 +22,7 @@ public class CallFunct : Function {
 
     public int selfInd = -1;
     public bool recursive = false;
+    public bool intRnl = false;
 
     // calibration vars;
     float varD1 = Settings.varD1 * 2f / 3f;
@@ -214,12 +215,19 @@ public class CallFunct : Function {
                 if (selfInd < 0)
                     selfInd = GetIOFunct().parentFunctCont.GetBrackCallInd(this) + 1; // only set once;
                 float spc = -1f;
+                float xV = 0f;
+                float zV = 1f;
+                if (intRnl) {
+                    xV = 1f;
+                    zV = 0f;
+                }
+
                 if (count == 0)
-                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(0f, 0f, spc * selfInd), lerp));
+                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(spc * selfInd * xV, 0f, spc * selfInd * zV), lerp));
                 else if (count == 1)
-                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(10f - spc * selfInd, 0f, spc * selfInd), lerp));
+                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(10f - spc * selfInd * zV, 0f, spc * selfInd * zV), lerp));
                 else
-                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(0f, 0f, spc * selfInd), lerp));
+                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(spc * selfInd * xV, 0f, 0f), lerp));
                 count++;
             }
         }

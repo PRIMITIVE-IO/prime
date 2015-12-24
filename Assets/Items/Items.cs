@@ -1,6 +1,5 @@
 ﻿using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
+using UnityEngine.UI;
 
 /* Static class for procedurally generating GameObjects and Scripts;
 */
@@ -17,8 +16,8 @@ public static class Items {
         StraightLink newLink = linkGO.AddComponent<StraightLink>();
         newLink.From = from;
         newLink.To = to;
-        from.refLinks.Add(newLink);  
-        to.refLinks.Add(newLink);  
+        from.refLinks.Add(newLink);
+        to.refLinks.Add(newLink);
 
         // newLink.Init();
         GameObject firstLinkGO = new GameObject();
@@ -243,4 +242,35 @@ public static class Items {
         return bounding;
 
     }
+
+    public static void AddCanvas(GameObject passGO) {
+        Canvas can = passGO.AddComponent<Canvas>();
+        can.renderMode = RenderMode.ScreenSpaceOverlay;
+
+        passGO.AddComponent<CanvasScaler>();
+        passGO.AddComponent<GraphicRaycaster>();
+
+    }
+
+    public static Text NewText2(string passText, int fontSize, TextAnchor align) {
+        GameObject textBox = new GameObject();
+
+        Text text = textBox.AddComponent<Text>();
+        text.horizontalOverflow = HorizontalWrapMode.Overflow;
+        text.verticalOverflow = VerticalWrapMode.Overflow;
+        text.resizeTextMaxSize = 100;
+        text.resizeTextMinSize = 1;
+        //text.material = mainFontMat;        
+        text.name = passText;
+        // text.font = mainFont;
+        text.alignment = align;
+        text.text = passText;
+        text.fontSize = fontSize;
+        text.color = Settings.textOff;
+
+        return text;
+    }
+
+
+
 }

@@ -54,11 +54,10 @@ public class LinkController : MonoBehaviour {
         if (parent is ExprLetSemanticController) {
             var cast = parent as ExprLetSemanticController;
 
-            //li parent's child and bindings
+            //link parent's child and bindings
             LinkIntraFunction(cast.Expr);
-            foreach (var binding in cast.Bindings) {
+            foreach (var binding in cast.Bindings) 
                 LinkIntraFunction(binding.Value);
-            }
 
             //link parent to its child
 #warning not doing this.
@@ -81,7 +80,7 @@ public class LinkController : MonoBehaviour {
 
                     links.Add(new KeyValuePair<SemanticController, SemanticController>(cast, cast.Children[i]), lg);
                 }
-                //li parent's children
+                //link parent's children
                 LinkIntraFunction(cast.Children[i]);
             }
         }
@@ -116,7 +115,7 @@ public class LinkController : MonoBehaviour {
 
     void LinkCallToIO(KeyValuePair<ExprListSemanticController, FunctionDeclSemanticController> dependency) {
         GameObject groupGO = new GameObject();
-        groupGO.name = "group";
+        groupGO.name = "linkGroup";
         groupGO.transform.parent = dependency.Key.transform;
         linkG = groupGO.AddComponent<LinkGroup>();
 

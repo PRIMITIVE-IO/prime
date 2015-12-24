@@ -15,14 +15,15 @@ public class Nucleus : Function {
 
     GameObject ring;
     Polygon filler;
+    public OBJ parentObj;
 
     // State Vars;
-    public float nucR = 0f;
+    public float nucR = 3f;
 
     // INIT Functions;
-   protected new void Awake() {
+    protected new void Awake() {
         SetMain = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
-        
+
         // Add return WP at zero;
         AddWaypoint(Items.NewWaypoint(false, "U"), new Vector3(0f, 0f, 0f), "U");
 
@@ -38,6 +39,10 @@ public class Nucleus : Function {
         List<Vector> newList = NewVarGroup();
         groupList.Add(newList);
 
+        
+    }
+
+    void Start() {
         // Update ring;
         UpdateR(0);
     }
@@ -103,8 +108,11 @@ public class Nucleus : Function {
     void UpdateR(int passCD) {
         nucR = (float)(varList.Count * .5f) / 2f * Mathf.PI + 3f;
 
-        if (varList.Count == 0) // plain ring;
+        if (varList.Count == 0) { // plain ring;
             filler.DrawRing(nucR + .5f, nucR, 1f);
+            Vector3 currLabPos = parentObj.label.transform.localPosition;
+            parentObj.label.transform.localPosition =  new Vector3(nucR + 2f, currLabPos.y, currLabPos.z);
+        }
         else
             StartCoroutine(Fan(passCD));
     }
@@ -139,7 +147,7 @@ public class Nucleus : Function {
             filler.gameObject.SetActive(true);
             filler.curPrct = Mathf.Lerp(filler.curPrct, fillerAlph / 360f, lerp);
             filler.curR = Mathf.Lerp(filler.curR, nucR, lerp);
-            filler.DrawRing(filler.curR + ringTh*.5f, filler.curR, filler.curPrct);
+            filler.DrawRing(filler.curR + ringTh * .5f, filler.curR, filler.curPrct);
             transform.localEulerAngles = new Vector3(0f, -(360f - fillerAlph) * .5f + 20f, 0f);
         }
 
@@ -173,11 +181,15 @@ public class Nucleus : Function {
                 ext = 7f;
 
             tempHold.leg.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, ext) }, .5f, false);
-            tempHold.leg.transform.localPosition = new Vector3(0f,0f,nucR);
+            tempHold.leg.transform.localPosition = new Vector3(0f, 0f, nucR);
             tempHold.inputWPs[0].transform.localPosition = new Vector3(0f, 0f, nucR + ext);
 
             count++;
         }
+
+        Vector3 currLabPos = parentObj.label.transform.localPosition;
+        parentObj.label.transform.localPosition = Vector3.Lerp(currLabPos, new Vector3(nucR + 2f, currLabPos.y, currLabPos.z),lerp);
+
     }
 
 }
