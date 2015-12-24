@@ -261,6 +261,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         ValDeclSemanticController vdsc = go.AddComponent<ValDeclSemanticController>();
         vdsc.ID = context.ID().GetText();
         vdsc.value = Convert.ToInt32(context.INT().GetText());
+        vdsc.Scope = parentObj;
 
         st.Put(vdsc.ID, vdsc, parentObj);
         vdsc.Original = ExtractOriginalText(context);
@@ -373,9 +374,15 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
                         }
                     }
                     if (!flag)
-                        throw new ParserException("variable " + cast.ID + "not found.");
+                        throw new ParserException("variable " + cast.ID + " not found.");
                 }
             }
+            else if (st.Contains(cast.ID, cast.Scope)) {
+                    cast.Source = st.GetSC(cast.ID, cast.Scope);
+            } else if (!st.LibContains(cast.ID)){
+                throw new ParserException("symbol " + ((cast.Scope != "") ? (cast.Scope + ".") : "") + cast.ID  + " not found.");
+            }
+
         }
     }
 

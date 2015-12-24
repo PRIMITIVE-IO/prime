@@ -2,29 +2,26 @@
 
 
 (obj CallObj
-	(val PubKey 5)
-	(val PrivKey 0)
-	(val m 30)	
-	
-	(private def privkey (RSA.inverse (e) (pubkey)) )
-	(private def decrypt [c,d,n]
-	    (RSA.power c d n)
-	)
+	(val m 30)
+	//(public def p (Utility.primeGen 13))
+	//(public def q (Utility.primeGen 11))
+	//(public def e (Utility.smallestCoprimeTo pubkey))
+	(val p 13)
+	(val q 11)
+	(val e 103)
 
-	(private def p (Utility.primeGen 10))
-	(private def q (Utility.primeGen 12))
+	(public def pubkey (* (- p 1) (- q 1)) )
+	(private def privkey (RSA.inverse e pubkey) )
 
 	//takes an integer alongside public keys E and N and returns the encrypted integer
 	(public def encrypt [message, e, n] 
 		(RSA.power message e n) 
 	)
-
-	(public def e 23)
-
-	(public def pubkey (* (- (p) 1) (- (q) 1)) )
-
+	
 	//takes an integer alongside private keysand returns the encrypted integer
-
+	(private def decrypt [c,d,n]
+	    (RSA.power c d n)
+	)
 )
 
 (obj RSA
@@ -34,11 +31,11 @@
 	        1
 	        (comp (% b 2) 0
 	            ()
-	            (% (exp (power a (Utility.quot b 2) n) 2) n)
+	            (% (Utility.exp (power a (Utility.quot b 2) n) 2) n)
 	            (% 
 	                (*  
 				a 
-	               		(exp 
+	               		(Utility.exp 
 					(power a 
 						(Utility.quot 
 							(- b 1) 
@@ -60,15 +57,6 @@
 	        (inverseHelper 0 1 n a)
 	    )
 	)
-
-	(private def exp [a, b]
-		(comp b 0
-			()
-			1
-			(* a (exp a (- b 1)))
-		)
-	)
-
 	(private def inverseHelper [t, newT, r, newR]
 	    (comp newR 0
 	        ()
@@ -111,8 +99,16 @@
 		)
 	)
 
-	(private def rand [seed, max]
+	(public def rand [seed, max]
 		(randHelper 3 23478 23894 seed max)
+	)
+	
+	(public def exp [a, b]
+		(comp b 0
+			()
+			1
+			(* a (exp a (- b 1)))
+		)
 	)
 	
 	(public def quot [a, b]
@@ -137,6 +133,27 @@
 			nm1
 		)
 	)
+
+
+	(public def gcd [l, m]
+		(comp m 0
+			l
+			l
+			(gcd m (% l m))
+		)
+	)
+
+	(private def scHelper [n, m] 
+		(comp (gcd n m) 1
+			()
+			m
+			(scHelper n (- m 1))
+		)
+	)
+	(public def smallestCoprimeTo [n] 
+		(scHelper n (- n 1))	
+	)
+
 	(private def witnessLoop [x, n, rm1]
 		(comp rm1 0
 			()

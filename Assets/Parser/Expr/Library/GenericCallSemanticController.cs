@@ -19,11 +19,14 @@ public class GenericCallSemanticController : ExprListSemanticController
 
         var k = ST.GetSC(symb, scope);
 
-        LinkGroup links = SetMain.LC.Links(this, ((FunctionDeclSemanticController)k));
+        LinkGroup links = SetMain.LC.Links(this, k);
         breadcrumbs.Add(links, Breadcrumbs.BType.Enter, args);
 
-
-        int ret = ((FunctionDeclSemanticController)k).Evaluate(args.ToList(), breadcrumbs);
+        int ret = 0;
+        if (k is FunctionDeclSemanticController)
+            ret = ((FunctionDeclSemanticController)k).Evaluate(args.ToList(), breadcrumbs);
+        else
+            ret = ((ValDeclSemanticController)k).value;
 
         breadcrumbs.Add(links, Breadcrumbs.BType.Exit, ret);
 

@@ -26,8 +26,9 @@ public class FunctionDeclSemanticController : SemanticController {
             if (me is GenericCallSemanticController) {
                 var k = (GenericCallSemanticController)me;
                 if (k.Children.Count > 0 && ST.Contains(k.symb, k.scope)) {
-                    FunctionDeclSemanticController fdsc = (FunctionDeclSemanticController)ST.GetSC(k.symb, k.scope);
-                    ret.Add(k, fdsc);
+                    SemanticController fdsc = ST.GetSC(k.symb, k.scope);
+                    if (fdsc is FunctionDeclSemanticController)
+                        ret.Add(k, (FunctionDeclSemanticController)fdsc);
 
                     //FunctionDeclSemanticController fs2 = ret[k];
                     //ret.Add(new KeyValuePair<ExprListSemanticController, FunctionDeclSemanticController>(k, fdsc));
