@@ -60,7 +60,7 @@ public class Membrane : MonoBehaviour {
 
     // ACTION Functions;    
     public void AddFunctCont(FunctCont passFC) {
-        functCList.Add(passFC);
+       // functCList.Add(passFC);
         passFC.transform.parent = transform;
         passFC.parentMem = this;
         passFC.ioFunct.transform.localPosition = new Vector3(0f, 0f, memR);
@@ -158,17 +158,16 @@ public class Membrane : MonoBehaviour {
         currRing = memRing[memRing.Count - 1];
         UpdateEdgeRing(currRing, chordA / 360f, lerp, false);
         currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[fanAngles.Length - 1] + chordA * 1.2f, 0f)), lerp);
-        memCondRight.MoveTo(new Vector3());
 
-        float pad = .1f;
+        float pad = chordA * 3f * Mathf.PI / 180f;
         if (pub) {
             // place conduitWPs at edges of pub membrane;
             memCondLeft.MoveTo(new Vector3(memR * Mathf.Sin(-pad), 0f, memR * Mathf.Cos(-pad)));
             memCondRight.MoveTo(new Vector3(memR * Mathf.Sin(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad), 0f, memR * Mathf.Cos(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad)));
         }
         else {
-            memCondLeft.MoveToPos(Vector3.Lerp(parentObj.pubMem.memCondLeft.transform.position, parentObj.transform.position, memR/parentObj.pubMem.memR));
-            memCondRight.MoveToPos(Vector3.Lerp(parentObj.pubMem.memCondRight.transform.position, parentObj.transform.position, memR / parentObj.pubMem.memR));
+            memCondLeft.MoveToPos(Vector3.Lerp(parentObj.pubMem.memCondLeft.transform.position, parentObj.transform.position, (memR - 5f) / parentObj.pubMem.memR));
+            memCondRight.MoveToPos(Vector3.Lerp(parentObj.pubMem.memCondRight.transform.position, parentObj.transform.position, (memR - 5f) / parentObj.pubMem.memR));
         }
 
         // retract parent OBJ;     
@@ -188,43 +187,45 @@ public class Membrane : MonoBehaviour {
         else
             foreach (LinkGroup lG in privPubLinkGs)
                 lG.UpdatePrivPubCond();
-        
-    
+
+
         // realign escape WPs to be parallel with their respective functions;
         float alpha;
         float parAng;
         float adj = 0f;
+        IOFunct parIO;
         foreach (Waypoint escWP in escWPs) {
             if (escWP.escUp) {
                 // find the parallel angle of the parent callF's side routingWP -> place WP directly above side routingWP;
-                parAng = Mathf.Atan(escWP.myCall.GetIOFunct().transform.InverseTransformPoint(escWP.myCall.routingWPs[1].transform.position).x / memR) * 180f / Mathf.PI;
-                if (this == escWP.myCall.GetIOFunct().parentFunctCont.parentMem) {
+                parIO = escWP.myEscPair.transform.parent.GetComponent<CallFunct>().GetIOFunct();
+                parAng = Mathf.Atan(parIO.transform.InverseTransformPoint(escWP.myEscPair.transform.position).x / memR) * 180f / Mathf.PI;
+                if (this == parIO.parentFunctCont.parentMem) {
                     // esc and parent are on same mem -> adjust to current angle of parentFC ->
                     if (escWP.recursive)
                         adj = 2f;
-                    alpha = (escWP.myCall.GetIOFunct().parentFunctCont.parentFC.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
+                    alpha = (parIO.parentFunctCont.parentFC.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
                 }
                 else {
                     // esc is on pub and parent is on priv -> factor in angle diff between membranes;
-                    float memDiff = this.transform.eulerAngles.y - escWP.myCall.GetIOFunct().parentFunctCont.parentMem.transform.eulerAngles.y;
-                    alpha = (escWP.myCall.GetIOFunct().parentFunctCont.parentFC.transform.localEulerAngles.y + parAng - memDiff) * Mathf.PI / 180f;
+                    float memDiff = this.transform.eulerAngles.y - parIO.parentFunctCont.parentMem.transform.eulerAngles.y;
+                    alpha = (parIO.parentFunctCont.parentFC.transform.localEulerAngles.y + parAng - memDiff) * Mathf.PI / 180f;
                 }
                 escWP.MoveTo(Vector3.Lerp(escWP.transform.localPosition, new Vector3((memR - adj) * Mathf.Sin(alpha), 0f, (memR - adj) * Mathf.Cos(alpha)), lerp));
                 adj = 0f;
             }
             else {
-                // drop wp straigt down to lower mem;               
-                escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, Vector3.Lerp(parentObj.transform.position, escWP.myCall.routingWPs[2].transform.position, parentObj.privMem.memR / Vector3.Distance(parentObj.transform.position, escWP.myCall.transform.position)), lerp));
+                // drop wp straigt down to lower mem/nuc;
+                float lerpRat = 1f;
+                if (!escWP.toNuc) // mem to mem;
+                    lerpRat = parentObj.privMem.memR / Vector3.Distance(parentObj.transform.position, escWP.myEscPair.transform.position);
+                else // mem to nuc;
+                    lerpRat = (parentObj.nucleus.nucR+9f) / Vector3.Distance(parentObj.transform.position, escWP.myEscPair.transform.position);
+                Vector3 lerpPos = Vector3.Lerp(parentObj.transform.position, escWP.myEscPair.transform.position, lerpRat);
+                escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, lerpPos, lerp));
             }
 
         }
-
         parentObj.UpdateAllExtLinkGs();
-
-        // update external linkages;
-        //Main m = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
-        //m.LC.UpdateLinks();
-
     }
 
     // REFERENCE Functions;

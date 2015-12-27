@@ -26,15 +26,15 @@ public class Waypoint : MonoBehaviour {
     public Link myReceiveLink; // link to recieve data from;    
     public List<Link> refLinks = new List<Link>(); // linkCs that are depending on this;
 
-
     // external routing references;
     public OBJ myObj; // if conduit -> reference OBJ;
     public Waypoint pairCond; // if conduit -> pair conduit;
     public Membrane parentMem; // if conduit/escape -> parent mem;
-    public CallFunct myCall; // if escape -> function that is;
+    public Waypoint myEscPair; // if escape -> function that is;
     public OBJ centObj;
     public bool escUp = true;
     public bool recursive = false;
+    public bool toNuc = false;
 
     // State Vars;
     int state = 1;

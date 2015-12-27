@@ -98,6 +98,8 @@ public class Main : MonoBehaviour {
             }
         }
 
+        MasterSort(program);
+
         // Clean up layout;
         StartCoroutine(Fan(0, 0));
 
@@ -177,7 +179,7 @@ public class Main : MonoBehaviour {
 
         // functCont.Explode(false, true, 0, false, false);
         newGO.name = "SYSIO";
-        newGO.transform.position = new Vector3(0f, 0f, 5f);        
+        newGO.transform.position = new Vector3(0f, 0f, 5f);
 
         OBJ sysObj = Items.NewObj("SYSIO_obj");
         sysObj.label.gameObject.SetActive(false);
@@ -187,6 +189,130 @@ public class Main : MonoBehaviour {
 
         sysObj.pubMem.AddFunctCont(sysIO);
         sysObj.transform.localPosition = Vector3.zero;
+    }
+
+    void MasterSort(ProgramSemanticController psc) {
+        // move pseudo-public functions to priv mem;
+        bool switchMem;
+        FunctCont fC;
+        foreach (OBJ testObj in OBJarr) {
+            for (int ii = 0; ii < testObj.pubMem.functCList.Count; ii++) {
+                fC = testObj.pubMem.functCList[ii];
+                switchMem = PseudoPublic(testObj, fC, psc);
+                if (switchMem) {
+                    testObj.pubMem.functCList.Remove(fC);
+                    testObj.privMem.functCList.Add(fC);
+                    ii--;
+                }
+            }
+        }
+
+        // assign connectivity score;
+        foreach (OBJ testObj in OBJarr) {
+            foreach (FunctCont fC2 in testObj.pubMem.functCList)
+                fC2.conScore += Score(fC2, psc);
+            foreach (FunctCont fC2 in testObj.privMem.functCList)
+                fC2.conScore += Score(fC2, psc);
+        }
+
+        List<FunctCont> masterList;
+        foreach (OBJ testObj in OBJarr) {
+            masterList = new List<FunctCont>();
+            foreach (FunctCont fC3 in testObj.pubMem.functCList)
+                masterList.Add(fC3);
+            BubbleSort(ref masterList);
+
+            // finish this;
+
+        }
+
+
+        // Add to membranes;
+        foreach (OBJ testObj in OBJarr) {
+            foreach (FunctCont fC2 in testObj.pubMem.functCList)
+                testObj.pubMem.AddFunctCont(fC2);
+            foreach (FunctCont fC2 in testObj.privMem.functCList)
+                testObj.privMem.AddFunctCont(fC2);
+        }
+
+    }
+
+    void BubbleSort(ref List<FunctCont> passList) {
+        FunctCont test1;
+        FunctCont test2;
+        for (int ii = 0; ii < passList.Count - 1; ii++) {
+            test1 = passList[ii];
+            test2 = passList[ii + 1];
+            if (test1.conScore < test2.conScore) {
+                passList[ii] = test2;
+                passList[ii + 1] = test1;
+                ii = -1;
+            }
+        }
+    }
+
+    int Score(FunctCont fC, ProgramSemanticController psc) {
+        int score = 0;
+        CallFunct caller;
+        FunctCont receiver;
+        foreach (var dependency in psc.MainFunction.Deps) {
+            caller = dependency.Key.GetComponent<CallFunct>();
+            receiver = dependency.Value.GetComponent<FunctCont>();
+            if (receiver == fC && caller.GetIOFunct().parentFunctCont != fC)
+                score++;
+
+        }
+
+        foreach (ObjectSemanticController obj in psc.Objects)
+            foreach (FunctionDeclSemanticController fsc in obj.Functions)
+                foreach (var dependency in fsc.Deps) {
+                    caller = dependency.Key.GetComponent<CallFunct>();
+                    receiver = dependency.Value.GetComponent<FunctCont>();
+                    if (receiver == fC && caller.GetIOFunct().parentFunctCont != fC)
+                        score++;
+
+                }
+
+
+        score += fC.callList.Count;
+        return score;
+    }
+
+    bool PseudoPublic(OBJ testObj, FunctCont fC, ProgramSemanticController psc) {
+        CallFunct caller;
+        FunctCont receiver;
+        bool switchMem = true;
+        foreach (var dependency in psc.MainFunction.Deps) {
+            caller = dependency.Key.GetComponent<CallFunct>();
+            receiver = dependency.Value.GetComponent<FunctCont>();
+            if (receiver == fC) {
+                switchMem = false;
+                break;
+            }
+        }
+
+        if (switchMem)
+            foreach (ObjectSemanticController obj in psc.Objects) {
+                if (!switchMem)
+                    break;
+
+                if (obj.GetComponent<OBJ>() != testObj)
+                    foreach (FunctionDeclSemanticController fsc in obj.Functions) {
+                        if (!switchMem)
+                            break;
+
+                        foreach (var dependency in fsc.Deps) {
+                            caller = dependency.Key.GetComponent<CallFunct>();
+                            receiver = dependency.Value.GetComponent<FunctCont>();
+                            if (receiver == fC) {
+                                switchMem = false;
+                                break;
+                            }
+                        }
+                    }
+            }
+
+        return switchMem;
     }
 
     // ACTION Functions;
@@ -329,7 +455,8 @@ public class Main : MonoBehaviour {
                 var a = original.GetComponent<SemanticController>();
                 if (a) {
                     return a;
-                } else {
+                }
+                else {
                     return FindUp(original.transform.parent.gameObject);
                 }
         }
@@ -495,12 +622,10 @@ public class Main : MonoBehaviour {
                 StartCoroutine(ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
         }
         if (Input.GetMouseButtonDown(1)) {
-            if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
+            if (Physics.Raycast(ray, out hit, Mathf.Infinity))
                 CE.Open(FindUp(hit.transform.gameObject));
-                
-            }
             else {
-                int wtf = 0;
+
             }
         }
 

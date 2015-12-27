@@ -10,7 +10,7 @@ public abstract class Monad : GraphicalController {
     public List<Monad> inputs = new List<Monad>();
     // Outside function;
     //public LinkContainer returnLink; // slot for return link if it is needed;
- 
+
     public Waypoint returnToWP; // Waypoint that function is mounted to;
     public IOFunct ioFunct; // top io function;
 
@@ -101,6 +101,35 @@ public abstract class Monad : GraphicalController {
 
     void UpdateAllWPs() {
 
+    }
+
+    public void Thread(LinkGroup lg) {
+        // thread link up through waypoints in each parent function until top IO reached;
+        // always add next WP to position 1 as thread is moving from end -> start;
+        if (GetComponent<IOFunct>())
+            return;
+        else if (GetComponent<CompFunct>()) {
+            int wayIndx = inputWPs.IndexOf(lg.routeSeq[1]);
+            CompFunct tempComp = GetComponent<CompFunct>();
+            if (wayIndx == 0 || wayIndx == 2) {
+                lg.Insert(tempComp.routingWPs[0], 1); //LHS link needs to go through LHS path and then to 0;
+            }
+            else if (wayIndx == 1 || wayIndx == 3) {
+                lg.Insert(tempComp.routingWPs[1], 1); //RHS link needs to go through RHS path and then to 0;
+            }
+            lg.Insert(returnWP, 1);
+        }
+        else if (GetComponent<CallFunct>() || GetComponent<AddFunct>() || GetComponent<SubFunct>() || GetComponent<MultFunct>() || GetComponent<ModFunct>())
+            lg.Insert(returnWP, 1);
+        
+
+        // add next waypoint up that link is landing on;
+        if (returnTo) {
+            if (returnTo.name != "IO")
+                lg.Insert(returnToWP, 1);
+
+            returnTo.Thread(lg);
+        }
     }
 
     // EXPLODE Functions;

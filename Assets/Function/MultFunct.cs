@@ -37,7 +37,7 @@ public class MultFunct : Function {
         yield return null;
     }
 
-    void Awake() {
+    protected new void Awake() {
         backType = 2;
         Waypoint retWay = Items.NewWaypoint(true, "U");
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
@@ -173,10 +173,7 @@ public class MultFunct : Function {
         }
 
         data1.Toggle(false, Settings.countDown);
-
-#warning may cause problems
-        //Return();
-
+        
     }
 
     IEnumerator Rise(int passCD) {

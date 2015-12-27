@@ -144,13 +144,11 @@ public class IOFunct : Function {
 
     public override void Select(bool select) {
         base.Select(select);
-        int newState = 1;
-        if (select) {
-            // explode if collapsed / collapse if exploded;
-            newState = 2;
-            parentFunctCont.Explode(!parentFunctCont.exp, true, Settings.countDown, false, false);
-        }
 
+        if (select) 
+            // explode if collapsed / collapse if exploded;
+            parentFunctCont.Explode(!parentFunctCont.exp, true, Settings.countDown, false, false);
+    
         if (baseF)
             returnWP.labelText.gameObject.SetActive(true); // (De)activate and blink IO's return link;
 
@@ -188,16 +186,6 @@ public class IOFunct : Function {
 
         if (expa)
             StartCoroutine(Discharge(40));
-
-#warning may cause problems
-        //else {
-        //    // instantly solve each sub Function;
-        //    foreach (Function subF in parentFunctCont.monadList) {
-        //        if (subF.totalInp == subF.varList.Count) {
-        //            subF.Solve();
-        //        }
-        //    }
-        //}
 
         // setup IO for return route;
         varList.Clear();

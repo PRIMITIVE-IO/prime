@@ -22,7 +22,7 @@ public class ModFunct : Function {
         yield return new WaitForSeconds(1);
     }
 
-    void Awake() {
+   protected new void Awake() {
         backType = 2;
         Waypoint retWay = Items.NewWaypoint(true, "U");
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;

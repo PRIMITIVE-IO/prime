@@ -56,7 +56,7 @@ public class LinkController : MonoBehaviour {
 
             //link parent's child and bindings
             LinkIntraFunction(cast.Expr);
-            foreach (var binding in cast.Bindings) 
+            foreach (var binding in cast.Bindings)
                 LinkIntraFunction(binding.Value);
 
             //link parent to its child
@@ -70,8 +70,8 @@ public class LinkController : MonoBehaviour {
                 //link parent to its children
                 if (!(cast.Children[i] is ExprLetSemanticController)) {
                     GameObject go = new GameObject();
-                    go.name = "linkGroup";
-                    go.transform.parent = cast.transform;
+                    go.name = "linkGroupExpSem";
+                    go.transform.SetParent(cast.transform, false);
                     LinkGroup lg = go.AddComponent<LinkGroup>();
 
                     lg.Add(cast.GetComponent<Function>().inputWPs[i - 1]);
@@ -90,11 +90,11 @@ public class LinkController : MonoBehaviour {
             //try to link it to its source. 
             if (cast.Source) {
                 GameObject go = new GameObject();
-                go.name = "linkGroup";
+                go.name = "linkGroupExpVar";
                 if (cast.Source.GetComponent<FunctCont>())
-                    go.transform.parent = cast.Source.GetComponent<FunctCont>().ioFunct.transform;
+                    go.transform.SetParent(cast.Source.GetComponent<FunctCont>().ioFunct.transform, false);
                 else
-                    go.transform.parent = cast.Source.transform;
+                    go.transform.SetParent(cast.Source.transform, false);
                 LinkGroup lg = go.AddComponent<LinkGroup>();
 
                 if (cast.Source is FunctionDeclSemanticController) {
@@ -105,11 +105,31 @@ public class LinkController : MonoBehaviour {
                         lg.Add(graph.ioFunct.returnWP);
                 }
                 else {
+                    // var?                   
                     Function graph = cast.Source.GetComponent<Function>();
                     lg.Add(graph.returnWP);
+                    if (graph.GetComponent<HoldFunct>()) {
+                        // go to nucleus;
+                        Idk idk1 = cast.GetComponent<Idk>();
+                        Membrane parentMem = idk1.transform.parent.GetComponent<Waypoint>().transform.parent.GetComponent<Function>().GetIOFunct().parentFunctCont.parentMem;
+                        Waypoint newEsc = Items.NewWaypoint(false, "escVar");
+                        newEsc.escUp = false;
+                        newEsc.toNuc = true;
+                        newEsc.transform.parent = parentMem.transform;
+                        parentMem.escWPs.Add(newEsc);
+                        newEsc.myEscPair = idk1.returnWP;
+                        lg.AddCirc(newEsc, parentMem.parentObj);
+                        lg.links[lg.links.Count - 1].GetComponent<CircleLink>().tailOut = false;
+                    }
                 }
+
                 Idk idk = cast.GetComponent<Idk>();
                 lg.Add(idk.returnWP);
+
+                if (cast.Source is FunctionDeclSemanticController) {
+                    if (idk.transform.parent.parent.GetComponent<Monad>())
+                        idk.transform.parent.parent.GetComponent<Monad>().Thread(lg);
+                }
 
                 links.Add(new KeyValuePair<SemanticController, SemanticController>(cast.Source, cast), lg);
             }
@@ -118,7 +138,7 @@ public class LinkController : MonoBehaviour {
 
     void LinkCallToIO(KeyValuePair<ExprListSemanticController, FunctionDeclSemanticController> dependency) {
         GameObject groupGO = new GameObject();
-        groupGO.name = "linkGroup";
+        groupGO.name = "linkGroupCIO";
         groupGO.transform.parent = dependency.Key.transform;
         linkG = groupGO.AddComponent<LinkGroup>();
 

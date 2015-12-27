@@ -25,7 +25,7 @@ public class DataVec : Vector {
     public bool pos = true; // data is positive or negative;
 
     // INIT Functions;
-    void Awake() {
+    protected new void Awake() {
         // create label;
         labelText = Items.NewText("", 1, 0, 20f, TTextAlignment.Center, false);
         labelText.transform.parent.parent = transform;

@@ -15,7 +15,7 @@ public class ArrayVec : Vector {
     float spacing = 5f;
 
     // INIT Functions;
-    void Awake() {
+    protected new void Awake() {
         labelText = Items.NewText("", 1, 0, 20f, TTextAlignment.Left, false);
         labelText.transform.parent.parent = transform;
         labelText.gameObject.SetActive(false);

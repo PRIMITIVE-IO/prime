@@ -64,10 +64,12 @@ public class LinkGroup : GraphicalController {
             // add Call internal routing WPs;
             parentOBJ = parentFunctC.parentObj;
             Add(caller.routingWPs[0]);
+            Waypoint rouWP;
             if (!(parentOBJ != receiver.parentObj || parentFunctC.parentMem == receiver.parentMem) && parentFunctC.parentMem.pub)
-                Add(caller.routingWPs[2]); // drops from pub to priv;
+                rouWP = caller.routingWPs[2]; // drops from pub to priv;
             else
-                Add(caller.routingWPs[1]); //escapes out;
+                rouWP = caller.routingWPs[1]; //escapes out;
+            Add(rouWP);
 
             // create escapeWP;
             escapeWP = Items.NewWaypoint(false, "Escape" + parentFunctC.name.ToString());
@@ -75,8 +77,9 @@ public class LinkGroup : GraphicalController {
             parentFunctC.parentMem.escWPs.Add(escapeWP);
             escapeWP.parentMem = parentFunctC.parentMem;
             escapeWP.centObj = parentFunctC.parentObj;
-            escapeWP.myCall = caller;
+            escapeWP.myEscPair = rouWP;
             Add(escapeWP);
+            parentFunctC.parentMem.StartCoroutine(parentFunctC.parentMem.Fan(0));
 
             if (!parentFunctC.parentMem.pub && parentFunctC.parentMem != receiver.parentMem) {
                 // private to public;
@@ -105,7 +108,6 @@ public class LinkGroup : GraphicalController {
                 if (parentFunctC == receiver)
                     escapeWP.recursive = true;
 
-
                 if (parentOBJ != receiver.parentObj) {
                     // External -> find corresponding conduit WP;
                     foreach (Waypoint condWP in parentOBJ.pubMem.condWPs)
@@ -127,7 +129,7 @@ public class LinkGroup : GraphicalController {
                 escapeWP.escUp = false;
 
             }
-            
+
             if (caller.GetIOFunct().transform.InverseTransformPoint(caller.transform.position).x < -.5f)
                 caller.Mirror();
 
@@ -220,6 +222,15 @@ public class LinkGroup : GraphicalController {
             links.Add(Items.NewStraightLink(routeSeq[routeSeq.Count - 2], routeSeq[routeSeq.Count - 1], transform));
     }
 
+    public void Insert(Waypoint wp, int ind) {
+        routeSeq.Insert(ind, wp);
+        if (routeSeq.Count > 1) {
+            links.Insert(ind-1, Items.NewStraightLink(routeSeq[ind - 1], routeSeq[ind], transform));
+            if (ind < links.Count)
+                links[ind].From = wp;
+        }
+    }
+
     public void AddCirc(Waypoint wp, OBJ center) {
         routeSeq.Add(wp);
         if (routeSeq.Count == 1)
@@ -293,62 +304,48 @@ public class LinkGroup : GraphicalController {
     }
 
     public void UpdatePrivPubCond() {
-        Waypoint memCondLeft = parentFunctC.parentMem.memCondLeft;
-        Waypoint memCondRight = parentFunctC.parentMem.memCondRight;
-        int ind;
-        if (Vector3.Distance(escapeWP.transform.position, memCondLeft.transform.position) < Vector3.Distance(escapeWP.transform.position, memCondRight.transform.position)) {
+        if (Vector3.Distance(escapeWP.transform.position, parentFunctC.parentMem.memCondLeft.transform.position) < Vector3.Distance(escapeWP.transform.position, parentFunctC.parentMem.memCondRight.transform.position)) {
             if (!leftSide) {
-                foreach (Waypoint wp in routeSeq) {
-                    if (wp == privCond) {
-                        ind = routeSeq.IndexOf(wp);
-                        links[ind].From = memCondLeft;
-                        links[ind - 1].To = memCondLeft;
-                        routeSeq[ind] = memCondLeft;
-                        break;
-                    }
-                }
-                foreach (Waypoint wp in routeSeq) {
-                    if (wp == pubCond) {
-                        ind = routeSeq.IndexOf(wp);
-                        pubCond = parentFunctC.parentObj.pubMem.memCondLeft;
-                        links[ind].From = pubCond;
-                        links[ind - 1].To = pubCond;
-                        routeSeq[ind] = pubCond;
-                        break;
-                    }
-                }
-
-                privCond = memCondLeft;
+                privCond = CondLoop(privCond, true, true);
+                pubCond = CondLoop(pubCond, true, false);
                 leftSide = true;
+                StartCoroutine(UpdateLinks());
             }
         }
         else {
             if (leftSide) {
-                foreach (Waypoint wp in routeSeq) {
-                    if (wp == privCond) {
-                        ind = routeSeq.IndexOf(wp);
-                        links[ind].From = memCondRight;
-                        links[ind - 1].To = memCondRight;
-                        routeSeq[ind] = memCondRight;
-                        break;
-                    }
-                }
-                foreach (Waypoint wp in routeSeq) {
-                    if (wp == pubCond) {
-                        ind = routeSeq.IndexOf(wp);
-                        pubCond = parentFunctC.parentObj.pubMem.memCondRight;
-                        links[ind].From = pubCond;
-                        links[ind - 1].To = pubCond;
-                        routeSeq[ind] = pubCond;
-                        break;
-                    }
-                }
-
-                privCond = memCondRight;
+                privCond = CondLoop(privCond, false, true);
+                pubCond = CondLoop(pubCond, false, false);
                 leftSide = false;
+                StartCoroutine(UpdateLinks());
             }
         }
-        StartCoroutine(UpdateLinks());
+
+    }
+
+    Waypoint CondLoop(Waypoint testWP, bool left, bool priv) {
+        foreach (Waypoint wp in routeSeq) {
+            if (wp == testWP) {
+                if (left && priv)
+                    testWP = parentFunctC.parentMem.memCondLeft;
+                else if (!left && priv)
+                    testWP = parentFunctC.parentMem.memCondRight;
+                else if (left && !priv)
+                    testWP = parentFunctC.parentObj.pubMem.memCondLeft;
+                else
+                    testWP = parentFunctC.parentObj.pubMem.memCondRight;
+                int ind = routeSeq.IndexOf(wp);
+                links[ind].From.refLinks.Remove(links[ind]);
+                links[ind].From = testWP;
+                testWP.refLinks.Add(links[ind]);
+                links[ind - 1].To.refLinks.Remove(links[ind - 1]);
+                links[ind - 1].To = testWP;
+                testWP.refLinks.Add(links[ind - 1]);
+                routeSeq[ind] = testWP;
+                break;
+            }
+        }
+        return testWP;
     }
 
 }

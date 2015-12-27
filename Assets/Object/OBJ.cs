@@ -72,9 +72,9 @@ public class OBJ : MonoBehaviour {
             functCont.AddIO();
 
             if (f.priv)
-                privMem.AddFunctCont(functCont);
+                privMem.functCList.Add(functCont);
             else
-                pubMem.AddFunctCont(functCont);
+                pubMem.functCList.Add(functCont);
 
             functCont.LoadFunctFromAST(f.Expr, f.Parameters);
             functCont.parentObj = this;
@@ -85,9 +85,6 @@ public class OBJ : MonoBehaviour {
             //functCont.Comb();
 
         }
-
-        pubMem.StartCoroutine(pubMem.Fan(0));
-        privMem.StartCoroutine(privMem.Fan(0));
     }
 
     public void LoadNucleusFromAST(List<ValDeclSemanticController> vals) {

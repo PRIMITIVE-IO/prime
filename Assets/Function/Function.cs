@@ -224,13 +224,8 @@ public abstract class Function : Monad {
             }
         }
 
-#warning may cause problems
-        //if (!Hold && varList.Count == totalInp) {
-        //    Solve();
-        //}
-
     }
-
+    
     // ANIMATION Functions;
     protected override void Exploder(float lerp) {
         currLerp = lerp;

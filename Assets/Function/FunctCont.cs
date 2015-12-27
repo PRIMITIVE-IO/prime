@@ -2,20 +2,6 @@
 using System.Collections;
 using System.Collections.Generic;
 
-public struct FunctParam {
-    // Parameters required to build a function;
-    public string name;
-    public int parentInd;
-    public int wpInd;
-    public int numInp;
-    public FunctParam(string passName, int passParentInd, int passWPInd, int passNumInp) {
-        name = passName;
-        parentInd = passParentInd;
-        wpInd = passWPInd;
-        numInp = passNumInp;
-    }
-}
-
 /* FUNCTION CONTAINER is a container for sets of Functions;
  * Total height and position of IO function is controlled. 
  * Organizes functions in patterend arrangement;
@@ -30,6 +16,7 @@ public class FunctCont : GraphicalController {
     public List<FunctCont> functCStack = new List<FunctCont>(); // call stack of clone fCs;
     public List<List<CallFunct>> extCallList = new List<List<CallFunct>>(); // used to assess spacing of routes at collapsed state;
     public List<List<CallFunct>> intCallList = new List<List<CallFunct>>(); // used to assess spacing of routes at collapsed state;
+    public List<CallFunct> callList = new List<CallFunct>();
 
     public FunctCont parentFC; // if cloned -> base fC;
     public Membrane parentMem; // if cloned -> base mem;
@@ -42,6 +29,7 @@ public class FunctCont : GraphicalController {
     public bool baseFC;
     float H; // height of function (z);
     bool hDet = false;
+    public int conScore = 0;
 
     // Animation vars;    
     float currLerp = 0f; // reference for LFC function;
@@ -84,14 +72,14 @@ public class FunctCont : GraphicalController {
             ioFunct.AddInput(p);
         LoadFunctFromASTRec(esc, 0, 0);
     }
-    
+
     void LoadFunctFromASTRec(ExprSemanticController esc, int parent, int ind) {
         //should definitely start at Expr, 0,0
         if (esc is ExprListSemanticController) {
             ExprListSemanticController cast = (ExprListSemanticController)esc;
             GameObject newGO = cast.gameObject;
-            if (cast.symb == "pubkey")
-                ind =  ind;
+            // if (cast.symb == "pubkey")
+            //               ind =  ind;
 
             if (cast.Children.Count == 0)
                 return;
@@ -103,6 +91,7 @@ public class FunctCont : GraphicalController {
                 newGO.name = cast.scope + "." + cast.symb;
 
                 CallFunct funct = newGO.AddComponent<CallFunct>();
+                callList.Add(funct);
                 funct.AddInpWPs(cast.Children.Count - 1);
                 funct.baseF = baseFC;
                 funct.InitContGOs();
@@ -116,7 +105,8 @@ public class FunctCont : GraphicalController {
                 // attach and wait for IOLink to establish connection;
                 if (parentMem)
                     parentMem.callFuncts.Add(funct);
-            } else {
+            }
+            else {
                 newGO.tag = "FUNCT";
 
                 switch (cast.symb) {
@@ -166,20 +156,23 @@ public class FunctCont : GraphicalController {
                     for (int i = 1; i < cast.Children.Count; ++i)
                         LoadFunctFromASTRec(cast.Children[i], indx, i - 1);
                 }
-            } else {
+            }
+            else {
                 LoadFunctFromASTRec(cast.Children[1], indx, 0);
                 LoadFunctFromASTRec(cast.Children[2], indx, 4);
                 LoadFunctFromASTRec(cast.Children[3], indx, 1);
                 LoadFunctFromASTRec(cast.Children[4], indx, 2);
                 LoadFunctFromASTRec(cast.Children[5], indx, 3);
             }
-        } else if (esc is ExprVarSemanticController) {
+        }
+        else if (esc is ExprVarSemanticController) {
             ExprVarSemanticController cast = esc as ExprVarSemanticController;
             Idk i = esc.gameObject.AddComponent<Idk>();
             esc.transform.parent = monadList[parent].inputWPs[ind].transform;
             i.returnWP = monadList[parent].inputWPs[ind];
 
-        } else if (esc is ExprLiteralSemanticController) {
+        }
+        else if (esc is ExprLiteralSemanticController) {
             ExprLiteralSemanticController cast = (ExprLiteralSemanticController)esc;
 
             GameObject dataGO = cast.gameObject;
@@ -199,9 +192,12 @@ public class FunctCont : GraphicalController {
             if (dataContScript.GetComponent<ArrayVec>()) {
                 monadList.Add(dataContScript);
                 dataContScript.AttachTo(attachWP);
-                dataContScript.localHomePos = Vector3.zero; // array is inside WP so no need to adjust pos;
+                //dataContScript.localHomePos = Vector3.zero; // array is inside WP so no need to adjust pos;
             }
-        } else if (esc is ExprLetSemanticController) {
+            dataContScript.transform.localPosition = attachWP.transform.localPosition;
+            dataContScript.localHomePos = attachWP.transform.localPosition;
+        }
+        else if (esc is ExprLetSemanticController) {
             ExprLetSemanticController cast = (ExprLetSemanticController)esc;
 
             int i = 0;
@@ -211,7 +207,8 @@ public class FunctCont : GraphicalController {
                 ++i;
             }
 
-        } else throw new System.Exception("I'm confused.");
+        }
+        else throw new System.Exception("I'm confused.");
     }
 
     void LinkIOInputs(Waypoint inp1, Waypoint inp2) {
@@ -607,7 +604,7 @@ public class FunctCont : GraphicalController {
             foreach (List<CallFunct> brackCall in intCallList) {
                 foreach (CallFunct callF in brackCall)
                     if (passCall == callF)
-                        return intCallList.IndexOf(brackCall)-1;
+                        return intCallList.IndexOf(brackCall) - 1;
             }
         }
         else {

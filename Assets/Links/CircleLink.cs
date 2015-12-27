@@ -6,6 +6,7 @@ public class CircleLink : Link {
 
     public OBJ center;
     public LinkGroup myUpdateLG;
+    public bool tailOut = true;
 
     protected override void Draw(Polygon on) {
         final = ThreePtCurve(transform.InverseTransformPoint(From.transform.position), transform.InverseTransformPoint(To.transform.position), transform.InverseTransformPoint(center.transform.position));
@@ -44,6 +45,8 @@ public class CircleLink : Link {
         float d1 = Vector3.Distance(start, center);
         float d2 = Vector3.Distance(end, center);
         float rad = Mathf.Max(d1, d2);
+        if (!tailOut)
+            rad = Mathf.Min(d1, d2);
 
         float endAlpha = Mathf.Atan2((end.x - center.x), (end.z - center.z));
         float alpha = Mathf.Atan2((start.x - center.x), (start.z - center.z));
