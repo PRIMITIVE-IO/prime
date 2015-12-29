@@ -91,11 +91,14 @@ public class LinkController : MonoBehaviour {
             if (cast.Source) {
                 GameObject go = new GameObject();
                 go.name = "linkGroupExpVar";
-                if (cast.Source.GetComponent<FunctCont>())
+                LinkGroup lg = go.AddComponent<LinkGroup>();
+                if (cast.Source.GetComponent<FunctCont>()) {
                     go.transform.SetParent(cast.Source.GetComponent<FunctCont>().ioFunct.transform, false);
+                    cast.Source.GetComponent<FunctCont>().ioFunct.mySendLinks.Add(lg);
+                }
                 else
                     go.transform.SetParent(cast.Source.transform, false);
-                LinkGroup lg = go.AddComponent<LinkGroup>();
+                
 
                 if (cast.Source is FunctionDeclSemanticController) {
                     FunctCont graph = cast.Source.GetComponent<FunctCont>();
@@ -152,9 +155,16 @@ public class LinkController : MonoBehaviour {
         var fdc = fc.GetComponent<FunctionDeclSemanticController>();
         foreach (var dep in fdc.Deps) {
             var a = links[new KeyValuePair<SemanticController, SemanticController>(dep.Key, dep.Value)];
-            a.StartCoroutine(a.SetState(state, Settings.countDown));
+            int linkState = state;
+            if (state == 3)
+                linkState = 1;
 
-            dep.Value.GetComponent<FunctCont>().SetState(state, Settings.countDown);
+            a.StartCoroutine(a.SetState(linkState, Settings.countDown));
+
+            if (state == 3 && !dep.Value.GetComponent<FunctCont>().inactive)
+                dep.Value.GetComponent<FunctCont>().SetState(1, Settings.countDown);
+            else
+                dep.Value.GetComponent<FunctCont>().SetState(state, Settings.countDown);
         }
         yield return null;
     }

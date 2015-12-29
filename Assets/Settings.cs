@@ -35,6 +35,8 @@ public static class Settings {
     public static Color linkOffColor;
     public static Color memColor;
 
+    public static Color errorColor = Color.red;
+
     // Theme Text Vars;
     public static TypogenicFont mainFont;
     public static Font mainFont2;

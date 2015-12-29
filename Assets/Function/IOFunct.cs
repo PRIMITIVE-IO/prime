@@ -124,7 +124,6 @@ public class IOFunct : Function {
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
-
         StartCoroutine(SetState(1, Settings.countDown));
         //if (returnLinks.Count > 0)
         //{
@@ -179,6 +178,11 @@ public class IOFunct : Function {
         if (!open)
             StartCoroutine(Cycle());
 
+    }
+
+    public void ShowLinks(bool passShown) {
+        foreach (LinkGroup lg in mySendLinks)
+            lg.Show(passShown);
     }
 
     void SendVars() {

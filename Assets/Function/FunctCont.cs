@@ -30,6 +30,7 @@ public class FunctCont : GraphicalController {
     float H; // height of function (z);
     bool hDet = false;
     public int conScore = 0;
+    public bool inactive = true;
 
     // Animation vars;    
     float currLerp = 0f; // reference for LFC function;
@@ -59,7 +60,10 @@ public class FunctCont : GraphicalController {
             }
 
             // hide all sub functions;
-            SetState(1, 0);
+            if (inactive)
+                SetState(3, 0);
+            else
+                SetState(1, 0);
             ShowAll(false);
         }
     }
@@ -268,6 +272,7 @@ public class FunctCont : GraphicalController {
                 Explode(false, true, Settings.countDown, false, false);
             yield return ioFunct.StartCoroutine(ioFunct.GraphicalReturn(null));
             ioFunct.StopAllCoroutines();
+            ioFunct.StartCoroutine(ioFunct.SetState(1, 0));
         }
 
         yield return null;
@@ -368,6 +373,9 @@ public class FunctCont : GraphicalController {
         foreach (FunctCont fc in functCStack)
             foreach (Function funct2 in fc.monadList)
                 funct2.Show(passShown);
+
+        ioFunct.ShowLinks(passShown);
+
     }
 
     void ShowAllBounds(bool passShown) {

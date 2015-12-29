@@ -21,6 +21,7 @@ public abstract class Function : Monad {
     public Stack<GameObject> Clones = new Stack<GameObject>();
     protected GameObject CloneParent;
     protected GameObject graphicalGO;
+    public List<LinkGroup> mySendLinks = new List<LinkGroup>();
 
     public TypogenicText label;
 
@@ -37,8 +38,8 @@ public abstract class Function : Monad {
 
     // Calibration Vars;
     protected float LW = .5f;
-    protected Color[] outlineColorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.onColor };
-    protected Color[] backColorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.backColor };
+    protected Color[] outlineColorList = new Color[5] { Settings.noColor, Settings.offColor2, Settings.onColor, Settings.dimColor2, Settings.errorColor };
+    protected Color[] backColorList = new Color[5] { Settings.noColor, Settings.offColor2, Settings.backColor, Settings.dimColor2, Settings.errorColor };
 
     // INIT Functions;
     public void InitContGOs() {
@@ -181,8 +182,11 @@ public abstract class Function : Monad {
         foreach (Vector vec in varList)
             vec.Show(shown);
 
-        if (name == "CALL")
+        if (GetComponent<CallFunct>())
             label.gameObject.SetActive(shown);
+        else
+            foreach (LinkGroup lg in mySendLinks)
+                lg.Show(shown);
 
     }
 
@@ -225,7 +229,7 @@ public abstract class Function : Monad {
         }
 
     }
-    
+
     // ANIMATION Functions;
     protected override void Exploder(float lerp) {
         currLerp = lerp;

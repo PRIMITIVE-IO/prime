@@ -28,7 +28,7 @@ public abstract class Link : MonoBehaviour {
 
     // Calibration Vars;   
     protected float LW = .5f;
-    Color[] colorList = new Color[3] { Settings.noColor, Settings.linkOffColor, Settings.onColor };
+    Color[] colorList = new Color[5] { Settings.noColor, Settings.linkOffColor, Settings.onColor , Settings.dimColor2, Settings.errorColor };
 
     // ACTION functions;
     public IEnumerator SendAB(bool forwards, int sendCD, int dataValue) {

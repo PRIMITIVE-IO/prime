@@ -225,7 +225,7 @@ public class LinkGroup : GraphicalController {
     public void Insert(Waypoint wp, int ind) {
         routeSeq.Insert(ind, wp);
         if (routeSeq.Count > 1) {
-            links.Insert(ind-1, Items.NewStraightLink(routeSeq[ind - 1], routeSeq[ind], transform));
+            links.Insert(ind - 1, Items.NewStraightLink(routeSeq[ind - 1], routeSeq[ind], transform));
             if (ind < links.Count)
                 links[ind].From = wp;
         }
@@ -264,6 +264,13 @@ public class LinkGroup : GraphicalController {
         yield return null;
     }
 
+    public void Show(bool passShow) {
+        shown = passShow;
+        foreach (Link l in links) {
+            l.gameObject.SetActive(shown);
+        }
+    }
+
     // UPDATE Functions;
     public IEnumerator UpdateLinks() {
         if (update)
@@ -272,7 +279,9 @@ public class LinkGroup : GraphicalController {
         update = true;
         yield return null;
         foreach (Link l in Links)
-            l.StartCoroutine(l.UpdateLink());
+            if (l.gameObject.activeInHierarchy)
+                l.StartCoroutine(l.UpdateLink());
+
         update = false;
     }
 

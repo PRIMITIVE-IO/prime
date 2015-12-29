@@ -142,6 +142,18 @@ public class Main : MonoBehaviour {
         yield return null;
         LC.UpdateAllLinks();
 
+        // grey out unused functions;
+        CallFunct caller;
+        foreach (var dependency in psc.MainFunction.Deps) {
+            caller = dependency.Key.GetComponent<CallFunct>();
+            caller.GetIOFunct().parentFunctCont.inactive = false;
+            caller.GetIOFunct().parentFunctCont.SetState(1, 0);
+            caller.receiver.inactive = false;
+            caller.receiver.SetState(1, 0);
+            RecursiveCheckActive(caller.receiver);
+        }
+
+
     }
 
     void LoadFromAST(ProgramSemanticController program) {
@@ -193,6 +205,7 @@ public class Main : MonoBehaviour {
 
     void MasterSort(ProgramSemanticController psc) {
         // move pseudo-public functions to priv mem;
+        /*
         bool switchMem;
         FunctCont fC;
         foreach (OBJ testObj in OBJarr) {
@@ -206,6 +219,7 @@ public class Main : MonoBehaviour {
                 }
             }
         }
+        */
 
         // assign connectivity score;
         foreach (OBJ testObj in OBJarr) {
@@ -225,7 +239,6 @@ public class Main : MonoBehaviour {
             // finish this;
 
         }
-
 
         // Add to membranes;
         foreach (OBJ testObj in OBJarr) {
@@ -313,6 +326,17 @@ public class Main : MonoBehaviour {
             }
 
         return switchMem;
+    }
+
+    void RecursiveCheckActive(FunctCont passFC) {
+        foreach(CallFunct callF in passFC.callList) {
+            if (callF.receiver.inactive) {
+                callF.receiver.inactive = false;
+                callF.receiver.SetState(1, 0);
+                RecursiveCheckActive(callF.receiver);
+            }
+        }
+
     }
 
     // ACTION Functions;
@@ -549,22 +573,6 @@ public class Main : MonoBehaviour {
         return passFl - 20f * (passFl / 160f);
     }
 
-    void HighlightIOs(IOFunct passIO, int passState) {
-        if (passIO.GetIOFunct()) {
-            passIO.GetIOFunct().StartCoroutine(passIO.GetIOFunct().SetState(passState, Settings.countDown));
-
-            CallFunct tempCall;
-            foreach (Monad subF in passIO.GetIOFunct().parentFunctCont.monadList) {
-                if (subF.name == "CALL") {
-                    tempCall = (CallFunct)subF;
-                    if (tempCall.receiver)
-                        tempCall.receiver.ioFunct.StartCoroutine(tempCall.receiver.ioFunct.SetState(passState, Settings.countDown));
-                    tempCall.StartCoroutine(tempCall.SetState(passState, Settings.countDown));
-                }
-            }
-        }
-    }
-
     public void Deselect() {
         if (selectedOBJ) {
             selectedOBJ.SetState(1, 0);
@@ -607,7 +615,10 @@ public class Main : MonoBehaviour {
                 // ray has passed out of hov Target -> de-highlight;
                 //HighlightIOs(hovTarget, 1);
 
-                StartCoroutine(LC.Highlight(hovTarget.parentFunctCont, 1));
+                int resetState = 1;
+                if (hovTarget.parentFunctCont.inactive)
+                    resetState = 3;
+                StartCoroutine(LC.Highlight(hovTarget.parentFunctCont, resetState));
                 hovTarget = null;
             }
         }
