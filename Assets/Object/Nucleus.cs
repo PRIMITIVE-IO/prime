@@ -55,6 +55,14 @@ public class Nucleus : Function {
         throw new NotImplementedException();
     }
 
+    public override IEnumerator GraphicalInstantSolve() {
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalInstantReturn() {
+        yield return null;
+    }
+
     public void AddData(ValDeclSemanticController data) {
         // create hold for data to live in;
         HoldFunct newHold = data.gameObject.AddComponent<HoldFunct>();

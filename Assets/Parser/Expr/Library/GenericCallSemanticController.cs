@@ -6,12 +6,13 @@ using UnityEngine;
 
 public class GenericCallSemanticController : ExprListSemanticController
 {
+
     public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs)
     {
         breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
         int[] args = new int[Children.Count - 1];
 
-        
+
         for (int i = 1; i < Children.Count; ++i)
         {
             args[i - 1] = Children[i].Evaluate(table, breadcrumbs);
@@ -22,10 +23,14 @@ public class GenericCallSemanticController : ExprListSemanticController
         LinkGroup links = SetMain.LC.Links(this, k);
         breadcrumbs.Add(links, Breadcrumbs.BType.Enter, args);
 
+
         int ret = 0;
-        if (k is FunctionDeclSemanticController)
-            ret = ((FunctionDeclSemanticController)k).Evaluate(args.ToList(), breadcrumbs);
-        else
+        if (k is FunctionDeclSemanticController) {
+            var cast = (FunctionDeclSemanticController)k;
+            ++ParentFunction.RecursiveDepth;
+            ret = cast.Evaluate(args.ToList(), breadcrumbs);
+            --ParentFunction.RecursiveDepth;
+        } else
             ret = ((ValDeclSemanticController)k).value;
 
         breadcrumbs.Add(links, Breadcrumbs.BType.Exit, ret);

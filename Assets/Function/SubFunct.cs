@@ -110,7 +110,13 @@ public class SubFunct : Function {
         yield return null;
 
     }
+    public override IEnumerator GraphicalInstantSolve() {
+        yield return null;
+    }
 
+    public override IEnumerator GraphicalInstantReturn() {
+        yield return null;
+    }
     void MathlessAdder() {
 
     }

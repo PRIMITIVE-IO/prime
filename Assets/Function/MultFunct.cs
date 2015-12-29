@@ -37,6 +37,14 @@ public class MultFunct : Function {
         yield return null;
     }
 
+    public override IEnumerator GraphicalInstantSolve() {
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalInstantReturn() {
+        yield return null;
+    }
+
     protected new void Awake() {
         backType = 2;
         Waypoint retWay = Items.NewWaypoint(true, "U");

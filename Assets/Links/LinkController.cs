@@ -48,6 +48,12 @@ public class LinkController : MonoBehaviour {
         foreach (ObjectSemanticController obj in psc.Objects)
             foreach (FunctionDeclSemanticController fsc in obj.Functions)
                 LinkIntraFunction(fsc.Expr);
+
+        foreach (var l in links) {
+            if (l.Value.gameObject.name != "linkGroupCIO") {
+                l.Value.shown = false;
+            }
+        }
     }
 
     void LinkIntraFunction(ExprSemanticController parent) {

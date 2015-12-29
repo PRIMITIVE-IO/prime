@@ -347,11 +347,13 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         }
         else if (sc is ExprListSemanticController) {
             var cast = (ExprListSemanticController)sc;
+            cast.ParentFunction = parentF;
             foreach (var child in cast.Children)
                 UpdateSymbols(child);
         }
         else if (sc is ExprLetSemanticController) {
             var cast = (ExprLetSemanticController)sc;
+            cast.ParentFunction = parentF;
             letParents.Push(cast);
             foreach (var binding in cast.Bindings)
                 UpdateSymbols(binding.Value);

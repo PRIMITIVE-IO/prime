@@ -9,6 +9,7 @@ public static class Settings {
     public static bool ExplodeSolve = false;
     public static bool ExplodeTrits = false;
     public static int countDown = 40;
+    public static int realCountDown;
     public static int longDMult = 3;
     public static int midDMult = 3;
     public static bool paused = false;

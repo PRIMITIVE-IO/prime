@@ -124,7 +124,7 @@ public class IOFunct : Function {
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
-        StartCoroutine(SetState(1, Settings.countDown));
+        StartCoroutine(SetState(1, Settings.realCountDown));
         //if (returnLinks.Count > 0)
         //{
         //    returnWP.transform.parent = returnLinks[0].transform;
@@ -138,6 +138,14 @@ public class IOFunct : Function {
                 parentFunctCont.parentFC.Explode(false, true, Settings.countDown, false, false);
 
 
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalInstantSolve() {
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalInstantReturn() {
         yield return null;
     }
 

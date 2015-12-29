@@ -12,6 +12,10 @@ public abstract class GraphicalController : Controller {
 
     public abstract IEnumerator GraphicalReturn(params int[] values);
 
+    public abstract IEnumerator GraphicalInstantSolve();
+
+    public abstract IEnumerator GraphicalInstantReturn();
+
     public bool shown = true;
 
 }

@@ -355,24 +355,39 @@ public class Main : MonoBehaviour {
         for (int crumb = 0; crumb < breadcrumbs.Count; ++crumb) {
             GraphicalController man = breadcrumbs.Object(crumb).GetComponent<GraphicalController>();
 
-            if (man && man.isActiveAndEnabled && man.shown) {
-                switch (breadcrumbs.Tag(crumb)) {
-                    case Breadcrumbs.BType.Enter:
-                        yield return man.StartCoroutine(man.GraphicalSolve(breadcrumbs.Val(crumb)));
-                        break;
-                    case Breadcrumbs.BType.Exit:
-                        yield return man.StartCoroutine(man.GraphicalReturn(breadcrumbs.Val(crumb)));
-                        break;
-                    default:
-                        break;
+            if (man && man.isActiveAndEnabled && man.shown && !(man.GetComponent<Idk>()) ) {
+                int depth = breadcrumbs.RecursiveDepths[crumb];
+                if (depth > 100)
+                    continue;
+                else if (depth > 7) {
+                    switch (breadcrumbs.Tag(crumb)) {
+                        case Breadcrumbs.BType.Enter:
+                            man.StartCoroutine(man.GraphicalInstantSolve());
+                            break;
+                        case Breadcrumbs.BType.Exit:
+                            yield return man.StartCoroutine(man.GraphicalInstantReturn());
+                            break;
+                        default:
+                            break;
+                    }
+                } else {
+                    Settings.realCountDown = (int)breadcrumbs.AnimationTime(crumb);
+                    switch (breadcrumbs.Tag(crumb)) {
+                        case Breadcrumbs.BType.Enter:
+                            yield return man.StartCoroutine(man.GraphicalSolve(breadcrumbs.Val(crumb)));
+                            break;
+                        case Breadcrumbs.BType.Exit:
+                            yield return man.StartCoroutine(man.GraphicalReturn(breadcrumbs.Val(crumb)));
+                            break;
+                        default:
+                            break;
+                    }
                 }
             }
 
         }
-
         //not necessary to join threads
         //t.Join();
-
         yield return null;
     }
 

@@ -153,6 +153,14 @@ public class CallFunct : Function {
         yield return null;
     }
 
+    public override IEnumerator GraphicalInstantSolve() {
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalInstantReturn() {
+        yield return null;
+    }
+
     public void Mirror() {
         routingWPs[1].transform.localPosition = new Vector3(-varD1, 0f, -varD1 * .5f);
         spinRot = -90f;

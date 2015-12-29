@@ -107,6 +107,14 @@ public class CompFunct : Function {
         yield return null;
     }
 
+    public override IEnumerator GraphicalInstantSolve() {
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalInstantReturn() {
+        yield return null;
+    }
+
     public void OpenChannel(int passAnswer) {
         int channel = 4;
         switch (passAnswer) {

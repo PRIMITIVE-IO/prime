@@ -12,6 +12,9 @@ public class FunctionDeclSemanticController : SemanticController {
     public ExprSemanticController Expr;
     public int result;
 
+    //state variable
+    public int RecursiveDepth = 0;
+
     Dictionary<ExprListSemanticController, FunctionDeclSemanticController> helper(ExprSemanticController me) {
         var ret = new Dictionary<ExprListSemanticController, FunctionDeclSemanticController>();
 

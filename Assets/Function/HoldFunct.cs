@@ -22,4 +22,12 @@ public class HoldFunct : Function {
     public override IEnumerator GraphicalReturn(params int[] values) {
         yield return null;
     }
+
+    public override IEnumerator GraphicalInstantSolve() {
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalInstantReturn() {
+        yield return null;
+    }
 }

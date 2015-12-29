@@ -22,7 +22,15 @@ public class ModFunct : Function {
         yield return new WaitForSeconds(1);
     }
 
-   protected new void Awake() {
+    public override IEnumerator GraphicalInstantSolve() {
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalInstantReturn() {
+        yield return null;
+    }
+
+    protected new void Awake() {
         backType = 2;
         Waypoint retWay = Items.NewWaypoint(true, "U");
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;

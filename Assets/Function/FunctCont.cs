@@ -228,6 +228,10 @@ public class FunctCont : GraphicalController {
         }
     }
 
+    void InstantSmartClone() {
+        ((Function)monadList[0]).SmartClone();
+    }
+
     void SmartDestroy() {
         for (int i = 0; i < monadList.Count; ++i) {
             Monad m = monadList[i];
@@ -236,14 +240,18 @@ public class FunctCont : GraphicalController {
         }
     }
 
+    void InstantSmartDestroy() {
+        ((Function)monadList[0]).SmartDestroy();
+    }
+
     public override IEnumerator GraphicalSolve(params int[] values) {
         //if (gameObject.name != "SYSIO")
         SmartClone();
-        yield return ioFunct.StartCoroutine(ioFunct.SetState(2, Settings.countDown));
+        yield return ioFunct.StartCoroutine(ioFunct.SetState(2, Settings.realCountDown));
 
         ioFunct.StartCoroutine(ioFunct.Cycle());
         if (Settings.ExplodeSolve)
-            Explode(true, true, Settings.countDown, false, false);
+            Explode(true, true, Settings.realCountDown, false, false);
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
@@ -278,6 +286,20 @@ public class FunctCont : GraphicalController {
         yield return null;
         //yield return ioFunct.GraphicalReturn(source);
 
+    }
+
+    public override IEnumerator GraphicalInstantSolve() {
+
+        InstantSmartClone();
+
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalInstantReturn() {
+
+        InstantSmartDestroy();
+
+        yield return null;
     }
 
     public FunctCont Clone1() {
