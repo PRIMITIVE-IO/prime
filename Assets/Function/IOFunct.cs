@@ -58,7 +58,7 @@ public class IOFunct : Function {
         // rename label after parent functC has been init;
         returnWP.labelText.Text = parentFunctCont.name;
         returnWP.OrientName(1);
-        foreach (Renderer ma in machineModels) 
+        foreach (Renderer ma in machineModels)
             sysIOmods.Add(ma);
 
         sysIOmods.Add(backModels[0]);
@@ -74,7 +74,7 @@ public class IOFunct : Function {
 
         GetBoundingBox();
         parentFunctCont.GetFCH();
-        
+
     }
 
     public override void DrawMachinery() {
@@ -144,10 +144,10 @@ public class IOFunct : Function {
     public override void Select(bool select) {
         base.Select(select);
 
-        if (select) 
+        if (select)
             // explode if collapsed / collapse if exploded;
             parentFunctCont.Explode(!parentFunctCont.exp, true, Settings.countDown, false, false);
-    
+
         if (baseF)
             returnWP.labelText.gameObject.SetActive(true); // (De)activate and blink IO's return link;
 
@@ -166,7 +166,7 @@ public class IOFunct : Function {
         // flip open/close io flippers;
         open = passOpen;
 
-        
+
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
             Toggler(1f / ii);
@@ -181,8 +181,12 @@ public class IOFunct : Function {
     }
 
     public void ShowLinks(bool passShown) {
-        foreach (LinkGroup lg in mySendLinks)
-            lg.Show(passShown);
+        int count = 0;
+        foreach (LinkGroup lg in mySendLinks) {
+            if (count > 0)
+                lg.Show(passShown);
+            count++;
+        }
     }
 
     void SendVars() {
