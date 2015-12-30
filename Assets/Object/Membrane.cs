@@ -11,14 +11,19 @@ public class Membrane : MonoBehaviour {
     // Persistent Objects;
     public OBJ parentObj;
     public List<FunctCont> functCList = new List<FunctCont>(); // array of function containers in membrane;
-    public List<Waypoint> condWPs = new List<Waypoint>(); // list of WPs used in conduits;
+    List<Waypoint> memCondWPs = new List<Waypoint>(); // 
+    List<CircleLink> memCondLinks = new List<CircleLink>(); //
+    public List<Waypoint> intObWPs = new List<Waypoint>(); // list of WPs used in conduits;
+    public List<StraightLink> intObjLinks = new List<StraightLink>();
     public List<Waypoint> escWPs = new List<Waypoint>(); // list of WPs used in escape routes;
     public List<CallFunct> callFuncts = new List<CallFunct>(); // list of call functions;
-    public Waypoint memCondLeft; // edge-of-membrane conduit for priv->pub escape;
-    public Waypoint memCondRight;
+    public Waypoint intMemLWP; // edge-of-membrane conduit for priv->pub escape;
+    public Waypoint intMemRWP;
     public List<LinkGroup> privPubLinkGs = new List<LinkGroup>();
     Main main;
     List<Polygon> memRing = new List<Polygon>();
+    public StraightLink intMemLinkR;
+    public StraightLink intMemLinkL;
 
     // State Vars;
     public bool pub = false;
@@ -34,7 +39,7 @@ public class Membrane : MonoBehaviour {
     float memPad = 45f; // pad between priv and pub membrane;
     float minSpace = 30f; // collapsed chordal distance between functions;
     float defaultMinObjR = 100f; // default minimum radius from program center to objects;
-    float ringTh = 1.5f;
+    float ringTh = 3f;
 
     // INIT Functions;
     void Awake() {
@@ -42,11 +47,22 @@ public class Membrane : MonoBehaviour {
         AddEdgeRing(0);
         AddEdgeRing(0);
 
-        memCondLeft = Items.NewWaypoint(false, "memCond");
-        memCondLeft.transform.parent = transform;
+        intMemLWP = Items.NewWaypoint(false, "intMemRWP");
+        intMemLWP.transform.parent = transform;
+        memCondWPs.Add(intMemLWP);
 
-        memCondRight = Items.NewWaypoint(false, "memCond");
-        memCondRight.transform.parent = transform;
+        intMemRWP = Items.NewWaypoint(false, "intMemLWP");
+        intMemRWP.transform.parent = transform;
+        memCondWPs.Add(intMemRWP);
+    }
+
+    public void LinkPrivPub() {
+        intMemLinkR = Items.NewStraightLink(intMemRWP, parentObj.pubMem.intMemRWP, transform);
+        intMemLinkL = Items.NewStraightLink(intMemLWP, parentObj.pubMem.intMemLWP, transform);
+
+        intMemLinkR.Show(false);
+        intMemLinkL.Show(false);
+
     }
 
     void AddEdgeRing(int ind) {
@@ -105,7 +121,7 @@ public class Membrane : MonoBehaviour {
         }
     }
 
-    public Waypoint AddConduitWP(OBJ refOBJ, bool first) {
+    public Waypoint AddIntObjWPLink(OBJ refOBJ, bool first) {
         // create a WP as a conduit from this OBJ to another OBJ;
         string labelN = "SYSIO->Conduit"; // conduit is from sysIO to obj;
         if (refOBJ)
@@ -114,25 +130,35 @@ public class Membrane : MonoBehaviour {
         Waypoint newWP = Items.NewWaypoint(false, labelN);
         newWP.transform.parent = transform;
         newWP.parentMem = this;
-        newWP.bundleRoutes = true;
-        condWPs.Add(newWP);
+        intObWPs.Add(newWP);
         newWP.centObj = parentObj;
         if (refOBJ)
             newWP.myObj = refOBJ;
 
         if (first) {
             // create echo WP on other OBJ (only once);
-            newWP.pairCond = refOBJ.pubMem.AddConduitWP(parentObj, false);
+            newWP.pairCond = refOBJ.pubMem.AddIntObjWPLink(parentObj, false);
             newWP.pairCond.pairCond = newWP;
+            StraightLink newLink = Items.NewStraightLink(newWP, newWP.pairCond, transform);
+            intObjLinks.Add(newLink);
+            newLink.Show(false);
+            newWP.myIntObjLink = newLink;
+            newWP.pairCond.myIntObjLink = newLink;
         }
 
         return newWP;
     }
 
+    public void AddEscWP(Waypoint passWP) {
+
+
+
+    }
+
     // ANIMATION Functions;
     void Fanner(float lerp) {
         float chordA = 360f * 5f / ((memR - ioDrop) * 2f * Mathf.PI);
-
+        SortMemCondWPs();
         // set far left ring;
         Polygon currRing = memRing[0];
         UpdateEdgeRing(currRing, chordA / 360f, lerp, false);
@@ -161,13 +187,13 @@ public class Membrane : MonoBehaviour {
 
         float pad = chordA * 3f * Mathf.PI / 180f;
         if (pub) {
-            // place conduitWPs at edges of pub membrane;
-            memCondLeft.MoveTo(new Vector3(memR * Mathf.Sin(-pad), 0f, memR * Mathf.Cos(-pad)));
-            memCondRight.MoveTo(new Vector3(memR * Mathf.Sin(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad), 0f, memR * Mathf.Cos(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad)));
+            // place intObWPs at edges of pub membrane;
+            intMemLWP.MoveTo(new Vector3(memR * Mathf.Sin(-pad), 0f, memR * Mathf.Cos(-pad)));
+            intMemRWP.MoveTo(new Vector3(memR * Mathf.Sin(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad), 0f, memR * Mathf.Cos(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad)));
         }
         else {
-            memCondLeft.MoveToPos(Vector3.Lerp(parentObj.pubMem.memCondLeft.transform.position, parentObj.transform.position, (memR - 5f) / parentObj.pubMem.memR));
-            memCondRight.MoveToPos(Vector3.Lerp(parentObj.pubMem.memCondRight.transform.position, parentObj.transform.position, (memR - 5f) / parentObj.pubMem.memR));
+            intMemLWP.MoveToPos(Vector3.Lerp(parentObj.pubMem.intMemLWP.transform.position, parentObj.transform.position, (memR - 5f) / parentObj.pubMem.memR));
+            intMemRWP.MoveToPos(Vector3.Lerp(parentObj.pubMem.intMemRWP.transform.position, parentObj.transform.position, (memR - 5f) / parentObj.pubMem.memR));
         }
 
         // retract parent OBJ;     
@@ -336,32 +362,50 @@ public class Membrane : MonoBehaviour {
 
     }
 
+    void SortMemCondWPs() {
+        Waypoint wp1;
+        Waypoint wp2;
+        float a1;
+        float a2;
+        for (int ii = 0; ii<memCondWPs.Count-1; ii++) {
+            wp1 = memCondWPs[ii];
+            wp2 = memCondWPs[ii + 1];
+            a1 = Mathf.Atan2(wp1.transform.localPosition.z, wp1.transform.localPosition.x);
+            a2 = Mathf.Atan2(wp2.transform.localPosition.z, wp2.transform.localPosition.x);
+            if (a1 < a2) {
+                memCondWPs[ii] = wp2;
+                memCondWPs[ii + 1] = wp1;
+                ii = -1;
+            }
+        }
+    }
+
     // UPDATE Functions;
     void UpdateConduitWPs(float lerp) {
         // center all conduit WPs between two OBJs and space at memR;
         float d;
-        foreach (Waypoint condWP in condWPs) {
-            if (condWP.myObj) {
+        foreach (Waypoint intObWP in intObWPs) {
+            if (intObWP.myObj) {
                 // OBJ to OBJ link;
-                UpdateConduitWP(condWP, lerp);
-                condWP.pairCond.parentMem.UpdateConduitWP(condWP.pairCond, lerp);
+                UpdateConduitWP(intObWP, lerp);
+                intObWP.pairCond.parentMem.UpdateConduitWP(intObWP.pairCond, lerp);
             }
             else {
                 // SYSIO LinkContainer;
                 FunctCont sysIO = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>().sysIO;
                 d = memR / Vector3.Distance(transform.position, sysIO.transform.position);
-                Vector3 sysIOCondpos = Vector3.Lerp(condWP.transform.position, Vector3.Lerp(parentObj.transform.position, sysIO.transform.position, d), lerp);
-                condWP.transform.position = new Vector3(sysIOCondpos.x, parentObj.transform.position.y, sysIOCondpos.z);
+                Vector3 sysIOCondpos = Vector3.Lerp(intObWP.transform.position, Vector3.Lerp(parentObj.transform.position, sysIO.transform.position, d), lerp);
+                intObWP.transform.position = new Vector3(sysIOCondpos.x, parentObj.transform.position.y, sysIOCondpos.z);
 
 
             }
         }
     }
 
-    public void UpdateConduitWP(Waypoint condWP, float lerp) {
-        // center pass conduitWP on line between centers of two OBJs and lerp to parent OBJ public mem radius;
-        float d = memR / Vector3.Distance(parentObj.transform.position, condWP.myObj.transform.position);
-        condWP.transform.position = Vector3.Lerp(condWP.transform.position, Vector3.Lerp(parentObj.transform.position, condWP.myObj.transform.position, d), lerp);
+    public void UpdateConduitWP(Waypoint intObWP, float lerp) {
+        // center pass intObWP on line between centers of two OBJs and lerp to parent OBJ public mem radius;
+        float d = memR / Vector3.Distance(parentObj.transform.position, intObWP.myObj.transform.position);
+        intObWP.transform.position = Vector3.Lerp(intObWP.transform.position, Vector3.Lerp(parentObj.transform.position, intObWP.myObj.transform.position, d), lerp);
     }
 
     void UpdateEdgeRing(Polygon currRing, float prct, float lerp, bool thick) {

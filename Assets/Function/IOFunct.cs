@@ -11,6 +11,12 @@ public class IOFunct : Function {
     public List<Renderer> sysIOmods = new List<Renderer>();
     public FunctCont parentFunctCont;
     public List<CallFunct> CallerList = new List<CallFunct>(); // list of call functions referencing this;
+    public StraightLink entryLinkL;
+    public StraightLink entryLinkR;
+    public StraightLink entryLinkL2;
+    public StraightLink entryLinkR2;
+    public StraightLink entryLinkL3;
+    public StraightLink entryLinkR3;
 
     //public Waypoint escapeWaypoint;
 
@@ -40,18 +46,28 @@ public class IOFunct : Function {
 
         // L and R entry WPs;
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 5f), "O");
-        routingWPs[0].bundleRoutes = true;
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 5f), "O");
-        routingWPs[1].bundleRoutes = true;
 
-        //Waypoint escapeWP = Items.NewWaypoint(false, "Escape" + name.ToString());
+        entryLinkL = Items.NewStraightLink(routingWPs[0], returnWP, transform);
+        entryLinkL.Show(false);
+        entryLinkR = Items.NewStraightLink(routingWPs[1], returnWP, transform);
+        entryLinkR.Show(false);
 
+        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 8f), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 8f), "O");
 
-        //float parAng = Mathf.Atan(routing1Pos.x / parentFunctCont.parentMem.memR) * 180f / Mathf.PI;
-        //float alpha = (parentFunctCont.transform.localEulerAngles.y - parAng) * Mathf.PI / 180f;
+        entryLinkL2 = Items.NewStraightLink(routingWPs[2], routingWPs[0], transform);
+        entryLinkL2.Show(false);
+        entryLinkR2 = Items.NewStraightLink(routingWPs[3], routingWPs[1], transform);
+        entryLinkR2.Show(false);
 
-        //escapeWP.transform.localPosition =  new Vector3(-parentFunctCont.parentMem.memR * Mathf.Sin(alpha), 0f, parentFunctCont.parentMem.memR * Mathf.Cos(alpha));
+        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 10f), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 10f), "O");
 
+        entryLinkL3 = Items.NewStraightLink(routingWPs[4], routingWPs[2], transform);
+        entryLinkL3.Show(false);
+        entryLinkR3 = Items.NewStraightLink(routingWPs[5], routingWPs[3], transform);
+        entryLinkR3.Show(false);
     }
 
     void Start() {

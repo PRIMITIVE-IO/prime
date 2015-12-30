@@ -16,10 +16,8 @@ public class LinkController : MonoBehaviour {
             return emptyLG;
     }
 
-    LinkGroup linkG;
-
-    // Do not set outside of Awake..
-    LinkGroup emptyLG;
+    LinkGroup linkG;   
+    LinkGroup emptyLG; // Do not set outside of Awake..
 
     // INIT Functions;
     void Awake() {
@@ -128,7 +126,7 @@ public class LinkController : MonoBehaviour {
                         parentMem.escWPs.Add(newEsc);
                         newEsc.myEscPair = idk1.returnWP;
                         lg.AddCirc(newEsc, parentMem.parentObj);
-                        lg.links[lg.links.Count - 1].GetComponent<CircleLink>().tailOut = false;
+                        lg.links[lg.links.Count - 1].GetComponent<CircleLink>().tailOut = true;
                     }
                 }
 

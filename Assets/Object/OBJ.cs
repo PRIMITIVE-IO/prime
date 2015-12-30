@@ -37,6 +37,7 @@ public class OBJ : MonoBehaviour {
         inMemGO.transform.parent = transform;
         privMem = inMemGO.AddComponent<Membrane>();
         privMem.parentObj = this;
+        privMem.LinkPrivPub();
 
         //create nucleus;
         GameObject newNuc = new GameObject();

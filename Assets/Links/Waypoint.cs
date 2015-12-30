@@ -25,6 +25,9 @@ public class Waypoint : MonoBehaviour {
     public List<Link> mySendLinks = new List<Link>(); // link to send data to;
     public Link myReceiveLink; // link to recieve data from;    
     public List<Link> refLinks = new List<Link>(); // linkCs that are depending on this;
+    public Link cwLink;
+    public Link ccwLink;
+    public StraightLink myIntObjLink;
 
     // external routing references;
     public OBJ myObj; // if conduit -> reference OBJ;
@@ -45,7 +48,6 @@ public class Waypoint : MonoBehaviour {
     bool pointShown = true;
     bool handShown = true;
     bool labelShown = true;
-    public bool bundleRoutes = false;
 
     // Animation vars;
     public Vector3 homePos;
@@ -120,15 +122,15 @@ public class Waypoint : MonoBehaviour {
     public void UpdateAllLinks() {
         foreach (Link link in refLinks)
             if (link.gameObject.activeInHierarchy)
-                link.StartCoroutine(link.UpdateLink());
+                link.StartCoroutine(link.UpdateLink(false));
 
         foreach (Link sendL in mySendLinks)
             if (sendL.gameObject.activeInHierarchy)
-                sendL.StartCoroutine(sendL.UpdateLink());
+                sendL.StartCoroutine(sendL.UpdateLink(false));
 
         if (myReceiveLink)
             if (myReceiveLink.gameObject.activeInHierarchy)
-                myReceiveLink.StartCoroutine(myReceiveLink.UpdateLink());
+                myReceiveLink.StartCoroutine(myReceiveLink.UpdateLink(false));
 
     }
 
