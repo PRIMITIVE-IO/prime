@@ -35,12 +35,12 @@ public class LinkController : MonoBehaviour {
     public void LoadLinkagesFromAST(ProgramSemanticController psc) {
         //connect function calls to functions
         foreach (var dependency in psc.MainFunction.Deps)
-            LinkCallToIO(dependency);
+            LinkCallToIOorVar(dependency);
 
         foreach (ObjectSemanticController obj in psc.Objects)
             foreach (FunctionDeclSemanticController fsc in obj.Functions)
                 foreach (var dependency in fsc.Deps)
-                    LinkCallToIO(dependency);
+                    LinkCallToIOorVar(dependency);
 
         //connect the insides of a function
         foreach (ObjectSemanticController obj in psc.Objects)
@@ -89,6 +89,7 @@ public class LinkController : MonoBehaviour {
             }
         }
         else if (parent is ExprVarSemanticController) {
+            return;
             var cast = parent as ExprVarSemanticController;
 
             //try to link it to its source. 
@@ -143,21 +144,32 @@ public class LinkController : MonoBehaviour {
         }
     }
 
-    void LinkCallToIO(KeyValuePair<ExprListSemanticController, FunctionDeclSemanticController> dependency) {
+    void LinkCallToIOorVar(KeyValuePair<SemanticController, SemanticController> dependency) {
         GameObject groupGO = new GameObject();
-        groupGO.name = "linkGroupCIO";
         groupGO.transform.parent = dependency.Key.transform;
         linkG = groupGO.AddComponent<LinkGroup>();
 
-        linkG.LinkCallToIO(dependency.Key.GetComponent<CallFunct>(), dependency.Value.GetComponent<FunctCont>());
-        linkG.drawn = true;
-        links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
+        if (dependency.Value is FunctionDeclSemanticController) {
+            groupGO.name = "linkGroupCIO";
+
+            linkG.LinkCallToIO(dependency.Key.GetComponent<CallFunct>(), dependency.Value.GetComponent<FunctCont>());
+            linkG.drawn = true;
+            links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
+        }
+        else {
+            groupGO.name = "linkGroupVarDecl";
+
+            linkG.LinkCallToVal(dependency.Value.GetComponent<CallFunct>(), dependency.Key.GetComponent<HoldFunct>());
+            linkG.drawn = true;
+            links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
+        }
     }
 
     public IEnumerator Highlight(FunctCont fc, int state) {
         fc.SetState(state, Settings.countDown);
         var fdc = fc.GetComponent<FunctionDeclSemanticController>();
         foreach (var dep in fdc.Deps) {
+
             var a = links[new KeyValuePair<SemanticController, SemanticController>(dep.Key, dep.Value)];
             int linkState = state;
             if (state == 3)
@@ -165,10 +177,12 @@ public class LinkController : MonoBehaviour {
 
             a.StartCoroutine(a.SetState(linkState, Settings.countDown));
 
-            if (state == 3 && !dep.Value.GetComponent<FunctCont>().inactive)
-                dep.Value.GetComponent<FunctCont>().SetState(1, Settings.countDown);
-            else
-                dep.Value.GetComponent<FunctCont>().SetState(state, Settings.countDown);
+            if (dep.Value.GetComponent<FunctCont>()) {
+                if (state == 3 && !dep.Value.GetComponent<FunctCont>().inactive)
+                    dep.Value.GetComponent<FunctCont>().SetState(1, Settings.countDown);
+                else
+                    dep.Value.GetComponent<FunctCont>().SetState(state, Settings.countDown);
+            }
         }
         yield return null;
     }

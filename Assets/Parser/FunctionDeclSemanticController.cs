@@ -15,8 +15,8 @@ public class FunctionDeclSemanticController : SemanticController {
     //state variable
     public int RecursiveDepth = 0;
 
-    Dictionary<ExprListSemanticController, FunctionDeclSemanticController> helper(ExprSemanticController me) {
-        var ret = new Dictionary<ExprListSemanticController, FunctionDeclSemanticController>();
+    Dictionary<SemanticController, SemanticController> helper(ExprSemanticController me) {
+        var ret = new Dictionary<SemanticController, SemanticController>();
 
         if (me is ExprListSemanticController) {
             var wev = (ExprListSemanticController)me;
@@ -51,13 +51,18 @@ public class FunctionDeclSemanticController : SemanticController {
                 foreach (var v in capture)
                     ret.Add(v.Key, v.Value);
             }
+        } else if (me is ExprVarSemanticController) {
+            var cast = (ExprVarSemanticController)me;
+            if (cast.Source is ValDeclSemanticController) {
+                ret.Add(cast.Source, cast);
+            }
         }
         return ret;
     }
 
-    Dictionary<ExprListSemanticController, FunctionDeclSemanticController> deps;
+    Dictionary<SemanticController, SemanticController> deps;
 
-    public Dictionary<ExprListSemanticController, FunctionDeclSemanticController> Deps
+    public Dictionary<SemanticController, SemanticController> Deps
     {
         get
         {

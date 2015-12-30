@@ -215,6 +215,25 @@ public class LinkGroup : GraphicalController {
 
     }
 
+    public void LinkCallToVal(CallFunct cf, HoldFunct vd) {
+        Add(vd.returnWP);
+        
+        // go to nucleus;
+
+        Membrane parentMem = cf.GetIOFunct().parentFunctCont.parentMem;
+        Waypoint newEsc = Items.NewWaypoint(false, "escVar");
+        newEsc.escUp = false;
+        newEsc.toNuc = true;
+        newEsc.transform.parent = parentMem.transform;
+        parentMem.escWPs.Add(newEsc);
+        newEsc.myEscPair = cf.returnWP;
+        AddCirc(newEsc, parentMem.parentObj);
+        links[links.Count - 1].GetComponent<CircleLink>().tailOut = false;
+
+        Add(cf.returnWP);
+
+    }
+
     public override IEnumerator GraphicalSolve(params int[] values) {
         foreach (var link in Links) {
             link.SmartClone();
