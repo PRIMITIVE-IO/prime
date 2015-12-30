@@ -330,7 +330,7 @@ public class Main : MonoBehaviour {
 
     void RecursiveCheckActive(FunctCont passFC) {
         foreach(CallFunct callF in passFC.callList) {
-            if (callF.receiver.inactive) {
+            if (callF.receiver && callF.receiver.inactive) {
                 callF.receiver.inactive = false;
                 callF.receiver.SetState(1, 0);
                 RecursiveCheckActive(callF.receiver);
