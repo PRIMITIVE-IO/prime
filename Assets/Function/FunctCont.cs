@@ -171,47 +171,65 @@ public class FunctCont : GraphicalController {
         }
         else if (esc is ExprVarSemanticController) {
             ExprVarSemanticController cast = esc as ExprVarSemanticController;
-            if (cast.Source is ValDeclSemanticController) {
-                //esc.gameObject.name = "idk what this is";
+            //if (cast.Source is ValDeclSemanticController ||) {
+            //esc.gameObject.name = "idk what this is";
 
-                //CallFunct newF = esc.gameObject.AddComponent<CallFunct>();
-                //newF.baseF = baseFC;
+            //CallFunct newF = esc.gameObject.AddComponent<CallFunct>();
+            //newF.baseF = baseFC;
 
-                //newF.InitContGOs();
-                //newF.DrawBase();
-                //newF.DrawMachinery();
-                //newF.StartCoroutine(newF.SetState(1, 0));
+            //newF.InitContGOs();
+            //newF.DrawBase();
+            //newF.DrawMachinery();
+            //newF.StartCoroutine(newF.SetState(1, 0));
 
-                //monadList.Add(newF);
-                //newF.AttachTo(monadList[parent].inputWPs[ind]);
+            //monadList.Add(newF);
+            //newF.AttachTo(monadList[parent].inputWPs[ind]);
 
 
-                esc.gameObject.tag = "FUNCT";
-                esc.gameObject.name = cast.name;
+            esc.gameObject.tag = "FUNCT";
+            esc.gameObject.name = cast.name;
 
-                CallFunct funct = esc.gameObject.AddComponent<CallFunct>();
-                callList.Add(funct);
-                funct.AddInpWPs(1);
-                funct.baseF = baseFC;
-                funct.InitContGOs();
-                funct.DrawBase();
-                funct.DrawMachinery();
-                funct.StartCoroutine(funct.SetState(1, 0));
+            CallFunct funct = esc.gameObject.AddComponent<CallFunct>();
+            callList.Add(funct);
+            funct.AddInpWPs(1);
+            funct.baseF = baseFC;
+            funct.InitContGOs();
+            funct.DrawBase();
+            funct.DrawMachinery();
+            funct.StartCoroutine(funct.SetState(1, 0));
 
-                monadList.Add(funct);
-                funct.AttachTo(monadList[parent].inputWPs[ind]);
+            monadList.Add(funct);
+            funct.AttachTo(monadList[parent].inputWPs[ind]);
 
-                // attach and wait for IOLink to establish connection;
-                if (parentMem)
-                    parentMem.callFuncts.Add(funct);
+            // attach and wait for IOLink to establish connection;
+            if (parentMem)
+                parentMem.callFuncts.Add(funct);
 
-            } else {
-                Idk i = esc.gameObject.AddComponent<Idk>();
-                esc.transform.parent = monadList[parent].inputWPs[ind].transform;
-                i.returnWP = monadList[parent].inputWPs[ind];
-            }
-        }
-        else if (esc is ExprLiteralSemanticController) {
+            //} else {
+            //    //Idk i = esc.gameObject.AddComponent<Idk>();
+            //    //esc.transform.parent = monadList[parent].inputWPs[ind].transform;
+            //    //i.returnWP = monadList[parent].inputWPs[ind];
+
+            //    esc.gameObject.tag = "FUNCT";
+            //    esc.gameObject.name = cast.name;
+
+            //    CallFunct funct = esc.gameObject.AddComponent<CallFunct>();
+            //    callList.Add(funct);
+            //    funct.AddInpWPs(1);
+            //    funct.baseF = baseFC;
+            //    funct.InitContGOs();
+            //    funct.DrawBase();
+            //    funct.DrawMachinery();
+            //    funct.StartCoroutine(funct.SetState(1, 0));
+
+            //    monadList.Add(funct);
+            //    funct.AttachTo(monadList[parent].inputWPs[ind]);
+
+            //    // attach and wait for IOLink to establish connection;
+            //    if (parentMem)
+            //        parentMem.callFuncts.Add(funct);
+            //}
+        } else if (esc is ExprLiteralSemanticController) {
             ExprLiteralSemanticController cast = (ExprLiteralSemanticController)esc;
 
             GameObject dataGO = cast.gameObject;
