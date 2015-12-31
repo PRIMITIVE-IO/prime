@@ -8,6 +8,9 @@ public abstract class Link : MonoBehaviour {
     //public Type type = Type.straight;
 
     public Stack<Polygon> Clones = new Stack<Polygon>();
+    public bool multi = false;
+    public bool shown;
+    protected List<LinkGroup> myLGs = new List<LinkGroup>();
 
     protected Vector3 lastF;
     protected Vector3 lastT;
@@ -28,7 +31,7 @@ public abstract class Link : MonoBehaviour {
 
     // Calibration Vars;   
     protected float LW = .5f;
-    Color[] colorList = new Color[5] { Settings.noColor, Settings.linkOffColor, Settings.onColor , Settings.dimColor2, Settings.errorColor };
+    Color[] colorList = new Color[5] { Settings.noColor, Settings.linkOffColor, Settings.onColor, Settings.dimColor2, Settings.errorColor };
 
     // ACTION functions;
     public IEnumerator SendAB(bool forwards, int sendCD, int dataValue) {
@@ -149,8 +152,32 @@ public abstract class Link : MonoBehaviour {
         else throw new System.Exception();
     }
 
+    public void Show(bool passShown) {
+        shown = passShown;
+        gameObject.SetActive(shown);
+    }
+
+    public void AddToLinkG(LinkGroup passLG, bool thin) {
+        myLGs.Add(passLG);
+        Show(true);
+        if (myLGs.Count > 1 && !thin) {
+            LW = 1.5f;
+            StartCoroutine(UpdateLink(true));
+        }
+    }
+
+    public void RemoveLinkG(LinkGroup passLG) {
+        myLGs.Remove(passLG);
+        if (myLGs.Count == 0)
+            Show(false);
+        if (myLGs.Count == 1) {
+            LW = .5f;
+            StartCoroutine(UpdateLink(true));
+        }
+    }
+
     // Update functions;
-    public IEnumerator UpdateLink() {
+    public IEnumerator UpdateLink(bool ovrRide) {
         // accumulater for Update Requests;
         if (update)
             yield break;
@@ -159,13 +186,13 @@ public abstract class Link : MonoBehaviour {
         yield return null;
 
         foreach (var clone in Clones)
-            PerformUpdateLink(clone);
+            PerformUpdateLink(clone, ovrRide);
         update = false;
-        
+
     }
 
-    protected virtual void PerformUpdateLink(Polygon on) {
-        if (on.gameObject.activeInHierarchy && (lastF != transform.InverseTransformPoint(From.transform.position) || lastT != transform.InverseTransformPoint(To.transform.position))) {
+    protected virtual void PerformUpdateLink(Polygon on, bool ovrRide) {
+        if (ovrRide || on.gameObject.activeInHierarchy && (lastF != transform.InverseTransformPoint(From.transform.position) || lastT != transform.InverseTransformPoint(To.transform.position))) {
             transform.position = From.transform.position;
             transform.rotation = From.transform.rotation;
 

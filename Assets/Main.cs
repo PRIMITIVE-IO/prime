@@ -111,8 +111,15 @@ public class Main : MonoBehaviour {
         // Delay 1;
         yield return null;
 
+        // generate all inter-object WPs and links;
+        OBJ tempObj;
+        for (int ii = 0; ii < allObjArr.Count; ii++) {
+            tempObj = allObjArr[ii];
+            for (int jj = ii + 1; jj < allObjArr.Count; jj++)
+                tempObj.pubMem.AddIntObjWPLink(allObjArr[jj], true);
+        }
+
         // LinkContainer all calls and IOs / fan membranes;
-        GenerateConduitWPs();
         foreach (OBJ obj in OBJarr) {
             if (obj.privMem.functCList.Count > 0)
                 obj.privMem.StartCoroutine(obj.privMem.Fan(0));
@@ -605,15 +612,6 @@ public class Main : MonoBehaviour {
         if (selectedWP) {
             selectedWP.Select(false);
             selectedWP = null;
-        }
-    }
-
-    void GenerateConduitWPs() {
-        OBJ tempObj;
-        for (int ii = 0; ii < allObjArr.Count; ii++) {
-            tempObj = allObjArr[ii];
-            for (int jj = ii + 1; jj < allObjArr.Count; jj++)
-                tempObj.pubMem.AddConduitWP(allObjArr[jj], true);
         }
     }
 

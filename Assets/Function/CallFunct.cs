@@ -10,7 +10,7 @@ public class CallFunct : Function {
 
     // Waypoints;
     public Waypoint escapeWP; // WP at edge of Public membrane;
-    public Waypoint conduitWP; // WP between this OBJ and other OBJ at Pub mem radius;
+    public Waypoint intObWP; // WP between this OBJ and other OBJ at Pub mem radius;
 
     // Links;
     // List<LinkContainer> sendLinks = new List<LinkContainer>(); // links to receiver IO;
@@ -42,12 +42,10 @@ public class CallFunct : Function {
 
         // add side routing wp - 1;
         Waypoint sideWP = Items.NewWaypoint(false, "O");
-        sideWP.bundleRoutes = true;
         AddWaypoint(sideWP, new Vector3(varD1, 0f, -varD1 * .5f), "O");
 
         // internal side routing wp (used for straight drop) - 2;
         Waypoint sideWP2 = Items.NewWaypoint(false, "O");
-        sideWP2.bundleRoutes = true;
         AddWaypoint(sideWP2, new Vector3(varD1, 0f, -varD1 * .5f), "O");
 
         // dummy iWP;

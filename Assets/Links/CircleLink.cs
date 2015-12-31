@@ -37,7 +37,7 @@ public class CircleLink : Link {
     }
 
     Vector3[] ThreePtCurve(Vector3 start, Vector3 end, Vector3 center) {
-        int numCurv = Convert.ToInt32(GetLength() / 5f);
+        int numCurv = Convert.ToInt32(GetLength() / 3f);
         if (numCurv <= 1)
             numCurv = 2;
 
@@ -72,8 +72,8 @@ public class CircleLink : Link {
         return A + (B - A) * t;
     }
 
-    protected override void PerformUpdateLink(Polygon on) {
-        if (on.gameObject.activeInHierarchy && (lastF != From.transform.position || lastT != To.transform.position)) {
+    protected override void PerformUpdateLink(Polygon on, bool ovrRide) {
+        if (ovrRide || on.gameObject.activeInHierarchy && (lastF != From.transform.position || lastT != To.transform.position)) {
             transform.position = center.transform.position;
             transform.rotation = center.transform.rotation;
 

@@ -16,10 +16,8 @@ public class LinkController : MonoBehaviour {
             return emptyLG;
     }
 
-    LinkGroup linkG;
-
-    // Do not set outside of Awake..
-    LinkGroup emptyLG;
+    LinkGroup linkG;   
+    LinkGroup emptyLG; // Do not set outside of Awake..
 
     // INIT Functions;
     void Awake() {
@@ -114,33 +112,32 @@ public class LinkController : MonoBehaviour {
                     else
                         lg.Add(graph.ioFunct.returnWP);
                 }
-                //else {
-                //    // var?                   
-                //    Function graph = cast.Source.GetComponent<Function>();
-                //    lg.Add(graph.returnWP);
-                //    if (graph.GetComponent<HoldFunct>()) {
-                //        // go to nucleus;
+                else {
+                    // var?                   
+                    Function graph = cast.Source.GetComponent<Function>();
+                    lg.Add(graph.returnWP);
+                    if (graph.GetComponent<HoldFunct>()) {
+                        // go to nucleus;
+                        Idk idk1 = cast.GetComponent<Idk>();
+                        Membrane parentMem = idk1.transform.parent.GetComponent<Waypoint>().transform.parent.GetComponent<Function>().GetIOFunct().parentFunctCont.parentMem;
+                        Waypoint newEsc = Items.NewWaypoint(false, "escVar");
+                        newEsc.escUp = false;
+                        newEsc.toNuc = true;
+                        newEsc.transform.parent = parentMem.transform;
+                        parentMem.escWPs.Add(newEsc);
+                        newEsc.myEscPair = idk1.returnWP;
+                        lg.AddCirc(newEsc, parentMem.parentObj);
+                        lg.links[lg.links.Count - 1].GetComponent<CircleLink>().tailOut = true;
+                    }
+                }
 
-                //        CallFunct cf = cast.GetComponent<CallFunct>();
-                //        Membrane parentMem = cf.GetIOFunct().parentFunctCont.parentMem;
-                //        Waypoint newEsc = Items.NewWaypoint(false, "escVar");
-                //        newEsc.escUp = false;
-                //        newEsc.toNuc = true;
-                //        newEsc.transform.parent = parentMem.transform;
-                //        parentMem.escWPs.Add(newEsc);
-                //        newEsc.myEscPair = cf.returnWP;
-                //        lg.AddCirc(newEsc, parentMem.parentObj);
-                //        lg.links[lg.links.Count - 1].GetComponent<CircleLink>().tailOut = false;
-                //    }
-                //}
+                Idk idk = cast.GetComponent<Idk>();
+                lg.Add(idk.returnWP);
 
-                //Monad idk = cast.GetComponent<Monad>();
-                //lg.Add(idk.returnWP);
-
-                //if (cast.Source is FunctionDeclSemanticController) {
-                //    if (idk.transform.parent.parent.GetComponent<Monad>())
-                //        idk.transform.parent.parent.GetComponent<Monad>().Thread(lg);
-                //}
+                if (cast.Source is FunctionDeclSemanticController) {
+                    if (idk.transform.parent.parent.GetComponent<Monad>())
+                        idk.transform.parent.parent.GetComponent<Monad>().Thread(lg);
+                }
 
                 links.Add(new KeyValuePair<SemanticController, SemanticController>(cast.Source, cast), lg);
             }
@@ -168,12 +165,11 @@ public class LinkController : MonoBehaviour {
         }
     }
 
-
     public IEnumerator Highlight(FunctCont fc, int state) {
         fc.SetState(state, Settings.countDown);
         var fdc = fc.GetComponent<FunctionDeclSemanticController>();
         foreach (var dep in fdc.Deps) {
-            
+
             var a = links[new KeyValuePair<SemanticController, SemanticController>(dep.Key, dep.Value)];
             int linkState = state;
             if (state == 3)
