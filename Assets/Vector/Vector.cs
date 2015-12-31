@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections;
+using System;
 
 /* VECTOR is base class for DataVec and ArrayVec;
  * Extends from Monad;
@@ -20,6 +21,10 @@ public class Vector : Monad {
     public float bigR = Settings.tritD * 2f;
 
     // ACTION Functions;
+    public override IEnumerator GraphicalError() {
+        yield return null;
+    }
+
     public override IEnumerator GraphicalSolve(params int[] values) {
         yield return null;
     }

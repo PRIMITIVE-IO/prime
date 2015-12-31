@@ -65,7 +65,7 @@ public class Main : MonoBehaviour {
     float objRPad = 60f;
     float largestObjR = 0f;
 
-    string parseFile = "Program_RSA.txt";
+    string parseFile = "Program.txt";
 
     // INIT Functions;
     void Awake() {
@@ -357,12 +357,19 @@ public class Main : MonoBehaviour {
         //#warning this is a tiny tiny bit dangerous.
         //        Thread.Sleep(100);
 
-        program.Execute(breadcrumbs);
+
+        bool completed = true;
+        try {
+            program.Execute(breadcrumbs);
+        } catch {
+            completed = false;
+        }
 
         for (int crumb = 0; crumb < breadcrumbs.Count; ++crumb) {
             GraphicalController man = breadcrumbs.Object(crumb).GetComponent<GraphicalController>();
 
-            if (man && man.isActiveAndEnabled && man.shown && !(man.GetComponent<Idk>()) ) {
+            if (man && man.isActiveAndEnabled && man.shown && !(man.GetComponent<Idk>()) 
+                && (crumb < breadcrumbs.Count - 1 || completed) ) {
                 int depth = breadcrumbs.RecursiveDepths[crumb];
                 if (depth > 100)
                     continue;
@@ -390,9 +397,13 @@ public class Main : MonoBehaviour {
                             break;
                     }
                 }
+            } else if (crumb == breadcrumbs.Count - 1 && !completed) {
+                man.StartCoroutine(man.GraphicalError());
             }
 
         }
+
+
         //not necessary to join threads
         //t.Join();
         yield return null;

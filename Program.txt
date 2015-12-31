@@ -7,7 +7,7 @@
 )
 
 (obj useless
-	(private def zero [j] (+ 0 0))
+	(private def zero [j] (% 4 0))
 	(public def gcd [l, m]
 		(comp m (zero 12)
 			l

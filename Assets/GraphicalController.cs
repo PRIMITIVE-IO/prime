@@ -5,8 +5,9 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-#warning class extension is really funky and should ultimately change.
 public abstract class GraphicalController : Controller {
+
+    public abstract IEnumerator GraphicalError();
 
     public abstract IEnumerator GraphicalSolve(params int[] values);
 

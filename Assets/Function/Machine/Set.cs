@@ -69,7 +69,6 @@ public class Set : MonoBehaviour {
         }
         trit2.gameObject.SetActive(false);
 
-#warning i have no idea what this does. 
         //if(trit2.parent.tritArr.IndexOf(trit2) == trit2.parent.tritArr.Count - 1) {
         //    // last bit in anding process;
         //    if (trit2.parent.parentWay && trit2.parent.parentWay.parFunct) {

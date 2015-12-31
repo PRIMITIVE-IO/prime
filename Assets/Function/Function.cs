@@ -104,6 +104,13 @@ public abstract class Function : Monad {
     }
 
     // ACTION Functions;
+    public override IEnumerator GraphicalError() {
+        if (shown)
+            yield return StartCoroutine(SetState(4, 0));
+        else
+            yield return StartCoroutine(GetIOFunct().GraphicalError());
+    }
+
     public virtual void SmartReturn() {
         ExprSemanticController esc = GetComponent<ExprSemanticController>();
 

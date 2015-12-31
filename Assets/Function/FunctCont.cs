@@ -297,6 +297,10 @@ public class FunctCont : GraphicalController {
         ((Function)monadList[0]).SmartDestroy();
     }
 
+    public override IEnumerator GraphicalError() {
+        yield return StartCoroutine(ioFunct.GraphicalError());
+    }
+
     public override IEnumerator GraphicalSolve(params int[] values) {
         //if (gameObject.name != "SYSIO")
         SmartClone();

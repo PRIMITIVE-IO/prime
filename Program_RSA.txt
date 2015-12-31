@@ -3,12 +3,12 @@
 
 (obj CallObj
 	(val m 30)
-	//(public def p (Utility.primeGen 13))
-	//(public def q (Utility.primeGen 11))
-	//(public def e (Utility.smallestCoprimeTo pubkey))
-	(val p 13)
-	(val q 11)
-	(val e 103)
+	(public def p (Utility.primeGen 13))
+	(public def q (Utility.primeGen 11))
+	(public def e (Utility.smallestCoprimeTo pubkey))
+	//(val p 13)
+	//(val q 11)
+	//(val e 103)
 
 	(public def pubkey (* (- p 1) (- q 1)) )
 	(private def privkey (RSA.inverse e pubkey) )

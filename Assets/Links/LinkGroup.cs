@@ -234,6 +234,13 @@ public class LinkGroup : GraphicalController {
 
     }
 
+    public override IEnumerator GraphicalError() {
+#warning seems unsafe
+        var a = transform.parent.GetComponent<GraphicalController>();
+        if (a)
+            yield return StartCoroutine(a.GraphicalError());
+    }
+
     public override IEnumerator GraphicalSolve(params int[] values) {
         foreach (var link in Links) {
             link.SmartClone();
