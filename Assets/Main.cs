@@ -65,7 +65,7 @@ public class Main : MonoBehaviour {
     float objRPad = 60f;
     float largestObjR = 0f;
 
-    string parseFile = "Program.txt";
+    string parseFile = "Program_RSA.txt";
 
     // INIT Functions;
     void Awake() {
@@ -103,6 +103,8 @@ public class Main : MonoBehaviour {
         // Clean up layout;
         StartCoroutine(Fan(0, 0));
 
+
+
         StartCoroutine(DelayAction(program));
 
     }
@@ -117,6 +119,21 @@ public class Main : MonoBehaviour {
             tempObj = allObjArr[ii];
             for (int jj = ii + 1; jj < allObjArr.Count; jj++)
                 tempObj.pubMem.AddIntObjWPLink(allObjArr[jj], true);
+        }
+
+        // create link membranes;
+        // Add to membranes;
+        foreach (OBJ testObj in OBJarr) {
+            foreach (FunctCont fC2 in testObj.pubMem.functCList) {
+                testObj.pubMem.AddEscWP(fC2.ioFunct.routingWPs[5]);
+                testObj.pubMem.AddEscWP(fC2.ioFunct.routingWPs[4]);
+            }
+            foreach (FunctCont fC2 in testObj.privMem.functCList) {
+                testObj.privMem.AddEscWP(fC2.ioFunct.routingWPs[5]);
+                testObj.privMem.AddEscWP(fC2.ioFunct.routingWPs[4]);
+            }
+            foreach (Waypoint wp in testObj.pubMem.intObWPs)
+                testObj.pubMem.AddEscWP(wp);
         }
 
         // LinkContainer all calls and IOs / fan membranes;
@@ -160,6 +177,11 @@ public class Main : MonoBehaviour {
             RecursiveCheckActive(caller.receiver);
         }
 
+        foreach (OBJ testObj in OBJarr) {
+            testObj.pubMem.CleanupTransforms();
+            testObj.privMem.CleanupTransforms();
+        }
+
 
     }
 
@@ -185,6 +207,7 @@ public class Main : MonoBehaviour {
     void SysIOFromAST(ProgramSemanticController fdsc, bool baseF) {
         //CallFunct newSysIO = (CallFunct)Items.NewFunct("CALL", baseF, 0);
         GameObject newGO = fdsc.MainFunction.gameObject;
+        newGO.name = "SYSIO";
         newGO.tag = "FUNCTCONT";
 
         sysIO = newGO.AddComponent<FunctCont>();
@@ -197,7 +220,7 @@ public class Main : MonoBehaviour {
         sysIO.LoadFunctFromAST(fdsc.MainFunction.Expr, fdsc.MainFunction.Parameters);
 
         // functCont.Explode(false, true, 0, false, false);
-        newGO.name = "SYSIO";
+
         newGO.transform.position = new Vector3(0f, 0f, 5f);
 
         OBJ sysObj = Items.NewObj("SYSIO_obj");
@@ -336,7 +359,7 @@ public class Main : MonoBehaviour {
     }
 
     void RecursiveCheckActive(FunctCont passFC) {
-        foreach(CallFunct callF in passFC.callList) {
+        foreach (CallFunct callF in passFC.callList) {
             if (callF.receiver && callF.receiver.inactive) {
                 callF.receiver.inactive = false;
                 callF.receiver.SetState(1, 0);
@@ -361,15 +384,16 @@ public class Main : MonoBehaviour {
         bool completed = true;
         try {
             program.Execute(breadcrumbs);
-        } catch {
+        }
+        catch {
             completed = false;
         }
 
         for (int crumb = 0; crumb < breadcrumbs.Count; ++crumb) {
             GraphicalController man = breadcrumbs.Object(crumb).GetComponent<GraphicalController>();
 
-            if (man && man.isActiveAndEnabled && man.shown && !(man.GetComponent<Idk>()) 
-                && (crumb < breadcrumbs.Count - 1 || completed) ) {
+            if (man && man.isActiveAndEnabled && man.shown && !(man.GetComponent<Idk>())
+                && (crumb < breadcrumbs.Count - 1 || completed)) {
                 int depth = breadcrumbs.RecursiveDepths[crumb];
                 if (depth > 100)
                     continue;
@@ -384,7 +408,8 @@ public class Main : MonoBehaviour {
                         default:
                             break;
                     }
-                } else {
+                }
+                else {
                     Settings.realCountDown = (int)breadcrumbs.AnimationTime(crumb);
                     switch (breadcrumbs.Tag(crumb)) {
                         case Breadcrumbs.BType.Enter:
@@ -397,7 +422,8 @@ public class Main : MonoBehaviour {
                             break;
                     }
                 }
-            } else if (crumb == breadcrumbs.Count - 1 && !completed) {
+            }
+            else if (crumb == breadcrumbs.Count - 1 && !completed) {
                 man.StartCoroutine(man.GraphicalError());
             }
 

@@ -94,21 +94,21 @@ public class FunctCont : GraphicalController {
                 newGO.tag = "FUNCT";
                 newGO.name = cast.scope + "." + cast.symb;
 
-                CallFunct funct = newGO.AddComponent<CallFunct>();
-                callList.Add(funct);
-                funct.AddInpWPs(cast.Children.Count - 1);
-                funct.baseF = baseFC;
-                funct.InitContGOs();
-                funct.DrawBase();
-                funct.DrawMachinery();
-                funct.StartCoroutine(funct.SetState(1, 0));
+                CallFunct callF = newGO.AddComponent<CallFunct>();
+                callList.Add(callF);
+                callF.AddInpWPs(cast.Children.Count - 1);
+                callF.baseF = baseFC;
+                callF.InitContGOs();
+                callF.DrawBase();
+                callF.DrawMachinery();
+                callF.StartCoroutine(callF.SetState(1, 0));
 
-                monadList.Add(funct);
-                funct.AttachTo(monadList[parent].inputWPs[ind]);
+                monadList.Add(callF);
+                callF.AttachTo(monadList[parent].inputWPs[ind]);
 
                 // attach and wait for IOLink to establish connection;
                 if (parentMem)
-                    parentMem.callFuncts.Add(funct);
+                    parentMem.callFuncts.Add(callF);
             }
             else {
                 newGO.tag = "FUNCT";
@@ -171,65 +171,29 @@ public class FunctCont : GraphicalController {
         }
         else if (esc is ExprVarSemanticController) {
             ExprVarSemanticController cast = esc as ExprVarSemanticController;
-            //if (cast.Source is ValDeclSemanticController ||) {
-            //esc.gameObject.name = "idk what this is";
-
-            //CallFunct newF = esc.gameObject.AddComponent<CallFunct>();
-            //newF.baseF = baseFC;
-
-            //newF.InitContGOs();
-            //newF.DrawBase();
-            //newF.DrawMachinery();
-            //newF.StartCoroutine(newF.SetState(1, 0));
-
-            //monadList.Add(newF);
-            //newF.AttachTo(monadList[parent].inputWPs[ind]);
-
 
             esc.gameObject.tag = "FUNCT";
             esc.gameObject.name = cast.name;
 
-            CallFunct funct = esc.gameObject.AddComponent<CallFunct>();
-            callList.Add(funct);
-            funct.AddInpWPs(1);
-            funct.baseF = baseFC;
-            funct.InitContGOs();
-            funct.DrawBase();
-            funct.DrawMachinery();
-            funct.StartCoroutine(funct.SetState(1, 0));
+            CallFunct callF = esc.gameObject.AddComponent<CallFunct>();
+            callList.Add(callF);
+            callF.AddInpWPs(1);
+            callF.baseF = baseFC;
+            callF.InitContGOs();
+            callF.DrawBase();
+            callF.DrawMachinery();
+            callF.StartCoroutine(callF.SetState(1, 0));
 
-            monadList.Add(funct);
-            funct.AttachTo(monadList[parent].inputWPs[ind]);
+            monadList.Add(callF);
+            callF.AttachTo(monadList[parent].inputWPs[ind]);
 
             // attach and wait for IOLink to establish connection;
             if (parentMem)
-                parentMem.callFuncts.Add(funct);
+                parentMem.callFuncts.Add(callF);
 
-            //} else {
-            //    //Idk i = esc.gameObject.AddComponent<Idk>();
-            //    //esc.transform.parent = monadList[parent].inputWPs[ind].transform;
-            //    //i.returnWP = monadList[parent].inputWPs[ind];
 
-            //    esc.gameObject.tag = "FUNCT";
-            //    esc.gameObject.name = cast.name;
-
-            //    CallFunct funct = esc.gameObject.AddComponent<CallFunct>();
-            //    callList.Add(funct);
-            //    funct.AddInpWPs(1);
-            //    funct.baseF = baseFC;
-            //    funct.InitContGOs();
-            //    funct.DrawBase();
-            //    funct.DrawMachinery();
-            //    funct.StartCoroutine(funct.SetState(1, 0));
-
-            //    monadList.Add(funct);
-            //    funct.AttachTo(monadList[parent].inputWPs[ind]);
-
-            //    // attach and wait for IOLink to establish connection;
-            //    if (parentMem)
-            //        parentMem.callFuncts.Add(funct);
-            //}
-        } else if (esc is ExprLiteralSemanticController) {
+        }
+        else if (esc is ExprLiteralSemanticController) {
             ExprLiteralSemanticController cast = (ExprLiteralSemanticController)esc;
 
             GameObject dataGO = cast.gameObject;
@@ -357,55 +321,6 @@ public class FunctCont : GraphicalController {
         InstantSmartDestroy();
 
         yield return null;
-    }
-
-    public FunctCont Clone1() {
-        FunctCont cloneFC = Instantiate(gameObject).GetComponent<FunctCont>();
-        if (!parentFC) {
-            // this is base level;
-            cloneFC.parentFC = this; // this is base level;
-            functCStack.Add(cloneFC);
-            cloneFC.transform.parent = transform;
-        }
-        else {
-            // set to base level;
-            cloneFC.parentFC = parentFC;
-            parentFC.functCStack.Add(cloneFC);
-            cloneFC.transform.parent = parentFC.transform;
-        }
-
-        cloneFC.parentObj = parentObj;
-        cloneFC.parentMem = parentMem;
-        cloneFC.transform.localPosition = Vector3.zero;
-        cloneFC.transform.localRotation = Quaternion.Euler(Vector3.zero);
-        cloneFC.ioFunct.transform.localPosition = ioFunct.transform.localPosition;
-
-        // animate the stacked position of clone;
-        StartCoroutine(StackExpand(Settings.countDown));
-
-        return cloneFC;
-    }
-
-    public void AddFunct(Function passFunct, Waypoint attachWP) {
-        monadList.Add(passFunct);
-        passFunct.AttachTo(attachWP);
-
-        if (passFunct.name == "CALL") // attach and wait for IOLink to establish connection;
-            parentMem.callFuncts.Add((CallFunct)passFunct);
-
-    }
-
-    void AddVec(Vector vec, Waypoint attachWP) {
-        if (attachWP.childFunct)
-            attachWP.childFunct.AutoDestroy();
-
-        if (vec.GetComponent<ArrayVec>()) {
-            monadList.Add(vec);
-            vec.AttachTo(attachWP);
-            vec.localHomePos = Vector3.zero; // array is inside WP so no need to adjust pos;
-        }
-
-        //funct.KillLink(way); // kill the input link that data is landing on;
     }
 
     public void AddIO() {

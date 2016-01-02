@@ -11,8 +11,8 @@ public class Membrane : MonoBehaviour {
     // Persistent Objects;
     public OBJ parentObj;
     public List<FunctCont> functCList = new List<FunctCont>(); // array of function containers in membrane;
-    List<Waypoint> memCondWPs = new List<Waypoint>(); // 
-    List<CircleLink> memCondLinks = new List<CircleLink>(); //
+    List<Waypoint> memCondWPs = new List<Waypoint>(); // waypoints on perimeter of mem;
+    List<CircleLink> memCondLinks = new List<CircleLink>(); // links on perimeter of mem -> shared by all linkGroups that pass through
     public List<Waypoint> intObWPs = new List<Waypoint>(); // list of WPs used in conduits;
     public List<StraightLink> intObjLinks = new List<StraightLink>();
     public List<Waypoint> escWPs = new List<Waypoint>(); // list of WPs used in escape routes;
@@ -20,6 +20,8 @@ public class Membrane : MonoBehaviour {
     public Waypoint intMemLWP; // edge-of-membrane conduit for priv->pub escape;
     public Waypoint intMemRWP;
     public List<LinkGroup> privPubLinkGs = new List<LinkGroup>();
+    public List<LinkGroup> memLGs = new List<LinkGroup>();
+
     Main main;
     List<Polygon> memRing = new List<Polygon>();
     public StraightLink intMemLinkR;
@@ -54,6 +56,25 @@ public class Membrane : MonoBehaviour {
         intMemRWP = Items.NewWaypoint(false, "intMemLWP");
         intMemRWP.transform.parent = transform;
         memCondWPs.Add(intMemRWP);
+
+    }
+
+    public void InitMemLink1() {
+        CircleLink newCLink = Items.NewCircleLink(intMemRWP, intMemLWP, parentObj, transform);
+        //  newCLink.Show(false);
+        memCondLinks.Add(newCLink);
+        intMemRWP.myMemLink = newCLink;
+
+        newCLink = Items.NewCircleLink(intMemLWP, intMemRWP, parentObj, transform);
+        newCLink.Show(false);
+        memCondLinks.Add(newCLink);
+        intMemLWP.myMemLink = newCLink;
+    }
+
+    public bool ForRev(Waypoint wp1, Waypoint wp2) {
+        if (memCondWPs.IndexOf(wp1) > memCondWPs.IndexOf(wp2))
+            return true;
+        return false;
     }
 
     public void LinkPrivPub() {
@@ -76,7 +97,7 @@ public class Membrane : MonoBehaviour {
 
     // ACTION Functions;    
     public void AddFunctCont(FunctCont passFC) {
-       // functCList.Add(passFC);
+        // functCList.Add(passFC);
         passFC.transform.parent = transform;
         passFC.parentMem = this;
         passFC.ioFunct.transform.localPosition = new Vector3(0f, 0f, memR);
@@ -150,15 +171,42 @@ public class Membrane : MonoBehaviour {
     }
 
     public void AddEscWP(Waypoint passWP) {
+        memCondWPs.Insert(0, passWP);
 
+        CircleLink newCLink = Items.NewCircleLink(passWP, memCondWPs[1], parentObj, transform);
+        newCLink.Show(false);
+        memCondLinks.Insert(0, newCLink);
+        passWP.myMemLink = newCLink;
 
-
+        StartCoroutine(Fan(0));
     }
 
+    public void AddCircLinks(Waypoint wp1, Waypoint wp2, LinkGroup passLG) {
+        memLGs.Add(passLG);
+
+        int ind1 = memCondWPs.IndexOf(wp1);
+        int ind2 = memCondWPs.IndexOf(wp2);
+
+        int inc = 1;
+        int mod = 0;
+        bool forward = true;
+        if (ind1 > ind2) {
+            inc = -1;
+            mod = 1;
+            forward = false;
+        }
+
+        int currInd = ind1-mod;
+        while(currInd != ind2-mod) {
+            passLG.AddLink(memCondWPs[currInd].myMemLink, forward, false);
+            currInd += inc;
+        }
+
+    }
+    
     // ANIMATION Functions;
     void Fanner(float lerp) {
         float chordA = 360f * 5f / ((memR - ioDrop) * 2f * Mathf.PI);
-        SortMemCondWPs();
         // set far left ring;
         Polygon currRing = memRing[0];
         UpdateEdgeRing(currRing, chordA / 360f, lerp, false);
@@ -214,6 +262,8 @@ public class Membrane : MonoBehaviour {
             foreach (LinkGroup lG in privPubLinkGs)
                 lG.UpdatePrivPubCond();
 
+        foreach (LinkGroup lG in memLGs)
+            lG.UpdateRouteEnd();
 
         // realign escape WPs to be parallel with their respective functions;
         float alpha;
@@ -245,12 +295,13 @@ public class Membrane : MonoBehaviour {
                 if (!escWP.toNuc) // mem to mem;
                     lerpRat = parentObj.privMem.memR / Vector3.Distance(parentObj.transform.position, escWP.myEscPair.transform.position);
                 else // mem to nuc;
-                    lerpRat = (parentObj.nucleus.nucR+9f) / Vector3.Distance(parentObj.transform.position, escWP.myEscPair.transform.position);
+                    lerpRat = (parentObj.nucleus.nucR + 9f) / Vector3.Distance(parentObj.transform.position, escWP.myEscPair.transform.position);
                 Vector3 lerpPos = Vector3.Lerp(parentObj.transform.position, escWP.myEscPair.transform.position, lerpRat);
                 escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, lerpPos, lerp));
             }
 
         }
+        SortMemCondWPs();
         parentObj.UpdateAllExtLinkGs();
     }
 
@@ -367,17 +418,31 @@ public class Membrane : MonoBehaviour {
         Waypoint wp2;
         float a1;
         float a2;
-        for (int ii = 0; ii<memCondWPs.Count-1; ii++) {
+        bool change = false;
+        for (int ii = 0; ii < memCondWPs.Count - 1; ii++) {
             wp1 = memCondWPs[ii];
             wp2 = memCondWPs[ii + 1];
-            a1 = Mathf.Atan2(wp1.transform.localPosition.z, wp1.transform.localPosition.x);
-            a2 = Mathf.Atan2(wp2.transform.localPosition.z, wp2.transform.localPosition.x);
-            if (a1 < a2) {
+            a1 = Mathf.Atan2(transform.InverseTransformPoint(wp1.transform.position).z, transform.InverseTransformPoint(wp1.transform.position).x);
+            a2 = Mathf.Atan2(transform.InverseTransformPoint(wp2.transform.position).z, transform.InverseTransformPoint(wp2.transform.position).x);
+            if (a1 > a2) {
                 memCondWPs[ii] = wp2;
                 memCondWPs[ii + 1] = wp1;
+                change = true;
                 ii = -1;
-            }
+            }           
         }
+
+        if (change) {
+            for (int ii = 0; ii < memCondWPs.Count - 1; ii++) {
+                wp1 = memCondWPs[ii];
+                wp1.myMemLink.To = memCondWPs[ii + 1];
+            }
+
+            // extreme end must disable myMemLink;
+            memCondWPs[memCondWPs.Count - 1].myMemLink.To = memCondWPs[memCondWPs.Count - 2];
+            memCondWPs[memCondWPs.Count - 1].myMemLink.Show(false);
+        }
+        
     }
 
     // UPDATE Functions;
@@ -415,6 +480,24 @@ public class Membrane : MonoBehaviour {
             currRing.DrawRing(currRing.curR + .5f * ringTh, currRing.curR - .5f * ringTh, currRing.curPrct);
         else
             currRing.DrawRing(currRing.curR + .5f * ringTh, currRing.curR - 0f * ringTh, currRing.curPrct);
+    }
+
+    public void CleanupTransforms() {
+        Transform t1;
+        Transform t2;
+        int count = 0;
+        for (int ii = 0; ii<transform.childCount-1; ii++) {
+            t1 = transform.GetChild(ii);
+            t2 = transform.GetChild(ii + 1);
+            if(t1.tag == "FUNCTCONT" && t2.tag != "FUNCTCONT") {                
+                t1.SetAsFirstSibling();
+                ii = -1;
+            }
+            count++;
+            if (count > 100)
+                break;
+
+        }
     }
 
 }

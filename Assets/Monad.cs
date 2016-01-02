@@ -109,7 +109,7 @@ public abstract class Monad : GraphicalController {
         if (GetComponent<IOFunct>())
             return;
         else if (GetComponent<CompFunct>()) {
-            int wayIndx = inputWPs.IndexOf(lg.routeSeq[1]);
+            int wayIndx = inputWPs.IndexOf(lg.links[1].To);
             CompFunct tempComp = GetComponent<CompFunct>();
             if (wayIndx == 0 || wayIndx == 2) {
                 lg.Insert(tempComp.routingWPs[0], 1); //LHS link needs to go through LHS path and then to 0;

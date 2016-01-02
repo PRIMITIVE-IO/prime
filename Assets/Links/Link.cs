@@ -161,7 +161,7 @@ public abstract class Link : MonoBehaviour {
         myLGs.Add(passLG);
         Show(true);
         if (myLGs.Count > 1 && !thin) {
-            LW = 1.5f;
+            LW = 1.2f;
             StartCoroutine(UpdateLink(true));
         }
     }

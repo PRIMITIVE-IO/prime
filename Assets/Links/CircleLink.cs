@@ -5,7 +5,6 @@ using UnityEngine;
 public class CircleLink : Link {
 
     public OBJ center;
-    public LinkGroup myUpdateLG;
     public bool tailOut = true;
 
     protected override void Draw(Polygon on) {
@@ -83,8 +82,7 @@ public class CircleLink : Link {
             lastT = To.transform.position;
         }
 
-        if (myUpdateLG)
-            myUpdateLG.UpdateRouteEnd();
+      
     }
 
 }

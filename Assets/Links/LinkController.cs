@@ -16,7 +16,7 @@ public class LinkController : MonoBehaviour {
             return emptyLG;
     }
 
-    LinkGroup linkG;   
+    LinkGroup linkG;
     LinkGroup emptyLG; // Do not set outside of Awake..
 
     // INIT Functions;
@@ -47,11 +47,6 @@ public class LinkController : MonoBehaviour {
             foreach (FunctionDeclSemanticController fsc in obj.Functions)
                 LinkIntraFunction(fsc.Expr);
 
-        foreach (var l in links) {
-            if (l.Value.gameObject.name != "linkGroupCIO") {
-                l.Value.shown = false;
-            }
-        }
     }
 
     void LinkIntraFunction(ExprSemanticController parent) {
@@ -86,60 +81,6 @@ public class LinkController : MonoBehaviour {
                 }
                 //link parent's children
                 LinkIntraFunction(cast.Children[i]);
-            }
-        }
-        else if (parent is ExprVarSemanticController) {
-            return;
-            var cast = parent as ExprVarSemanticController;
-
-            //try to link it to its source. 
-            if (cast.Source) {
-                GameObject go = new GameObject();
-                go.name = "linkGroupExpVar";
-                LinkGroup lg = go.AddComponent<LinkGroup>();
-                if (cast.Source.GetComponent<FunctCont>()) {
-                    go.transform.SetParent(cast.Source.GetComponent<FunctCont>().ioFunct.transform, false);
-                    cast.Source.GetComponent<FunctCont>().ioFunct.mySendLinks.Add(lg);
-                }
-                else
-                    go.transform.SetParent(cast.Source.transform, false);
-                
-
-                if (cast.Source is FunctionDeclSemanticController) {
-                    FunctCont graph = cast.Source.GetComponent<FunctCont>();
-                    if (cast.ID != (cast.Source as FunctionDeclSemanticController).ID)
-                        lg.Add(graph.ioFunct.InputWPByName(cast.ID));
-                    else
-                        lg.Add(graph.ioFunct.returnWP);
-                }
-                else {
-                    // var?                   
-                    Function graph = cast.Source.GetComponent<Function>();
-                    lg.Add(graph.returnWP);
-                    if (graph.GetComponent<HoldFunct>()) {
-                        // go to nucleus;
-                        Idk idk1 = cast.GetComponent<Idk>();
-                        Membrane parentMem = idk1.transform.parent.GetComponent<Waypoint>().transform.parent.GetComponent<Function>().GetIOFunct().parentFunctCont.parentMem;
-                        Waypoint newEsc = Items.NewWaypoint(false, "escVar");
-                        newEsc.escUp = false;
-                        newEsc.toNuc = true;
-                        newEsc.transform.parent = parentMem.transform;
-                        parentMem.escWPs.Add(newEsc);
-                        newEsc.myEscPair = idk1.returnWP;
-                        lg.AddCirc(newEsc, parentMem.parentObj);
-                        lg.links[lg.links.Count - 1].GetComponent<CircleLink>().tailOut = true;
-                    }
-                }
-
-                Idk idk = cast.GetComponent<Idk>();
-                lg.Add(idk.returnWP);
-
-                if (cast.Source is FunctionDeclSemanticController) {
-                    if (idk.transform.parent.parent.GetComponent<Monad>())
-                        idk.transform.parent.parent.GetComponent<Monad>().Thread(lg);
-                }
-
-                links.Add(new KeyValuePair<SemanticController, SemanticController>(cast.Source, cast), lg);
             }
         }
     }

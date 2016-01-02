@@ -1,24 +1,25 @@
-(public def main (CallObj.encrypt 106 (CallObj.e) (CallObj.pubkey)) )
+(public def main (CallObj.encrypt 106 (CallObj.e) (CallObj.pubkeyGen)) )
 
 
 (obj CallObj
-	(val m 30)
-	(public def p (Utility.primeGen 13))
-	(public def q (Utility.primeGen 11))
-	(public def e (Utility.smallestCoprimeTo pubkey))
+	(val pubkey 1)
+	(val privkey 1)
+	(private def p (Utility.primeGen 13))
+	(private def q (Utility.primeGen 11))
+	(public def e (Utility.smallestCoprimeTo pubkeyGen))
 	//(val p 13)
 	//(val q 11)
 	//(val e 103)
 
-	(public def pubkey (* (- p 1) (- q 1)) )
-	(private def privkey (RSA.inverse e pubkey) )
+	(public def pubkeyGen (* (- p 1) (- q 1)) )
+	(private def privkeyGen (RSA.inverse e pubkeyGen) )
 
 	//takes an integer alongside public keys E and N and returns the encrypted integer
 	(public def encrypt [message, e, n] 
 		(RSA.power message e n) 
 	)
 	
-	//takes an integer alongside private keysand returns the encrypted integer
+	//takes an integer alongside private keys and returns the encrypted integer
 	(private def decrypt [c,d,n]
 	    (RSA.power c d n)
 	)
@@ -99,7 +100,7 @@
 		)
 	)
 
-	(public def rand [seed, max]
+	(private def rand [seed, max]
 		(randHelper 3 23478 23894 seed max)
 	)
 	
@@ -135,7 +136,7 @@
 	)
 
 
-	(public def gcd [l, m]
+	(private def gcd [l, m]
 		(comp m 0
 			l
 			l

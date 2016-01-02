@@ -28,6 +28,7 @@ public class Waypoint : MonoBehaviour {
     public Link cwLink;
     public Link ccwLink;
     public StraightLink myIntObjLink;
+    public CircleLink myMemLink;
 
     // external routing references;
     public OBJ myObj; // if conduit -> reference OBJ;

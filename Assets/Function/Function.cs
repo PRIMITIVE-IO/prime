@@ -276,7 +276,7 @@ public abstract class Function : Monad {
         // toggle between on color and 1/2 off color to display "waiting" state;
         cycling = true;
         int cycCD = Settings.cycleCD;
-        Color midCol = Color.Lerp(backColorList[1], backColorList[2], .5f);
+        Color midCol = Color.Lerp(backColorList[1], backColorList[state], .5f);
 
         // animate to mid color;
         for (int ii = cycCD; ii > 0; ii--) {
@@ -286,10 +286,10 @@ public abstract class Function : Monad {
 
         // animate to on color;
         for (int jj = cycCD; jj > 0; jj--) {
-            SetColor(backModels, backColorList[2], (float)(cycCD - jj) / cycCD);
+            SetColor(backModels, backColorList[state], (float)(cycCD - jj) / cycCD);
             yield return new WaitForFixedUpdate();
         }
-        SetColor(backModels, backColorList[2], 1f);
+        SetColor(backModels, backColorList[state], 1f);
 
         // restart cycle;
         if (cycling)

@@ -213,29 +213,24 @@ public class CallFunct : Function {
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, Vector3.zero, lerp));
         }
 
-        int count = 0;
-        foreach (Waypoint rouWP in routingWPs) {
-            if (exp)
+        if (exp)
+            foreach (Waypoint rouWP in routingWPs)
                 rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, rouWP.homePos, lerp));
-            else {
-                if (selfInd < 0)
-                    selfInd = GetIOFunct().parentFunctCont.GetBrackCallInd(this) + 1; // only set once;
-                float spc = -1f;
-                float xV = 0f;
-                float zV = 1f;
-                if (intRnl) {
-                    xV = 1f;
-                    zV = 0f;
-                }
-
-                if (count == 0)
-                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(spc * selfInd * xV, 0f, spc * selfInd * zV), lerp));
-                else if (count == 1)
-                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(10f - spc * selfInd * zV, 0f, spc * selfInd * zV), lerp));
-                else
-                    rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, new Vector3(spc * selfInd * xV, 0f, 0f), lerp));
-                count++;
+        else {
+            if (selfInd < 0)
+                selfInd = GetIOFunct().parentFunctCont.GetBrackCallInd(this) + 1; // only set once;
+            float spc = -1f;
+            float xV = -1f;
+            float zV = 1f;
+            if (intRnl) {
+                xV = 1f;
+                routingWPs[1].MoveTo(Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(spc * selfInd * xV, 0f, spc * selfInd * zV), lerp));
+                routingWPs[2].MoveTo(routingWPs[1].transform.localPosition);
             }
+            else
+                routingWPs[1].MoveTo(Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(10f - spc * selfInd * zV, 0f, spc * selfInd * zV), lerp));
+
+            routingWPs[0].MoveTo(Vector3.Lerp(routingWPs[0].transform.localPosition, new Vector3(spc * selfInd * xV, 0f, spc * selfInd * zV), lerp));
         }
     }
 
