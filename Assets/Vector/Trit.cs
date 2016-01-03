@@ -14,7 +14,7 @@ public class Trit : MonoBehaviour {
     public int state;
 
     // Calibration Vars;
-    Color[] colorList = new Color[4] { Settings.offColor, Settings.posColor, Settings.negColor, Settings.noColor };
+   public Color[] colorList = new Color[4] { Settings.offColor, Settings.posColor, Settings.negColor, Settings.noColor };
 
     // INIT Functions;
     void Awake() {

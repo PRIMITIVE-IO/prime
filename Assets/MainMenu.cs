@@ -1,6 +1,7 @@
-﻿using System.Collections;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
+using System.Collections.Generic;
+
 
 public class MainMenu : MonoBehaviour {
 
@@ -12,12 +13,22 @@ public class MainMenu : MonoBehaviour {
     Text currTheme;
     Text currFile;
     public Text currIPS;
+    GameObject selectedTheme;
+
+    List<GameObject> Themes = new List<GameObject>();
+
+    Ray ray;
+    RaycastHit hit;
+    bool themesShown = false;
 
     void Start() {
-        Vector3 upperLeft = new Vector2(-700f, 360f);
+        Vector3 upperLeft = new Vector2(-Screen.width * .5f + 20f, Screen.height * .5f - 25f);
         Main main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
-        title = Items.NewText("P   R   I   M   E", true, 20, TextAnchor.MiddleLeft);
+
+        // TITLE;
+        title = Items.NewText("P   R   I   M   E", false, 20, TextAnchor.MiddleLeft);
         title.font = (Font)Resources.Load("Fonts/JLSDATAGOTHICR_NC");
+        title.tag = "THEMETEXT";
         Color greyColor = new Color(.4f, .4f, .4f, .5f);
         title.color = greyColor;
 
@@ -26,7 +37,7 @@ public class MainMenu : MonoBehaviour {
         title.transform.localScale = new Vector3(.2f, .2f, .2f);
         title.transform.localPosition = upperLeft;
 
-
+        // THEME;
         theme = Items.NewText("Theme:", false, 20, TextAnchor.MiddleLeft);
         theme.color = greyColor;
 
@@ -35,30 +46,11 @@ public class MainMenu : MonoBehaviour {
         theme.transform.localScale = new Vector3(.1f, .1f, .1f);
         theme.transform.localPosition = new Vector2(upperLeft.x, upperLeft.y - 35f - 10f);
 
-        float H = 13f;
-        float W = 85f;
-        float th = .3f;
+        NewThemeSelector();
+        selectedTheme = Themes[1];
+        ShowThemes(false);
 
-        Vector3[] verts = new Vector3[4];
-        verts[0] = new Vector3(0f, 0f, H * .5f);
-        verts[1] = new Vector3(W, 0f, H * .5f);
-        verts[2] = new Vector3(W, 0f, -H * .5f);
-        verts[3] = new Vector3(0f, 0f, -H * .5f);
-
-        Polygon currThemeBox = Items.NewPoly(false);
-        currThemeBox.DrawLine(verts, th, true);
-        currThemeBox.transform.SetParent(transform);
-        currThemeBox.transform.Rotate(Vector3.right * 90f);
-        currThemeBox.transform.localPosition = new Vector3(theme.transform.localPosition.x+70f, theme.transform.localPosition.y, theme.transform.localPosition.z);
-        currThemeBox.rend.material.color = new Color(.8f,.8f,.8f,.3f);
-
-        currTheme = Items.NewText(Settings.Theme, true, 20, TextAnchor.MiddleLeft);
-
-        currTheme.transform.SetParent(transform, false);
-        currTheme.transform.localEulerAngles = Vector3.zero;
-        currTheme.transform.localScale = new Vector3(.1f, .1f, .1f);
-        currTheme.transform.localPosition = new Vector2(theme.transform.localPosition.x + 80f, theme.transform.localPosition.y);
-
+        // LOAD;
         load = Items.NewText("Load:", false, 20, TextAnchor.MiddleLeft);
         load.color = greyColor;
 
@@ -75,6 +67,7 @@ public class MainMenu : MonoBehaviour {
         currFile.transform.localScale = new Vector3(.1f, .1f, .1f);
         currFile.transform.localPosition = new Vector2(load.transform.localPosition.x + 80f, load.transform.localPosition.y);
 
+        // IPS;
         IPS = Items.NewText("IPS:", false, 20, TextAnchor.MiddleLeft);
         IPS.color = greyColor;
 
@@ -93,9 +86,138 @@ public class MainMenu : MonoBehaviour {
 
     }
 
+    void NewThemeSelector() {
+
+        GameObject blueprintTheme = NewBox("BLUEPRINT", (Font)Resources.Load("Fonts/FFF_Tusj"), new Color(190f / 255f, 200f / 255f, 255f / 255f, 1f), Color.white, new Color(130f / 255f, 130f / 255f, 250f / 255f, 1f));
+        Themes.Add(blueprintTheme);
+        blueprintTheme.transform.parent.SetParent(transform, false);
 
 
+        GameObject zionTheme = NewBox("ZION", (Font)Resources.Load("Fonts/JLSDATAGOTHICR_NC"), new Color(235f / 255f, 235f / 255f, 235f / 255f, 1f), Color.black, new Color(215f / 255f, 215f / 255f, 215f / 255f, 1f));
+        Themes.Add(zionTheme);
+        zionTheme.transform.parent.SetParent(transform, false);
 
+        GameObject tronTheme = NewBox("TRON", (Font)Resources.Load("Fonts/FLYNN"), new Color(0f / 255f, 68f / 255f, 165f / 255f, 1f), new Color(100f / 255f, 200f / 255f, 240f / 255f, 1f), new Color(20f / 255f, 70f / 255f, 130f / 255f, 1f));
+        Themes.Add(tronTheme);
+        tronTheme.transform.parent.SetParent(transform, false);
 
+        GameObject sketchTheme = NewBox("SKETCH", (Font)Resources.Load("Fonts/DANIEL"), new Color(240f / 255f, 230f / 255f, 190f / 255f, 1f), Color.black, new Color(250f / 255f, 240f / 255f, 200f / 255f, 1f));
+        Themes.Add(sketchTheme);
+        sketchTheme.transform.parent.SetParent(transform, false);
+
+        GameObject l33tTheme = NewBox("L33T", (Font)Resources.Load("Fonts/JLSSPACEGOTHICR_NC"), new Color(.1f, .1f, .1f, 1f), Color.green, Color.yellow);
+        Themes.Add(l33tTheme);
+        l33tTheme.transform.parent.SetParent(transform, false);
+
+    }
+
+    void ShowThemes(bool show) {
+        themesShown = show;
+        selectedTheme.transform.parent.localPosition = new Vector3(theme.transform.localPosition.x + 70f, theme.transform.localPosition.y, 5f);
+
+        if (!show) {
+            foreach (GameObject p in Themes)
+                if (p != selectedTheme)
+                    p.transform.parent.gameObject.SetActive(false);
+        }
+        else {
+            int startInd = Themes.IndexOf(selectedTheme);
+            int currInd = startInd + 1;
+            if (currInd >= Themes.Count)
+                currInd = 0;
+            for (int ii = 1; ii < Themes.Count; ii++) {
+                Themes[currInd].transform.parent.gameObject.SetActive(true);
+                Themes[currInd].transform.parent.localPosition = selectedTheme.transform.parent.localPosition;
+                Themes[currInd].transform.parent.Translate(Vector3.forward * 10f * (float)(ii));
+                currInd++;
+                if (currInd >= Themes.Count)
+                    currInd = 0;
+            }
+        }
+
+    }
+
+    GameObject NewBox(string passName, Font passFont, Color c1, Color c2, Color c3) {
+
+        float H = 25f;
+        float W = 180f;
+
+        Vector3[] verts = new Vector3[4];
+        verts[0] = new Vector3(0f, 0f, H * .5f);
+        verts[1] = new Vector3(W, 0f, H * .5f);
+        verts[2] = new Vector3(W, 0f, -H * .5f);
+        verts[3] = new Vector3(0f, 0f, -H * .5f);
+
+        GameObject themeInt = new GameObject();
+        GameObject brick = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        brick.transform.localScale = new Vector3(W, 1f, H);
+        brick.GetComponent<Renderer>().material = Settings.backMat;
+        brick.GetComponent<Renderer>().material.color = c1;
+        brick.transform.SetParent(themeInt.transform);
+        brick.transform.Translate(Vector3.right * W * .5f);
+        brick.tag = "THEMEBOX";
+
+        float w2 = 8f;
+        float slant = 5f;
+        verts = new Vector3[4];
+        verts[0] = new Vector3(0f, 0f, H * .5f);
+        verts[1] = new Vector3(w2, 0f, H * .5f);
+        verts[2] = new Vector3(slant + w2, 0f, -H * .5f);
+        verts[3] = new Vector3(slant, 0f, -H * .5f);
+
+        Polygon paralGm = Items.NewPoly(true);
+        paralGm.Draw3DPoly(verts, new int[6] { 0, 1, 2, 0, 2, 3 });
+        paralGm.rend.material = Settings.unlitMat;
+        paralGm.rend.material.color = c2;
+        paralGm.transform.SetParent(themeInt.transform, false);
+        paralGm.transform.Translate(Vector3.right * (W - 20f - w2));
+        paralGm.transform.Translate(Vector3.down * 3f);
+
+        paralGm = Items.NewPoly(true);
+        paralGm.Draw3DPoly(verts, new int[6] { 0, 1, 2, 0, 2, 3 });
+        paralGm.rend.material = Settings.unlitMat;
+        paralGm.rend.material.color = c3;
+        paralGm.transform.SetParent(themeInt.transform, false);
+        paralGm.transform.Translate(Vector3.right * (W - 20f));
+        paralGm.transform.Translate(Vector3.down * 3f);
+
+        themeInt.transform.Rotate(Vector3.right * 90f);
+
+        currTheme = Items.NewText(passName, false, 20, TextAnchor.MiddleLeft);
+        currTheme.font = passFont;
+        currTheme.tag = "THEMETEXT";
+        currTheme.color = c2;
+        if (passName == "ZION") {
+            currTheme.color = Color.white;
+            Outline oL = currTheme.gameObject.AddComponent<Outline>();
+            oL.effectColor = Color.black;
+            oL.effectDistance = new Vector2(3f, 3f);
+        }
+
+        currTheme.transform.SetParent(themeInt.transform, false);
+        currTheme.transform.localEulerAngles = Vector3.zero;
+        currTheme.transform.Rotate(Vector3.right * -90f);
+        currTheme.transform.localScale = new Vector3(.1f, .1f, .1f);
+        currTheme.transform.Translate(Vector3.forward * -3f);
+        currTheme.transform.Translate(Vector3.right * 10f);
+
+        return brick;
+    }
+
+    void Update() {
+        // MOUSE..............
+        if (Input.GetMouseButtonDown(0)) {
+            ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+            if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
+                if (hit.transform.tag == "THEMEBOX") {
+                    if (hit.transform.gameObject != selectedTheme) {
+                        selectedTheme = hit.transform.gameObject;
+                        Settings.ResetTheme(hit.transform.parent.GetChild(3).GetComponent<Text>().text);
+                    }
+                    ShowThemes(!themesShown);
+                }
+            }
+        }
+    }
 
 }

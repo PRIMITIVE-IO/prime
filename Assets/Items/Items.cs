@@ -220,9 +220,8 @@ public static class Items {
     public static Text NewText(string passText, bool mainF, int fontSize, TextAnchor align) {
         GameObject textBox = new GameObject();
         textBox.transform.Rotate(Vector3.right * 90f);
-        //    textBox.transform.Rotate(Vector3.forward * 90f);
-
         textBox.name = passText;
+        
 
         Text text = textBox.AddComponent<Text>();
         text.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -232,6 +231,7 @@ public static class Items {
         text.name = passText;
         float fontMult;
         if (mainF) {
+            textBox.tag = "MAINTEXT";
             text.font = Settings.mainFont;
             text.material = Settings.mainFontMat;
             text.color = Settings.mainFontColor;
@@ -243,6 +243,7 @@ public static class Items {
             }
         }
         else {
+            textBox.tag = "SECTEXT";
             text.font = Settings.secFont;
             text.material = Settings.mainFontMat;
             text.color = Settings.secFontColor;
@@ -252,9 +253,9 @@ public static class Items {
         text.text = passText;
         text.fontSize = System.Convert.ToInt32((float)fontSize * fontMult * 10f);
         float sclr = 1f;
-        if (text.fontSize > 400) {
+        if (text.fontSize > 400) 
             sclr = (float)text.fontSize / 400f;
-        }
+
 
         textBox.transform.localScale = new Vector3(.01f * sclr, .01f * sclr, .01f * sclr);
         return text;

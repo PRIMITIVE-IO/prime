@@ -12,6 +12,7 @@ public class BoundingBox : MonoBehaviour {
 
     void Awake() {
         gameObject.GetComponent<BoxCollider>().isTrigger = true;
+        gameObject.tag = "BOUNDINGBOX";
         //Rigidbody rb = gameObject.AddComponent<Rigidbody>();
         //rb.isKinematic = true;
         rend = GetComponent<Renderer>();

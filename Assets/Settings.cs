@@ -17,6 +17,8 @@ public static class Settings {
 
     // Theme;
     public static string Theme;
+    public static Main main;
+    public static Camera cam;
 
     // Theme Colors;
     public static Color background;
@@ -56,12 +58,81 @@ public static class Settings {
     public static Material mainMat;
     public static Material backMat;
     public static Material toonMat;
+    public static Material unlitMat;
 
     public static float varD1 = 15f;
     public static float tritD = 3f;
 
-    public static void SetTheme(string passTheme, Main main, Camera cam) {
+    public static void ResetTheme(string passTheme) {
+        SetTheme(passTheme, main, cam);
+
+        GameObject[] mainText = GameObject.FindGameObjectsWithTag("MAINTEXT");
+        Text tempText;
+        foreach (GameObject gO in mainText) {
+            tempText = gO.GetComponent<Text>();
+            tempText.font = mainFont;
+            tempText.color = mainFontColor;
+            if (Theme == "ZION") {
+                Outline oL = tempText.gameObject.AddComponent<Outline>();
+                oL.effectColor = Color.black;
+                oL.effectDistance = new Vector2(8f, 8f);
+            }
+            else if (gO.GetComponent<Outline>())
+                GameObject.Destroy(gO.GetComponent<Outline>());
+        }
+
+        GameObject[] secText = GameObject.FindGameObjectsWithTag("SECTEXT");
+        foreach (GameObject gO in secText) {
+            tempText = gO.GetComponent<Text>();
+            tempText.font = secFont;
+            tempText.color = secFontColor;
+        }
+
+        Link tempLink;
+        GameObject[] allLinks = GameObject.FindGameObjectsWithTag("LINK");
+        foreach (GameObject gO in allLinks) {
+            tempLink = gO.GetComponent<Link>();
+            tempLink.colorList = new Color[5] { noColor, linkOffColor, onColor, dimColor2, errorColor };
+            tempLink.StartCoroutine(tempLink.SetState(tempLink.state, 0));
+        }
+
+        Function tempF;
+        GameObject[] allFunctions = GameObject.FindGameObjectsWithTag("FUNCT");
+        foreach (GameObject gO in allFunctions) {
+            tempF = gO.GetComponent<Function>();
+            tempF.outlineColorList = new Color[5] { noColor, offColor2, onColor, dimColor2, errorColor };
+            tempF.backColorList = new Color[5] { noColor, offColor2, backColor, dimColor2, errorColor };
+            tempF.StartCoroutine(tempF.SetState(tempF.state, 0));
+        }
+
+        Trit tempTrit;
+        GameObject[] allTrits = GameObject.FindGameObjectsWithTag("TRIT");
+        foreach (GameObject gO in allTrits) {
+            tempTrit = gO.GetComponent<Trit>();
+            tempTrit.colorList = new Color[4] { Settings.offColor, Settings.posColor, Settings.negColor, Settings.noColor };
+            tempTrit.StartCoroutine(tempTrit.Set(tempTrit.state, 0));
+        }
+
+        foreach (OBJ tempObj in main.OBJarr) {
+            foreach (Polygon memB in tempObj.pubMem.memRing) {
+                memB.rend.material.color = memColor;
+            }
+            foreach (Polygon memB in tempObj.privMem.memRing) {
+                memB.rend.material.color = memColor;
+            }
+            foreach (Polygon nucB in tempObj.nucleus.sectionList) {
+                nucB.rend.material.color = memColor;
+            }
+            tempObj.nucleus.filler.rend.material.color = memColor;
+        }
+
+    }
+
+    public static void SetTheme(string passTheme, Main passMain, Camera passCam) {
         Theme = passTheme;
+        main = passMain;
+        cam = passCam;
+
         Bloom bloom = (Bloom)cam.transform.GetComponent<Bloom>();
         float reds = 255f;
         float greens = 255f;
@@ -69,6 +140,8 @@ public static class Settings {
         float dimmer = .1f;
         float dimmer2 = .5f;
         float dimmer3 = .3f;
+
+        unlitMat = new Material(main.unlitShader);
 
         switch (Theme) {
             case "BLUEPRINT":
@@ -260,7 +333,7 @@ public static class Settings {
 
                 secFont = (Font)Resources.Load("Fonts/CODERS_CRUX");
                 secFontColor = Color.green;
-                secSizeMult = 1f;
+                secSizeMult = 2f;
 
                 backMat = new Material(main.toonShaderO);
                 mainMat = new Material(main.toonShaderO);

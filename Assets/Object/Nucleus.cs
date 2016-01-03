@@ -10,11 +10,11 @@ using System;
 public class Nucleus : Function {
     // Persistent Objects;
     List<HoldFunct> NucList = new List<HoldFunct>(); // list of Holding functions in nucleus;
-    List<Polygon> sectionList = new List<Polygon>();
+    public List<Polygon> sectionList = new List<Polygon>();
     List<List<Vector>> groupList = new List<List<Vector>>();
 
     GameObject ring;
-    Polygon filler;
+   public Polygon filler;
     public OBJ parentObj;
 
     // State Vars;

@@ -25,13 +25,13 @@ public abstract class Link : MonoBehaviour {
     // state vars;
     // 1 means color off
     // 2 means color on
-    int state = 1;
+   public int state = 1;
 
     HashSet<IEnumerator> runningSS = new HashSet<IEnumerator>();
 
     // Calibration Vars;   
     protected float LW = .5f;
-    Color[] colorList = new Color[5] { Settings.noColor, Settings.linkOffColor, Settings.onColor, Settings.dimColor2, Settings.errorColor };
+    public Color[] colorList = new Color[5] { Settings.noColor, Settings.linkOffColor, Settings.onColor, Settings.dimColor2, Settings.errorColor };
 
     // ACTION functions;
     public IEnumerator SendAB(bool forwards, int sendCD, int dataValue) {

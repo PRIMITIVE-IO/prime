@@ -39,8 +39,8 @@ public abstract class Function : Monad {
 
     // Calibration Vars;
     protected float LW = .5f;
-    protected Color[] outlineColorList = new Color[5] { Settings.noColor, Settings.offColor2, Settings.onColor, Settings.dimColor2, Settings.errorColor };
-    protected Color[] backColorList = new Color[5] { Settings.noColor, Settings.offColor2, Settings.backColor, Settings.dimColor2, Settings.errorColor };
+    public Color[] outlineColorList = new Color[5] { Settings.noColor, Settings.offColor2, Settings.onColor, Settings.dimColor2, Settings.errorColor };
+    public Color[] backColorList = new Color[5] { Settings.noColor, Settings.offColor2, Settings.backColor, Settings.dimColor2, Settings.errorColor };
 
     // INIT Functions;
     public void InitContGOs() {

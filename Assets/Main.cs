@@ -1,8 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using System.Threading;
-using System.IO;
 
 /* PRIME;
  * Collaborative Graphical Programming;
@@ -30,6 +28,7 @@ public class Main : MonoBehaviour {
     public Material paperMat;
     public Material shade1TMat;
     public Material mainFontMat;
+    public Shader unlitShader;
 
     // Camera Vars;
     public bool vrMode = false;
@@ -60,7 +59,7 @@ public class Main : MonoBehaviour {
     void Awake() {
         // initialize Theme and speed settings;
         Time.timeScale = 2f;
-        Settings.SetTheme("BLUEPRINT", this, cam);
+        Settings.SetTheme("ZION", this, cam);
 
         // Parse grammar and create program -> create layout from AST;
         Parser p = new Parser(parseFile);
@@ -91,8 +90,6 @@ public class Main : MonoBehaviour {
 
         // Clean up layout;
         StartCoroutine(Fan(0, 0));
-
-
 
         StartCoroutine(DelayAction(program));
 
@@ -648,8 +645,11 @@ public class Main : MonoBehaviour {
         // MOUSE..............
         // HIGHLIGHT: create ray from mouse point and test if it intersects with object;
         ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-        if (Physics.Raycast(ray, out hit, Mathf.Infinity))
-            HoverHighlight(hit.transform.gameObject); // highlight target;
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
+            if (hit.transform.tag == "BOUNDINGBOX") {
+                HoverHighlight(hit.transform.gameObject); // highlight target;
+            }
+        }
         else {
             if (hovTarget) {
                 // ray has passed out of hov Target -> de-highlight;
@@ -667,8 +667,11 @@ public class Main : MonoBehaviour {
         if (Input.GetMouseButtonDown(0)) {
             // deselect;
             Deselect();
-            if (Physics.Raycast(ray, out hit, Mathf.Infinity))
-                SelectUp(hit.transform.gameObject); // get parent function/obj/data -> select;
+            if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
+                if (hit.transform.tag == "BOUNDINGBOX") {
+                    SelectUp(hit.transform.gameObject); // get parent function/obj/data -> select;
+                }
+            }
             else
                 StartCoroutine(ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
         }

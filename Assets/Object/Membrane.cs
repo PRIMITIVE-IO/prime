@@ -23,7 +23,7 @@ public class Membrane : MonoBehaviour {
     public List<LinkGroup> memLGs = new List<LinkGroup>();
 
     Main main;
-    List<Polygon> memRing = new List<Polygon>();
+    public List<Polygon> memRing = new List<Polygon>();
     public StraightLink intMemLinkR;
     public StraightLink intMemLinkL;
 
