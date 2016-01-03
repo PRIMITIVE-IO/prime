@@ -18,6 +18,7 @@ public class Main : MonoBehaviour {
     // Persistent Objects;
     public CodeEditor CE;
     public LinkController LC;
+    public MainMenu MM;
     public FunctCont sysIO;
     List<OBJ> allObjArr = new List<OBJ>();
     public List<OBJ> OBJarr = new List<OBJ>(); // array of all objects;    
@@ -53,13 +54,13 @@ public class Main : MonoBehaviour {
     float objRPad = 60f;
     float largestObjR = 0f;
 
-    string parseFile = "Program_RSA.txt";
+    public string parseFile = "Program_RSA.txt";
 
     // INIT Functions;
     void Awake() {
         // initialize Theme and speed settings;
         Time.timeScale = 2f;
-        Settings.SetTheme("ZION", this, cam);
+        Settings.SetTheme("BLUEPRINT", this, cam);
 
         // Parse grammar and create program -> create layout from AST;
         Parser p = new Parser(parseFile);
@@ -399,6 +400,7 @@ public class Main : MonoBehaviour {
                 }
                 else {
                     Settings.realCountDown = (int)breadcrumbs.AnimationTime(crumb);
+                    MM.currIPS.text = Settings.realCountDown.ToString();
                     switch (breadcrumbs.Tag(crumb)) {
                         case Breadcrumbs.BType.Enter:
                             yield return man.StartCoroutine(man.GraphicalSolve(breadcrumbs.Val(crumb)));

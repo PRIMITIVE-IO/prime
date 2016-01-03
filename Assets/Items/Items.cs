@@ -228,8 +228,7 @@ public static class Items {
         text.horizontalOverflow = HorizontalWrapMode.Overflow;
         text.verticalOverflow = VerticalWrapMode.Overflow;
         text.resizeTextMaxSize = 1000;
-        text.resizeTextMinSize = 1;
-        //text.material = mainFontMat;        
+        text.resizeTextMinSize = 1;     
         text.name = passText;
         float fontMult;
         if (mainF) {
@@ -240,7 +239,7 @@ public static class Items {
             if (Settings.Theme == "ZION") {
                 Outline oL = textBox.AddComponent<Outline>();
                 oL.effectColor = Color.black;
-                oL.effectDistance = new Vector2(8f,8f);
+                oL.effectDistance = new Vector2(8f, 8f);
             }
         }
         else {
@@ -257,7 +256,7 @@ public static class Items {
             sclr = (float)text.fontSize / 400f;
         }
 
-        textBox.transform.localScale = new Vector3(.01f*sclr, .01f * sclr, .01f * sclr);
+        textBox.transform.localScale = new Vector3(.01f * sclr, .01f * sclr, .01f * sclr);
         return text;
     }
 

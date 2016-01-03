@@ -73,38 +73,38 @@ public static class Settings {
         switch (Theme) {
             case "BLUEPRINT":
                 // Blueprints;
-                reds = 200f;
-                greens = 200f;
+                reds = 210f;
+                greens = 210f;
                 blues = 255f;
 
-                background = new Color(112f / 255f, 146f / 255f, 222f / 255f, 1f);
+                background = new Color(170f / 255f, 180f / 255f, 255f / 255f, 1f);
                 // background = new Color(reds * .6f / 255f, greens * .6f / 255f, blues * .7f / 255f, 1f);
                 backColor = new Color(170f / 255f, 230f / 255f, 255f / 255f, .8f);
 
                 float offs = 0f;
                 noColor = new Color(0f, 0f, 0f, 0f);
                 offColor = new Color(reds * dimmer3 / 255f, greens * dimmer3 / 255f, blues * dimmer3 / 255f, .5f);
-                offColor2 = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .3f);
+                offColor2 = new Color(reds * .3f / 255f, greens * .3f / 255f, blues * .3f / 255f, .2f);
                 dimColor = new Color(reds * dimmer2 / 255f, greens * dimmer2 / 255f, blues * dimmer2 / 255f, .7f);
-                dimColor2 = new Color(reds * dimmer2 / 255f, greens * dimmer2 / 255f, blues * dimmer2 / 255f, .4f);
-                onColor = new Color(reds / 255f, greens / 255f, blues / 255f, 1f);
+                dimColor2 = new Color(reds * .3f / 255f, greens * .3f / 255f, blues * .3f / 255f, .05f);
+                onColor = new Color(240f / 255f, 240f / 255f, 255f / 255f, 1f);
 
                 negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
                 posColor = new Color(220f / 255f, 220f / 255f, 255f / 255f, 1f);
 
-                linkOffColor = new Color(160f / 255f, 160f / 255f, 200f / 255f, 1f);
-                memColor = new Color(120f / 255f, 120f / 255f, 220f / 255f, 1f);
+                linkOffColor = new Color(130f / 255f, 130f / 255f, 250f / 255f, 1f);
+                memColor = new Color(120f / 255f, 120f / 255f, 160f / 255f, 1f);
 
                 mainFont = (Font)Resources.Load("Fonts/FFF_TUSJ");
-                mainFontColor = new Color(1f, 1f, 1f, 1f);
+                mainFontColor = Color.white;
 
-                mainSizeMult = 2f;
+                mainSizeMult = 1f;
                 textOff = new Color(offs / 255f, offs / 255f, offs / 255f, 1f);
 
                 secFont = (Font)Resources.Load("Fonts/Y14.5M-2009");
                 secFontColor = Color.black;
 
-                secSizeMult = 1f;
+                secSizeMult = 1.3f;
 
                 backMat = new Material(main.toonShaderO);
                 mainMat = new Material(main.toonShaderO);
@@ -119,7 +119,7 @@ public static class Settings {
                 greens = 255f;
                 blues = 255f;
 
-                background = new Color(250f / 255f, 250f / 255f, 250f / 255f, 1f);
+                background = new Color(245f / 255f, 245f / 255f, 245f / 255f, 1f);
                 backColor = new Color(255f / 255f, 255f / 255f, 255f / 255f, 1f);
 
                 noColor = new Color(1f, 1f, 1f, 0f);
@@ -132,7 +132,7 @@ public static class Settings {
                 negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
                 posColor = new Color(1f, 1f, 1f, 1f);
 
-                linkOffColor = new Color(230f / 255f, 230f / 255f, 230f / 255f, 1f);
+                linkOffColor = new Color(215f / 255f, 215f / 255f, 215f / 255f, 1f);
                 memColor = new Color(180f / 255f, 180f / 255f, 180f / 255f, 1f);
 
                 mainFont = (Font)Resources.Load("Fonts/JLSDATAGOTHICR_NC");
@@ -164,20 +164,20 @@ public static class Settings {
 
                 noColor = new Color(0f, 0f, 0f, 0f);
                 offColor = new Color((reds * dimmer2) / 255f, (greens * dimmer2) / 255f, (blues * dimmer2) / 255f, .5f);
-                offColor2 = new Color((reds * dimmer2) / 255f, (greens * dimmer2) / 255f, (blues * dimmer2) / 255f, .3f);
+                offColor2 = new Color((reds) / 255f, (greens) / 255f, (blues) / 255f, .3f);
                 dimColor = new Color(reds / 255f, greens / 255f, blues / 255f, .7f);
-                dimColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .4f);
+                dimColor2 = new Color(reds * .3f / 255f, greens * .3f / 255f, blues * .3f / 255f, .4f);
                 onColor = new Color(reds / 255f, greens / 255f, blues / 255f, 1f);
 
                 negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
                 posColor = new Color(200f / 255f, 200f / 255f, 255f / 255f, 1f);
 
-                linkOffColor = new Color((reds * dimmer3) / 255f, (greens * dimmer3) / 255f, (blues * dimmer3) / 255f, 1f);
+                linkOffColor = new Color(20f / 255f, 70f / 255f, 130f / 255f, 1f);
                 memColor = new Color((reds * dimmer3) / 255f, (greens * dimmer3) / 255f, (blues * dimmer3) / 255f, 1f);
 
 
                 mainFont = (Font)Resources.Load("Fonts/FLYNN");
-                mainFontColor = new Color(60f/255f,150f/255f, 170f/255f, 1f);
+                mainFontColor = new Color(60f / 255f, 150f / 255f, 170f / 255f, 1f);
 
                 mainSizeMult = 1f;
                 textOff = new Color(200f / 255f, 200f / 255f, 230f / 255f, 1f);
@@ -237,11 +237,11 @@ public static class Settings {
                 blues = 0f;
 
                 background = new Color(0f / 255f, 0f / 255f, 0f / 255f, 1f);
-                backColor = new Color(0f / 255f, 120f / 255f, 0f / 255f, 1f);
+                backColor = Color.yellow;
 
-                noColor = new Color(1f, 1f, 1f, 0f);
-                offColor = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .5f);
-                offColor2 = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .3f);
+                noColor = new Color(0f, 0f, 0f, 0f);
+                offColor = new Color(reds / 255f, greens / 255f, blues / 255f, .8f);
+                offColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .6f);
                 dimColor = new Color(reds / 255f, greens / 255f, blues / 255f, .7f);
                 dimColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .4f);
                 onColor = Color.yellow;
@@ -273,7 +273,7 @@ public static class Settings {
                 break;
         }
 
-        mainFontMat = main.mainFontMat;       
+        mainFontMat = main.mainFontMat;
         cam.backgroundColor = background;
     }
 

@@ -258,7 +258,6 @@ public abstract class Function : Monad {
     }
 
     void Stater(float lerp) {
-
         SetColor(outlineModels, outlineColorList[state], lerp);
         SetColor(backModels, backColorList[state], lerp);
 

@@ -119,6 +119,7 @@ public class DataVec : Vector {
         GameObject tritGO = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         Trit newTrit = (Trit)tritGO.AddComponent<Trit>();
         newTrit.rend.material = Settings.mainMat;
+        newTrit.rend.material.SetFloat("_Outline", .02f);
         newTrit.tag = "TRIT";
         newTrit.name = tritGO.tag;
         return newTrit;
