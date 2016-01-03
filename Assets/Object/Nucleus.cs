@@ -118,7 +118,7 @@ public class Nucleus : Function {
         if (varList.Count == 0) { // plain ring;
             filler.DrawRing(nucR + .5f, nucR, 1f);
             Vector3 currLabPos = parentObj.label.transform.localPosition;
-            parentObj.label.transform.localPosition = new Vector3(nucR + 2f, currLabPos.y, currLabPos.z);
+            parentObj.label.transform.localPosition = new Vector3(currLabPos.x, currLabPos.y, -nucR + -4f);
         }
         else
             StartCoroutine(Fan(passCD));
@@ -159,7 +159,7 @@ public class Nucleus : Function {
 
         float biAlpha = (360f - fillerAlph) * .5f - 20f;
         transform.localEulerAngles = new Vector3(0f, -biAlpha, 0f);
- 
+
         // redraw group wedges;
         float incAlph = (360f - fillerAlph) / (float)varList.Count;
         float edgePad = incAlph * .5f - 5f;
@@ -197,7 +197,7 @@ public class Nucleus : Function {
         }
 
         Vector3 currLabPos = parentObj.label.transform.localPosition;
-        parentObj.label.transform.localPosition = Vector3.Lerp(currLabPos, new Vector3(nucR + 2f, currLabPos.y, currLabPos.z), lerp);
+        parentObj.label.transform.localPosition = Vector3.Lerp(currLabPos, new Vector3(currLabPos.x, currLabPos.y, -nucR - 4f), lerp);
 
     }
 

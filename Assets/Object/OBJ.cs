@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -13,7 +14,7 @@ public class OBJ : MonoBehaviour {
     public Membrane pubMem;
     public Membrane privMem;
     public Nucleus nucleus;
-    public TypogenicText label;
+    public Text label;
     public List<OBJ> ObjStack = new List<OBJ>(); // list of cloned objs;
     public List<LinkGroup> extLinkGs = new List<LinkGroup>();
 
@@ -50,10 +51,9 @@ public class OBJ : MonoBehaviour {
         nucleus.parentObj = this;
 
         // create label;
-        label = Items.NewText(name, 1, 0, 25f, TTextAlignment.Left, true);
-        label.transform.parent.parent = transform;
-        label.transform.parent.Rotate(Vector3.up * 90f);
-        //label.gameObject.SetActive(false);
+        label = Items.NewText(name, true, 80, TextAnchor.MiddleLeft);
+        label.transform.SetParent(transform, false);
+        label.transform.Rotate(Vector3.forward * -90f);
     }
 
     void Start() {
@@ -91,7 +91,7 @@ public class OBJ : MonoBehaviour {
     }
 
     public void LoadNucleusFromAST(List<ValDeclSemanticController> vals) {
-        foreach (ValDeclSemanticController v in vals) 
+        foreach (ValDeclSemanticController v in vals)
             nucleus.AddData(v);
 
     }
@@ -122,10 +122,10 @@ public class OBJ : MonoBehaviour {
 
     float CenterAng(Membrane passMem) {
         float testAng = 0f;
-        foreach (FunctCont fC in passMem.functCList) 
-            if (fC.transform.localEulerAngles.y > testAng) 
+        foreach (FunctCont fC in passMem.functCList)
+            if (fC.transform.localEulerAngles.y > testAng)
                 testAng = fC.transform.localEulerAngles.y;
-        
+
         return testAng * .5f;
     }
 

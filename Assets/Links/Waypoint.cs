@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -14,7 +15,7 @@ public class Waypoint : MonoBehaviour {
     GameObject point;
     Polygon arcL;
     Polygon arcR;
-    public TypogenicText labelText;
+    public Text labelText;
     Renderer pointRend;
 
     // external references;
@@ -61,7 +62,7 @@ public class Waypoint : MonoBehaviour {
     Color[] colorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.onColor };
     Vector2[] angArr = new Vector2[3] { new Vector2(90f, 180f), new Vector2(-45f - 90f, 45f), new Vector2(0f, -90f) };
     float[] orientations = new float[2] { 90f + 45f, 90f }; // label orientations;
-    TTextAlignment[] alignments = new TTextAlignment[2] { TTextAlignment.Left, TTextAlignment.Right };
+    TextAnchor[] alignments = new TextAnchor[2] { TextAnchor.MiddleLeft, TextAnchor.MiddleRight };
 
     // INIT Functions;
     void Awake() {
@@ -94,10 +95,10 @@ public class Waypoint : MonoBehaviour {
 
     public void DrawName(string passName) {
         // - prepares name text to be added later (prevent crash);
-        labelText = Items.NewText(passName, 1, 0, 20f, TTextAlignment.Left, false);
-        labelText.transform.parent.parent = transform;
-        labelText.transform.parent.localPosition = new Vector3(0f, 1f, 0f);
-        labelText.transform.parent.localEulerAngles = Vector3.zero;
+        labelText = Items.NewText(passName, false, 20, TextAnchor.MiddleLeft);
+        labelText.transform.SetParent(transform);
+        labelText.transform.localPosition = new Vector3(0f, 1f, 0f);
+        //       labelText.transform.localEulerAngles = Vector3.zero;
         labelText.gameObject.SetActive(labelShown);
         OrientName(nameOrient);
     }
@@ -105,7 +106,7 @@ public class Waypoint : MonoBehaviour {
     // ACTION Functions;
     public void SetName(string passName) {
         // (re)name WP and apply name to other end of link;
-        labelText.Text = passName;
+        labelText.text = passName;
     }
 
     public void MoveTo(Vector3 moveTo) {
@@ -176,15 +177,15 @@ public class Waypoint : MonoBehaviour {
         float pad = r + 1f; // pad is current WP radius + 1f;
         if (labelText) {
             labelText.transform.parent.localEulerAngles = new Vector3(0f, orientations[orient], 0f);
-            labelText.Alignment = alignments[orient];
+            labelText.alignment = alignments[orient];
             if (orient == 0) {
                 // left align / 45 deg;
-                labelText.Alignment = TTextAlignment.Left;
+                labelText.alignment = TextAnchor.MiddleLeft;
                 labelText.transform.localPosition = new Vector3(pad, 0f, labelText.transform.localPosition.z);
             }
             else {
                 // right align / straight;
-                labelText.Alignment = TTextAlignment.Right;
+                labelText.alignment = TextAnchor.MiddleRight;
                 labelText.transform.localPosition = new Vector3(-pad, 0f, labelText.transform.localPosition.z);
             }
         }
@@ -261,32 +262,34 @@ public class Waypoint : MonoBehaviour {
         state = passState;
         pointRend.material.color = colorList[passState];
         if (labelText)
-            labelText.SetState(passState);
+            //  labelText.SetState(passState);
 
-        if (hasHandles) {
-            Color tempColor = colorList[state];
+            if (hasHandles) {
+                Color tempColor = colorList[state];
 
-            arcL.gameObject.SetActive(handShown);
-            arcR.gameObject.SetActive(handShown);
+                arcL.gameObject.SetActive(handShown);
+                arcR.gameObject.SetActive(handShown);
 
-            // animate;
-            for (int ii = passCD; ii > 0; ii--) {
-                Stater(arcL.rend, arcR.rend, tempColor, 1f / ii);
-                yield return new WaitForFixedUpdate();
+                // animate;
+                for (int ii = passCD; ii > 0; ii--) {
+                    Stater(arcL.rend, arcR.rend, tempColor, 1f / ii);
+                    yield return new WaitForFixedUpdate();
+                }
+
+                // on complete;
+                Stater(arcL.rend, arcR.rend, tempColor, 1f);
+                if (state == 0) {
+                    arcL.gameObject.SetActive(false);
+                    arcR.gameObject.SetActive(false);
+                }
             }
-
-            // on complete;
-            Stater(arcL.rend, arcR.rend, tempColor, 1f);
-            if (state == 0) {
-                arcL.gameObject.SetActive(false);
-                arcR.gameObject.SetActive(false);
-            }
-        }
     }
 
     void Stater(Renderer rendL, Renderer rendR, Color tempColor, float lerp) {
-        rendL.material.color = Color.Lerp(rendL.material.color, tempColor, lerp);
-        rendR.material.color = Color.Lerp(rendR.material.color, tempColor, lerp);
+        if (rendL.material.HasProperty("_Color")) {
+            rendL.material.color = Color.Lerp(rendL.material.color, tempColor, lerp);
+            rendR.material.color = Color.Lerp(rendR.material.color, tempColor, lerp);
+        }
     }
 
     IEnumerator SetPhase(int passPhase, int passCD) {

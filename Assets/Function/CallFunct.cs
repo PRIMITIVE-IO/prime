@@ -163,7 +163,7 @@ public class CallFunct : Function {
         routingWPs[1].transform.localPosition = new Vector3(-varD1, 0f, -varD1 * .5f);
         spinRot = -90f;
         spinner.transform.localRotation = Quaternion.Euler(new Vector3(0f, -180f, 0f));
-        label.Alignment = TTextAlignment.Right;
+        label.alignment = TextAnchor.MiddleRight;
         label.transform.parent.transform.localPosition = new Vector3(-varD1 * .5f - .5f, 0f, -varD1 * .5f - 1f);
 
     }

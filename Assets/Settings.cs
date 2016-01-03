@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
-using System.Collections.Generic;
 using UnityStandardAssets.ImageEffects;
-using System.Collections;
+using UnityEngine.UI;
 
 public static class Settings {
 
@@ -39,14 +38,16 @@ public static class Settings {
     public static Color errorColor = Color.red;
 
     // Theme Text Vars;
-    public static TypogenicFont mainFont;
+    public static Font mainFont;
     public static Font mainFont2;
     public static Material mainFontMat;
     public static Material mainFontMatO;
     public static float mainSizeMult;
     public static Color textOff;
+    public static Color mainFontColor;
+    public static Color secFontColor;
 
-    public static TypogenicFont secFont;
+    public static Font secFont;
     public static Material secFontMat;
     public static Material secFontMatO;
     public static float secSizeMult;
@@ -54,6 +55,7 @@ public static class Settings {
     // Theme Materials
     public static Material mainMat;
     public static Material backMat;
+    public static Material toonMat;
 
     public static float varD1 = 15f;
     public static float tritD = 3f;
@@ -67,14 +69,97 @@ public static class Settings {
         float dimmer = .1f;
         float dimmer2 = .5f;
         float dimmer3 = .3f;
+
         switch (Theme) {
+            case "BLUEPRINT":
+                // Blueprints;
+                reds = 200f;
+                greens = 200f;
+                blues = 255f;
+
+                background = new Color(112f / 255f, 146f / 255f, 222f / 255f, 1f);
+                // background = new Color(reds * .6f / 255f, greens * .6f / 255f, blues * .7f / 255f, 1f);
+                backColor = new Color(170f / 255f, 230f / 255f, 255f / 255f, .8f);
+
+                float offs = 0f;
+                noColor = new Color(0f, 0f, 0f, 0f);
+                offColor = new Color(reds * dimmer3 / 255f, greens * dimmer3 / 255f, blues * dimmer3 / 255f, .5f);
+                offColor2 = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .3f);
+                dimColor = new Color(reds * dimmer2 / 255f, greens * dimmer2 / 255f, blues * dimmer2 / 255f, .7f);
+                dimColor2 = new Color(reds * dimmer2 / 255f, greens * dimmer2 / 255f, blues * dimmer2 / 255f, .4f);
+                onColor = new Color(reds / 255f, greens / 255f, blues / 255f, 1f);
+
+                negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
+                posColor = new Color(220f / 255f, 220f / 255f, 255f / 255f, 1f);
+
+                linkOffColor = new Color(160f / 255f, 160f / 255f, 200f / 255f, 1f);
+                memColor = new Color(120f / 255f, 120f / 255f, 220f / 255f, 1f);
+
+                mainFont = (Font)Resources.Load("Fonts/FFF_TUSJ");
+                mainFontColor = new Color(1f, 1f, 1f, 1f);
+
+                mainSizeMult = 2f;
+                textOff = new Color(offs / 255f, offs / 255f, offs / 255f, 1f);
+
+                secFont = (Font)Resources.Load("Fonts/Y14.5M-2009");
+                secFontColor = Color.black;
+
+                secSizeMult = 1f;
+
+                backMat = new Material(main.toonShaderO);
+                mainMat = new Material(main.toonShaderO);
+
+                cam.hdr = false;
+                bloom.enabled = false;
+                QualitySettings.antiAliasing = 8;
+                break;
+            case "ZION":
+                // "this is Zion! And we are not afraid!"
+                reds = 255f;
+                greens = 255f;
+                blues = 255f;
+
+                background = new Color(250f / 255f, 250f / 255f, 250f / 255f, 1f);
+                backColor = new Color(255f / 255f, 255f / 255f, 255f / 255f, 1f);
+
+                noColor = new Color(1f, 1f, 1f, 0f);
+                offColor = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .5f);
+                offColor2 = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .3f);
+                dimColor = new Color(reds / 255f, greens / 255f, blues / 255f, .7f);
+                dimColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .4f);
+                onColor = Color.black;
+
+                negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
+                posColor = new Color(1f, 1f, 1f, 1f);
+
+                linkOffColor = new Color(230f / 255f, 230f / 255f, 230f / 255f, 1f);
+                memColor = new Color(180f / 255f, 180f / 255f, 180f / 255f, 1f);
+
+                mainFont = (Font)Resources.Load("Fonts/JLSDATAGOTHICR_NC");
+                mainFontColor = Color.white;
+                mainSizeMult = 1f;
+
+                textOff = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, 1f);
+
+                secFont = (Font)Resources.Load("Fonts/JLSDATAGOTHICR_NC");
+                secFontColor = Color.black;
+                secSizeMult = 1f;
+
+                backMat = new Material(main.toonShaderO);
+                mainMat = new Material(main.toonShaderO);
+
+                cam.hdr = false;
+                bloom.enabled = false;
+                QualitySettings.antiAliasing = 8;
+                break;
             case "TRON":
                 // "I tried to picture clusters of information as they moved through the computer..."
                 reds = 170f;
                 greens = 200f;
                 blues = 255f;
 
-                background = new Color((reds * dimmer) / 255f, (greens * dimmer) / 255f, (blues * dimmer) / 255f, 1f);
+                background = new Color(0f / 255f, 25f / 255f, 83f / 255f, 1f);
+                // background = new Color((reds * dimmer) / 255f, (greens * dimmer) / 255f, (blues * dimmer) / 255f, 1f);
                 backColor = new Color(reds / 255f, greens / 255f, blues / 255f, .8f);
 
                 noColor = new Color(0f, 0f, 0f, 0f);
@@ -91,15 +176,15 @@ public static class Settings {
                 memColor = new Color((reds * dimmer3) / 255f, (greens * dimmer3) / 255f, (blues * dimmer3) / 255f, 1f);
 
 
-                mainFont = main.franklinGMC;
-                mainFontMat = main.franklinGMC_Mat;
-                mainFontMatO = main.franklinGMC_Mat;
+                mainFont = (Font)Resources.Load("Fonts/FLYNN");
+                mainFontColor = new Color(60f/255f,150f/255f, 170f/255f, 1f);
+
                 mainSizeMult = 1f;
                 textOff = new Color(200f / 255f, 200f / 255f, 230f / 255f, 1f);
 
-                secFont = main.flynn;
-                secFontMat = main.flynn_Mat;
-                secFontMatO = main.flynnO_Mat;
+                secFont = (Font)Resources.Load("Fonts/FRAMD");
+                secFontColor = new Color(60f / 255f, 150f / 255f, 170f / 255f, 1f);
+
                 secSizeMult = 1f;
 
                 backMat = new Material(main.toonShaderO);
@@ -109,90 +194,9 @@ public static class Settings {
                 bloom.enabled = true;
                 QualitySettings.antiAliasing = 0;
                 break;
-            case "ZION":
-                // "this is Zion! And we are not afraid!"
-                reds = 255f;
-                greens = 255f;
-                blues = 255f;
 
-                background = new Color(255f / 255f, 255f / 255f, 255f / 255f, 1f);
-                backColor = new Color(255f / 255f, 255f / 255f, 255f / 255f, 1f);
-
-                noColor = new Color(1f, 1f, 1f, 0f);
-                offColor = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .5f);
-                offColor2 = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .3f);
-                dimColor = new Color(reds / 255f, greens / 255f, blues / 255f, .7f);
-                dimColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .4f);
-                onColor = Color.black;
-
-                negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
-                posColor = new Color(1f, 1f, 1f, 1f);
-
-                linkOffColor = new Color(240f / 255f, 240f / 255f, 240f / 255f, 1f);
-                memColor = new Color(180f / 255f, 180f / 255f, 180f / 255f, 1f);
-
-                mainFont = main.dataGoth;
-                mainFontMat = main.dataGoth_Mat;
-                mainFontMatO = main.daniel_MatO;
-                mainSizeMult = 1f;
-                textOff = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, 1f);
-
-                secFont = main.dataGoth;
-                secFontMat = main.dataGoth_Mat;
-                secFontMatO = main.dataGothO_Mat;
-                secSizeMult = 1f;
-
-                backMat = new Material(main.toonShaderO);
-                mainMat = new Material(main.toonShaderO);
-
-                cam.hdr = false;
-                bloom.enabled = false;
-                QualitySettings.antiAliasing = 4;
-                break;
-            case "BLUEPRINT":
-                // Blueprints;
-                reds = 200f;
-                greens = 200f;
-                blues = 255f;
-
-                background = new Color(reds * .6f / 255f, greens * .6f / 255f, blues * .7f / 255f, 1f);
-                backColor = new Color(150f / 255f, 210f / 255f, 250f / 255f, .8f);
-
-                float offs = 0f;
-                noColor = new Color(0f, 0f, 0f, 0f);
-                offColor = new Color(reds * dimmer3 / 255f, greens * dimmer3 / 255f, blues * dimmer3 / 255f, .5f);
-                offColor2 = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .3f);
-                dimColor = new Color(reds * dimmer2 / 255f, greens * dimmer2 / 255f, blues * dimmer2 / 255f, .7f);
-                dimColor2 = new Color(reds * dimmer2 / 255f, greens * dimmer2 / 255f, blues * dimmer2 / 255f, .4f);
-                onColor = new Color(reds / 255f, greens / 255f, blues / 255f, 1f);
-
-                negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
-                posColor = new Color(200f / 255f, 200f / 255f, 255f / 255f, 1f);
-
-                linkOffColor = new Color(100f / 255f, 100f / 255f, 150f / 255f, 1f);
-                memColor = new Color(80f / 255f, 80f / 255f, 150f / 255f, 1f);
-
-                mainFont = main.franklinGMC;
-                mainFontMat = main.franklinGMC_Mat;
-                mainFontMatO = main.franklinGMC_Mat;
-                mainSizeMult = 1f;
-                textOff = new Color(offs / 255f, offs / 255f, offs / 255f, 1f);
-                mainFont2 = (Font) Resources.Load("UI/Fonts/FRADM");
-
-                secFont = main.flynn;
-                secFontMat = main.flynn_Mat;
-                secFontMatO = main.flynnO_Mat;
-                secSizeMult = 1f;
-
-                backMat = new Material(main.toonShaderO);
-                mainMat = new Material(main.toonShaderO);
-
-                cam.hdr = true;
-                bloom.enabled = true;
-                QualitySettings.antiAliasing = 0;
-                break;
             case "SKETCH":
-                // scratch...;
+                // scratch...;          
                 background = new Color(250f / 255f, 240f / 255f, 200f / 255f, 1f);
                 backColor = new Color(230f / 255f, 220f / 255f, 170f / 255f, 1f);
 
@@ -210,15 +214,13 @@ public static class Settings {
                 linkOffColor = new Color(250f / 255f, 240f / 255f, 200f / 255f, 1f);
                 memColor = new Color(250f / 255f, 240f / 255f, 200f / 255f, 1f);
 
-                mainFont = main.daniel;
-                mainFontMat = main.daniel_Mat;
-                mainFontMatO = main.daniel_MatO;
+                mainFont = (Font)Resources.Load("Fonts/DANIEL");
+                mainFontColor = Color.black;
                 mainSizeMult = 1f;
                 textOff = new Color(offs / 255f, offs / 255f, offs / 255f, 1f);
 
-                secFont = main.daniel;
-                secFontMat = main.daniel_Mat;
-                secFontMatO = main.daniel_MatO;
+                secFont = (Font)Resources.Load("Fonts/ADOBE GARAMOND PRO REGULAR");
+                secFontColor = Color.black;
                 secSizeMult = 1f;
 
                 backMat = main.paperMat;
@@ -226,12 +228,52 @@ public static class Settings {
 
                 cam.hdr = false;
                 bloom.enabled = false;
-                QualitySettings.antiAliasing = 4;
-                break;           
+                QualitySettings.antiAliasing = 8;
+                break;
+            case "L33T":
+                // h4ck3r;
+                reds = 0f;
+                greens = 255f;
+                blues = 0f;
+
+                background = new Color(0f / 255f, 0f / 255f, 0f / 255f, 1f);
+                backColor = new Color(0f / 255f, 120f / 255f, 0f / 255f, 1f);
+
+                noColor = new Color(1f, 1f, 1f, 0f);
+                offColor = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .5f);
+                offColor2 = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .3f);
+                dimColor = new Color(reds / 255f, greens / 255f, blues / 255f, .7f);
+                dimColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .4f);
+                onColor = Color.yellow;
+
+                negColor = Color.red;
+                posColor = Color.yellow;
+
+                linkOffColor = new Color(0f / 255f, 240f / 255f, 0f / 255f, 1f);
+                memColor = new Color(0f / 255f, 180f / 255f, 0f / 255f, 1f);
+
+                mainFont = (Font)Resources.Load("Fonts/JLSSPACEGOTHICR_NC");
+                mainFontColor = Color.green;
+
+                mainSizeMult = 1f;
+                textOff = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, 1f);
+
+                secFont = (Font)Resources.Load("Fonts/CODERS_CRUX");
+                secFontColor = Color.green;
+                secSizeMult = 1f;
+
+                backMat = new Material(main.toonShaderO);
+                mainMat = new Material(main.toonShaderO);
+
+                cam.hdr = false;
+                bloom.enabled = false;
+                QualitySettings.antiAliasing = 8;
+                break;
             default:
                 break;
         }
 
+        mainFontMat = main.mainFontMat;       
         cam.backgroundColor = background;
     }
 

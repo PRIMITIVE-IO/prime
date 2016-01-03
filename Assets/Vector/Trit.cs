@@ -45,11 +45,12 @@ public class Trit : MonoBehaviour {
     // ANIMATION FUNCTIONS;
     void Clerp(int passState, float passLerp) {
         int colInd = passState;
-        if (passState == -1) 
+        if (passState == -1)
             colInd = 2;
-        else if (passState == -2) 
+        else if (passState == -2)
             colInd = 3;
-        rend.material.color = Color.Lerp(rend.material.color, colorList[colInd], passLerp);
+        if (rend.material.HasProperty("_Color"))
+            rend.material.color = Color.Lerp(rend.material.color, colorList[colInd], passLerp);
     }
 
 }

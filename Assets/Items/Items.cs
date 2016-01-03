@@ -200,41 +200,6 @@ public static class Items {
         }
     }
 
-    public static TypogenicText NewText(string passText, int passState, int fontT, float fontSize, TTextAlignment align, bool outline) {
-        GameObject textBox = new GameObject();
-        textBox.tag = "TEXT";
-        textBox.name = "TextBox";
-        GameObject text = new GameObject();
-        text.name = "TypoText:" + passText;
-        TypogenicText tt = text.AddComponent<TypogenicText>();
-        tt.Alignment = align;
-        tt.Text = passText;
-        if (fontT == 0) {
-            tt.Font = Settings.mainFont;
-            if (outline)
-                text.GetComponent<Renderer>().material = Settings.mainFontMatO;
-            else
-                text.GetComponent<Renderer>().material = Settings.mainFontMat;
-            tt.Size = fontSize * Settings.mainSizeMult;
-        }
-        else {
-            tt.Font = Settings.secFont;
-            if (outline)
-                text.GetComponent<Renderer>().material = Settings.secFontMatO;
-            else
-                text.GetComponent<Renderer>().material = Settings.secFontMat;
-
-            tt.Size = fontSize * Settings.secSizeMult;
-        }
-
-        tt.SetState(passState);
-
-        tt.transform.Rotate(Vector3.right, 90f);
-        tt.transform.Translate(Vector3.up * fontSize * .05f);
-        text.transform.parent = textBox.transform;
-        return tt;
-    }
-
     public static BoundingBox NewBoundingBox() {
         GameObject boundingGO = GameObject.CreatePrimitive(PrimitiveType.Cube);
         boundingGO.name = "BoundingBox";
@@ -243,31 +208,56 @@ public static class Items {
 
     }
 
-    public static void AddCanvas(GameObject passGO) {
+    public static void AddCanvas(GameObject passGO, RenderMode passMode) {
         Canvas can = passGO.AddComponent<Canvas>();
-        can.renderMode = RenderMode.ScreenSpaceOverlay;
+        can.renderMode = passMode;
 
         passGO.AddComponent<CanvasScaler>();
         passGO.AddComponent<GraphicRaycaster>();
 
     }
 
-    public static Text NewText2(string passText, int fontSize, TextAnchor align) {
+    public static Text NewText(string passText, bool mainF, int fontSize, TextAnchor align) {
         GameObject textBox = new GameObject();
+        textBox.transform.Rotate(Vector3.right * 90f);
+        //    textBox.transform.Rotate(Vector3.forward * 90f);
+
+        textBox.name = passText;
 
         Text text = textBox.AddComponent<Text>();
         text.horizontalOverflow = HorizontalWrapMode.Overflow;
         text.verticalOverflow = VerticalWrapMode.Overflow;
-        text.resizeTextMaxSize = 100;
+        text.resizeTextMaxSize = 1000;
         text.resizeTextMinSize = 1;
         //text.material = mainFontMat;        
         text.name = passText;
-        // text.font = mainFont;
+        float fontMult;
+        if (mainF) {
+            text.font = Settings.mainFont;
+            text.material = Settings.mainFontMat;
+            text.color = Settings.mainFontColor;
+            fontMult = Settings.mainSizeMult;
+            if (Settings.Theme == "ZION") {
+                Outline oL = textBox.AddComponent<Outline>();
+                oL.effectColor = Color.black;
+                oL.effectDistance = new Vector2(8f,8f);
+            }
+        }
+        else {
+            text.font = Settings.secFont;
+            text.material = Settings.mainFontMat;
+            text.color = Settings.secFontColor;
+            fontMult = Settings.secSizeMult;
+        }
         text.alignment = align;
         text.text = passText;
-        text.fontSize = fontSize;
-        text.color = Settings.textOff;
+        text.fontSize = System.Convert.ToInt32((float)fontSize * fontMult * 10f);
+        float sclr = 1f;
+        if (text.fontSize > 400) {
+            sclr = (float)text.fontSize / 400f;
+        }
 
+        textBox.transform.localScale = new Vector3(.01f*sclr, .01f * sclr, .01f * sclr);
         return text;
     }
 

@@ -233,7 +233,7 @@ public class FunctCont : GraphicalController {
     }
 
     void LinkIOInputs(Waypoint inp1, Waypoint inp2) {
-        inp2.labelText.Text = inp1.labelText.Text;
+        inp2.labelText.text = inp1.labelText.text;
     }
 
     // ACTION Functions;

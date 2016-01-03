@@ -28,19 +28,7 @@ public class Main : MonoBehaviour {
     public Shader toonShader;
     public Material paperMat;
     public Material shade1TMat;
-
-    // Fonts - diU;
-    public TypogenicFont franklinGMC;
-    public Material franklinGMC_Mat;
-    public TypogenicFont flynn;
-    public Material flynn_Mat;
-    public Material flynnO_Mat;
-    public TypogenicFont dataGoth;
-    public Material dataGoth_Mat;
-    public Material dataGothO_Mat;
-    public TypogenicFont daniel;
-    public Material daniel_Mat;
-    public Material daniel_MatO;
+    public Material mainFontMat;
 
     // Camera Vars;
     public bool vrMode = false;
@@ -71,7 +59,7 @@ public class Main : MonoBehaviour {
     void Awake() {
         // initialize Theme and speed settings;
         Time.timeScale = 2f;
-        Settings.SetTheme("BLUEPRINT", this, cam);
+        Settings.SetTheme("ZION", this, cam);
 
         // Parse grammar and create program -> create layout from AST;
         Parser p = new Parser(parseFile);
@@ -197,7 +185,7 @@ public class Main : MonoBehaviour {
     OBJ ObjFromAST(ObjectSemanticController obj) {
         OBJ newObj = obj.gameObject.AddComponent<OBJ>();
         obj.gameObject.name = obj.ID;
-        newObj.label.Text = obj.ID;
+        newObj.label.text = obj.ID;
         obj.gameObject.tag = "OBJECT";
         newObj.LoadFunctionsFromAST(obj.Functions);
         newObj.LoadNucleusFromAST(obj.Vals);

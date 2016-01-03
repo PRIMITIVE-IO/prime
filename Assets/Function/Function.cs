@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -23,7 +24,7 @@ public abstract class Function : Monad {
     protected GameObject graphicalGO;
     public List<LinkGroup> mySendLinks = new List<LinkGroup>();
 
-    public TypogenicText label;
+    public Text label;
 
     // Inside function;    
     public List<Waypoint> routingWPs = new List<Waypoint>(); // list of routing waypoints (paths inside of function);
@@ -93,8 +94,8 @@ public abstract class Function : Monad {
         // init colors of machine models;
         SetColor(machineModels, backColorList[1], 1f);
 
-        label = Items.NewText(name, 0, 0, 20f, TTextAlignment.Left, true);
-        label.transform.parent.parent = transform;
+        label = Items.NewText(name,false,20, TextAnchor.MiddleLeft);
+        label.transform.SetParent(transform);
         label.gameObject.SetActive(false);
 
         returnWP.OrientName(0);

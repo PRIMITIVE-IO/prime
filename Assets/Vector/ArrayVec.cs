@@ -16,7 +16,7 @@ public class ArrayVec : Vector {
 
     // INIT Functions;
     protected new void Awake() {
-        labelText = Items.NewText("", 1, 0, 20f, TTextAlignment.Left, false);
+        labelText = Items.NewText("", false,20 ,TextAnchor.MiddleLeft);
         labelText.transform.parent.parent = transform;
         labelText.gameObject.SetActive(false);
     }

@@ -27,8 +27,8 @@ public class DataVec : Vector {
     // INIT Functions;
     protected new void Awake() {
         // create label;
-        labelText = Items.NewText("", 1, 0, 20f, TTextAlignment.Center, false);
-        labelText.transform.parent.parent = transform;
+        labelText = Items.NewText("", false,20, TextAnchor.MiddleCenter);
+        labelText.transform.SetParent(transform);
         labelText.gameObject.SetActive(false);
     }
 
@@ -99,7 +99,7 @@ public class DataVec : Vector {
             // put label at top of stack;
             labelText.transform.localPosition = tritArr[tritArr.Count - 1].transform.localPosition;
             labelText.transform.Translate(Vector3.back * exD);
-            labelText.transform.Translate(Vector3.up * labelText.Height * .5f);
+       //     labelText.transform.Translate(Vector3.up * labelText.Height * .5f);
         }
 
         // set trit val;
@@ -125,8 +125,8 @@ public class DataVec : Vector {
     }
 
     public void UpdateLabel() {
-        labelText.Text = BinaryToDecimal(GetBinVal()).ToString();
-        name = "DATA" + labelText.Text.ToString();
+        labelText.text = BinaryToDecimal(GetBinVal()).ToString();
+        name = "DATA" + labelText.text.ToString();
     }
 
     public override void Show(bool passShow) {
@@ -144,7 +144,7 @@ public class DataVec : Vector {
     }
 
     public override Vector Clone() {
-        return (Vector)Items.NewData(System.Convert.ToInt32(labelText.Text));
+        return (Vector)Items.NewData(System.Convert.ToInt32(labelText.text));
     }
 
     protected override IEnumerator Expand(int passCD) {
@@ -176,7 +176,7 @@ public class DataVec : Vector {
         // position label at top of stack;
         labelText.transform.localPosition = tritArr[tritArr.Count - 1].transform.localPosition;
         labelText.transform.Translate(Vector3.back * exD);
-        labelText.transform.Translate(Vector3.up * labelText.Height * .5f);
+    //    labelText.transform.Translate(Vector3.up * labelText.Height * .5f);
     }
 
     protected override void Exploder(float lerp) {
@@ -206,7 +206,7 @@ public class DataVec : Vector {
         }
         labelText.transform.localPosition = tritArr[tritArr.Count - 1].transform.localPosition;
         labelText.transform.Translate(Vector3.back * .5f);
-        labelText.transform.Translate(Vector3.up * labelText.Height * .5f);
+     //   labelText.transform.Translate(Vector3.up * labelText.Height * .5f);
     }
 
     // REFERENCE Functions;

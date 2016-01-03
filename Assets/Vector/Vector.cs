@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
+using UnityEngine.UI;
 using System.Collections;
-using System;
 
 /* VECTOR is base class for DataVec and ArrayVec;
  * Extends from Monad;
@@ -9,7 +9,7 @@ using System;
 public class Vector : Monad {
 
     // Persistent Vars;
-    public TypogenicText labelText;
+    public Text labelText;
     public Waypoint parentWay; // attach point for data or array;
 
     // State Vars;
