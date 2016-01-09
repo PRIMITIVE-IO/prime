@@ -21,6 +21,8 @@ public class OBJ : MonoBehaviour {
     // Animation Vars;
     public float myAlpha; // current obj rotation relative to main fan;
 
+    bool collidersOn = true;
+
     // INIT Functions;
     void Awake() {
         //create membranes;
@@ -63,26 +65,19 @@ public class OBJ : MonoBehaviour {
 
     public void LoadFunctionsFromAST(List<FunctionDeclSemanticController> functions) {
         //ignore nucleus for now.
-        foreach (FunctionDeclSemanticController f in functions) {
-            //newFC = Items.NewFunctCont(f.ID, true);
-            GameObject functContGO = f.gameObject;
-            functContGO.name = f.ID;
-
-            functContGO.tag = "FUNCTCONT";
-            FunctCont functCont = functContGO.AddComponent<FunctCont>();
-
-            functCont.baseFC = true;
-            functCont.AddIO();
+        FunctCont newFC;
+        foreach (FunctionDeclSemanticController f in functions) {            
+            newFC = Items.NewFunctCont(f.gameObject, f.ID, true);
 
             if (f.priv)
-                privMem.functCList.Add(functCont);
+                privMem.functCList.Add(newFC);
             else
-                pubMem.functCList.Add(functCont);
+                pubMem.functCList.Add(newFC);
 
-            functCont.LoadFunctFromAST(f.Expr, f.Parameters);
-            functCont.parentObj = this;
+            newFC.LoadFunctFromAST(f.Expr, f.Parameters);
+            newFC.parentObj = this;
 
-            functCont.Explode(false, true, 0, false, false);
+            newFC.Explode(false, true, 0, false, false);
 
             //doesn't work correctly.
             //functCont.Comb();
@@ -110,6 +105,17 @@ public class OBJ : MonoBehaviour {
 
     public void SetState(int passState, int passCD) {
         nucleus.StartCoroutine(nucleus.SetState(passState, passCD));
+    }
+
+    public void EnableColliders(bool passEnable) {
+        if (passEnable != collidersOn) {
+            collidersOn = passEnable;
+            foreach (FunctCont fC in pubMem.functCList)
+                fC.ShowAllBounds(passEnable);
+
+            foreach (FunctCont fC in privMem.functCList)
+                fC.ShowAllBounds(passEnable);
+        }
     }
 
     // ANIMATION Functions;

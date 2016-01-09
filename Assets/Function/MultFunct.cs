@@ -16,7 +16,7 @@ public class MultFunct : Function {
 
     // INIT Functions;
     public override IEnumerator GraphicalSolve(params int[] values) {
-        StartCoroutine(SetState(2, Settings.countDown));
+        StartCoroutine(SetState(2, Settings.realCountDown));
         yield return null;
 
     }
@@ -33,7 +33,7 @@ public class MultFunct : Function {
 
         //Checker(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
         //yield return new WaitForSeconds(1);
-        StartCoroutine(SetState(1, Settings.countDown));
+        StartCoroutine(SetState(1, Settings.realCountDown));
         yield return null;
     }
 
@@ -51,6 +51,9 @@ public class MultFunct : Function {
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
         returnWP = retWay;
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
+
+        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        internalLinks.Add(sL);
     }
 
     public override void DrawMachinery() {
@@ -73,7 +76,7 @@ public class MultFunct : Function {
     void Checker(int passCD) {
         if (checkLevel == data2.tritArr.Count - 1) {
             // last bit in Checking process -> V2 is base 2 -> merge;
-            StartCoroutine(Merge(Settings.countDown));
+            StartCoroutine(Merge(Settings.realCountDown));
             return;
         }
 
@@ -83,7 +86,7 @@ public class MultFunct : Function {
             multStack = true;
 
             // creat Add and also attach to returnToWP;
-            AddFunct newAdd = (AddFunct)Items.NewFunct("ADD", false, 0);
+            AddFunct newAdd = (AddFunct)Items.NewFunct(new GameObject(), "ADD", false, 0);
             newAdd.Hold = false;
             newAdd.multStack = true;
             newAdd.AttachTo(returnToWP);
@@ -99,7 +102,7 @@ public class MultFunct : Function {
             localHomePos = new Vector3(0f, sep, 0f);
 
             // create second Mult;
-            MultFunct newMult = (MultFunct)Items.NewFunct("MULT", false, 0);
+            MultFunct newMult = (MultFunct)Items.NewFunct(new GameObject(), "MULT", false, 0);
             newMult.Hold = false;
             newMult.multStack = true;
             newMult.AttachTo(newAdd.inputWPs[1]);
@@ -116,14 +119,14 @@ public class MultFunct : Function {
                 splitVal *= 2;
             }
 
-            DataVec split2 = Items.NewData(splitVal);
+            DataVec split2 = Items.NewData(new GameObject(), splitVal);
             split2.Toggle(true, 0);
 
             checkTrit.StartCoroutine(checkTrit.Set(0, 0));
             checkTrit.SetData();
             data2.UpdateLabel();
 
-            StartCoroutine(Spread(Settings.countDown, newMult));
+            StartCoroutine(Spread(Settings.realCountDown, newMult));
         }
 
         // raise level of Ring;
@@ -133,8 +136,8 @@ public class MultFunct : Function {
     IEnumerator Spread(int passCD, MultFunct newMult) {
         // animate;
         for (int ii = passCD; ii > 0; ii--) {
-            MoveToLocal(Vector3.Lerp(transform.localPosition, localHomePos, (float)(passCD - ii) / passCD));
-            newMult.MoveToLocal(Vector3.Lerp(newMult.transform.localPosition, newMult.localHomePos, (float)(passCD - ii) / passCD));
+            transform.localPosition = Vector3.Lerp(transform.localPosition, localHomePos, (float)(passCD - ii) / passCD);
+            newMult.transform.localPosition = Vector3.Lerp(newMult.transform.localPosition, newMult.localHomePos, (float)(passCD - ii) / passCD);
             yield return new WaitForFixedUpdate();
         }
 
@@ -142,7 +145,7 @@ public class MultFunct : Function {
         if (newMult.data2.tritArr.Count > 0)
             newMult.checkTrit = newMult.data2.tritArr[newMult.data2.tritArr.Count - 1];
 
-        newMult.Merge(Settings.countDown);
+        newMult.Merge(Settings.realCountDown);
 
     }
 
@@ -180,8 +183,8 @@ public class MultFunct : Function {
             data1.tritArr[jj].transform.localPosition = new Vector3(0f, data1.tritArr[jj - 1].transform.localPosition.y + data1.exD, 0f);
         }
 
-        data1.Toggle(false, Settings.countDown);
-        
+        data1.Toggle(false, Settings.realCountDown);
+
     }
 
     IEnumerator Rise(int passCD) {

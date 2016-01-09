@@ -11,8 +11,8 @@ public class Breadcrumbs {
         Exit
     }
 
-    
-    public float AnimationTime (int index) {
+
+    public float AnimationTime(int index) {
         return Settings.countDown * Mathf.Exp(-RecursiveDepths[index] * RecursiveDepths[index]);
     }
 
@@ -20,8 +20,10 @@ public class Breadcrumbs {
     private List<KeyValuePair<KeyValuePair<Controller, int[]>, BType>> list = new List<KeyValuePair<KeyValuePair<Controller, int[]>, BType>>();
     public List<int> RecursiveDepths = new List<int>();
 
-    public int Count {
-        get {
+    public int Count
+    {
+        get
+        {
             return list.Count;
         }
     }
@@ -58,7 +60,7 @@ public class Breadcrumbs {
             RecursiveDepths.Add(0);
 
         list.Add(new KeyValuePair<KeyValuePair<Controller, int[]>, BType>(new KeyValuePair<Controller, int[]>(obj, vals), tag));
-    } 
+    }
 
     //public Breadcrumbs(SemanticController obj, int val, int tag) {
     //    Object = obj;

@@ -360,12 +360,14 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
             UpdateSymbols(cast.Expr);
             letParents.Pop();
-        } else if (sc is ExprVarSemanticController) {
+        }
+        else if (sc is ExprVarSemanticController) {
             var cast = sc as ExprVarSemanticController;
             if (st.IsLocal(cast.ID, cast.Scope)) {
                 if (parentF.Parameters.Contains(cast.ID)) {
                     cast.Source = parentF;
-                } else {
+                }
+                else {
                     bool flag = false;
                     foreach (var let in letParents) {
                         if (let.Bindings.ContainsKey(cast.ID)) {
@@ -380,9 +382,10 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
                 }
             }
             else if (st.Contains(cast.ID, cast.Scope)) {
-                    cast.Source = st.GetSC(cast.ID, cast.Scope);
-            } else if (!st.LibContains(cast.ID)){
-                throw new ParserException("symbol " + ((cast.Scope != "") ? (cast.Scope + ".") : "") + cast.ID  + " not found.");
+                cast.Source = st.GetSC(cast.ID, cast.Scope);
+            }
+            else if (!st.LibContains(cast.ID)) {
+                throw new ParserException("symbol " + ((cast.Scope != "") ? (cast.Scope + ".") : "") + cast.ID + " not found.");
             }
 
         }

@@ -6,23 +6,20 @@ public class CallFunct : Function {
 
     // Persistent Objects;
     // External;
-    public FunctCont receiver; // IO;   
+    public IOFunct receiverIO; // IO;   
 
     // Waypoints;
     public Waypoint escapeWP; // WP at edge of Public membrane;
     public Waypoint intObWP; // WP between this OBJ and other OBJ at Pub mem radius;
 
     // Links;
-    // List<LinkContainer> sendLinks = new List<LinkContainer>(); // links to receiver IO;
+    public StraightLink escLink1;
+    public StraightLink escLink2;
 
     // Internal
     Polygon spinner;
     float spinRot = 0f;
     float spacing = 5f;
-
-    public int selfInd = -1;
-    public bool recursive = false;
-    public bool intRnl = false;
 
     // calibration vars;
     float varD1 = Settings.varD1 * 2f / 3f;
@@ -44,13 +41,19 @@ public class CallFunct : Function {
         Waypoint sideWP = Items.NewWaypoint(false, "O");
         AddWaypoint(sideWP, new Vector3(varD1, 0f, -varD1 * .5f), "O");
 
-        // internal side routing wp (used for straight drop) - 2;
-        Waypoint sideWP2 = Items.NewWaypoint(false, "O");
-        AddWaypoint(sideWP2, new Vector3(varD1, 0f, -varD1 * .5f), "O");
-
         // dummy iWP;
         AddWaypoint(Items.NewWaypoint(true, "I"), Vector3.zero, "I");
         inputWPs[0].gameObject.SetActive(false);
+
+        StraightLink sL = Items.NewStraightLink(returnWP, routingWPs[0], transform);
+        internalLinks.Add(sL);
+
+        escLink1 = Items.NewStraightLink(routingWPs[0], routingWPs[1], transform);
+        escLink2 = Items.NewStraightLink(routingWPs[1], routingWPs[0], transform); // second link that is temporarily linked back to [0];
+
+        routingWPs[0].myEscLink = escLink1;
+        routingWPs[1].myEscLink = escLink2;
+        routingWPs[1].selfInd = 0;
     }
 
     public override void DrawBase() {
@@ -73,17 +76,15 @@ public class CallFunct : Function {
         machineModels.Add(spinner.rend);
 
         base.DrawMachinery();
-        label.transform.parent.transform.localPosition = new Vector3(varD1 * .5f + .5f, 0f, -varD1 * .5f - 1f);
+        label.transform.localPosition = new Vector3(varD1 * .5f + .5f, 0f, -varD1 * .5f - 1f);
     }
 
     // ACTION Functions;
     public override void SmartClone() {
-
         base.SmartClone();
     }
 
     public override void SmartDestroy() {
-
         base.SmartDestroy();
     }
 
@@ -103,7 +104,7 @@ public class CallFunct : Function {
         //}
 
 
-        StartCoroutine(SetState(2, Settings.countDown));
+        StartCoroutine(SetState(2, Settings.realCountDown));
 
         //foreach (LinkContainer sendL in sendLinks)
         //{
@@ -112,7 +113,7 @@ public class CallFunct : Function {
         //}
 
         // rotate switch after vars have left;
-        StartCoroutine(DelaySwitch(Settings.countDown));
+        StartCoroutine(DelaySwitch(Settings.realCountDown));
 
         StartCoroutine(Cycle());
 
@@ -123,7 +124,7 @@ public class CallFunct : Function {
         //    smartVarList.Add(Items.NewData(gc.Args[i]));
         //}
 
-        ////// send all vars to new clone of receiver;
+        ////// send all vars to new clone of receiverIO;
         //int count = 0;
         //foreach (LinkContainer sendL in sendLinks)
         //{
@@ -139,7 +140,7 @@ public class CallFunct : Function {
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
-        //receiver.ioFunct.AutoDestroy();
+        //receiverIO.ioFunct.AutoDestroy();
 
         //was checking name != sysio
         //if (GetIOFunct().parentFunctCont.parentObj)
@@ -164,18 +165,17 @@ public class CallFunct : Function {
         spinRot = -90f;
         spinner.transform.localRotation = Quaternion.Euler(new Vector3(0f, -180f, 0f));
         label.alignment = TextAnchor.MiddleRight;
-        label.transform.parent.transform.localPosition = new Vector3(-varD1 * .5f - .5f, 0f, -varD1 * .5f - 1f);
+        label.transform.localPosition = new Vector3(-varD1 * .5f - .5f, 0f, -varD1 * .5f - 1f);
 
     }
 
     public override void Select(bool select) {
-        if (receiver) {
-            if (select) {
-                receiver.ioFunct.StartCoroutine(receiver.ioFunct.SetState(2, Settings.countDown / 2));
-            }
-            else {
-                receiver.ioFunct.StartCoroutine(receiver.ioFunct.SetState(1, Settings.countDown / 2));
-            }
+        if (receiverIO) {
+            if (select)
+                receiverIO.ioFunct.StartCoroutine(receiverIO.ioFunct.SetState(2, Settings.countDown));
+            else
+                receiverIO.ioFunct.StartCoroutine(receiverIO.ioFunct.SetState(1, Settings.countDown));
+
         }
         base.Select(select);
     }
@@ -190,7 +190,7 @@ public class CallFunct : Function {
         /*
         GetIOFunct().parentFunctCont.parentMem.callFuncts.Remove(this);
         escapeWP.AutoDestroy();
-        receiver.ioFunct.CallerList.Remove(this);
+        receiverIO.ioFunct.CallerList.Remove(this);
         base.AutoDestroy();
         */
     }
@@ -213,23 +213,28 @@ public class CallFunct : Function {
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, Vector3.zero, lerp));
         }
 
-        if (exp)
-            foreach (Waypoint rouWP in routingWPs)
-                rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, rouWP.homePos, lerp));
+        if (exp) {
+            routingWPs[0].MoveTo(routingWPs[0].homePos);
+            if (routingWPs[1].myTip)
+                routingWPs[1].MoveTo(new Vector3(transform.InverseTransformPoint(routingWPs[1].myTip.transform.position).x, 0f, -varD1*.5f));
+
+        }
         else {
-            if (selfInd < 0)
-                selfInd = GetIOFunct().parentFunctCont.GetBrackCallInd(this) + 1; // only set once;
+            // if (selfInd < 0)
+            //     selfInd = GetIOFunct().parentFunctCont.GetBrackCallInd(this) + 1; // only set once;
             float spc = -1f;
             float xV = -1f;
             float zV = 1f;
-            if (intRnl) {
+            float selfInd;
+            if (!routingWPs[1].escUp) {
                 xV = 1f;
+                selfInd = routingWPs[1].intInd;
                 routingWPs[1].MoveTo(Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(spc * selfInd * xV, 0f, spc * selfInd * zV), lerp));
-                routingWPs[2].MoveTo(routingWPs[1].transform.localPosition);
             }
-            else
+            else {
+                selfInd = routingWPs[1].extInd;
                 routingWPs[1].MoveTo(Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(10f - spc * selfInd * zV, 0f, spc * selfInd * zV), lerp));
-
+            }
             routingWPs[0].MoveTo(Vector3.Lerp(routingWPs[0].transform.localPosition, new Vector3(spc * selfInd * xV, 0f, spc * selfInd * zV), lerp));
         }
     }
@@ -240,7 +245,7 @@ public class CallFunct : Function {
             yield return new WaitForFixedUpdate();
 
         // on complete;
-        StartCoroutine(Switch(Settings.countDown));
+        StartCoroutine(Switch(Settings.realCountDown));
 
     }
 

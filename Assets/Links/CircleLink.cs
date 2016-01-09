@@ -1,10 +1,12 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine;
 
 
 public class CircleLink : Link {
 
     public OBJ center;
+    public IOFunct placeHolder;
     public bool tailOut = true;
 
     protected override void Draw(Polygon on) {
@@ -35,20 +37,20 @@ public class CircleLink : Link {
         return (C * A) / (2f * Mathf.PI);
     }
 
-    Vector3[] ThreePtCurve(Vector3 start, Vector3 end, Vector3 center) {
+    Vector3[] ThreePtCurve(Vector3 start, Vector3 end, Vector3 passCenter) {
         int numCurv = Convert.ToInt32(GetLength() / 3f);
         if (numCurv <= 1)
             numCurv = 2;
 
         Vector3[] curve = new Vector3[numCurv + 1];
-        float d1 = Vector3.Distance(start, center);
-        float d2 = Vector3.Distance(end, center);
+        float d1 = Vector3.Distance(start, passCenter);
+        float d2 = Vector3.Distance(end, passCenter);
         float rad = Mathf.Max(d1, d2);
         if (!tailOut)
             rad = Mathf.Min(d1, d2);
 
-        float endAlpha = Mathf.Atan2((end.x - center.x), (end.z - center.z));
-        float alpha = Mathf.Atan2((start.x - center.x), (start.z - center.z));
+        float endAlpha = Mathf.Atan2((end.x - passCenter.x), (end.z - passCenter.z));
+        float alpha = Mathf.Atan2((start.x - passCenter.x), (start.z - passCenter.z));
 
         float inc = (endAlpha - alpha) / (float)(numCurv - 1);
 
@@ -58,7 +60,7 @@ public class CircleLink : Link {
 
         Vector3 pt;
         for (int ii = 1; ii < numCurv; ii++) {
-            pt = new Vector3(center.x + rad * Mathf.Sin(alpha), start.y, center.z + rad * Mathf.Cos(alpha));
+            pt = new Vector3(passCenter.x + rad * Mathf.Sin(alpha), start.y, passCenter.z + rad * Mathf.Cos(alpha));
             alpha += inc;
             curve[ii] = pt;
         }
@@ -71,19 +73,32 @@ public class CircleLink : Link {
         return A + (B - A) * t;
     }
 
-    protected override void PerformUpdateLink(Polygon on, bool ovrRide) {
-        if (ovrRide || on.gameObject.activeInHierarchy && (lastF != From.transform.position || lastT != To.transform.position)) {
-            transform.position = center.transform.position;
-            transform.rotation = center.transform.rotation;
+    protected override IEnumerator UpdateDelay() {
+        yield return null;
 
-            Draw(on);
-
-            lastF = From.transform.position;
-            lastT = To.transform.position;
+        if (center == null) {
+            if (placeHolder == null) {
+                update = false;
+                ovrRide = false;
+                yield break;
+            }
+            center = placeHolder.parentFunctCont.parentObj;
         }
 
-      
-    }
+        foreach (Polygon clone in Clones) {
+            if (ovrRide || clone.gameObject.activeInHierarchy && (lastF != From.transform.position || lastT != To.transform.position)) {
+                transform.position = center.transform.position;
+                transform.rotation = center.transform.rotation;
 
+                Draw(clone);
+
+                lastF = From.transform.position;
+                lastT = To.transform.position;
+            }
+        }
+        update = false;
+        ovrRide = false;
+    }
+    
 }
 

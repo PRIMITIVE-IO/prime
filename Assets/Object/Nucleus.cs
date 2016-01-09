@@ -9,12 +9,12 @@ using System;
 
 public class Nucleus : Function {
     // Persistent Objects;
-    List<HoldFunct> NucList = new List<HoldFunct>(); // list of Holding functions in nucleus;
+    public List<HoldFunct> NucList = new List<HoldFunct>(); // list of Holding functions in nucleus;
     public List<Polygon> sectionList = new List<Polygon>();
     List<List<Vector>> groupList = new List<List<Vector>>();
 
     GameObject ring;
-   public Polygon filler;
+    public Polygon filler;
     public OBJ parentObj;
 
     // State Vars;
@@ -79,7 +79,7 @@ public class Nucleus : Function {
         newHold.leg.rend.material.color = Settings.memColor;
 
         // create dataVec and insert;
-        DataVec dv = Items.NewData(data.value);
+        DataVec dv = Items.NewData(new GameObject(), data.value);
         newHold.returnWP.Hold(0);
         dv.transform.parent = newHold.returnWP.transform;
         SetDataHold(dv, newHold.inputWPs[0]);

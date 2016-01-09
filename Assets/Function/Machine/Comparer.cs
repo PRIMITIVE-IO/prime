@@ -29,7 +29,7 @@ public class Comparer : MonoBehaviour {
 
         int[] indList = new int[12] { 0, 2, 1, 0, 3, 2, 0, 5, 3, 3, 5, 4 };
 
-        eqBack = Items.NewPoly(true);
+        eqBack = Items.NewPoly(false);
         eqBack.Draw3DPoly(skinL, indList);
         eqBack.transform.parent = transform;
         eqBack.transform.Translate(Vector3.left * x2);

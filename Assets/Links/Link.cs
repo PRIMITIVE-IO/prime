@@ -10,7 +10,7 @@ public abstract class Link : MonoBehaviour {
     public Stack<Polygon> Clones = new Stack<Polygon>();
     public bool multi = false;
     public bool shown;
-    protected List<LinkGroup> myLGs = new List<LinkGroup>();
+    public List<LinkGroup> myLGs = new List<LinkGroup>();
 
     protected Vector3 lastF;
     protected Vector3 lastT;
@@ -18,14 +18,15 @@ public abstract class Link : MonoBehaviour {
     public Waypoint From;
     public Waypoint To;
 
-    bool update = false;
+    protected bool update = false;
+    protected bool ovrRide = false;
 
     protected Vector3[] final;
 
     // state vars;
     // 1 means color off
     // 2 means color on
-   public int state = 1;
+    public int state = 1;
 
     HashSet<IEnumerator> runningSS = new HashSet<IEnumerator>();
 
@@ -38,7 +39,7 @@ public abstract class Link : MonoBehaviour {
         // send a var from start point to end point along waypoint path;
         //SmartClone();
 
-        DataVec SendingVar = Items.NewData(dataValue);
+        DataVec SendingVar = Items.NewData(new GameObject(), dataValue);
         SendingVar.transform.parent = transform;
         // SendingVar.StartCoroutine(SetState(2, 0));
 
@@ -162,7 +163,7 @@ public abstract class Link : MonoBehaviour {
         Show(true);
         if (myLGs.Count > 1 && !thin) {
             LW = 1.2f;
-            StartCoroutine(UpdateLink(true));
+            UpdateLink(true);
         }
     }
 
@@ -172,36 +173,38 @@ public abstract class Link : MonoBehaviour {
             Show(false);
         if (myLGs.Count == 1) {
             LW = .5f;
-            StartCoroutine(UpdateLink(true));
+            UpdateLink(true);
         }
     }
 
     // Update functions;
-    public IEnumerator UpdateLink(bool ovrRide) {
+    public void UpdateLink(bool passOvrRide) {
         // accumulater for Update Requests;
+        if (passOvrRide)
+            ovrRide = true;
         if (update)
-            yield break;
+            return;
 
         update = true;
-        yield return null;
-
-        foreach (var clone in Clones)
-            PerformUpdateLink(clone, ovrRide);
-        update = false;
-
+        StartCoroutine(UpdateDelay());
     }
 
-    protected virtual void PerformUpdateLink(Polygon on, bool ovrRide) {
-        if (ovrRide || on.gameObject.activeInHierarchy && (lastF != transform.InverseTransformPoint(From.transform.position) || lastT != transform.InverseTransformPoint(To.transform.position))) {
-            transform.position = From.transform.position;
-            transform.rotation = From.transform.rotation;
+    protected virtual IEnumerator UpdateDelay() {
+        yield return null;
 
-            Draw(on);
+        foreach (Polygon clone in Clones)
+            if (ovrRide || clone.gameObject.activeInHierarchy && (lastF != transform.InverseTransformPoint(From.transform.position) || lastT != transform.InverseTransformPoint(To.transform.position))) {
+                // Update Link;
+                transform.position = From.transform.position;
+                transform.rotation = From.transform.rotation;
 
-            lastF = transform.InverseTransformPoint(From.transform.position);
-            lastT = transform.InverseTransformPoint(To.transform.position);
-        }
+                Draw(clone);
 
+                lastF = transform.InverseTransformPoint(From.transform.position);
+                lastT = transform.InverseTransformPoint(To.transform.position);
+            }
+        update = false;
+        ovrRide = false;
     }
 
     // REFERENCE functions;

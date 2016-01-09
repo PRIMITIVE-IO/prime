@@ -23,23 +23,31 @@ public class Waypoint : MonoBehaviour {
     public bool parFunct = false;
     public Vector passenger; // current Data/Array that WP contains;
     public Monad childFunct;
-    public List<Link> mySendLinks = new List<Link>(); // link to send data to;
-    public Link myReceiveLink; // link to recieve data from;    
     public List<Link> refLinks = new List<Link>(); // linkCs that are depending on this;
-    public Link cwLink;
-    public Link ccwLink;
+
     public StraightLink myIntObjLink;
     public CircleLink myMemLink;
+    public StraightLink myEscLink;
 
     // external routing references;
     public OBJ myObj; // if conduit -> reference OBJ;
     public Waypoint pairCond; // if conduit -> pair conduit;
     public Membrane parentMem; // if conduit/escape -> parent mem;
     public Waypoint myEscPair; // if escape -> function that is;
+    public IOFunct myReceiver;
+    public IOFunct myParentIO;
     public OBJ centObj;
     public bool escUp = true;
-    public bool recursive = false;
     public bool toNuc = false;
+    public bool rhs;
+    public GameObject myTipGroup;
+
+    // bypass vars;
+    public List<Waypoint> parentList;
+    public Waypoint myTip;
+    public int selfInd;
+    public int extInd;
+    public int intInd;
 
     // State Vars;
     int state = 1;
@@ -67,6 +75,7 @@ public class Waypoint : MonoBehaviour {
     // INIT Functions;
     void Awake() {
         point = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        point.GetComponent<Collider>().enabled = false;
         point.name = "Point";
         pointRend = point.GetComponent<Renderer>();
         pointRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -124,15 +133,7 @@ public class Waypoint : MonoBehaviour {
     public void UpdateAllLinks() {
         foreach (Link link in refLinks)
             if (link.gameObject.activeInHierarchy)
-                link.StartCoroutine(link.UpdateLink(false));
-
-        foreach (Link sendL in mySendLinks)
-            if (sendL.gameObject.activeInHierarchy)
-                sendL.StartCoroutine(sendL.UpdateLink(false));
-
-        if (myReceiveLink)
-            if (myReceiveLink.gameObject.activeInHierarchy)
-                myReceiveLink.StartCoroutine(myReceiveLink.UpdateLink(false));
+                link.UpdateLink(false);
 
     }
 

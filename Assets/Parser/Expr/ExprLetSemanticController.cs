@@ -3,16 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-public class ExprLetSemanticController : ExprSemanticController
-{
+public class ExprLetSemanticController : ExprSemanticController {
     //note: I eventually might want to do compile-side checking that there is not a conflict with variable names
 
     public ExprSemanticController Expr;
 
     public SortedDictionary<string, ExprSemanticController> Bindings = new SortedDictionary<string, ExprSemanticController>();
 
-    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs)
-    {
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs) {
         breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
 
         foreach (var v in Bindings) {

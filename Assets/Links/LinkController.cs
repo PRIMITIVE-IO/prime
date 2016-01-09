@@ -5,8 +5,6 @@ using System.Collections.Generic;
 public class LinkController : MonoBehaviour {
 
     // Persistent Objects;
-    GameObject zeroObj;
-    List<Link> ls = new List<Link>();
     private Dictionary<KeyValuePair<SemanticController, SemanticController>, LinkGroup> links = new Dictionary<KeyValuePair<SemanticController, SemanticController>, LinkGroup>();
     public LinkGroup Links(SemanticController from, SemanticController to) {
         LinkGroup value;
@@ -21,15 +19,8 @@ public class LinkController : MonoBehaviour {
 
     // INIT Functions;
     void Awake() {
-        zeroObj = new GameObject();
-        zeroObj.name = "ZeroObject";
-        zeroObj.transform.parent = transform;
-        zeroObj.transform.position = Vector3.zero;
-
-        GameObject usele = new GameObject();
-        usele.name = "useless";
-        usele.transform.parent = transform;
-        emptyLG = usele.AddComponent<LinkGroup>();
+        emptyLG = Items.NewLinkGroup("useless");
+        emptyLG.transform.SetParent(transform, false);
     }
 
     public void LoadLinkagesFromAST(ProgramSemanticController psc) {
@@ -59,7 +50,7 @@ public class LinkController : MonoBehaviour {
                 LinkIntraFunction(binding.Value);
 
             //link parent to its child
-#warning not doing this.
+            // write this...? -> was warning ("not doing this");
 
         }
         else if (parent is ExprListSemanticController) {
@@ -68,10 +59,8 @@ public class LinkController : MonoBehaviour {
             for (int i = 1; i < cast.Children.Count; ++i) {
                 //link parent to its children
                 if (!(cast.Children[i] is ExprLetSemanticController)) {
-                    GameObject go = new GameObject();
-                    go.name = "linkGroupExpSem";
-                    go.transform.SetParent(cast.transform, false);
-                    LinkGroup lg = go.AddComponent<LinkGroup>();
+                    LinkGroup lg = Items.NewLinkGroup("linkGroupExpSem");
+                    lg.transform.SetParent(cast.transform, false);                    
 
                     lg.Add(cast.GetComponent<Function>().inputWPs[i - 1]);
                     if (cast.Children[i].GetComponent<Function>())
@@ -86,19 +75,17 @@ public class LinkController : MonoBehaviour {
     }
 
     void LinkCallToIOorVar(KeyValuePair<SemanticController, SemanticController> dependency) {
-        GameObject groupGO = new GameObject();
-        groupGO.transform.parent = dependency.Key.transform;
-        linkG = groupGO.AddComponent<LinkGroup>();
-
+        linkG = Items.NewLinkGroup("LinkGroup");
+        linkG.transform.SetParent(dependency.Key.transform, false);
         if (dependency.Value is FunctionDeclSemanticController) {
-            groupGO.name = "linkGroupCIO";
+            linkG.name = "linkGroupCIO";
 
-            linkG.LinkCallToIO(dependency.Key.GetComponent<CallFunct>(), dependency.Value.GetComponent<FunctCont>());
+            linkG.LinkCallToIO(dependency.Key.GetComponent<CallFunct>(), dependency.Value.GetComponent<FunctCont>().ioFunct);
             linkG.drawn = true;
             links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
         }
         else {
-            groupGO.name = "linkGroupVarDecl";
+            linkG.name = "linkGroupVarDecl";
 
             linkG.LinkCallToVal(dependency.Value.GetComponent<CallFunct>(), dependency.Key.GetComponent<HoldFunct>());
             linkG.drawn = true;

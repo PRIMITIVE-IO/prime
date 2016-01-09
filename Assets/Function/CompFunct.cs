@@ -56,6 +56,34 @@ public class CompFunct : Function {
 
         totalInp = 2;
 
+        // 0 center -> left;
+        StraightLink intLink = Items.NewStraightLink(returnWP, routingWPs[0], transform);
+        internalLinks.Add(intLink);
+
+        // 1 center -> right;
+        intLink = Items.NewStraightLink(returnWP, routingWPs[1], transform);
+        internalLinks.Add(intLink);
+
+        // 2 left -> inp0;
+        intLink = Items.NewStraightLink(routingWPs[0], inputWPs[0], transform);
+        internalLinks.Add(intLink);
+
+        // 3 left -> inp2;
+        intLink = Items.NewStraightLink(routingWPs[0], inputWPs[2], transform);
+        internalLinks.Add(intLink);
+
+        // 4 right -> inp1;
+        intLink = Items.NewStraightLink(routingWPs[1], inputWPs[1], transform);
+        internalLinks.Add(intLink);
+
+        // 5 right -> inp3;
+        intLink = Items.NewStraightLink(routingWPs[0], inputWPs[3], transform);
+        internalLinks.Add(intLink);
+
+        // 6 center -> low center;
+        intLink = Items.NewStraightLink(returnWP, inputWPs[4], transform);
+        internalLinks.Add(intLink);
+
         returnWP.Show(true, false, true);
     }
 
@@ -83,7 +111,7 @@ public class CompFunct : Function {
         //if (!called)
         //    StartCoroutine(Cycle());
         //called = true;
-        StartCoroutine(SetState(2, Settings.countDown));
+        StartCoroutine(SetState(2, Settings.realCountDown));
         yield return null;
         //SetColor()
     }
@@ -103,7 +131,7 @@ public class CompFunct : Function {
         //#warning not working.
         //        cycling = false;
 
-        StartCoroutine(SetState(1, Settings.countDown));
+        StartCoroutine(SetState(1, Settings.realCountDown));
         yield return null;
     }
 

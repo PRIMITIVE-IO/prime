@@ -36,6 +36,9 @@ public class ModFunct : Function {
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
         returnWP = retWay;
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for modding Var;
+
+        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        internalLinks.Add(sL);
     }
 
     public override void DrawMachinery() {

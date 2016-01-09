@@ -18,6 +18,7 @@ public abstract class Function : Monad {
     protected List<Renderer> backModels = new List<Renderer>(); // container for back models;
     protected List<Renderer> OpList = new List<Renderer>(); // container of operation gameobjects;
     protected List<Renderer> machineModels = new List<Renderer>(); // container of machinery models;
+    public List<StraightLink> internalLinks = new List<StraightLink>();
 
     public Stack<GameObject> Clones = new Stack<GameObject>();
     protected GameObject CloneParent;
@@ -45,14 +46,13 @@ public abstract class Function : Monad {
     // INIT Functions;
     public void InitContGOs() {
         graphicalGO = new GameObject();
-        graphicalGO.transform.parent = transform;
-        graphicalGO.transform.localPosition = Vector3.zero;
+        graphicalGO.transform.SetParent(transform,false);
         graphicalGO.name = "Models";
 
         Clones.Push(graphicalGO);
 
         CloneParent = new GameObject();
-        CloneParent.transform.parent = transform;
+        CloneParent.transform.SetParent(transform, false);
         CloneParent.name = "clones";
         graphicalGO.transform.parent = CloneParent.transform;
     }
@@ -68,34 +68,26 @@ public abstract class Function : Monad {
             back.DrawCompBack(baseF);
 
         foreach (Polygon outline in back.outlines) {
-            outline.transform.parent = graphicalGO.transform;
-            outline.transform.localPosition = Vector3.zero;
+            outline.transform.SetParent(graphicalGO.transform,false);
             outlineModels.Add(outline.rend);
         }
 
         foreach (Polygon flatBase in back.flatBases) {
-            flatBase.transform.parent = graphicalGO.transform;
-            flatBase.transform.localPosition = Vector3.zero;
+            flatBase.transform.SetParent(graphicalGO.transform,false);
             backModels.Add(flatBase.rend);
         }
 
-        if (backType == 2 || backType == 3)
+        if (backType == 3)
             back.flatBases[0].transform.Translate(Vector3.back * LW * .5f);
 
-        if (backType == 3) {
-            back.flatBases[1].transform.Translate(Vector3.back * LW * .5f);
-            back.flatBases[1].transform.Translate(Vector3.right * LW);
-            back.flatBases[2].transform.Translate(Vector3.back * LW * .5f);
-            back.flatBases[2].transform.Translate(Vector3.left * LW);
-        }
     }
 
     public virtual void DrawMachinery() {
         // init colors of machine models;
         SetColor(machineModels, backColorList[1], 1f);
 
-        label = Items.NewText(name,false,20, TextAnchor.MiddleLeft);
-        label.transform.SetParent(transform);
+        label = Items.NewText(name, false, 20, TextAnchor.MiddleLeft);
+        label.transform.SetParent(transform, false);
         label.gameObject.SetActive(false);
 
         returnWP.OrientName(0);
@@ -116,7 +108,7 @@ public abstract class Function : Monad {
         ExprSemanticController esc = GetComponent<ExprSemanticController>();
 
         // base return function ensures that final var0 gets moved to parent function;
-        StartCoroutine(SetState(0, Settings.countDown));
+        StartCoroutine(SetState(0, Settings.realCountDown));
 
     }
 
@@ -153,16 +145,12 @@ public abstract class Function : Monad {
 
     public virtual void Select(bool select) {
         int newState = 1;
-        if (select) {
+        if (select) 
             newState = 2;
-        }
 
-        if (baseF) {
-            // only highlight if base function;
-            StartCoroutine(SetState(newState, Settings.countDown));
-
-
-        }
+        if (baseF)             
+            StartCoroutine(SetState(newState, Settings.countDown));// only highlight if base function;
+        
     }
 
     public virtual IEnumerator SetState(int passState, int passCD) {
@@ -190,12 +178,25 @@ public abstract class Function : Monad {
         foreach (Vector vec in varList)
             vec.Show(shown);
 
-        if (GetComponent<CallFunct>())
-            label.gameObject.SetActive(shown);
-        else
+        if (GetComponent<CallFunct>()) {
+            //label.gameObject.SetActive(shown);
+        }
+        else {
             foreach (LinkGroup lg in mySendLinks)
                 lg.Show(shown);
+            
 
+            // This is messing up the internal links;
+            //
+            //
+            foreach (StraightLink sL in internalLinks)
+                sL.Show(passShow);
+            
+            foreach (Transform child in transform) // this should be more targeted...;
+                if (child.GetComponent<LinkGroup>())
+                    child.GetComponent<LinkGroup>().Show(shown);
+                    
+        }
     }
 
     protected IEnumerator Discharge(int passCD) {
@@ -243,6 +244,7 @@ public abstract class Function : Monad {
         currLerp = lerp;
 
         // either move function to "home position" in overall function / or local zero;
+        
         foreach (Waypoint inpWP in inputWPs) {
             if (exp)
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, inpWP.homePos, lerp));
@@ -255,6 +257,7 @@ public abstract class Function : Monad {
             else
                 rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, Vector3.zero, lerp));
         }
+        
     }
 
     void Stater(float lerp) {
@@ -304,8 +307,8 @@ public abstract class Function : Monad {
         boundingBox = Items.NewBoundingBox();
         Bounds bounds = GetBounds();
         boundingBox.SetSize(bounds.center, bounds.size);
-        boundingBox.transform.parent = transform;
-        boundingBox.transform.localRotation = Quaternion.Euler(Vector3.zero);
+        boundingBox.transform.SetParent(transform);
+        boundingBox.transform.localEulerAngles = Vector3.zero;
         boundingBox.rend.enabled = false;
     }
 
@@ -313,7 +316,7 @@ public abstract class Function : Monad {
         // only get bounds once at Awake();
         // save orientation values;
         Quaternion curr = transform.rotation;
-        transform.rotation = Quaternion.Euler(Vector3.zero);
+        transform.eulerAngles = Vector3.zero;
 
         // First find a center for bounds;
         Vector3 center = Vector3.zero;

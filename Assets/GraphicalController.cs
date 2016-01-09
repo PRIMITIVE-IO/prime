@@ -7,6 +7,8 @@ using UnityEngine;
 
 public abstract class GraphicalController : Controller {
 
+    public bool shown = true;
+
     public abstract IEnumerator GraphicalError();
 
     public abstract IEnumerator GraphicalSolve(params int[] values);
@@ -16,8 +18,6 @@ public abstract class GraphicalController : Controller {
     public abstract IEnumerator GraphicalInstantSolve();
 
     public abstract IEnumerator GraphicalInstantReturn();
-
-    public bool shown = true;
-
+  
 }
 

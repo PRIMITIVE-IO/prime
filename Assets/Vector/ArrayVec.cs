@@ -16,14 +16,14 @@ public class ArrayVec : Vector {
 
     // INIT Functions;
     protected new void Awake() {
-        labelText = Items.NewText("", false,20 ,TextAnchor.MiddleLeft);
+        labelText = Items.NewText("", false, 20, TextAnchor.MiddleLeft);
         labelText.transform.parent.parent = transform;
         labelText.gameObject.SetActive(false);
     }
 
     // ACTION Functions;
     public void AddData(int val, Waypoint toWP) {
-        DataVec newDat = Items.NewData(val);
+        DataVec newDat = Items.NewData(new GameObject(), val);
         elements.Add(newDat);
     }
 

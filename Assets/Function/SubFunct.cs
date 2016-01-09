@@ -29,6 +29,9 @@ public class SubFunct : Function {
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
         returnWP = retWay;
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
+
+        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        internalLinks.Add(sL);
     }
 
     public override void DrawMachinery() {
@@ -85,7 +88,7 @@ public class SubFunct : Function {
 
 
 
-        StartCoroutine(SetState(2, Settings.countDown));
+        StartCoroutine(SetState(2, Settings.realCountDown));
         yield return null;
 
     }
@@ -106,7 +109,7 @@ public class SubFunct : Function {
         //Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
         //throw new System.NotImplementedException();
 
-        StartCoroutine(SetState(1, Settings.countDown));
+        StartCoroutine(SetState(1, Settings.realCountDown));
         yield return null;
 
     }

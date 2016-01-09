@@ -12,7 +12,7 @@ public class Back {
         // draw circ and ring ();
         // circ;
         float inR = Settings.varD1 / 3f;
-        Polygon circ = Items.NewPoly(true);
+        Polygon circ = Items.NewPoly(false);
         circ.DrawCirc(inR, 1f);
         flatBases.Add(circ);
 
@@ -63,7 +63,7 @@ public class Back {
         outlines.Add(outline);
 
         // draw back;
-        Polygon flatBase = Items.NewPoly(true);
+        Polygon flatBase = Items.NewPoly(false);
         flatBase.Draw3DPoly(skinList, flatBase.Delauny2D(skinList));
         flatBases.Add(flatBase);
         flatBase.transform.localScale = new Vector3((Settings.varD1 - LW) / Settings.varD1, 0f, .9792f);
@@ -98,7 +98,7 @@ public class Back {
             cubeOut.DrawTube(skinCube, LW * .5f, true);
         
         // draw cube back;        
-        Polygon cube = Items.NewPoly(true);
+        Polygon cube = Items.NewPoly(false);
         cube.Draw3DPoly(skinCube, indList);
         flatBases.Add(cube);
 
@@ -126,7 +126,7 @@ public class Back {
             flatBaseOutline.DrawTube(skinR, LW * .5f, true);
 
         // draw L back;
-        Polygon flatBase = Items.NewPoly(true);
+        Polygon flatBase = Items.NewPoly(false);
         flatBases.Add(flatBase);
         flatBase.Draw3DPoly(skinR, flatBase.Delauny2D(skinR));
         flatBase.transform.localPosition = Vector3.zero;
@@ -155,7 +155,7 @@ public class Back {
             flatBaseOutline.DrawTube(skinL, LW * .5f, true);
 
         // draw R back;
-        flatBase = Items.NewPoly(true);
+        flatBase = Items.NewPoly(false);
         flatBases.Add(flatBase);
         flatBase.Draw3DPoly(skinL, flatBase.Delauny2D(skinL));
         flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);

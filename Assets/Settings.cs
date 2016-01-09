@@ -64,7 +64,13 @@ public static class Settings {
     public static float tritD = 3f;
 
     public static void ResetTheme(string passTheme) {
+        float oldMult = mainSizeMult;
+        float oldMult2 = secSizeMult;
+
         SetTheme(passTheme, main, cam);
+
+        float multiplier = mainSizeMult / oldMult;
+        float multiplier2 = secSizeMult / oldMult2;
 
         GameObject[] mainText = GameObject.FindGameObjectsWithTag("MAINTEXT");
         Text tempText;
@@ -72,6 +78,7 @@ public static class Settings {
             tempText = gO.GetComponent<Text>();
             tempText.font = mainFont;
             tempText.color = mainFontColor;
+            tempText.fontSize = System.Convert.ToInt32((float)tempText.fontSize*multiplier);
             if (Theme == "ZION") {
                 Outline oL = tempText.gameObject.AddComponent<Outline>();
                 oL.effectColor = Color.black;
@@ -86,6 +93,7 @@ public static class Settings {
             tempText = gO.GetComponent<Text>();
             tempText.font = secFont;
             tempText.color = secFontColor;
+            tempText.fontSize = System.Convert.ToInt32((float)tempText.fontSize * multiplier2);
         }
 
         Link tempLink;
@@ -114,15 +122,18 @@ public static class Settings {
         }
 
         foreach (OBJ tempObj in main.OBJarr) {
-            foreach (Polygon memB in tempObj.pubMem.memRing) {
+            foreach (Polygon memB in tempObj.pubMem.memRing) 
                 memB.rend.material.color = memColor;
-            }
-            foreach (Polygon memB in tempObj.privMem.memRing) {
+
+            foreach (Polygon memB in tempObj.privMem.memRing) 
                 memB.rend.material.color = memColor;
-            }
-            foreach (Polygon nucB in tempObj.nucleus.sectionList) {
+       
+            foreach (Polygon nucB in tempObj.nucleus.sectionList) 
                 nucB.rend.material.color = memColor;
-            }
+
+            foreach (HoldFunct hold in tempObj.nucleus.NucList)
+                hold.leg.rend.material.color = memColor;
+
             tempObj.nucleus.filler.rend.material.color = memColor;
         }
 

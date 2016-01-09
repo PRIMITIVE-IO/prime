@@ -18,8 +18,9 @@ public class Trit : MonoBehaviour {
 
     // INIT Functions;
     void Awake() {
-        rend = transform.GetComponent<Renderer>();
+        rend = GetComponent<Renderer>();
         transform.localScale = new Vector3(Settings.tritD, .1f, Settings.tritD);
+        GetComponent<Collider>().enabled = false;
     }
 
     // ACTION Functions;

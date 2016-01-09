@@ -15,11 +15,12 @@ public class LinkGroup : GraphicalController {
     List<LinkGroup> afterSplit = new List<LinkGroup>();
 
     CallFunct caller;
-    FunctCont receiver;
+    IOFunct receiverIO;
+    public IOFunct parentIO;
     public FunctCont parentFunctC;
     OBJ parentOBJ;
+    Waypoint tipWP;
 
-    Waypoint escapeWP;
     Waypoint privCond;
     Waypoint pubCond;
     bool leftSide;
@@ -40,17 +41,21 @@ public class LinkGroup : GraphicalController {
     }
 
     // ACTION Functions;
-    public void LinkCallToIO(CallFunct passCaller, FunctCont passReceiver) {
+    public void LinkCallToIO(CallFunct passCaller, IOFunct passReceiverIO) {
+        // Set up caller and receiverIO;
         caller = passCaller;
-        receiver = passReceiver;
+        receiverIO = passReceiverIO;
 
-        receiver.parentObj.extLinkGs.Add(this);
-        caller.receiver = receiver;
+        caller.receiverIO = receiverIO;
         caller.mySendLinks.Add(this);
-        parentFunctC = caller.GetIOFunct().parentFunctCont;
+        parentIO = caller.GetIOFunct();
+        parentFunctC = parentIO.parentFunctCont;
 
-        Waypoint lastWP = caller.routingWPs[0];
-        Add(lastWP);
+        // add 2 existing escape links from caller;
+        AddLink(caller.escLink1, true, true);
+        AddLink(caller.escLink2, true, true);
+        caller.routingWPs[1].myReceiver = receiverIO;
+        Waypoint lastWP = caller.routingWPs[1];
 
         if (parentFunctC.name != "SYSIO") {
             // not SysIO;
@@ -59,55 +64,49 @@ public class LinkGroup : GraphicalController {
             parentOBJ.extLinkGs.Add(this);
 
             // set up ordination;
-            bool intRnl = false; // goes out;
-            if (!(parentOBJ != receiver.parentObj || parentFunctC.parentMem == receiver.parentMem) && parentFunctC.parentMem.pub)
-                intRnl = true; // drops from pub to priv;       
+            bool escUp = true; // goes out;
+            if (!(parentOBJ != receiverIO.parentFunctCont.parentObj || parentFunctC.parentMem == receiverIO.parentFunctCont.parentMem) && parentFunctC.parentMem.pub)
+                escUp = false; // drops from pub to priv;       
 
-            if (parentFunctC == receiver)
+            if (parentIO == receiverIO)
                 recursive = true;
 
-            // set up Caller;
-            caller.intRnl = intRnl;
-            if (recursive)
-                caller.selfInd = 0;
-            caller.recursive = recursive;
-            caller.routingWPs[0].recursive = recursive;
-            caller.routingWPs[1].recursive = recursive;
+            caller.routingWPs[1].escUp = escUp;
 
-            // add Call internal routing WPs to linkG;   
-            if (intRnl)
-                lastWP = caller.routingWPs[2]; // drops from pub to priv;
-            else
-                lastWP = caller.routingWPs[1]; //escapes out;
-            Add(lastWP);
+            if (!recursive) {
+                // search existing escape WPs to determine if one already exists;                
+                Waypoint result = parentFunctC.FindTipWP(receiverIO);
 
-            // create escapeWP and add to membrane;
-            escapeWP = Items.NewWaypoint(false, "Escape" + parentFunctC.name.ToString());
-            parentFunctC.parentMem.escWPs.Add(escapeWP);
-            escapeWP.parentMem = parentFunctC.parentMem;
-            escapeWP.centObj = parentFunctC.parentObj;
-            escapeWP.myEscPair = lastWP;
-            escapeWP.recursive = recursive;
-            escapeWP.escUp = !intRnl;
-            if (!intRnl) {
-                escapeWP.transform.parent = parentFunctC.parentMem.transform;
-                if (!recursive)
-                    parentFunctC.parentMem.AddEscWP(escapeWP);
+                if (result == null)
+                    result = parentFunctC.NewTip(escUp, receiverIO); // create new tipWP;
+
+                caller.routingWPs[1].selfInd = result.selfInd;
+                if (escUp)
+                    caller.routingWPs[1].extInd = result.extInd;
+                else
+                    caller.routingWPs[1].intInd = result.intInd;
+                List<Waypoint> dest = result.parentList;
+                parentFunctC.AddToEscRoute(caller.routingWPs[1], dest);
+                tipWP = dest[0];
+                // problem here..;                
+                if (!escUp)
+                    lastWP = parentIO.parentFunctCont.routingWPs[3];
+                else
+                    lastWP = parentIO.parentFunctCont.routingWPs[1];
             }
             else {
-                escapeWP.transform.parent = parentOBJ.privMem.transform;
-                parentOBJ.privMem.AddEscWP(escapeWP);
+                parentFunctC.AddToEscRoute(caller.routingWPs[1], parentFunctC.recWPsR);
+                tipWP = parentFunctC.routingWPs[5];
+                lastWP = parentFunctC.routingWPs[5];
             }
+            caller.routingWPs[1].myTip = tipWP;
 
-            lastWP = escapeWP;
-            Add(lastWP);
-
-            if (!parentFunctC.parentMem.pub && parentFunctC.parentMem != receiver.parentMem) {
+            if (!parentFunctC.parentMem.pub && parentFunctC.parentMem != receiverIO.parentFunctCont.parentMem) {
                 // private to public -> link through privPub conduits;
                 parentFunctC.parentMem.privPubLinkGs.Add(this);
                 Waypoint intMemLWP = parentFunctC.parentMem.intMemLWP;
                 Waypoint intMemRWP = parentFunctC.parentMem.intMemRWP;
-                if (Vector3.Distance(escapeWP.transform.position, intMemLWP.transform.position) < Vector3.Distance(escapeWP.transform.position, intMemRWP.transform.position)) {
+                if (Vector3.Distance(lastWP.transform.position, intMemLWP.transform.position) < Vector3.Distance(lastWP.transform.position, intMemRWP.transform.position)) {
                     privCond = intMemLWP;
                     pubCond = parentFunctC.parentObj.pubMem.intMemLWP;
 
@@ -131,12 +130,13 @@ public class LinkGroup : GraphicalController {
                 }
             }
 
-            if (!intRnl) {
-                // Call links receiver other IO in same mem or receiver other external IO on other OBJ;   
-                if (parentOBJ != receiver.parentObj) {
-                    // External -> find corresponding conduit WP;                    
+            if (escUp) {
+                // Call links to IO in same mem or IO on other OBJ pub mem;   
+                if (parentOBJ != receiverIO.parentFunctCont.parentObj) {
+                    // External -> find corresponding intObjWP;                    
+                    receiverIO.parentFunctCont.parentObj.extLinkGs.Add(this);
                     foreach (Waypoint intObWP in parentOBJ.pubMem.intObWPs)
-                        if (intObWP.myObj == receiver.parentObj) {
+                        if (intObWP.myObj == receiverIO.parentFunctCont.parentObj) {
                             caller.intObWP = intObWP;
                             break;
                         }
@@ -156,88 +156,49 @@ public class LinkGroup : GraphicalController {
                         lastWP = caller.intObWP.myIntObjLink.From;
                 }
             }
-
-            if (caller.GetIOFunct().transform.InverseTransformPoint(caller.transform.position).x < -.5f)
-                caller.Mirror();
-
-            if (!recursive) {
-                // bracket common links together;
-                List<List<CallFunct>> searchList;
-                if (intRnl)
-                    searchList = parentFunctC.intCallList;
-                else
-                    searchList = parentFunctC.extCallList;
-                bool newAdd = true;
-                foreach (List<CallFunct> brackCall in searchList)
-                    if (newAdd) {
-                        foreach (CallFunct callF in brackCall)
-                            if (callF.receiver)
-                                if (callF.receiver == receiver) {
-                                    brackCall.Add(caller);
-                                    newAdd = false;
-                                    break;
-                                }
-                    }
-                    else
-                        break;
-
-                if (newAdd) {
-                    List<CallFunct> brackCall = new List<CallFunct>();
-                    brackCall.Add(caller);
-                    searchList.Add(brackCall);
-                }
-            }
-
         }
         else {
             // SYSIO;
             // find SysIO cond to obj cond and add;
             int cw = 0;
-            for (int i = 1; i < receiver.parentObj.pubMem.intObWPs.Count; ++i) {
-                Waypoint intObWP = receiver.parentObj.pubMem.intObWPs[i];
-                if (Vector3.Distance(intObWP.transform.position, caller.routingWPs[0].transform.position) < Vector3.Distance(receiver.parentObj.pubMem.intObWPs[cw].transform.position, caller.routingWPs[0].transform.position))
+            for (int i = 1; i < receiverIO.parentFunctCont.parentObj.pubMem.intObWPs.Count; ++i) {
+                Waypoint intObWP = receiverIO.parentFunctCont.parentObj.pubMem.intObWPs[i];
+                if (Vector3.Distance(intObWP.transform.position, caller.routingWPs[0].transform.position) < Vector3.Distance(receiverIO.parentFunctCont.parentObj.pubMem.intObWPs[cw].transform.position, caller.routingWPs[0].transform.position))
                     cw = i;
             }
-            lastWP = receiver.parentObj.pubMem.intObWPs[cw];
-            Add(lastWP);
+            lastWP = receiverIO.parentFunctCont.parentObj.pubMem.intObWPs[cw];
+            AddLink(lastWP.myIntObjLink, true, false);
         }
-
-        // add route end;
+        
         if (!recursive) {
-            float d1 = Vector3.Distance(lastWP.transform.position, receiver.ioFunct.routingWPs[4].transform.position);
-            float d2 = Vector3.Distance(lastWP.transform.position, receiver.ioFunct.routingWPs[5].transform.position);
+            // add final circle Links to end and route end;
+            float d1 = Vector3.Distance(lastWP.transform.position, receiverIO.parentFunctCont.routingWPs[0].transform.position);
+            float d2 = Vector3.Distance(lastWP.transform.position, receiverIO.parentFunctCont.routingWPs[1].transform.position);
 
             if (d1 < d2) {
                 enterLeft = true;
-                receiver.parentMem.AddCircLinks(lastWP, receiver.ioFunct.routingWPs[4], this);
-                lastWP = receiver.ioFunct.routingWPs[4];
+                receiverIO.parentFunctCont.parentMem.AddCircLinks(lastWP, receiverIO.parentFunctCont.routingWPs[0], this);
+                AddLink(receiverIO.entryLinksL[4], true, true);
+                AddLink(receiverIO.entryLinksL[2], true, true);
+                AddLink(receiverIO.entryLinksL[1], true, true);
+                AddLink(receiverIO.entryLinksL[0], true, true);
             }
             else {
-                receiver.parentMem.AddCircLinks(lastWP, receiver.ioFunct.routingWPs[5], this);
-                lastWP = receiver.ioFunct.routingWPs[5];
-            }
-        }
-        else
-            AddCirc(receiver.ioFunct.routingWPs[1], receiver.parentObj);
-
-        if (!recursive) {
-            if (!enterLeft) {
-                AddLink(receiver.ioFunct.entryLinkR3, true, true);
-                AddLink(receiver.ioFunct.entryLinkR2, true, true);
-                AddLink(receiver.ioFunct.entryLinkR, true, true);
-
-            }
-            else {
-                AddLink(receiver.ioFunct.entryLinkL3, true, true);
-                AddLink(receiver.ioFunct.entryLinkL2, true, true);
-                AddLink(receiver.ioFunct.entryLinkL, true, true);
+                receiverIO.parentFunctCont.parentMem.AddCircLinks(lastWP, receiverIO.parentFunctCont.routingWPs[1], this);
+                AddLink(receiverIO.entryLinksR[4], true, true);
+                AddLink(receiverIO.entryLinksR[2], true, true);
+                AddLink(receiverIO.entryLinksR[1], true, true);
+                AddLink(receiverIO.entryLinksR[0], true, true);
             }
         }
         else {
-            AddLink(receiver.ioFunct.entryLinkR2, true, true);
-            AddLink(receiver.ioFunct.entryLinkR, true, true);
-
+            // add recursive route end;
+            AddLink(parentIO.entryLinksR[3], true, true);
+            AddLink(receiverIO.entryLinksR[1], true, true);
+            AddLink(receiverIO.entryLinksR[0], true, true);
         }
+        
+        
 
     }
 
@@ -245,7 +206,6 @@ public class LinkGroup : GraphicalController {
         Add(vd.returnWP);
 
         // go to nucleus;
-
         Membrane parentMem = cf.GetIOFunct().parentFunctCont.parentMem;
         Waypoint newEsc = Items.NewWaypoint(false, "escVar");
         newEsc.escUp = false;
@@ -329,6 +289,16 @@ public class LinkGroup : GraphicalController {
         link.AddToLinkG(this, thin);
     }
 
+    public void InsertLink(Link link, int ind, bool forward, bool thin) {
+        links.Insert(ind, link);
+        forRev.Insert(ind, forward);
+        if (forward)
+            routeSeq.Insert(ind, link.To);
+        else
+            routeSeq.Insert(ind, link.From);
+        link.AddToLinkG(this, thin);
+    }
+
     public void Insert(Waypoint wp, int ind) {
         routeSeq.Insert(ind, wp);
         if (routeSeq.Count > 1) {
@@ -351,11 +321,9 @@ public class LinkGroup : GraphicalController {
     public void AddSubPath(string n, params Waypoint[] wps) {
         if (wps.Length < 2)
             throw new NotImplementedException();
-        GameObject go = new GameObject();
-        go.name = n;
-        go.transform.parent = transform;
-        go.transform.parent.name = n;
-        LinkGroup lg = go.AddComponent<LinkGroup>();
+        LinkGroup lg = Items.NewLinkGroup(n);
+        lg.transform.SetParent(transform, false);
+
         foreach (Waypoint wp in wps)
             lg.Add(wp);
 
@@ -364,11 +332,11 @@ public class LinkGroup : GraphicalController {
 
     public IEnumerator SetState(int state, int cd) {
         foreach (Link l in Links)
-            l.StartCoroutine(l.SetState(state, cd));
+            if (l.gameObject.activeInHierarchy)
+                l.StartCoroutine(l.SetState(state, cd));
 
-        foreach (LinkGroup g in afterSplit) {
+        foreach (LinkGroup g in afterSplit)
             g.StartCoroutine(g.UpdateLinks());
-        }
 
         yield return null;
     }
@@ -389,7 +357,7 @@ public class LinkGroup : GraphicalController {
         yield return null;
         foreach (Link l in Links)
             if (l.gameObject.activeInHierarchy)
-                l.StartCoroutine(l.UpdateLink(false));
+                l.UpdateLink(false);
 
         update = false;
     }
@@ -404,49 +372,49 @@ public class LinkGroup : GraphicalController {
             mod = 1;
         if (routeSeq.Count > 3 + mod) {
             Vector3 test = routeSeq[routeSeq.Count - 4 - mod].transform.position;
-            float d1 = Vector3.Distance(test, receiver.ioFunct.routingWPs[2 + mod * 2].transform.position);
-            float d2 = Vector3.Distance(test, receiver.ioFunct.routingWPs[3 + mod * 2].transform.position);
+            float d1 = Vector3.Distance(test, receiverIO.routingWPs[2 + mod * 2].transform.position);
+            float d2 = Vector3.Distance(test, receiverIO.routingWPs[3 + mod * 2].transform.position);
 
             if ((d1 < d2 && !enterLeft) || (d1 >= d2 && enterLeft)) {
                 // swap end waypoints to link to other IO rouWP;
                 enterLeft = !enterLeft;
 
                 if (enterLeft) {
-                    receiver.ioFunct.entryLinkR.RemoveLinkG(this);
-                    receiver.ioFunct.entryLinkR2.RemoveLinkG(this);
-                    links[links.Count - 3 - mod].To = receiver.ioFunct.routingWPs[2 + mod * 2];
+                    receiverIO.entryLinksR[0].RemoveLinkG(this);
+                    receiverIO.entryLinksR[1].RemoveLinkG(this);
+                    links[links.Count - 3 - mod].To = receiverIO.routingWPs[2 + mod * 2];
                     if (!recursive) {
-                        receiver.ioFunct.entryLinkR3.RemoveLinkG(this);
-                        links[links.Count - 3] = receiver.ioFunct.entryLinkL3;
-                        receiver.ioFunct.entryLinkL3.AddToLinkG(this, true);
+                        receiverIO.entryLinksR[2].RemoveLinkG(this);
+                        links[links.Count - 3] = receiverIO.entryLinksL[2];
+                        receiverIO.entryLinksL[2].AddToLinkG(this, true);
                     }
-                    links[links.Count - 2] = receiver.ioFunct.entryLinkL2;
-                    links[links.Count - 1] = receiver.ioFunct.entryLinkL;
-                    receiver.ioFunct.entryLinkL2.AddToLinkG(this, true);
-                    receiver.ioFunct.entryLinkL.AddToLinkG(this, true);
+                    links[links.Count - 2] = receiverIO.entryLinksL[1];
+                    links[links.Count - 1] = receiverIO.entryLinksL[0];
+                    receiverIO.entryLinksL[1].AddToLinkG(this, true);
+                    receiverIO.entryLinksL[0].AddToLinkG(this, true);
                 }
                 else {
-                    receiver.ioFunct.entryLinkL.RemoveLinkG(this);
-                    receiver.ioFunct.entryLinkL2.RemoveLinkG(this);
-                    links[links.Count - 3 - mod].To = receiver.ioFunct.routingWPs[3 + mod * 2];
+                    receiverIO.entryLinksL[0].RemoveLinkG(this);
+                    receiverIO.entryLinksL[1].RemoveLinkG(this);
+                    links[links.Count - 3 - mod].To = receiverIO.routingWPs[3 + mod * 2];
                     if (!recursive) {
-                        receiver.ioFunct.entryLinkL3.RemoveLinkG(this);
-                        links[links.Count - 3] = receiver.ioFunct.entryLinkR3;
-                        receiver.ioFunct.entryLinkR3.AddToLinkG(this, true);
+                        receiverIO.entryLinksL[2].RemoveLinkG(this);
+                        links[links.Count - 3] = receiverIO.entryLinksR[2];
+                        receiverIO.entryLinksR[2].AddToLinkG(this, true);
                     }
-                    links[links.Count - 2] = receiver.ioFunct.entryLinkR2;
-                    links[links.Count - 1] = receiver.ioFunct.entryLinkR;
-                    receiver.ioFunct.entryLinkR2.AddToLinkG(this, true);
-                    receiver.ioFunct.entryLinkR.AddToLinkG(this, true);
+                    links[links.Count - 2] = receiverIO.entryLinksR[1];
+                    links[links.Count - 1] = receiverIO.entryLinksR[0];
+                    receiverIO.entryLinksR[1].AddToLinkG(this, true);
+                    receiverIO.entryLinksR[0].AddToLinkG(this, true);
                 }
                 routeSeq[routeSeq.Count - 3 - mod] = links[links.Count - 2 - mod].From;
-                links[links.Count - 3 - mod].StartCoroutine(links[links.Count - 3 - mod].UpdateLink(false));
+                links[links.Count - 3 - mod].UpdateLink(false);
             }
         }
     }
 
     public void UpdatePrivPubCond() {
-        if (Vector3.Distance(escapeWP.transform.position, parentFunctC.parentMem.intMemLWP.transform.position) < Vector3.Distance(escapeWP.transform.position, parentFunctC.parentMem.intMemRWP.transform.position)) {
+        if (Vector3.Distance(tipWP.transform.position, parentFunctC.parentMem.intMemLWP.transform.position) < Vector3.Distance(tipWP.transform.position, parentFunctC.parentMem.intMemRWP.transform.position)) {
             if (!leftSide) {
                 privCond = CondLoop(privCond, true, true);
                 pubCond = CondLoop(pubCond, true, false);

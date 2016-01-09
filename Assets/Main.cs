@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
 
 /* PRIME;
  * Collaborative Graphical Programming;
@@ -33,9 +34,8 @@ public class Main : MonoBehaviour {
     // Camera Vars;
     public bool vrMode = false;
     public Camera cam;  // diU;
-    GameObject ioGO;
-    GameObject obGO;
     Vector3 overheadPos;
+    float camY = 0f;
 
     // Selection Vars;
     public OBJ selectedOBJ;
@@ -51,15 +51,18 @@ public class Main : MonoBehaviour {
     int fanState = 0;
     public float minObjR = 60f;
     float objRPad = 60f;
-    float largestObjR = 0f;
+    float bigH = 0f;
 
-    public string parseFile = "Program_RSA.txt";
+    string parseFile = "Program_RSA.txt";
+    public string refName;
 
     // INIT Functions;
     void Awake() {
         // initialize Theme and speed settings;
         Time.timeScale = 2f;
-        Settings.SetTheme("ZION", this, cam);
+        Settings.SetTheme("BLUEPRINT", this, cam);
+        LC = GetComponent<LinkController>();
+        refName = parseFile;
 
         // Parse grammar and create program -> create layout from AST;
         Parser p = new Parser(parseFile);
@@ -68,11 +71,12 @@ public class Main : MonoBehaviour {
 
         // Create SysIO from AST;
         SysIOFromAST(program, true);
+
+        // Zero-out all sysIO geometry;
         sysIO.transform.localPosition = Vector3.zero;
-        sysIO.ioFunct.returnWP.Show(false, false, false);
         foreach (Monad subF in sysIO.monadList) {
             subF.localHomePos = Vector3.zero;
-            subF.MoveToLocal(Vector3.zero);
+            subF.transform.localPosition = Vector3.zero;
             if (subF.tag == "FUNCT") {
                 Function subFF = (Function)subF;
                 foreach (Waypoint wp in subFF.routingWPs) {
@@ -86,11 +90,16 @@ public class Main : MonoBehaviour {
             }
         }
 
+        // Sort all functions - eventually;
         MasterSort(program);
 
         // Clean up layout;
         StartCoroutine(Fan(0, 0));
 
+        if (OBJarr.Count == 2)
+            camY = 90f; // rotate camera 90 for 2 obj system so it fills screen better;
+
+        // Run delayed actions that require objects to be initialized;
         StartCoroutine(DelayAction(program));
 
     }
@@ -109,20 +118,12 @@ public class Main : MonoBehaviour {
 
         // create link membranes;
         // Add to membranes;
-        foreach (OBJ testObj in OBJarr) {
-            foreach (FunctCont fC2 in testObj.pubMem.functCList) {
-                testObj.pubMem.AddEscWP(fC2.ioFunct.routingWPs[5]);
-                testObj.pubMem.AddEscWP(fC2.ioFunct.routingWPs[4]);
-            }
-            foreach (FunctCont fC2 in testObj.privMem.functCList) {
-                testObj.privMem.AddEscWP(fC2.ioFunct.routingWPs[5]);
-                testObj.privMem.AddEscWP(fC2.ioFunct.routingWPs[4]);
-            }
+        foreach (OBJ testObj in OBJarr)
             foreach (Waypoint wp in testObj.pubMem.intObWPs)
                 testObj.pubMem.AddEscWP(wp);
-        }
 
-        // LinkContainer all calls and IOs / fan membranes;
+        // Link all calls and IOs / fan membranes;
+        // initial fan;
         foreach (OBJ obj in OBJarr) {
             if (obj.privMem.functCList.Count > 0)
                 obj.privMem.StartCoroutine(obj.privMem.Fan(0));
@@ -130,26 +131,31 @@ public class Main : MonoBehaviour {
                 obj.pubMem.StartCoroutine(obj.pubMem.Fan(0));
         }
 
+        // second fan for good measure ;) ... for some reason centering does not occur for first fan;
+        foreach (OBJ obj in OBJarr) {
+            if (obj.privMem.functCList.Count > 0)
+                obj.privMem.StartCoroutine(obj.privMem.Fan(0));
+            else
+                obj.pubMem.StartCoroutine(obj.pubMem.Fan(0));
+        }
+
+        // load linkages;
         LC.LoadLinkagesFromAST(psc);
 
-        foreach (OBJ obj in OBJarr) {
-            if (obj.privMem.functCList.Count > 0)
-                obj.privMem.StartCoroutine(obj.privMem.Fan(0));
-            else
-                obj.pubMem.StartCoroutine(obj.pubMem.Fan(0));
-        }
-
+        // determine spacing of objects and initial position of camera;
         SetLargestObjR();
         StartCoroutine(ZoomTo(gameObject, 0));
 
+        // hide sysIO elements;
         sysIO.ioFunct.returnWP.Show(false, false, false);
-
         foreach (Renderer mod in sysIO.ioFunct.sysIOmods)
             mod.enabled = false;
-
+        
+        // clean up links;
         LC.UpdateAllLinks();
 
         yield return null;
+        // clean up links again;
         LC.UpdateAllLinks();
 
         // grey out unused functions;
@@ -158,16 +164,10 @@ public class Main : MonoBehaviour {
             caller = dependency.Key.GetComponent<CallFunct>();
             caller.GetIOFunct().parentFunctCont.inactive = false;
             caller.GetIOFunct().parentFunctCont.SetState(1, 0);
-            caller.receiver.inactive = false;
-            caller.receiver.SetState(1, 0);
-            RecursiveCheckActive(caller.receiver);
+            caller.receiverIO.parentFunctCont.inactive = false;
+            caller.receiverIO.SetState(1, 0);
+            RecursiveCheckActive(caller.receiverIO.parentFunctCont);
         }
-
-        foreach (OBJ testObj in OBJarr) {
-            testObj.pubMem.CleanupTransforms();
-            testObj.privMem.CleanupTransforms();
-        }
-
 
     }
 
@@ -181,35 +181,23 @@ public class Main : MonoBehaviour {
     }
 
     OBJ ObjFromAST(ObjectSemanticController obj) {
-        OBJ newObj = obj.gameObject.AddComponent<OBJ>();
-        obj.gameObject.name = obj.ID;
-        newObj.label.text = obj.ID;
-        obj.gameObject.tag = "OBJECT";
+        OBJ newObj = Items.NewObj(obj.gameObject, obj.ID);
         newObj.LoadFunctionsFromAST(obj.Functions);
         newObj.LoadNucleusFromAST(obj.Vals);
         return newObj;
     }
 
     void SysIOFromAST(ProgramSemanticController fdsc, bool baseF) {
-        //CallFunct newSysIO = (CallFunct)Items.NewFunct("CALL", baseF, 0);
-        GameObject newGO = fdsc.MainFunction.gameObject;
-        newGO.name = "SYSIO";
-        newGO.tag = "FUNCTCONT";
-
-        sysIO = newGO.AddComponent<FunctCont>();
-
-        sysIO.baseFC = true;
-        sysIO.AddIO();
-
+        sysIO = Items.NewFunctCont(fdsc.MainFunction.gameObject, "SYSIO", true);
         sysIO.ioFunct.transform.localPosition = new Vector3(0f, 0f, 0f);
-
         sysIO.LoadFunctFromAST(fdsc.MainFunction.Expr, fdsc.MainFunction.Parameters);
 
         // functCont.Explode(false, true, 0, false, false);
 
-        newGO.transform.position = new Vector3(0f, 0f, 5f);
+        sysIO.transform.position = new Vector3(0f, 0f, 5f);
 
-        OBJ sysObj = Items.NewObj("SYSIO_obj");
+        OBJ sysObj = Items.NewObj(new GameObject(), "SYSIO_obj");
+        sysObj.pubMem.memR = 5f;
         sysObj.label.gameObject.SetActive(false);
         sysObj.nucleus.gameObject.SetActive(false);
         allObjArr.Insert(0, sysObj);
@@ -283,11 +271,11 @@ public class Main : MonoBehaviour {
     int Score(FunctCont fC, ProgramSemanticController psc) {
         int score = 0;
         CallFunct caller;
-        FunctCont receiver;
+        FunctCont receiverIO;
         foreach (var dependency in psc.MainFunction.Deps) {
             caller = dependency.Key.GetComponent<CallFunct>();
-            receiver = dependency.Value.GetComponent<FunctCont>();
-            if (receiver == fC && caller.GetIOFunct().parentFunctCont != fC)
+            receiverIO = dependency.Value.GetComponent<FunctCont>();
+            if (receiverIO == fC && caller.GetIOFunct().parentFunctCont != fC)
                 score++;
 
         }
@@ -296,8 +284,8 @@ public class Main : MonoBehaviour {
             foreach (FunctionDeclSemanticController fsc in obj.Functions)
                 foreach (var dependency in fsc.Deps) {
                     caller = dependency.Key.GetComponent<CallFunct>();
-                    receiver = dependency.Value.GetComponent<FunctCont>();
-                    if (receiver == fC && caller.GetIOFunct().parentFunctCont != fC)
+                    receiverIO = dependency.Value.GetComponent<FunctCont>();
+                    if (receiverIO == fC && caller.GetIOFunct().parentFunctCont != fC)
                         score++;
 
                 }
@@ -309,12 +297,12 @@ public class Main : MonoBehaviour {
 
     bool PseudoPublic(OBJ testObj, FunctCont fC, ProgramSemanticController psc) {
         CallFunct caller;
-        FunctCont receiver;
+        FunctCont receiverIO;
         bool switchMem = true;
         foreach (var dependency in psc.MainFunction.Deps) {
             caller = dependency.Key.GetComponent<CallFunct>();
-            receiver = dependency.Value.GetComponent<FunctCont>();
-            if (receiver == fC) {
+            receiverIO = dependency.Value.GetComponent<FunctCont>();
+            if (receiverIO == fC) {
                 switchMem = false;
                 break;
             }
@@ -332,8 +320,8 @@ public class Main : MonoBehaviour {
 
                         foreach (var dependency in fsc.Deps) {
                             caller = dependency.Key.GetComponent<CallFunct>();
-                            receiver = dependency.Value.GetComponent<FunctCont>();
-                            if (receiver == fC) {
+                            receiverIO = dependency.Value.GetComponent<FunctCont>();
+                            if (receiverIO == fC) {
                                 switchMem = false;
                                 break;
                             }
@@ -346,10 +334,10 @@ public class Main : MonoBehaviour {
 
     void RecursiveCheckActive(FunctCont passFC) {
         foreach (CallFunct callF in passFC.callList) {
-            if (callF.receiver && callF.receiver.inactive) {
-                callF.receiver.inactive = false;
-                callF.receiver.SetState(1, 0);
-                RecursiveCheckActive(callF.receiver);
+            if (callF.receiverIO && callF.receiverIO.parentFunctCont.inactive) {
+                callF.receiverIO.parentFunctCont.inactive = false;
+                callF.receiverIO.SetState(1, 0);
+                RecursiveCheckActive(callF.receiverIO.parentFunctCont);
             }
         }
 
@@ -360,12 +348,13 @@ public class Main : MonoBehaviour {
         Breadcrumbs breadcrumbs = new Breadcrumbs();
 
         //multi threading commented out because it makes prime harder to debug.
-        //        Thread t = new Thread(() => { program.Execute(breadcrumbs); });
-        //        t.Start();
+        /*
+        Thread t = new Thread(() => { program.Execute(breadcrumbs); });
+        t.Start();
 
         //#warning this is a tiny tiny bit dangerous.
-        //        Thread.Sleep(100);
-
+        Thread.Sleep(100);
+        */
 
         bool completed = true;
         try {
@@ -374,6 +363,7 @@ public class Main : MonoBehaviour {
         catch {
             completed = false;
         }
+
 
         for (int crumb = 0; crumb < breadcrumbs.Count; ++crumb) {
             GraphicalController man = breadcrumbs.Object(crumb).GetComponent<GraphicalController>();
@@ -397,7 +387,10 @@ public class Main : MonoBehaviour {
                 }
                 else {
                     Settings.realCountDown = (int)breadcrumbs.AnimationTime(crumb);
-                    MM.currIPS.text = Settings.realCountDown.ToString();
+                    if (Settings.realCountDown == 0)
+                        MM.currIPS.text = "0.0";
+                    else
+                        MM.currIPS.text = (Mathf.Round(1f / ((float)Settings.realCountDown * .002f)) * .1f).ToString();
                     switch (breadcrumbs.Tag(crumb)) {
                         case Breadcrumbs.BType.Enter:
                             yield return man.StartCoroutine(man.GraphicalSolve(breadcrumbs.Val(crumb)));
@@ -441,12 +434,6 @@ public class Main : MonoBehaviour {
             //    yield break; // disable zoom function;
         }
 
-        if (target.tag == "FUNCTCONT") {
-            FunctCont functCont = target.transform.GetComponent<FunctCont>();
-            ioGO = functCont.ioFunct.gameObject;  // temp GO to get local to world location of center;
-            obGO = functCont.parentObj.gameObject;
-        }
-
         // animate; 
         for (int ii = passCD; ii > 1; ii--) {
             Zoomer(target, 1f / ii);
@@ -455,10 +442,7 @@ public class Main : MonoBehaviour {
 
         // on complete;
         Zoomer(target, 1f);
-        if (ioGO) {
-            ioGO = null;
-            obGO = null;
-        }
+
     }
 
     void HoverHighlight(GameObject target) {
@@ -557,7 +541,7 @@ public class Main : MonoBehaviour {
         float orthS = 100f;
         switch (zoomTarget.tag) {
             case "FUNCTCONT":
-                Vector3 center = Vector3.Lerp(ioGO.transform.position, obGO.transform.position, .4f);
+                Vector3 center = Vector3.Lerp(zoomTarget.GetComponent<FunctCont>().ioFunct.transform.position, zoomTarget.transform.position, .4f);
                 zoomPos = new Vector3(center.x, center.y + 100f, center.z);
                 zoomQ = Quaternion.Euler(new Vector3(90f, 0f, -zoomTarget.transform.eulerAngles.y - 90f));
                 break;
@@ -575,8 +559,8 @@ public class Main : MonoBehaviour {
                 break;
             default:
                 zoomPos = overheadPos;
-                zoomQ = Quaternion.Euler(new Vector3(90f, 0f, 0f));
-                orthS = Scalar(largestObjR);
+                zoomQ = Quaternion.Euler(new Vector3(90f, camY, 0f));
+                orthS = bigH - 70f;
                 break;
         }
 
@@ -601,22 +585,20 @@ public class Main : MonoBehaviour {
 
     public void SetLargestObjR() {
         // find Obj that is retracted the farthest out and set overhead cam to encompass;
-        float testR = 0f;
-        float biggestR = 0f;
+        float largestZ = 0f;
+        float smallestZ = 0f;
+
         foreach (OBJ obj in OBJarr) {
-            testR = Vector3.Distance(Vector3.zero, obj.transform.position);
-            if (testR > biggestR)
-                biggestR = testR;
+            if (obj.transform.position.z > largestZ)
+                largestZ = obj.transform.position.z;
+            if (obj.transform.position.z < smallestZ)
+                smallestZ = obj.transform.position.z;
         }
 
-        if (biggestR != largestObjR) {
-            largestObjR = biggestR;
-            overheadPos = new Vector3(0f, Mathf.Pow(largestObjR, 1.01f) * 1.4f, 40f);
-        }
-    }
+        bigH = largestZ + Mathf.Abs(smallestZ);
+        float aveZ = smallestZ + bigH * .5f;
 
-    float Scalar(float passFl) {
-        return passFl - 20f * (passFl / 160f);
+        overheadPos = new Vector3(0f, Mathf.Pow(bigH, 1.01f) * 1.4f, aveZ);
     }
 
     public void Deselect() {
@@ -744,4 +726,17 @@ public class Main : MonoBehaviour {
         }
 
     }
+
+    Bounds GlobalBounds() {
+        Bounds global = new Bounds();
+        global.center = Vector3.zero;
+
+        GameObject[] allBounds = GameObject.FindGameObjectsWithTag("BOUNDINGBOX");
+        foreach (GameObject GO in allBounds)
+            global.Encapsulate(GO.GetComponent<Renderer>().bounds);
+
+        return global;
+
+    }
+
 }

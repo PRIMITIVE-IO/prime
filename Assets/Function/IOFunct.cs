@@ -11,12 +11,9 @@ public class IOFunct : Function {
     public List<Renderer> sysIOmods = new List<Renderer>();
     public FunctCont parentFunctCont;
     public List<CallFunct> CallerList = new List<CallFunct>(); // list of call functions referencing this;
-    public StraightLink entryLinkL;
-    public StraightLink entryLinkR;
-    public StraightLink entryLinkL2;
-    public StraightLink entryLinkR2;
-    public StraightLink entryLinkL3;
-    public StraightLink entryLinkR3;
+    public Link[] entryLinksL = new Link[5];
+    public Link[] entryLinksR = new Link[5];
+    public StraightLink mainLink;
 
     //public Waypoint escapeWaypoint;
 
@@ -40,34 +37,53 @@ public class IOFunct : Function {
 
         // return WP (larger label);
         AddWaypoint(Items.NewWaypoint(true, "U"), new Vector3(0f, 0f, inR + 3f), "U");
-        returnWP.labelText.fontSize = System.Convert.ToInt32( 40f * Settings.secSizeMult*10f);
+        returnWP.labelText.fontSize = System.Convert.ToInt32(40f * Settings.secSizeMult * 10f);
         returnWP.labelText.transform.localPosition = new Vector3(returnWP.labelText.transform.localPosition.x, 0f, 0f);
         returnWP.Show(true, true, true);
 
-        // L and R entry WPs;
+        mainLink = Items.NewStraightLink(returnWP, inputWPs[0], transform);
+        internalLinks.Add(mainLink);
+
+        // 0 - 1 L and R entry WPs;
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 5f), "O");
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 5f), "O");
 
-        entryLinkL = Items.NewStraightLink(routingWPs[0], returnWP, transform);
-        entryLinkL.Show(false);
-        entryLinkR = Items.NewStraightLink(routingWPs[1], returnWP, transform);
-        entryLinkR.Show(false);
+        // L and R entry links;
+        StraightLink entryLink = Items.NewStraightLink(routingWPs[0], returnWP, transform);
+        entryLink.Show(false);
+        entryLinksL[0] = entryLink;
 
+        entryLink = Items.NewStraightLink(routingWPs[1], returnWP, transform);
+        entryLink.Show(false);
+        entryLinksR[0] = entryLink;
+
+        // 2 - 3 Recursive entry WPs;
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 8f), "O");
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 8f), "O");
 
-        entryLinkL2 = Items.NewStraightLink(routingWPs[2], routingWPs[0], transform);
-        entryLinkL2.Show(false);
-        entryLinkR2 = Items.NewStraightLink(routingWPs[3], routingWPs[1], transform);
-        entryLinkR2.Show(false);
+        // recursive entry links (Straight);
+        entryLink = Items.NewStraightLink(routingWPs[2], routingWPs[0], transform);
+        entryLink.Show(false);
+        entryLinksL[1] = entryLink;
 
+        entryLink = Items.NewStraightLink(routingWPs[3], routingWPs[1], transform);
+        entryLink.Show(false);
+        entryLinksR[1] = entryLink;
+
+        // 4 - 5 External entry WPs;
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 10f), "O");
         AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 10f), "O");
 
-        entryLinkL3 = Items.NewStraightLink(routingWPs[4], routingWPs[2], transform);
-        entryLinkL3.Show(false);
-        entryLinkR3 = Items.NewStraightLink(routingWPs[5], routingWPs[3], transform);
-        entryLinkR3.Show(false);
+        // External entry links (Striaight);
+        entryLink = Items.NewStraightLink(routingWPs[4], routingWPs[2], transform);
+        entryLink.Show(false);
+        entryLinksL[2] = entryLink;
+
+        entryLink = Items.NewStraightLink(routingWPs[5], routingWPs[3], transform);
+        entryLink.Show(false);
+        entryLinksR[2] = entryLink;
+
+
     }
 
     void Start() {
@@ -149,10 +165,6 @@ public class IOFunct : Function {
 
 
         // remove from parent fC and collapse base if last solve state;
-        if (parentFunctCont.parentFC)
-            if (parentFunctCont.parentFC.functCStack.Count == 1)
-                parentFunctCont.parentFC.Explode(false, true, Settings.countDown, false, false);
-
 
         yield return null;
     }
@@ -205,12 +217,9 @@ public class IOFunct : Function {
     }
 
     public void ShowLinks(bool passShown) {
-        int count = 0;
-        foreach (LinkGroup lg in mySendLinks) {
-            if (count > 0)
-                lg.Show(passShown);
-            count++;
-        }
+        foreach (LinkGroup lg in mySendLinks)
+            lg.Show(passShown);
+
     }
 
     void SendVars() {
@@ -260,15 +269,10 @@ public class IOFunct : Function {
             returnWP.MoveTo(Vector3.Lerp(returnWP.transform.localPosition, new Vector3(0f, 0f, toPos.z + mySep), lerp));
         }
 
-        if (expa) {
-            routingWPs[0].transform.localPosition = Vector3.Lerp(routingWPs[0].transform.localPosition, new Vector3(-inR, 0f, inR + 10f), lerp);
-            routingWPs[1].transform.localPosition = Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(inR, 0f, inR + 10f), lerp);
-        }
-        else {
-            routingWPs[0].transform.localPosition = Vector3.Lerp(routingWPs[0].transform.localPosition, new Vector3(-inR, 0f, inR + 5f), lerp);
-            routingWPs[1].transform.localPosition = Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(inR, 0f, inR + 5f), lerp);
+        // move routing WPs to either expanded or home positions;
+        if (expa && lerp >= 1f)
+            parentFunctCont.SortAllLists();
 
-        }
     }
 
     protected override void Exploder(float lerp) {
@@ -304,7 +308,7 @@ public class IOFunct : Function {
 
         int[] indList = new int[9] { 0, 1, 2, 0, 2, 3, 0, 3, 4 };
 
-        Polygon flatBase = Items.NewPoly(true);
+        Polygon flatBase = Items.NewPoly(false);
         flatBase.Draw3DPoly(skinList, indList);
         flatBase.transform.parent = addTo.transform;
         machineModels.Add(flatBase.rend);

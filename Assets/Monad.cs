@@ -14,7 +14,7 @@ public abstract class Monad : GraphicalController {
     public Waypoint returnToWP; // Waypoint that function is mounted to;
     public IOFunct ioFunct; // top io function;
 
-    public Vector3 localHomePos = Vector3.zero;
+    public Vector3 localHomePos;
     public bool baseF;
     public bool multStack = false;
     protected float wayH = .3f;
@@ -36,7 +36,7 @@ public abstract class Monad : GraphicalController {
         // Attach function to return and wp;
         returnToWP = wp;
         returnTo = wp.parent;
-        transform.parent = returnTo.transform;
+        transform.SetParent(returnTo.transform,false);
         transform.localPosition = returnToWP.transform.localPosition;
         transform.localEulerAngles = Vector3.zero;
 
@@ -71,6 +71,9 @@ public abstract class Monad : GraphicalController {
     public virtual void Show(bool passShow) {
         // Show or hide all objects;
         shown = passShow;
+        foreach (Waypoint wp in inputWPs)
+            wp.Show(passShow, false, false);
+        
     }
 
     public virtual void AddWaypoint(Waypoint passWay, Vector3 position, string wayType) {
@@ -89,47 +92,44 @@ public abstract class Monad : GraphicalController {
         passWay.parent = this;
     }
 
-    public void MoveToLocal(Vector3 localPos) {
-        transform.localPosition = localPos;
-        UpdateAllWPs();
-    }
-
-    public void MoveToGlobal(Vector3 pos) {
-        transform.position = pos;
-        UpdateAllWPs();
-    }
-
-    void UpdateAllWPs() {
-
-    }
-
     public void Thread(LinkGroup lg) {
         // thread link up through waypoints in each parent function until top IO reached;
         // always add next WP to position 1 as thread is moving from end -> start;
-        if (GetComponent<IOFunct>())
+        if (GetComponent<IOFunct>()) {
+            lg.InsertLink(GetComponent<IOFunct>().mainLink, 1, true, false);
             return;
+        }
         else if (GetComponent<CompFunct>()) {
             int wayIndx = inputWPs.IndexOf(lg.links[1].To);
             CompFunct tempComp = GetComponent<CompFunct>();
             if (wayIndx == 0 || wayIndx == 2) {
-                lg.Insert(tempComp.routingWPs[0], 1); //LHS link needs to go through LHS path and then to 0;
+                //LHS link needs to go through LHS path and then to 0;
+                if (wayIndx == 0)
+                    lg.InsertLink(tempComp.internalLinks[2], 1, true, false);
+                else
+                    lg.InsertLink(tempComp.internalLinks[3], 1, true, false);
+                lg.InsertLink(tempComp.internalLinks[0], 1, true, false);
             }
             else if (wayIndx == 1 || wayIndx == 3) {
-                lg.Insert(tempComp.routingWPs[1], 1); //RHS link needs to go through RHS path and then to 0;
+                //RHS link needs to go through RHS path and then to 0;
+                if (wayIndx == 1)
+                    lg.InsertLink(tempComp.internalLinks[4], 1, true, false);
+                else
+                    lg.InsertLink(tempComp.internalLinks[5], 1, true, false);
+                lg.InsertLink(tempComp.internalLinks[1], 1, true, false);
             }
-            lg.Insert(returnWP, 1);
         }
-        else if (GetComponent<CallFunct>() || GetComponent<AddFunct>() || GetComponent<SubFunct>() || GetComponent<MultFunct>() || GetComponent<ModFunct>())
-            lg.Insert(returnWP, 1);
-        
+        else if (GetComponent<CompFunct>()) {
+
+        }
+
+        if (GetComponent<CallFunct>() || GetComponent<AddFunct>() || GetComponent<SubFunct>() || GetComponent<MultFunct>() || GetComponent<ModFunct>())
+            lg.InsertLink(GetComponent<Function>().internalLinks[0], 1,true, false);
 
         // add next waypoint up that link is landing on;
-        if (returnTo) {
-            if (returnTo.name != "IO")
-                lg.Insert(returnToWP, 1);
-
+        if (returnTo) 
             returnTo.Thread(lg);
-        }
+        
     }
 
     // EXPLODE Functions;
@@ -159,13 +159,14 @@ public abstract class Monad : GraphicalController {
     protected virtual void Exploder(float lerp) {
         currLerp = lerp;
 
-        // either move function to "home position" in overall function / or local zero;
+        // either move function to "home position" in overall function / or local zero;        
         foreach (Waypoint inpWP in inputWPs) {
             if (exp)
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, inpWP.homePos, lerp));
             else
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, Vector3.zero, lerp));
         }
+        
     }
 
     public void PauseExplode() {

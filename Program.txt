@@ -15,16 +15,7 @@
 			(gcd m (LOL.customMod l m))
 		)
 	)
-)
 
-(obj otherUselessObject
-	 (public def secondAdd [x] 
-		(+ x 100)
-	 )
- 	 (val one 1)
-	 (val two 2)
-	 (val three 3)
-	 (val four 4)
 	 (public def fact [z] 
 	     (let [r (- z 1)]
 		(comp z 0
@@ -34,13 +25,8 @@
 		)
 	     )
          )
-	 (public def secondAdd2 [y] 
-		(+ y 100)
-	 )
-	 (public def secondAdd3 [z] 
-		(+ z 100)
-	 )
 )
+
 
 //
 // comp syntax
@@ -50,4 +36,4 @@
 // WARNING: prime* does not currently accept empty lists.
 //
 
-(public def main (useless.gcd 100 (otherUselessObject.fact 5)))
+(public def main (useless.gcd 100 (useless.fact 5)))

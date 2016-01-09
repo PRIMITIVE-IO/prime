@@ -35,14 +35,17 @@ public static class Items {
         return newLink;
     }
 
-    public static CircleLink NewCircleLink(Waypoint from, Waypoint to, OBJ center, Transform parent) {
+    public static CircleLink NewCircleLink(Waypoint from, Waypoint to, MonoBehaviour center, Transform parent) {
         GameObject linkGO = new GameObject();
         linkGO.tag = "LINK";
         linkGO.name = linkGO.tag;
 
         // add link;
         CircleLink newLink = linkGO.AddComponent<CircleLink>();
-        newLink.center = center;
+        if (center.GetComponent<OBJ>())
+            newLink.center = center.GetComponent<OBJ>();
+        else if (center.GetComponent<IOFunct>())
+            newLink.placeHolder = center.GetComponent<IOFunct>();
         newLink.From = from;
         newLink.To = to;
         from.refLinks.Add(newLink);
@@ -63,6 +66,12 @@ public static class Items {
         firstLink.rend.material.color = Settings.linkOffColor;
 
         return newLink;
+    }
+
+    public static LinkGroup NewLinkGroup(string name) {
+        GameObject go = new GameObject();
+        go.name = name;
+        return go.AddComponent<LinkGroup>();
     }
 
     public static Ring NewRing() {
@@ -92,9 +101,8 @@ public static class Items {
         return newWP;
     }
 
-    public static DataVec NewData(int passNum) {
+    public static DataVec NewData(GameObject dataGO, int passNum) {
         // create VAR;
-        GameObject dataGO = new GameObject();
         dataGO.tag = "DATA";
         dataGO.name = dataGO.tag + passNum.ToString();
         DataVec dataContScript = (DataVec)dataGO.AddComponent<DataVec>();
@@ -113,9 +121,8 @@ public static class Items {
         return arrayVec;
     }
 
-    public static FunctCont NewFunctCont(string name, bool baseFC) {
+    public static FunctCont NewFunctCont(GameObject functContGO, string name, bool baseFC) {
         // create Function Container;
-        GameObject functContGO = new GameObject();
         functContGO.tag = "FUNCTCONT";
         functContGO.name = name;
         FunctCont functCont = functContGO.AddComponent<FunctCont>();
@@ -125,33 +132,40 @@ public static class Items {
         return functCont;
     }
 
-    public static Function NewFunct(string functName, bool baseF, int numInp) {
-        GameObject newGO = new GameObject();
+    public static Function NewFunct(GameObject newGO, string functName, bool baseF, int numInp) {
         newGO.tag = "FUNCT";
+
+        if (functName == "+")
+            functName = "ADD";
+        else if (functName == "-")
+            functName = "SUB";
+        else if (functName == "*")
+            functName = "MULT";
+        else if (functName == "%")
+            functName = "MOD";
+        else if (functName == "comp")
+            functName = "COMP";
+
         newGO.name = functName;
-        switch (functName) {
-            case "IO":
-                newGO.AddComponent<IOFunct>();
-                break;
-            case "ADD":
-                newGO.AddComponent<AddFunct>();
-                break;
-            case "MULT":
-                newGO.AddComponent<MultFunct>();
-                break;
-            case "MOD":
-                newGO.AddComponent<ModFunct>();
-                break;
-            case "COMP":
-                newGO.AddComponent<CompFunct>();
-                break;
-            case "CALL":
-                CallFunct newCall = newGO.AddComponent<CallFunct>();
-                newCall.AddInpWPs(numInp);
-                break;
-            default:
-                break;
+        if (functName == "IO")
+            newGO.AddComponent<IOFunct>();
+        else if (functName == "ADD")
+            newGO.AddComponent<AddFunct>();
+        else if (functName == "SUB")
+            newGO.AddComponent<SubFunct>();
+        else if (functName == "MULT")
+            newGO.AddComponent<MultFunct>();
+        else if (functName == "MOD")
+            newGO.AddComponent<ModFunct>();
+        else if (functName == "COMP")
+            newGO.AddComponent<CompFunct>();
+        else if (functName == "CALL") {
+            CallFunct newCall = newGO.AddComponent<CallFunct>();
+            newCall.AddInpWPs(numInp);
         }
+        else
+            throw new System.NotImplementedException();
+
         Function newF = (Function)newGO.transform.GetComponent<Function>();
         newF.baseF = baseF;
         newF.InitContGOs();
@@ -161,11 +175,11 @@ public static class Items {
         return newF;
     }
 
-    public static OBJ NewObj(string passName) {
-        GameObject newObjGO = new GameObject();
+    public static OBJ NewObj(GameObject newObjGO, string passName) {
         newObjGO.name = passName;
         newObjGO.tag = "OBJECT";
         OBJ newObj = (OBJ)newObjGO.AddComponent<OBJ>();
+        newObj.label.text = passName;
         return newObj;
     }
 
@@ -221,13 +235,13 @@ public static class Items {
         GameObject textBox = new GameObject();
         textBox.transform.Rotate(Vector3.right * 90f);
         textBox.name = passText;
-        
+
 
         Text text = textBox.AddComponent<Text>();
         text.horizontalOverflow = HorizontalWrapMode.Overflow;
         text.verticalOverflow = VerticalWrapMode.Overflow;
         text.resizeTextMaxSize = 1000;
-        text.resizeTextMinSize = 1;     
+        text.resizeTextMinSize = 1;
         text.name = passText;
         float fontMult;
         if (mainF) {
@@ -253,7 +267,7 @@ public static class Items {
         text.text = passText;
         text.fontSize = System.Convert.ToInt32((float)fontSize * fontMult * 10f);
         float sclr = 1f;
-        if (text.fontSize > 400) 
+        if (text.fontSize > 400)
             sclr = (float)text.fontSize / 400f;
 
 
