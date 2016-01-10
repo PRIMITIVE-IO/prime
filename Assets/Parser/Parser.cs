@@ -48,13 +48,11 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
     SymbolTable st;
 
     Transform parentTransform;
+    FunctionDeclSemanticController parentF;
 
     List<ExprVarSemanticController> encountered;
-
-    FunctionDeclSemanticController parentF;
     Stack<ExprLetSemanticController> letParents = new Stack<ExprLetSemanticController>();
-
-
+    
     // expressions
     public override SemanticController VisitLetExpr([NotNull] PrimeStarParser.LetExprContext context) {
         GameObject go = new GameObject();
@@ -141,8 +139,9 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
     }
 
     public override SemanticController VisitScopedVarExpr([NotNull] PrimeStarParser.ScopedVarExprContext context) {
+        // THIS ONE IS NOT USED;
         GameObject go = new GameObject();
-        go.name = "varexpr";
+        go.name = "varexpr1";
         var ret = go.AddComponent<ExprVarSemanticController>();
         ret.ID = context.ID(1).GetText();
         ret.Scope = context.ID(0).GetText();
@@ -153,7 +152,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
     public override SemanticController VisitVarExpr([NotNull] PrimeStarParser.VarExprContext context) {
         GameObject go = new GameObject();
-        go.name = "varexpr";
+        go.name = "varexpr2";
         var ret = go.AddComponent<ExprVarSemanticController>();
         ret.ID = context.ID().GetText();
         ret.Scope = parentObj;
@@ -181,13 +180,10 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         }
         ExprSemanticController expression = (ExprSemanticController)Visit(context.expr());
 
-
-
         ret.priv = context.privacyInd().GetText() == "private";
         ret.ID = name;
         ret.Parameters = paras;
         ret.Expr = expression;
-
 
         ret.Original = ExtractOriginalText(context);
 

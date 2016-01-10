@@ -228,7 +228,7 @@ public class CallFunct : Function {
             float selfInd;
             if (!routingWPs[1].escUp) {
                 xV = 1f;
-                selfInd = routingWPs[1].intInd;
+                selfInd = routingWPs[1].intInd - 1;
                 routingWPs[1].MoveTo(Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(spc * selfInd * xV, 0f, spc * selfInd * zV), lerp));
             }
             else {

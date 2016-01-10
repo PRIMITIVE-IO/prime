@@ -56,11 +56,11 @@ public class Membrane : MonoBehaviour {
         AddEdgeRing(0);
         AddEdgeRing(0);
 
-        intMemLWP = Items.NewWaypoint(false, "intMemRWP");
+        intMemLWP = Items.NewWaypoint(false, "intMemLWP");
         intMemLWP.transform.parent = transform;
         memCondWPs.Add(intMemLWP);
 
-        intMemRWP = Items.NewWaypoint(false, "intMemLWP");
+        intMemRWP = Items.NewWaypoint(false, "intMemRWP");
         intMemRWP.transform.parent = transform;
         memCondWPs.Add(intMemRWP);
 
@@ -69,7 +69,7 @@ public class Membrane : MonoBehaviour {
     public void InitMemLink1() {
         // draw two cirlce links as initial membrane links;
         CircleLink newCLink = Items.NewCircleLink(intMemRWP, intMemLWP, parentObj, transform);
-        //  newCLink.Show(false);
+        newCLink.Show(false);
         memCondLinks.Add(newCLink);
         intMemRWP.myMemLink = newCLink;
 
@@ -163,7 +163,7 @@ public class Membrane : MonoBehaviour {
             SetFan1Angles();
 
             // start centering membrane;
-            parentObj.StartCoroutine(parentObj.CenterMem(this, passCD));
+            //  parentObj.StartCoroutine(parentObj.CenterMem(this, passCD));
             if (!pub)
                 parentObj.pubMem.StartCoroutine(parentObj.pubMem.Fan(passCD)); // fan public membrane if this is private;
 
@@ -196,7 +196,7 @@ public class Membrane : MonoBehaviour {
             labelN = "Conduit" + parentObj.name.ToString() + "->" + refOBJ.name.ToString(); // conduit is from obj to obj;
 
         Waypoint newWP = Items.NewWaypoint(false, labelN);
-        newWP.transform.parent = transform;
+        newWP.transform.SetParent(transform, false);
         newWP.parentMem = this;
         intObWPs.Add(newWP);
         newWP.centObj = parentObj;
@@ -230,7 +230,8 @@ public class Membrane : MonoBehaviour {
     }
 
     public void AddCircLinks(Waypoint wp1, Waypoint wp2, LinkGroup passLG) {
-        memLGs.Add(passLG);
+        if (!memLGs.Contains(passLG))
+            memLGs.Add(passLG);
 
         int ind1 = memCondWPs.IndexOf(wp1);
         int ind2 = memCondWPs.IndexOf(wp2);
@@ -245,9 +246,19 @@ public class Membrane : MonoBehaviour {
         }
 
         int currInd = ind1 - mod;
-        while (currInd != ind2 - mod) {
-            passLG.AddLink(memCondWPs[currInd].myMemLink, forward, false);
+        int destInd = passLG.routeSeq.IndexOf(wp1);
+        if (destInd < 0 || destInd > passLG.links.Count)
+            destInd = passLG.links.Count;
+
+        if (currInd < 0)
+            return;
+        while (currInd != ind2 - mod) {            
+            passLG.InsertLink(memCondWPs[currInd].myMemLink, destInd, forward, false);
+            //passLG.AddLink(memCondWPs[currInd].myMemLink, forward, false);
             currInd += inc;
+            destInd++;
+            if (currInd < 0)
+                break;
         }
 
     }
@@ -273,6 +284,8 @@ public class Membrane : MonoBehaviour {
                 currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[count - 1] + chordA * 1.2f, 0f)), lerp);
             }
         }
+
+        parentObj.Centerer(this, 1f);     
 
         // set far right ring;
         currRing = memRing[memRing.Count - 1];
@@ -314,6 +327,8 @@ public class Membrane : MonoBehaviour {
         AlignEscWPs(lerp);
         SortMemCondWPs();
         parentObj.UpdateAllExtLinkGs();
+
+
     }
 
     void AlignEscWPs(float lerp) {
@@ -477,7 +492,7 @@ public class Membrane : MonoBehaviour {
 
     }
 
-    void SortMemCondWPs() {
+    public void SortMemCondWPs() {
         Waypoint wp1;
         Waypoint wp2;
         float a1;
@@ -486,28 +501,19 @@ public class Membrane : MonoBehaviour {
         for (int ii = 0; ii < memCondWPs.Count - 1; ii++) {
             wp1 = memCondWPs[ii];
             wp2 = memCondWPs[ii + 1];
-            a1 = Mathf.Atan2(transform.InverseTransformPoint(wp1.transform.position).z, transform.InverseTransformPoint(wp1.transform.position).x);
-            a2 = Mathf.Atan2(transform.InverseTransformPoint(wp2.transform.position).z, transform.InverseTransformPoint(wp2.transform.position).x);
+
+            a1 = Mathf.Atan2(wp1.transform.localPosition.z, wp1.transform.localPosition.x);
+            a2 = Mathf.Atan2(wp2.transform.localPosition.z, wp2.transform.localPosition.x);
+
             if (a1 > a2) {
+                // neg angles are flawed...
                 // swap positions of WPs;
                 memCondWPs[ii] = wp2;
                 memCondWPs[ii + 1] = wp1;
 
-                // swap all link groups asc. with myLGs;
-                List<LinkGroup> swapList = new List<LinkGroup>();
-                swapList.AddRange(wp1.myMemLink.myLGs);
-
-                for (int jj = 0; ii < wp1.myMemLink.myLGs.Count; jj++) 
-                    wp1.myMemLink.RemoveLinkG(wp1.myMemLink.myLGs[0]);
-
-                foreach(LinkGroup lG in wp2.myMemLink.myLGs)
-                    wp1.myMemLink.AddToLinkG(lG,false);
-
-                for (int jj = 0; ii < wp2.myMemLink.myLGs.Count; jj++)
-                    wp2.myMemLink.RemoveLinkG(wp2.myMemLink.myLGs[0]);
-
-                foreach (LinkGroup lG in swapList)
-                    wp2.myMemLink.AddToLinkG(lG, false);
+                ReUpMemLinks(wp1);
+                ReUpMemLinks(wp2);
+                // wp1.myMemLink.SwapLinkGs(wp2.myMemLink);
 
                 change = true;
                 ii = -1;
@@ -528,6 +534,43 @@ public class Membrane : MonoBehaviour {
             memCondWPs[memCondWPs.Count - 1].myMemLink.Show(false);
         }
 
+    }
+
+    void ReUpMemLinks(Waypoint wp1) {
+        if (wp1.myMemLink.myLGs.Count == 0)
+            return;
+
+        // store all link groups hosted by wp1.myMemLink;
+        LinkGroup[] saveLGs1 = new LinkGroup[wp1.myMemLink.myLGs.Count];
+        int count1 = 0;
+        foreach (LinkGroup lG in wp1.myMemLink.myLGs) {
+            saveLGs1[count1] = lG;
+            count1++;
+        }
+
+        // clear all linkGs from memlink;
+        count1 = wp1.myMemLink.myLGs.Count;
+        for (int jj = 0; jj < count1; jj++)
+            wp1.myMemLink.RemoveFromLinkG(wp1.myMemLink.myLGs[0]);
+
+        // re-add lgs from wp1 to termWP of each lG;
+        Waypoint myTerm;
+        int fCount = 0;
+        bool breaker = false;
+        foreach (LinkGroup sLG in saveLGs1) {
+            myTerm = sLG.termWPs[0];
+            fCount = 0;
+            while (!memCondWPs.Contains(myTerm)) {
+                myTerm = sLG.termWPs[fCount];
+                fCount++;
+                if (fCount > memCondWPs.Count - 1)
+                    breaker = true;
+                break;
+            }
+            if (!breaker)
+                AddCircLinks(wp1, myTerm, sLG);
+
+        }
     }
 
     // UPDATE Functions;

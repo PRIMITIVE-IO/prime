@@ -112,16 +112,16 @@ public class Main : MonoBehaviour {
         OBJ tempObj;
         for (int ii = 0; ii < allObjArr.Count; ii++) {
             tempObj = allObjArr[ii];
-            for (int jj = ii + 1; jj < allObjArr.Count; jj++)
-                tempObj.pubMem.AddIntObjWPLink(allObjArr[jj], true);
+            for (int jj = ii + 1; jj < allObjArr.Count; jj++) 
+                tempObj.pubMem.AddIntObjWPLink(allObjArr[jj], true);    
         }
 
         // create link membranes;
         // Add to membranes;
-        foreach (OBJ testObj in OBJarr)
-            foreach (Waypoint wp in testObj.pubMem.intObWPs)
+        foreach (OBJ testObj in OBJarr) 
+            foreach (Waypoint wp in testObj.pubMem.intObWPs) 
                 testObj.pubMem.AddEscWP(wp);
-
+            
         // Link all calls and IOs / fan membranes;
         // initial fan;
         foreach (OBJ obj in OBJarr) {
@@ -131,7 +131,8 @@ public class Main : MonoBehaviour {
                 obj.pubMem.StartCoroutine(obj.pubMem.Fan(0));
         }
 
-        // second fan for good measure ;) ... for some reason centering does not occur for first fan;
+        // second fan...smth is wrong because intObjCondWPs whose rotations are negative are not going to final position;
+        // this causes a problem with the memSort function and then messes up linkgroup routes;
         foreach (OBJ obj in OBJarr) {
             if (obj.privMem.functCList.Count > 0)
                 obj.privMem.StartCoroutine(obj.privMem.Fan(0));

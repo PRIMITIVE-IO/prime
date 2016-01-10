@@ -154,8 +154,6 @@ public class FunctCont : GraphicalController {
         if (esc is ExprListSemanticController) {
             ExprListSemanticController cast = (ExprListSemanticController)esc;
             GameObject newGO = cast.gameObject;
-            // if (cast.symb == "pubkey")
-            //               ind =  ind;
 
             if (cast.Children.Count == 0)
                 return;
@@ -167,7 +165,8 @@ public class FunctCont : GraphicalController {
                 CallFunct callF = (CallFunct)Items.NewFunct(newGO, "CALL", baseFC, cast.Children.Count - 1);
                 callList.Add(callF);
 
-                newGO.name = "CALL:" + cast.scope + "." + cast.symb;
+                callF.name = "CALL:" + cast.scope.ToString() + "." + cast.symb.ToString();
+                callF.label.text = callF.name;
                 callF.StartCoroutine(callF.SetState(1, 0));
 
                 monadList.Add(callF);
@@ -209,18 +208,21 @@ public class FunctCont : GraphicalController {
         }
         else if (esc is ExprVarSemanticController) {
             ExprVarSemanticController cast = esc as ExprVarSemanticController;
+            if (cast.name != "varexpr1") {
+                string tempName = cast.name;
+                CallFunct callF = (CallFunct)Items.NewFunct(esc.gameObject, "CALL", baseFC, 1);
+                callF.name = tempName;
+                callF.label.text = tempName;
+                callList.Add(callF);
+                callF.StartCoroutine(callF.SetState(1, 0));
 
-            CallFunct callF = (CallFunct)Items.NewFunct(esc.gameObject, "CALL", baseFC, 1);
-            esc.gameObject.name = cast.name;
-            callList.Add(callF);
-            callF.StartCoroutine(callF.SetState(1, 0));
+                monadList.Add(callF);
+                callF.AttachTo(monadList[parent].inputWPs[ind]);
 
-            monadList.Add(callF);
-            callF.AttachTo(monadList[parent].inputWPs[ind]);
-
-            // attach and wait for IOLink to establish connection;
-            if (parentMem)
-                parentMem.callFuncts.Add(callF);
+                // attach and wait for IOLink to establish connection;
+                if (parentMem)
+                    parentMem.callFuncts.Add(callF);
+            }
 
         }
         else if (esc is ExprLiteralSemanticController) {
@@ -656,14 +658,19 @@ public class FunctCont : GraphicalController {
         return null;
     }
 
-    public void AddToEscRoute(Waypoint passWP, List<Waypoint> tList) {
+    public void AddToEscRoute(Waypoint passWP, LinkGroup passLG, List<Waypoint> tList) {
         tList.Insert(1, passWP);
+        passLG.routeSeq[2] = tList[0];
         SortLinkList(tList);
     }
 
     public void SortAllLists() {
         SortLinkList(recWPsR);
         foreach (List<Waypoint> tList in escWPsR)
+            SortLinkList(tList);
+
+        SortLinkList(recWPsL);
+        foreach (List<Waypoint> tList in escWPsL)
             SortLinkList(tList);
     }
 
@@ -679,6 +686,13 @@ public class FunctCont : GraphicalController {
                 tList[ii] = wp2;
                 tList[ii + 1] = wp1;
 
+                // remove down;
+                wp1.myEscLink.RemoveLGsInboundFrom(wp2.myEscLink);
+
+                // copy LGs up;
+                foreach (LinkGroup lG in wp1.myEscLink.myLGs)
+                    lG.AddLink(wp2.myEscLink, true, true);
+
                 ii = 0;
             }
         }
@@ -690,8 +704,6 @@ public class FunctCont : GraphicalController {
 
             wp2.myEscLink.To = wp1;
         }
-
-
     }
 
     public Waypoint NewTip(bool escUp, IOFunct receiver) {
@@ -705,58 +717,50 @@ public class FunctCont : GraphicalController {
         List<Waypoint> newList = new List<Waypoint>();
         escWPsR.Add(newList);
         newTip.selfInd = escWPsR.Count;
+        StraightLink tipLink;
         if (escUp) {
+            tipLink = Items.NewStraightLink(newTip, routingWPs[1], urWPCont.transform);
             newTip.transform.SetParent(urWPCont.transform, false);
             int extInd = 0;
-            foreach (Waypoint wp in escTipWPsR) {
+            foreach (Waypoint wp in escTipWPsR)
                 if (wp.escUp)
                     extInd++;
-            }
+
             newTip.extInd = extInd;
         }
         else {
+            tipLink = Items.NewStraightLink(newTip, routingWPs[3], lrWPCont.transform);
             newTip.transform.SetParent(lrWPCont.transform, false);
             int intInd = 0;
-            foreach (Waypoint wp in escTipWPsR) {
+            foreach (Waypoint wp in escTipWPsR)
                 if (!wp.escUp)
                     intInd++;
-            }
+
             newTip.intInd = intInd;
         }
+        newTip.myEscLink = tipLink;
 
         newList.Add(newTip);
         newTip.parentList = newList;
 
-
         newTip.transform.localPosition = new Vector3((float)newTip.selfInd * 1f, 0f, 0f);
 
-
         return newTip;
-
 
     }
 
     void FlipOpen() {
         int count = 1;
         float spc = 1f;
+        float drop = -2f;
         foreach (Waypoint wp in escTipWPsL) {
-            wp.MoveTo(new Vector3(-count * spc, 0f, 0f));
-            count++;
-        }
-
-        foreach (Waypoint wp in escTipWPsL) {
-            wp.MoveTo(new Vector3(-count * spc, 0f, 0f));
+            wp.MoveTo(new Vector3(-count * spc, 0f, drop));
             count++;
         }
 
         count = 1;
         foreach (Waypoint wp in escTipWPsR) {
-            wp.MoveTo(new Vector3(count * spc, 0f, 0f));
-            count++;
-        }
-
-        foreach (Waypoint wp in escTipWPsR) {
-            wp.MoveTo(new Vector3(count * spc, 0f, 0f));
+            wp.MoveTo(new Vector3(count * spc, 0f, drop));
             count++;
         }
 
@@ -765,28 +769,29 @@ public class FunctCont : GraphicalController {
     void FlipClosed() {
         int count = 0;
         float spc = 1f;
-        foreach (Waypoint wp in escTipWPsL) 
+        float drop = -2f;
+        foreach (Waypoint wp in escTipWPsL)
             if (!wp.escUp) {
-                wp.MoveTo(new Vector3(-count * spc, 0f, 0f));
+                wp.MoveTo(new Vector3(-count * spc, 0f, -drop * 2f));
                 count++;
             }
 
-        foreach (Waypoint wp in escTipWPsR) 
+        foreach (Waypoint wp in escTipWPsR)
             if (!wp.escUp) {
-                wp.MoveTo(new Vector3(-count * spc, 0f, 0f));
+                wp.MoveTo(new Vector3(-count * spc, 0f, -drop * 2f));
                 count++;
             }
 
-        count = 1;     
-        foreach (Waypoint wp in escTipWPsL) 
+        count = 1;
+        foreach (Waypoint wp in escTipWPsL)
             if (wp.escUp) {
-                wp.MoveTo(new Vector3(count * spc, 0f, 0f));
+                wp.MoveTo(new Vector3(count * spc, 0f, drop));
                 count++;
             }
 
-        foreach (Waypoint wp in escTipWPsR) 
+        foreach (Waypoint wp in escTipWPsR)
             if (wp.escUp) {
-                wp.MoveTo(new Vector3(count * spc, 0f, 0f));
+                wp.MoveTo(new Vector3(count * spc, 0f, drop));
                 count++;
             }
 

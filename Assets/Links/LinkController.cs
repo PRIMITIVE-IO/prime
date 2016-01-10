@@ -60,16 +60,33 @@ public class LinkController : MonoBehaviour {
                 //link parent to its children
                 if (!(cast.Children[i] is ExprLetSemanticController)) {
                     LinkGroup lg = Items.NewLinkGroup("linkGroupExpSem");
-                    lg.transform.SetParent(cast.transform, false);                    
+                    lg.transform.SetParent(cast.transform, false);
 
-                    lg.Add(cast.GetComponent<Function>().inputWPs[i - 1]);
-                    if (cast.Children[i].GetComponent<Function>())
-                        lg.Add(cast.Children[i].GetComponent<Function>().returnWP);
+                    // RELINK
+                 //   lg.Add(cast.GetComponent<Function>().inputWPs[i - 1]);
+               //     if (cast.Children[i].GetComponent<Function>())
+                 //       lg.Add(cast.Children[i].GetComponent<Function>().returnWP);
 
                     links.Add(new KeyValuePair<SemanticController, SemanticController>(cast, cast.Children[i]), lg);
                 }
                 //link parent's children
                 LinkIntraFunction(cast.Children[i]);
+            }
+        }
+        else if (parent is ExprVarSemanticController) {
+            ExprVarSemanticController exVrSem = (ExprVarSemanticController)parent;
+            if (exVrSem.GetComponent<CallFunct>() && exVrSem.Source.GetComponent<FunctCont>()) {
+                CallFunct callF = exVrSem.GetComponent<CallFunct>();
+                callF.name = "CALL:" + exVrSem.Source.name.ToString();
+                callF.label.text = callF.name;
+
+                linkG = Items.NewLinkGroup("LinkGroup");
+                linkG.transform.SetParent(callF.transform, false);
+                linkG.name = "linkGroupCIO";
+
+                linkG.LinkCallToIO(callF, exVrSem.Source.GetComponent<FunctCont>().ioFunct);
+                linkG.drawn = true;
+                links.Add(new KeyValuePair<SemanticController, SemanticController>(exVrSem, exVrSem.Source), linkG);
             }
         }
     }

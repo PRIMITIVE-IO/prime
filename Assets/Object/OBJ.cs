@@ -58,11 +58,6 @@ public class OBJ : MonoBehaviour {
         label.transform.Rotate(Vector3.forward * -90f);
     }
 
-    void Start() {
-        StartCoroutine(CenterMem(pubMem, 0));
-        StartCoroutine(CenterMem(privMem, 0));
-    }
-
     public void LoadFunctionsFromAST(List<FunctionDeclSemanticController> functions) {
         //ignore nucleus for now.
         FunctCont newFC;
@@ -92,17 +87,6 @@ public class OBJ : MonoBehaviour {
     }
 
     // ACTION Functions;
-    public IEnumerator CenterMem(Membrane passMem, int passCD) {
-        // animate;
-        for (int ii = passCD; ii > 1; ii--) {
-            Centerer(passMem, 1f / ii);
-            yield return new WaitForFixedUpdate();
-        }
-
-        // on complete;
-        Centerer(passMem, 1f);
-    }
-
     public void SetState(int passState, int passCD) {
         nucleus.StartCoroutine(nucleus.SetState(passState, passCD));
     }
@@ -119,7 +103,7 @@ public class OBJ : MonoBehaviour {
     }
 
     // ANIMATION Functions;
-    void Centerer(Membrane passMem, float lerp) {
+    public void Centerer(Membrane passMem, float lerp) {
         // find extreme angle - divide in half and center membrane;
         float centAng = CenterAng(passMem);
         passMem.transform.localRotation = Quaternion.Lerp(passMem.transform.localRotation, Quaternion.Euler(new Vector3(0f, -centAng, 0f)), lerp);

@@ -167,13 +167,83 @@ public abstract class Link : MonoBehaviour {
         }
     }
 
-    public void RemoveLinkG(LinkGroup passLG) {
+    public void RemoveFromLinkG(LinkGroup passLG) {
         myLGs.Remove(passLG);
         if (myLGs.Count == 0)
             Show(false);
         if (myLGs.Count == 1) {
             LW = .5f;
             UpdateLink(true);
+        }
+    }
+
+    public void RemoveLGsInboundFrom(Link passLink) {
+        LinkGroup tempLG;
+        for (int jj = 0; jj < myLGs.Count; jj++) {
+            tempLG = myLGs[jj];
+            if (passLink.myLGs.Contains(tempLG)) {
+                tempLG.RemoveLink(this);
+                jj--;
+            }
+        }
+    }
+
+    public void SwapLinkGs(Link passLink) {
+        // swap all link groups asc. with myLGs;
+        List<LinkGroup> swapList1 = new List<LinkGroup>();
+        swapList1.AddRange(myLGs);
+
+        List<LinkGroup> swapList2 = new List<LinkGroup>();
+        swapList2.AddRange(passLink.myLGs);
+
+        int[] indices = new int[myLGs.Count];
+        bool[] forRev = new bool[myLGs.Count];
+        int count = 0;
+        foreach (LinkGroup lG in myLGs) {
+            indices[count] = lG.links.IndexOf(this);
+            forRev[count] = lG.forRev[indices[count]];
+            count++;
+        }
+
+        int[] passIndices = new int[passLink.myLGs.Count];
+        bool[] passForRev = new bool[passLink.myLGs.Count];
+        count = 0;
+        foreach (LinkGroup lG in passLink.myLGs) {
+            passIndices[count] = lG.links.IndexOf(passLink);
+            passForRev[count] = lG.forRev[passIndices[count]];
+            count++;
+        }
+
+        count = 0;
+        // only remove this from linkGroups that are in reverse;
+        foreach (LinkGroup lG in swapList1) {
+            if (!forRev[count]) 
+                RemoveFromLinkG(lG);            
+            count++;
+        }
+
+        // only add this to LinkGroups that are going forward;
+        count = 0;
+        foreach (LinkGroup lG in swapList2) {
+            if (passForRev[count])
+                AddToLinkG(lG, false);
+            count++;
+        }
+
+        count = 0;
+        // only remove passLink from linkGroups that are forward;
+        foreach (LinkGroup lG in swapList2) {
+            if (passForRev[count])
+                passLink.RemoveFromLinkG(lG);
+            count++;
+        }
+
+        // only add passLink to LinkGroups that are in reverse;
+        count = 0;
+        foreach (LinkGroup lG in swapList1) {
+            if (!forRev[count])
+                passLink.AddToLinkG(lG, false);
+            count++;
         }
     }
 
