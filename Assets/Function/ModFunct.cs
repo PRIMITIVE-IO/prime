@@ -7,10 +7,10 @@ public class ModFunct : Function {
     Ring ring1;
 
     // Multiplying Vars;    
-    DataVec data1;
-    DataVec data2;
-    Trit checkTrit;
-    int checkLevel;
+ //   DataVec data1;
+ //   DataVec data2;
+ //   Trit checkTrit;
+  //  int checkLevel;
 
     // INIT Functions;
     public override IEnumerator GraphicalSolve(params int[] values) {
@@ -86,7 +86,9 @@ public class ModFunct : Function {
 
     // Animation Functions;
     void Checker(int passCD) {
+        /*
         if (data1) {
+
 
         }
 
@@ -102,10 +104,12 @@ public class ModFunct : Function {
 
         // raise level of Ring;
         StartCoroutine(Rise(passCD));
+        */
     }
 
     IEnumerator Rise(int passCD) {
         // animate;
+        /*
         for (int ii = passCD; ii > 0; ii--) {
             ring1.transform.position = Vector3.Lerp(ring1.transform.position, checkTrit.transform.position, (float)(passCD - ii) / passCD);
             yield return new WaitForFixedUpdate();
@@ -117,6 +121,8 @@ public class ModFunct : Function {
 
         ring1.transform.position = checkTrit.transform.position;
         Checker(passCD);
+        */
+        yield return null;
     }
 
 }

@@ -72,7 +72,7 @@ public class OBJ : MonoBehaviour {
             newFC.LoadFunctFromAST(f.Expr, f.Parameters);
             newFC.parentObj = this;
 
-            newFC.Explode(false, true, 0, false, false);
+            newFC.Explode(false, true, 0, false);
 
             //doesn't work correctly.
             //functCont.Comb();

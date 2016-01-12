@@ -21,7 +21,7 @@ public class Membrane : MonoBehaviour {
 
     // Waypoints;
     public List<Waypoint> escWPs = new List<Waypoint>(); // list of WPs used in escape routes;
-    List<Waypoint> memCondWPs = new List<Waypoint>(); // waypoints on perimeter of mem;
+    public List<Waypoint> memCondWPs = new List<Waypoint>(); // waypoints on perimeter of mem;
     public List<Waypoint> intObWPs = new List<Waypoint>(); // list of WPs used in conduits;
     public Waypoint intMemLWP; // edge-of-membrane conduit for priv->pub escape;
     public Waypoint intMemRWP; // edge-of-membrane conduit for priv->pub escape;
@@ -39,6 +39,8 @@ public class Membrane : MonoBehaviour {
 
     // Animation Vars;    
     float[] fanAngles;
+    float[] fanDeltas;
+    bool changed = true;
 
     // Calibration Vars;
     float ioDrop = 15f; // distance from mem to IO;
@@ -59,10 +61,12 @@ public class Membrane : MonoBehaviour {
         intMemLWP = Items.NewWaypoint(false, "intMemLWP");
         intMemLWP.transform.parent = transform;
         memCondWPs.Add(intMemLWP);
+        intMemLWP.parentMem = this;
 
         intMemRWP = Items.NewWaypoint(false, "intMemRWP");
         intMemRWP.transform.parent = transform;
         memCondWPs.Add(intMemRWP);
+        intMemRWP.parentMem = this;
 
     }
 
@@ -128,6 +132,9 @@ public class Membrane : MonoBehaviour {
         memCondWPs.Insert(0, passFC.routingWPs[1]);
         memCondWPs.Insert(0, passFC.routingWPs[0]);
 
+        passFC.routingWPs[1].parentMem = this;
+        passFC.routingWPs[0].parentMem = this;
+
         escWPs.Add(passFC.routingWPs[1]);
         escWPs.Add(passFC.routingWPs[0]);
 
@@ -158,7 +165,9 @@ public class Membrane : MonoBehaviour {
 
     public IEnumerator Fan(int passCD) {
         if (functCList.Count > 0) {
-            // Set the membrane radius based on tallest function / find rotation angles of functions based on final position;
+            // Set the membrane radius based on tallest function / find rotation angles of functions based on final position;            
+            if (changed)
+                SetFanDeltas();
             memR = GetLFunctH();
             SetFan1Angles();
 
@@ -186,6 +195,9 @@ public class Membrane : MonoBehaviour {
             currRing = memRing[memRing.Count - 1];
             UpdateEdgeRing(currRing, .03f, 1f, false);
             currRing.transform.localEulerAngles = new Vector3(0f, 2f, 0f);
+
+            if (!pub)
+                parentObj.pubMem.StartCoroutine(parentObj.pubMem.Fan(passCD)); // fan public membrane if this is private;
         }
     }
 
@@ -220,6 +232,7 @@ public class Membrane : MonoBehaviour {
     public void AddEscWP(Waypoint passWP) {
         memCondWPs.Insert(0, passWP);
         passWP.transform.SetParent(transform);
+        passWP.parentMem = this;
 
         CircleLink newCLink = Items.NewCircleLink(passWP, memCondWPs[1], parentObj, transform);
         newCLink.Show(false);
@@ -252,7 +265,7 @@ public class Membrane : MonoBehaviour {
 
         if (currInd < 0)
             return;
-        while (currInd != ind2 - mod) {            
+        while (currInd != ind2 - mod) {
             passLG.InsertLink(memCondWPs[currInd].myMemLink, destInd, forward, false);
             //passLG.AddLink(memCondWPs[currInd].myMemLink, forward, false);
             currInd += inc;
@@ -285,7 +298,7 @@ public class Membrane : MonoBehaviour {
             }
         }
 
-        parentObj.Centerer(this, 1f);     
+        parentObj.Centerer(this, 1f);
 
         // set far right ring;
         currRing = memRing[memRing.Count - 1];
@@ -327,7 +340,6 @@ public class Membrane : MonoBehaviour {
         AlignEscWPs(lerp);
         SortMemCondWPs();
         parentObj.UpdateAllExtLinkGs();
-
 
     }
 
@@ -385,60 +397,78 @@ public class Membrane : MonoBehaviour {
     }
 
     // REFERENCE Functions;
-    void SetFan1Angles() {
+    public void SetFanDeltas() {
+        // not optimized yet - need to determine optimal spacing based on memR;
         // Set expanded fan angles for animation reference;        
-        float[] oldFanAngles = new float[functCList.Count];
-        float[] oldRs = new float[functCList.Count];
-        fanAngles = new float[functCList.Count];
-        FunctCont prevFC = null;
-        int count = 0;
-        float minAlpha = Mathf.Atan(minSpace / memR) * 180f / Mathf.PI;
+        fanDeltas = new float[functCList.Count - 1];
 
         // probably should fully explode...duh;
-        foreach (FunctCont fC in functCList) {
-            fC.PauseExplode();
-            fC.Explode(fC.exp, false, 0, false, true);
-        }
+        foreach (FunctCont fC in functCList)
+            fC.Explode(true, false, 0, true);
+        memR = GetLFunctH();
 
-        foreach (FunctCont fC in functCList) {
-            // save current position and rotation of functionC's for reference;
-            oldFanAngles.SetValue(fC.transform.localEulerAngles.y, count);
-            oldRs.SetValue(fC.ioFunct.transform.localPosition.z, count);
+        FunctCont fC1 = functCList[0];
+        fC1.transform.localEulerAngles = Vector3.zero;
+        fC1.ioFunct.transform.localPosition = new Vector3(0f, 0f, memR - ioDrop);
+
+        FunctCont fC2;
+        float minAlpha = Mathf.Atan(minSpace / memR) * 180f / Mathf.PI;
+
+        for (int ii = 0; ii < functCList.Count - 1; ii++) {
+            fC1 = functCList[ii];
+            fC2 = functCList[ii + 1];
 
             // space fC's at final position and determine if they are colliding with neighbors -> space incrementally;
-            fC.ioFunct.transform.localPosition = new Vector3(0f, 0f, memR - ioDrop);
+            fC2.ioFunct.transform.localPosition = new Vector3(0f, 0f, memR - ioDrop);
 
-            if (count > 0) {
-                fC.transform.rotation = prevFC.transform.rotation;
-                fC.transform.Rotate(Vector3.up * minAlpha);
+            fC2.transform.rotation = fC1.transform.rotation;
+            fC2.transform.Rotate(Vector3.up * minAlpha);
 
-                // space incrementally;
-                int subCount = 0;
-                while (Collision(fC, prevFC)) {
-                    fC.transform.Rotate(Vector3.up * 5f);
-                    subCount++;
-                    if (subCount > 10)
-                        break; // infinite loop protection;
-                }
-                //  functC.transform.Rotate(Vector3.up * 5f);                
+            // space incrementally;
+            int subCount = 0;
+            while (Collision(fC2, fC1)) {
+                fC2.transform.Rotate(Vector3.up * 5f);
+                subCount++;
+                if (subCount > 10)
+                    break; // infinite loop protection;
             }
-            else
-                fC.transform.localRotation = Quaternion.Euler(Vector3.zero);
-            fanAngles.SetValue(fC.transform.localEulerAngles.y, count);
-            count++;
-            prevFC = fC;
-        }
+            //  functC.transform.Rotate(Vector3.up * 5f);          
+            fanDeltas.SetValue((2f * Mathf.PI * memR) * (fC2.transform.localEulerAngles.y - fC1.transform.localEulerAngles.y) / 360f, ii);
 
-        foreach (FunctCont fC in functCList)
-            fC.ResumeExplode();
+        }
+        changed = false;
 
         // reset all rotational positions;
-        count = 0;
-        foreach (FunctCont functC in functCList) {
-            functC.transform.localRotation = Quaternion.Euler(new Vector3(0f, oldFanAngles[count], 0f));
-            functC.ioFunct.transform.localPosition = new Vector3(0f, 0f, oldRs[count]);
+        int count = 0;
+        foreach (FunctCont fC in functCList) {
+            fC.Explode(false, false, 0, true);
+            fC.transform.localEulerAngles = new Vector3(0f, minAlpha * count, 0f);
             count++;
         }
+
+    }
+
+    void SetFan1Angles() {
+        fanAngles = new float[fanDeltas.Length + 1];
+        fanAngles[0] = 0f;
+        float sum = 0f;
+        float minAlpha = Mathf.Atan(minSpace / memR) * 180f / Mathf.PI;
+        for (int ii = 1; ii < fanAngles.Length; ii++) {
+            if (!functCList[ii].exp && !functCList[ii - 1].exp) {
+                fanAngles[ii] = minAlpha + sum;
+                sum += minAlpha;
+            }
+            else if (functCList[ii].exp && functCList[ii - 1].exp) {
+                sum += (fanDeltas[ii - 1] / (2f * Mathf.PI * memR)) * 360f;
+                fanAngles[ii] = sum;
+            }
+            else {
+                float test = (fanDeltas[ii - 1] * .5f / (2f * Mathf.PI * memR)) * 360f;
+                sum += Mathf.Max(minAlpha, test);
+                fanAngles[ii] = sum;
+            }
+        }
+
     }
 
     public bool AllCollapse() {
@@ -497,7 +527,7 @@ public class Membrane : MonoBehaviour {
         Waypoint wp2;
         float a1;
         float a2;
-        bool change = false;
+
         for (int ii = 0; ii < memCondWPs.Count - 1; ii++) {
             wp1 = memCondWPs[ii];
             wp2 = memCondWPs[ii + 1];
@@ -506,71 +536,35 @@ public class Membrane : MonoBehaviour {
             a2 = Mathf.Atan2(wp2.transform.localPosition.z, wp2.transform.localPosition.x);
 
             if (a1 > a2) {
-                // neg angles are flawed...
                 // swap positions of WPs;
+                if (ii > 0)
+                    wp1.myMemLink.SwapLinkGs(wp2.myMemLink, memCondWPs[ii - 1].myMemLink);
+                else
+                    wp1.myMemLink.SwapLinkGs(wp2.myMemLink, null);
+
                 memCondWPs[ii] = wp2;
                 memCondWPs[ii + 1] = wp1;
+                if (ii < memCondWPs.Count - 2) {
+                    wp1.myMemLink.To = memCondWPs[ii + 2];
+                    if (wp1.myMemLink.shown)
+                        wp1.myMemLink.UpdateLink(false);
+                }
+                else {
+                    // extreme end is hidden;
+                    wp1.myMemLink.To = wp2;
+                    wp1.myMemLink.Show(false);
+                }
+                wp2.myMemLink.To = wp1.myMemLink.From;
+                if (wp2.myMemLink.shown)
+                    wp2.myMemLink.UpdateLink(false);
 
-                ReUpMemLinks(wp1);
-                ReUpMemLinks(wp2);
-                // wp1.myMemLink.SwapLinkGs(wp2.myMemLink);
-
-                change = true;
                 ii = -1;
             }
-        }
-
-        if (change) {
-            // update TO target of every attached link;
-            for (int ii = 0; ii < memCondWPs.Count - 1; ii++) {
-                wp1 = memCondWPs[ii];
-                wp1.myMemLink.To = memCondWPs[ii + 1];
-                if (wp1.myMemLink.gameObject.activeInHierarchy)
-                    wp1.myMemLink.UpdateLink(true);
+            else {
+                wp1.myMemLink.To = wp2;                
             }
-
-            // extreme end must disable myMemLink;
-            memCondWPs[memCondWPs.Count - 1].myMemLink.To = memCondWPs[memCondWPs.Count - 2];
-            memCondWPs[memCondWPs.Count - 1].myMemLink.Show(false);
         }
 
-    }
-
-    void ReUpMemLinks(Waypoint wp1) {
-        if (wp1.myMemLink.myLGs.Count == 0)
-            return;
-
-        // store all link groups hosted by wp1.myMemLink;
-        LinkGroup[] saveLGs1 = new LinkGroup[wp1.myMemLink.myLGs.Count];
-        int count1 = 0;
-        foreach (LinkGroup lG in wp1.myMemLink.myLGs) {
-            saveLGs1[count1] = lG;
-            count1++;
-        }
-
-        // clear all linkGs from memlink;
-        count1 = wp1.myMemLink.myLGs.Count;
-        for (int jj = 0; jj < count1; jj++)
-            wp1.myMemLink.RemoveFromLinkG(wp1.myMemLink.myLGs[0]);
-
-        // re-add lgs from wp1 to termWP of each lG;
-        Waypoint myTerm;
-        int fCount = 0;
-        bool breaker = false;
-        foreach (LinkGroup sLG in saveLGs1) {
-            myTerm = sLG.termWPs[0];
-            fCount = 0;
-            while (!memCondWPs.Contains(myTerm)) {
-                myTerm = sLG.termWPs[fCount];
-                fCount++;
-                if (fCount > memCondWPs.Count - 1)
-                    breaker = true;
-                break;
-            }
-            if (!breaker)
-                AddCircLinks(wp1, myTerm, sLG);
-
-        }
     }
 
     // UPDATE Functions;

@@ -46,14 +46,6 @@ public class FunctCont : GraphicalController {
     public int conScore = 0;
     public bool inactive = true;
 
-    // Animation vars;    
-    float currLerp = 0f; // reference for LFC function;
-    int currCD = 0;
-    Coroutine Exploding;
-    bool pauseExp;
-    float pauseLerp;
-    int pauseCD;
-
     // INIT Functions;    
     protected new void Awake() {
         urWPCont = new GameObject();
@@ -142,7 +134,7 @@ public class FunctCont : GraphicalController {
     }
 
     public void LoadFunctFromAST(ExprSemanticController esc, List<string> paras) {
-        Dictionary<ExprSemanticController, int> placement = new Dictionary<ExprSemanticController, int>();
+      //  Dictionary<ExprSemanticController, int> placement = new Dictionary<ExprSemanticController, int>();
 
         foreach (string p in paras)
             ioFunct.AddInput(p);
@@ -299,7 +291,7 @@ public class FunctCont : GraphicalController {
 
         ioFunct.StartCoroutine(ioFunct.Cycle());
         if (Settings.ExplodeSolve)
-            Explode(true, true, 0, false, false);
+            Explode(true, true, 0, false);
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
@@ -325,7 +317,7 @@ public class FunctCont : GraphicalController {
 
         if (ioFunct.Clones.Count == 1) {
             if (Settings.ExplodeSolve)
-                Explode(false, true, 0, false, false);
+                Explode(false, true, 0, false);
             yield return ioFunct.StartCoroutine(ioFunct.GraphicalReturn(null));
             ioFunct.StopAllCoroutines();
             ioFunct.StartCoroutine(ioFunct.SetState(1, 0));
@@ -478,12 +470,11 @@ public class FunctCont : GraphicalController {
     }
 
     // EXPLODE Functions;
-    public void Explode(bool passExp, bool upMem, int passCD, bool reExp, bool setFanAng) {
+    public void Explode(bool passExp, bool upMem, int passCD, bool setFanAng) {
         if (passExp == exp && passCD > 0 || name == "SYSIO")
             return; // escape redundant explode call (unless it's instant - 0);
 
         exp = passExp;
-        currCD = passCD;
         if (!setFanAng)
             parentObj.EnableColliders(false);
 
@@ -501,20 +492,16 @@ public class FunctCont : GraphicalController {
         }
 
         // explode all sub functions;
-        if (!reExp)
-            foreach (Monad funct in monadList)
-                funct.Explode(passExp, passCD);
-        else
-            foreach (Monad funct in monadList)
-                funct.ResumeExplode();
-
+        foreach (Monad funct in monadList)
+            funct.Explode(passExp, passCD);
+        
         // check if mem needs updating and perform update on inputs / explode stack fC's
         ioFunct.StartCoroutine(ioFunct.ExpandInps(passExp, passCD));
         if (upMem && parentMem)
             parentMem.StartCoroutine(parentMem.Fan(passCD));
 
         if (passCD > 0)
-            Exploding = StartCoroutine(IExplode(passCD, setFanAng));
+            StartCoroutine(IExplode(passCD, setFanAng));
         else {
             Exploder(1f);
             if (!exp) {
@@ -535,13 +522,11 @@ public class FunctCont : GraphicalController {
     IEnumerator IExplode(int passCD, bool setFanAng) {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
-            currCD = ii;
             Exploder(1f / ii);
             yield return new WaitForFixedUpdate();
         }
 
         // on complete;
-        Exploding = null;
         Exploder(1f);
         if (!exp) {
             if (!setFanAng)
@@ -559,7 +544,6 @@ public class FunctCont : GraphicalController {
     }
 
     void Exploder(float lerp) {
-        currLerp = lerp;
         foreach (Monad funct in monadList)
             if (funct.name != "IO") {
                 if (exp) // set to combed position;
@@ -571,26 +555,7 @@ public class FunctCont : GraphicalController {
                 }
             }
     }
-
-    public void PauseExplode() {
-        if (Exploding != null) {
-            StopCoroutine(Exploding);
-            //foreach (Function f in monadList) {
-            //   f.PauseExplode();
-            // }
-        }
-        pauseExp = exp;
-        pauseCD = currCD;
-        pauseLerp = currLerp;
-    }
-
-    public void ResumeExplode() {
-        Explode(!pauseExp, false, 0, false, true);
-        //exp = pauseExp;
-        Exploder(pauseLerp);
-        Explode(pauseExp, false, pauseCD, false, false);
-    }
-
+    
     // REFERENCE Functions;
     public float GetFCH() {
         // Gets accurate H info;
@@ -598,8 +563,7 @@ public class FunctCont : GraphicalController {
         if (hDet)
             return H;
 
-        PauseExplode();
-        Explode(true, false, 0, false, true);
+        Explode(true, false, 0, true);
 
         float zH = 0f;
         posW = 0f;
@@ -618,9 +582,6 @@ public class FunctCont : GraphicalController {
                     negW = temp.x - w;
             }
         }
-
-        // if function was mid animation -> continue animation / else fully set;
-        ResumeExplode();
 
         H = Mathf.Abs(zH) + 15f; // add the hight of the lowestWP;
         hDet = true;
@@ -690,8 +651,11 @@ public class FunctCont : GraphicalController {
                 wp1.myEscLink.RemoveLGsInboundFrom(wp2.myEscLink);
 
                 // copy LGs up;
-                foreach (LinkGroup lG in wp1.myEscLink.myLGs)
-                    lG.AddLink(wp2.myEscLink, true, true);
+                int copyInd;
+                foreach (LinkGroup lG in wp1.myEscLink.myLGs) {
+                    copyInd = lG.routeSeq.IndexOf(wp1);
+                    lG.InsertLink(wp2.myEscLink, copyInd, true, true);
+                }
 
                 ii = 0;
             }
@@ -794,7 +758,6 @@ public class FunctCont : GraphicalController {
                 wp.MoveTo(new Vector3(count * spc, 0f, drop));
                 count++;
             }
-
     }
 
 }

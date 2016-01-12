@@ -22,17 +22,19 @@ public class MultFunct : Function {
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
-        //data1 = (DataVec)varList[0];
-        //data2 = (DataVec)varList[1];
+        if (Settings.ExplodeSolve) {
+            data1 = (DataVec)varList[0];
+            data2 = (DataVec)varList[1];
 
-        //OpList[0].material.color = outlineColorList[2];
-        //ring.dat = data2;
+            OpList[0].material.color = outlineColorList[2];
+            ring.dat = data2;
 
-        //checkLevel = 0;
-        //checkTrit = data2.tritArr[checkLevel];
+            checkLevel = 0;
+            checkTrit = data2.tritArr[checkLevel];
 
-        //Checker(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
-        //yield return new WaitForSeconds(1);
+            Checker(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+            //yield return new WaitForSeconds(1);
+        }
         StartCoroutine(SetState(1, Settings.realCountDown));
         yield return null;
     }

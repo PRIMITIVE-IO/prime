@@ -28,7 +28,7 @@ public abstract class Link : MonoBehaviour {
     // 2 means color on
     public int state = 1;
 
-    HashSet<IEnumerator> runningSS = new HashSet<IEnumerator>();
+    //  HashSet<IEnumerator> runningSS = new HashSet<IEnumerator>();
 
     // Calibration Vars;   
     protected float LW = .5f;
@@ -177,6 +177,7 @@ public abstract class Link : MonoBehaviour {
         }
     }
 
+    // Memsort Functions;
     public void RemoveLGsInboundFrom(Link passLink) {
         LinkGroup tempLG;
         for (int jj = 0; jj < myLGs.Count; jj++) {
@@ -188,63 +189,129 @@ public abstract class Link : MonoBehaviour {
         }
     }
 
-    public void SwapLinkGs(Link passLink) {
+    bool CompareWPtoList(Waypoint passWP, Waypoint[] passList) {
+        foreach (Waypoint wp in passList)
+            if (passWP == wp)
+                return true;
+        return false;
+    }
+
+    bool LGisCW(Waypoint start, Waypoint term) {
+        if (start.parentMem.memCondWPs.IndexOf(start) > term.parentMem.memCondWPs.IndexOf(term))
+            return true;
+
+        return false;
+    }
+
+    Waypoint LGpoint(Membrane passMem, LinkGroup lG, bool start) {
+        if (start) {
+            foreach (Waypoint wp in lG.startWPs)
+                if (passMem.memCondWPs.Contains(wp))
+                    return wp;
+        }
+        else {
+            foreach (Waypoint wp in lG.termWPs)
+                if (passMem.memCondWPs.Contains(wp))
+                    return wp;
+        }
+
+        return null;
+    }
+
+    public void SwapLinkGs(Link passLink, Link prevLink) {
         // swap all link groups asc. with myLGs;
-        List<LinkGroup> swapList1 = new List<LinkGroup>();
-        swapList1.AddRange(myLGs);
-
-        List<LinkGroup> swapList2 = new List<LinkGroup>();
-        swapList2.AddRange(passLink.myLGs);
-
-        int[] indices = new int[myLGs.Count];
-        bool[] forRev = new bool[myLGs.Count];
-        int count = 0;
-        foreach (LinkGroup lG in myLGs) {
-            indices[count] = lG.links.IndexOf(this);
-            forRev[count] = lG.forRev[indices[count]];
-            count++;
+        if(myLGs.Count == 0 && passLink.myLGs.Count == 0) {
+            if (prevLink) {
+                if (prevLink.myLGs.Count == 0)
+                    return;
+            }
+            else
+                return;
         }
 
-        int[] passIndices = new int[passLink.myLGs.Count];
-        bool[] passForRev = new bool[passLink.myLGs.Count];
-        count = 0;
-        foreach (LinkGroup lG in passLink.myLGs) {
-            passIndices[count] = lG.links.IndexOf(passLink);
-            passForRev[count] = lG.forRev[passIndices[count]];
-            count++;
+        // LinkGroups that are shared by both links;
+        List<LinkGroup> sharedLGs = new List<LinkGroup>();
+        foreach (LinkGroup lG in myLGs)
+            if (passLink.myLGs.Contains(lG))
+                sharedLGs.Add(lG);
+
+        // LinkGroups that are exclusive to this;
+        List<LinkGroup> ex0 = new List<LinkGroup>();
+        foreach (LinkGroup lG in myLGs)
+            if (!passLink.myLGs.Contains(lG))
+                ex0.Add(lG);
+
+        // LinkGroups that eare exclusive to passLink;
+        List<LinkGroup> ex1 = new List<LinkGroup>();
+        foreach (LinkGroup lG in passLink.myLGs)
+            if (!myLGs.Contains(lG))
+                ex1.Add(lG);
+
+        // special condition where neither have the LG but passLink will need to add it;
+        List<LinkGroup> prevLGs = new List<LinkGroup>();
+        if (prevLink) {
+            foreach (LinkGroup lG in prevLink.myLGs) {
+                if (LGpoint(From.parentMem, lG, false) == From)
+                    if (!LGisCW(LGpoint(From.parentMem, lG, true), LGpoint(From.parentMem, lG, false)))
+                        prevLGs.Add(lG);
+
+                if (LGpoint(From.parentMem, lG, true) == From)
+                    if (LGisCW(LGpoint(From.parentMem, lG, true), LGpoint(From.parentMem, lG, false)))
+                        prevLGs.Add(lG);
+            }
         }
 
-        count = 0;
-        // only remove this from linkGroups that are in reverse;
-        foreach (LinkGroup lG in swapList1) {
-            if (!forRev[count]) 
-                RemoveFromLinkG(lG);            
-            count++;
+        // move through shared LGs;
+        foreach (LinkGroup lG in sharedLGs) {
+            if (!CompareWPtoList(From, lG.termWPs) && !CompareWPtoList(From, lG.startWPs) && !CompareWPtoList(passLink.From, lG.termWPs) && !CompareWPtoList(passLink.From, lG.termWPs)) {
+                // Full Swap;
+                int ind1 = lG.links.IndexOf(this);
+                int ind2 = lG.links.IndexOf(passLink);
+                if (LGisCW(LGpoint(From.parentMem, lG, true), LGpoint(From.parentMem, lG, false))) {
+                    lG.RemoveLink(passLink);
+                    lG.InsertLink(passLink, ind1, false, false);
+                }
+                else {
+                    lG.RemoveLink(this);
+                    lG.InsertLink(this, ind2, true, false);
+                }
+            }
+            else // remove from 1;
+                lG.RemoveLink(passLink);
         }
 
-        // only add this to LinkGroups that are going forward;
-        count = 0;
-        foreach (LinkGroup lG in swapList2) {
-            if (passForRev[count])
-                AddToLinkG(lG, false);
-            count++;
+        // move through exclusige 0 LGs
+        foreach (LinkGroup lG in ex0) {
+            int ind = lG.links.IndexOf(this);
+            if (CompareWPtoList(From, lG.termWPs))
+                lG.InsertLink(passLink, ind, true, false); // Add to 1;
+            else if (CompareWPtoList(From, lG.startWPs))
+                lG.InsertLink(passLink, ind, false, false); // Add to 1;
+            lG.RemoveLink(this); // Remove 0;
         }
 
-        count = 0;
-        // only remove passLink from linkGroups that are forward;
-        foreach (LinkGroup lG in swapList2) {
-            if (passForRev[count])
-                passLink.RemoveFromLinkG(lG);
-            count++;
+        // move through exclusive 1 LGs;
+        foreach (LinkGroup lG in ex1) {
+            // add to 0;
+            int ind = lG.links.IndexOf(passLink);
+            if (CompareWPtoList(passLink.From, lG.startWPs))
+                lG.InsertLink(this, ind, true, false);
+            else
+                lG.InsertLink(this, ind - 1, false, false);
         }
 
-        // only add passLink to LinkGroups that are in reverse;
-        count = 0;
-        foreach (LinkGroup lG in swapList1) {
-            if (!forRev[count])
-                passLink.AddToLinkG(lG, false);
-            count++;
+        // move through special;
+        if (prevLink) {
+            foreach (LinkGroup lG in prevLGs) {
+                // add to 1;
+                if (CompareWPtoList(From, lG.startWPs))
+                    lG.InsertLink(passLink, lG.routeSeq.IndexOf(From), false, false);
+                else 
+                    lG.InsertLink(passLink, lG.routeSeq.IndexOf(From) - 1, true, false);
+                
+            }
         }
+
     }
 
     // Update functions;

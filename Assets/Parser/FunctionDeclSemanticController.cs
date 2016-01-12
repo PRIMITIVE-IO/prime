@@ -51,11 +51,11 @@ public class FunctionDeclSemanticController : SemanticController {
                 foreach (var v in capture)
                     ret.Add(v.Key, v.Value);
             }
-        } else if (me is ExprVarSemanticController) {
+        }
+        else if (me is ExprVarSemanticController) {
             var cast = (ExprVarSemanticController)me;
-            if (cast.Source is ValDeclSemanticController) {
+            if (cast.Source is ValDeclSemanticController)
                 ret.Add(cast.Source, cast);
-            }
         }
         return ret;
     }
@@ -104,7 +104,8 @@ public class FunctionDeclSemanticController : SemanticController {
             if (!(Expr is ExprLetSemanticController)) {
                 var kk = SetMain.LC.Links(this, Expr);
                 breadcrumbs.Add(kk, Breadcrumbs.BType.Enter, values.ToArray());
-            } else {
+            }
+            else {
                 var kk = SetMain.LC.Links(Expr, (Expr as ExprLetSemanticController).Expr);
                 breadcrumbs.Add(kk, Breadcrumbs.BType.Enter, values.ToArray());
             }

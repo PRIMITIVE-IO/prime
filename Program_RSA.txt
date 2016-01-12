@@ -4,25 +4,25 @@
 (obj CallObj
 	(val pubkey 1)
 	(val privkey 1)
+	(val secLevel 3)
+
+	(private def privkeyGen (RSA.inverse e pubkeyGen) )
+	
+	(private def decrypt [c,d,n]
+	    (RSA.power c d n)
+	)
+
 	(private def p (Utility.primeGen 13))
 	(private def q (Utility.primeGen 11))
-	(public def e (Utility.smallestCoprimeTo pubkeyGen))
-	//(val p 13)
-	//(val q 11)
-	//(val e 103)
-
-	(public def pubkeyGen (* (- p 1) (- q 1)) )
-	(private def privkeyGen (RSA.inverse e pubkeyGen) )
 
 	//takes an integer alongside public keys E and N and returns the encrypted integer
 	(public def encrypt [message, e, n] 
 		(RSA.power message e n) 
 	)
+
+	(public def pubkeyGen (* (- p 1) (- q 1)) )
+	(public def e (Utility.smallestCoprimeTo pubkeyGen))
 	
-	//takes an integer alongside private keys and returns the encrypted integer
-	(private def decrypt [c,d,n]
-	    (RSA.power c d n)
-	)
 )
 
 (obj RSA
@@ -74,6 +74,26 @@
 )
 
 (obj Utility
+	(public def smallestCoprimeTo [n] 
+		(scHelper n (- n 1))	
+	)
+
+	(private def gcd [l, m]
+		(comp m 0
+			l
+			l
+			(gcd m (% l m))
+		)
+	)
+
+	(private def scHelper [n, m] 
+		(comp (gcd n m) 1
+			()
+			m
+			(scHelper n (- m 1))
+		)
+	)
+
 	(public def primeGen [n]
 		(comp n 0
 			()
@@ -135,26 +155,6 @@
 		)
 	)
 
-
-	(private def gcd [l, m]
-		(comp m 0
-			l
-			l
-			(gcd m (% l m))
-		)
-	)
-
-	(private def scHelper [n, m] 
-		(comp (gcd n m) 1
-			()
-			m
-			(scHelper n (- m 1))
-		)
-	)
-	(public def smallestCoprimeTo [n] 
-		(scHelper n (- n 1))	
-	)
-
 	(private def witnessLoop [x, n, rm1]
 		(comp rm1 0
 			()
@@ -166,6 +166,8 @@
 			)
 		)
 	)
+
+
 	//note: returns 0 if composite 1 if prime
 	(public def millerRabin [n, k]
 		(comp (RSA.power (rand 762 (- n 2)) (getD (- n 1)) n) (- n 1)
@@ -178,6 +180,7 @@
 			()
 		)
 	)
+
 		
 )
 

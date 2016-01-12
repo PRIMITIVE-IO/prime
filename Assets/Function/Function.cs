@@ -105,7 +105,7 @@ public abstract class Function : Monad {
     }
 
     public virtual void SmartReturn() {
-        ExprSemanticController esc = GetComponent<ExprSemanticController>();
+      //  ExprSemanticController esc = GetComponent<ExprSemanticController>();
 
         // base return function ensures that final var0 gets moved to parent function;
         StartCoroutine(SetState(0, Settings.realCountDown));

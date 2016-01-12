@@ -16,11 +16,11 @@ public class SubFunct : Function {
     public Carry carry;
 
     // Adding Vars;    
-    DataVec data1;
-    DataVec data2;
-    Trit adderTrit1;
-    Trit adderTrit2;
-    int adderLevel;
+  //  DataVec data1;
+  //  DataVec data2;
+  //  Trit adderTrit1;
+  //  Trit adderTrit2;
+ //   int adderLevel;
 
     // INIT Functions;
     protected new void Awake() {
@@ -76,17 +76,17 @@ public class SubFunct : Function {
 
     // ACTION Functions;
     public override IEnumerator GraphicalSolve(params int[] values) {
+        if (Settings.ExplodeTrits) {
+            OpList[0].material.color = outlineColorList[2];
+         //   set.data2 = data2;
 
-        //OpList[0].material.color = outlineColorList[2];
-        //set.data2 = data2;
+           // adderLevel = 0;
+            //adderTrit1 = data1.tritArr[adderLevel];
+           // adderTrit2 = data2.tritArr[adderLevel];
 
-        //adderLevel = 0;
-        //adderTrit1 = data1.tritArr[adderLevel];
-        //adderTrit2 = data2.tritArr[adderLevel];
+            Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
 
-        //Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
-
-
+        }
 
         StartCoroutine(SetState(2, Settings.realCountDown));
         yield return null;
@@ -94,21 +94,22 @@ public class SubFunct : Function {
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
-        //AddSemanticController filth = GetComponent<AddSemanticController>();
+        if (Settings.ExplodeTrits) {
+          //  AddSemanticController filth = GetComponent<AddSemanticController>();
 
-        //data1 = Items.NewData(filth.a1);
-        //data2 = Items.NewData(filth.a2);
+          //  data1 = Items.NewData(new GameObject(), filth.a1);
+          //  data2 = Items.NewData(new GameObject(), filth.a2);
 
-        //OpList[0].material.color = outlineColorList[2];
-        //set.data2 = data2;
+            OpList[0].material.color = outlineColorList[2];
+          //  set.data2 = data2;
 
-        //adderLevel = 0;
-        //adderTrit1 = data1.tritArr[adderLevel];
-        //adderTrit2 = data2.tritArr[adderLevel];
+           // adderLevel = 0;
+           // adderTrit1 = data1.tritArr[adderLevel];
+           // adderTrit2 = data2.tritArr[adderLevel];
 
-        //Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
-        //throw new System.NotImplementedException();
-
+            Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+            throw new System.NotImplementedException();
+        }
         StartCoroutine(SetState(1, Settings.realCountDown));
         yield return null;
 
@@ -120,6 +121,11 @@ public class SubFunct : Function {
     public override IEnumerator GraphicalInstantReturn() {
         yield return null;
     }
+
+    void Adder(int passInt) {
+
+    }
+
     void MathlessAdder() {
 
     }

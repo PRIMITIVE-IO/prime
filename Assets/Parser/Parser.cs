@@ -28,18 +28,18 @@ public static class PrimeStarVisited {
 }
 
 public class Highlighter : PrimeStarBaseListener {
-    private CommonTokenStream tokens;
-    private TokenStreamRewriter rewriter;
+  //  private CommonTokenStream tokens;
+  //  private TokenStreamRewriter rewriter;
 
     public Highlighter(CommonTokenStream _tokens) {
-        tokens = _tokens;
-        rewriter = new TokenStreamRewriter(tokens);
+      //  tokens = _tokens;
+     //   rewriter = new TokenStreamRewriter(tokens);
     }
 }
 
 public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
-    private TokenStreamRewriter rewriter;
+    //private TokenStreamRewriter rewriter;
 
     IParseTree tree;
     CommonTokenStream tokens;
@@ -47,10 +47,10 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
     string parentObj = "";
     SymbolTable st;
 
-    Transform parentTransform;
+  //  Transform parentTransform;
     FunctionDeclSemanticController parentF;
 
-    List<ExprVarSemanticController> encountered;
+  //  List<ExprVarSemanticController> encountered;
     Stack<ExprLetSemanticController> letParents = new Stack<ExprLetSemanticController>();
     
     // expressions
@@ -104,7 +104,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
                     c.transform.parent = are.transform;
 
                 are.Original = ExtractOriginalText(context);
-
+                
                 return are;
             }
         }
@@ -286,7 +286,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
         tokens = new CommonTokenStream(lexer);
 
-        rewriter = new TokenStreamRewriter(tokens);
+     //   rewriter = new TokenStreamRewriter(tokens);
 
         PrimeStarParser parser = new PrimeStarParser(tokens);
         parser.RemoveErrorListeners();
@@ -305,7 +305,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
         tokens = new CommonTokenStream(lexer);
 
-        rewriter = new TokenStreamRewriter(tokens);
+       // rewriter = new TokenStreamRewriter(tokens);
 
         PrimeStarParser parser = new PrimeStarParser(tokens);
         parser.RemoveErrorListeners();
@@ -408,9 +408,10 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
             if (cast is GenericCallSemanticController) {
                 try {
-                    var cap = st.GetSC(cast.symb, cast.scope);
+                 //   var cap = st.GetSC(cast.symb, cast.scope);
                 }
                 catch (KeyNotFoundException k) {
+                    Debug.Log(k);
                     throw new ParserException("Error! Call to undefined function \"" + cast.scope + "." + cast.symb + "\"");
                 }
             }
@@ -423,8 +424,8 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
     public ProgramSemanticController GetProgram(Transform t) {
         st = new SymbolTable();
-        encountered = new List<ExprVarSemanticController>();
-        parentTransform = t;
+      //  encountered = new List<ExprVarSemanticController>();
+      //  parentTransform = t;
 
         ProgramSemanticController sc = (ProgramSemanticController)Visit(tree); //add stuff
         UpdateSymbols(sc);
@@ -438,8 +439,8 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
     public T GetGenericSC<T>(T whichType, Transform t) where T : SemanticController {
         st = new SymbolTable();
-        encountered = new List<ExprVarSemanticController>();
-        parentTransform = t;
+       // encountered = new List<ExprVarSemanticController>();
+       // parentTransform = t;
 
         SemanticController sc = Visit(tree);
         UpdateSymbols(sc);
@@ -462,8 +463,8 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
         string s = "";
 
-        IToken semi = context.Start;
-        int ir = semi.TokenIndex;
+      //  IToken semi = context.Start;
+       // int ir = semi.TokenIndex;
         var cmtChannel = tokens.GetTokens(context.Start.TokenIndex, context.Stop.TokenIndex);
         if (cmtChannel != null) {
             for (int i = 0; i < cmtChannel.Count; ++i) {

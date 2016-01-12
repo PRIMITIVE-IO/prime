@@ -105,57 +105,55 @@ public class Main : MonoBehaviour {
     }
 
     IEnumerator DelayAction(ProgramSemanticController psc) {
-        // Delay 1;
-        yield return null;
-
         // generate all inter-object WPs and links;
         OBJ tempObj;
         for (int ii = 0; ii < allObjArr.Count; ii++) {
             tempObj = allObjArr[ii];
-            for (int jj = ii + 1; jj < allObjArr.Count; jj++) 
-                tempObj.pubMem.AddIntObjWPLink(allObjArr[jj], true);    
+            for (int jj = ii + 1; jj < allObjArr.Count; jj++)
+                tempObj.pubMem.AddIntObjWPLink(allObjArr[jj], true);
         }
 
         // create link membranes;
         // Add to membranes;
-        foreach (OBJ testObj in OBJarr) 
-            foreach (Waypoint wp in testObj.pubMem.intObWPs) 
+        foreach (OBJ testObj in OBJarr)
+            foreach (Waypoint wp in testObj.pubMem.intObWPs)
                 testObj.pubMem.AddEscWP(wp);
-            
+
         // Link all calls and IOs / fan membranes;
         // initial fan;
-        foreach (OBJ obj in OBJarr) {
-            if (obj.privMem.functCList.Count > 0)
-                obj.privMem.StartCoroutine(obj.privMem.Fan(0));
-            else
-                obj.pubMem.StartCoroutine(obj.pubMem.Fan(0));
-        }
+        foreach (OBJ obj in OBJarr)
+            obj.privMem.StartCoroutine(obj.privMem.Fan(0));
+
 
         // second fan...smth is wrong because intObjCondWPs whose rotations are negative are not going to final position;
         // this causes a problem with the memSort function and then messes up linkgroup routes;
-        foreach (OBJ obj in OBJarr) {
-            if (obj.privMem.functCList.Count > 0)
-                obj.privMem.StartCoroutine(obj.privMem.Fan(0));
-            else
-                obj.pubMem.StartCoroutine(obj.pubMem.Fan(0));
-        }
+        foreach (OBJ obj in OBJarr)
+            obj.privMem.StartCoroutine(obj.privMem.Fan(0));
 
         // load linkages;
         LC.LoadLinkagesFromAST(psc);
+
+        // make sure that all escTipWPs have been set to closed position;
+        foreach (OBJ obj in OBJarr) {
+            foreach (FunctCont fC in obj.privMem.functCList)
+                fC.Explode(false, false, 0, false);
+            foreach (FunctCont fC in obj.pubMem.functCList)
+                fC.Explode(false, false, 0, false);
+        }
 
         // determine spacing of objects and initial position of camera;
         SetLargestObjR();
         StartCoroutine(ZoomTo(gameObject, 0));
 
-        // hide sysIO elements;
-        sysIO.ioFunct.returnWP.Show(false, false, false);
-        foreach (Renderer mod in sysIO.ioFunct.sysIOmods)
-            mod.enabled = false;
-        
         // clean up links;
         LC.UpdateAllLinks();
 
         yield return null;
+        // hide sysIO elements;
+        sysIO.ioFunct.returnWP.Show(false, false, false);
+        foreach (Renderer mod in sysIO.ioFunct.sysIOmods)
+            mod.enabled = false;
+
         // clean up links again;
         LC.UpdateAllLinks();
 
@@ -166,7 +164,7 @@ public class Main : MonoBehaviour {
             caller.GetIOFunct().parentFunctCont.inactive = false;
             caller.GetIOFunct().parentFunctCont.SetState(1, 0);
             caller.receiverIO.parentFunctCont.inactive = false;
-            caller.receiverIO.SetState(1, 0);
+            caller.receiverIO.parentFunctCont.SetState(1, 0);
             RecursiveCheckActive(caller.receiverIO.parentFunctCont);
         }
 
@@ -296,6 +294,7 @@ public class Main : MonoBehaviour {
         return score;
     }
 
+    /*
     bool PseudoPublic(OBJ testObj, FunctCont fC, ProgramSemanticController psc) {
         CallFunct caller;
         FunctCont receiverIO;
@@ -332,12 +331,13 @@ public class Main : MonoBehaviour {
 
         return switchMem;
     }
+        */
 
     void RecursiveCheckActive(FunctCont passFC) {
         foreach (CallFunct callF in passFC.callList) {
             if (callF.receiverIO && callF.receiverIO.parentFunctCont.inactive) {
                 callF.receiverIO.parentFunctCont.inactive = false;
-                callF.receiverIO.SetState(1, 0);
+                callF.receiverIO.parentFunctCont.SetState(1, 0);
                 RecursiveCheckActive(callF.receiverIO.parentFunctCont);
             }
         }
@@ -718,9 +718,9 @@ public class Main : MonoBehaviour {
 
             foreach (OBJ obj in OBJarr) {
                 foreach (FunctCont fC in obj.pubMem.functCList)
-                    fC.Explode(allCollapse, true, Settings.countDown, false, false);
+                    fC.Explode(allCollapse, true, Settings.countDown, false);
                 foreach (FunctCont fC in obj.privMem.functCList)
-                    fC.Explode(allCollapse, true, Settings.countDown, false, false);
+                    fC.Explode(allCollapse, true, Settings.countDown, false);
             }
             StartCoroutine(ZoomTo(gameObject, Settings.camCD));
 

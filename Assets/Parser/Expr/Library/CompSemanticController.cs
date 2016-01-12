@@ -6,13 +6,11 @@ using UnityEngine;
 
 public class CompSemanticController : ExprListSemanticController
 {
-    
+    public int c1;
+    public int c2;
 
     public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs)
     {
-        int c1;
-        int c2;
-
         breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
 
         int indx = 5;

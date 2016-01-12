@@ -182,7 +182,7 @@ public class IOFunct : Function {
 
         if (select)
             // explode if collapsed / collapse if exploded;
-            parentFunctCont.Explode(!parentFunctCont.exp, true, Settings.countDown, false, false);
+            parentFunctCont.Explode(!parentFunctCont.exp, true, Settings.countDown, false);
 
         if (baseF)
             returnWP.labelText.gameObject.SetActive(true); // (De)activate and blink IO's return link;

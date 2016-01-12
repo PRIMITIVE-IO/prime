@@ -113,15 +113,16 @@ public class AddFunct : Function {
     // ACTION Functions;
     public override IEnumerator GraphicalSolve(params int[] values) {
 
-        //OpList[0].material.color = outlineColorList[2];
-        //set.data2 = data2;
+        if (Settings.ExplodeTrits) {
+            OpList[0].material.color = outlineColorList[2];
+            set.data2 = data2;
 
-        //adderLevel = 0;
-        //adderTrit1 = data1.tritArr[adderLevel];
-        //adderTrit2 = data2.tritArr[adderLevel];
+            adderLevel = 0;
+            adderTrit1 = data1.tritArr[adderLevel];
+            adderTrit2 = data2.tritArr[adderLevel];
 
-        //Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
-
+            Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+        }
 
 
         //yield return new WaitForSeconds(1);
@@ -130,20 +131,21 @@ public class AddFunct : Function {
         //yield return StartCoroutine(SetState())
     }
 
-    public override IEnumerator GraphicalReturn(params int[] values) {
-        //AddSemanticController filth = GetComponent<AddSemanticController>();
+    public override IEnumerator GraphicalReturn(params int[] values) {       
+
+        if (Settings.ExplodeTrits) {
+            AddSemanticController filth = GetComponent<AddSemanticController>();
+            data1 = Items.NewData(new GameObject(), filth.a1);
+            data2 = Items.NewData(new GameObject(), filth.a2);
 
 
-        //data1 = Items.NewData(filth.a1);
-        //data2 = Items.NewData(filth.a2);
+            OpList[0].material.color = outlineColorList[2];
+            set.data2 = data2;
 
-
-        //OpList[0].material.color = outlineColorList[2];
-        //set.data2 = data2;
-
-        //adderLevel = 0;
-        //adderTrit1 = data1.tritArr[adderLevel];
-        //adderTrit2 = data2.tritArr[adderLevel];
+            adderLevel = 0;
+            adderTrit1 = data1.tritArr[adderLevel];
+            adderTrit2 = data2.tritArr[adderLevel];
+        }
 
         //Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
         yield return StartCoroutine(SetState(1, Settings.realCountDown));

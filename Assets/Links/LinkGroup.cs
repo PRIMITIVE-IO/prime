@@ -25,7 +25,8 @@ public class LinkGroup : GraphicalController {
     Waypoint pubCond;
     bool leftSide;
     bool recursive = false;
-    public List<Waypoint> termWPs = new List<Waypoint>();
+    public Waypoint[] startWPs = new Waypoint[3];
+    public Waypoint[] termWPs = new Waypoint[3];
 
     // state variables
     bool enterLeft = false;
@@ -105,11 +106,12 @@ public class LinkGroup : GraphicalController {
                 parentFunctC.parentMem.privPubLinkGs.Add(this);
                 Waypoint intMemLWP = parentFunctC.parentMem.intMemLWP;
                 Waypoint intMemRWP = parentFunctC.parentMem.intMemRWP;
+                startWPs[0] = lastWP;
                 if (Vector3.Distance(lastWP.transform.position, intMemLWP.transform.position) < Vector3.Distance(lastWP.transform.position, intMemRWP.transform.position)) {
                     privCond = intMemLWP;
                     pubCond = parentFunctC.parentObj.pubMem.intMemLWP;
-
-                    termWPs.Add(intMemLWP);
+                    
+                    termWPs[0] = intMemLWP;
                     parentFunctC.parentMem.AddCircLinks(lastWP, intMemLWP, this);
                     lastWP = intMemLWP;
 
@@ -121,7 +123,7 @@ public class LinkGroup : GraphicalController {
                     privCond = intMemRWP;
                     pubCond = parentFunctC.parentObj.pubMem.intMemRWP;
 
-                    termWPs.Add(intMemRWP);
+                    termWPs[0] = intMemRWP;
                     parentFunctC.parentMem.AddCircLinks(lastWP, intMemRWP, this);
                     lastWP = intMemRWP;
 
@@ -143,11 +145,12 @@ public class LinkGroup : GraphicalController {
                         }
 
                     // Add curve to intObWP / then line to pair intObWP;
-                    termWPs.Add(caller.intObWP);
+                    startWPs[1] = lastWP;
+                    termWPs[1] = caller.intObWP;
                     parentOBJ.pubMem.AddCircLinks(lastWP, caller.intObWP, this);
                     lastWP = caller.intObWP;
 
-                    // could be problem;
+                    // determine direction of intOpWP;
                     bool forward = true;
                     lastWP = caller.intObWP.myIntObjLink.To;
                     if (caller.intObWP.myIntObjLink.From != routeSeq[routeSeq.Count - 1]) {
@@ -178,9 +181,10 @@ public class LinkGroup : GraphicalController {
             float d1 = Vector3.Distance(lastWP.transform.position, receiverIO.parentFunctCont.routingWPs[0].transform.position);
             float d2 = Vector3.Distance(lastWP.transform.position, receiverIO.parentFunctCont.routingWPs[1].transform.position);
 
+            startWPs[2] = lastWP;
             if (d1 < d2) {
                 enterLeft = true;
-                termWPs.Add(receiverIO.parentFunctCont.routingWPs[0]);
+                termWPs[2] = receiverIO.parentFunctCont.routingWPs[0];
                 receiverIO.parentFunctCont.parentMem.AddCircLinks(lastWP, receiverIO.parentFunctCont.routingWPs[0], this);
                 AddLink(receiverIO.entryLinksL[4], true, true);
                 AddLink(receiverIO.entryLinksL[2], true, true);
@@ -188,7 +192,7 @@ public class LinkGroup : GraphicalController {
                 AddLink(receiverIO.entryLinksL[0], true, true);
             }
             else {
-                termWPs.Add(receiverIO.parentFunctCont.routingWPs[1]);
+                termWPs[2] = receiverIO.parentFunctCont.routingWPs[1];
                 receiverIO.parentFunctCont.parentMem.AddCircLinks(lastWP, receiverIO.parentFunctCont.routingWPs[1], this);
                 AddLink(receiverIO.entryLinksR[4], true, true);
                 AddLink(receiverIO.entryLinksR[2], true, true);
@@ -370,12 +374,9 @@ public class LinkGroup : GraphicalController {
                 // swap end waypoints to link to other IO rouWP;
                 enterLeft = !enterLeft;
 
-                // remove last termWP and replace;
-                if (!recursive)
-                    termWPs.Remove(termWPs[termWPs.Count - 1]);
                 if (enterLeft) {
                     if (!recursive)
-                        termWPs.Add(receiverIO.routingWPs[2 + mod * 2]);
+                        termWPs[2] = receiverIO.routingWPs[2 + mod * 2];
                     receiverIO.entryLinksR[0].RemoveFromLinkG(this);
                     receiverIO.entryLinksR[1].RemoveFromLinkG(this);
                     links[links.Count - 3 - mod].To = receiverIO.routingWPs[2 + mod * 2];
@@ -391,7 +392,7 @@ public class LinkGroup : GraphicalController {
                 }
                 else {
                     if (!recursive)
-                        termWPs.Add(receiverIO.routingWPs[3 + mod * 2]);
+                        termWPs[2] = receiverIO.routingWPs[3 + mod * 2];
                     receiverIO.entryLinksL[0].RemoveFromLinkG(this);
                     receiverIO.entryLinksL[1].RemoveFromLinkG(this);
                     links[links.Count - 3 - mod].To = receiverIO.routingWPs[3 + mod * 2];
@@ -414,20 +415,18 @@ public class LinkGroup : GraphicalController {
     public void UpdatePrivPubCond() {
         // identify closest priv->pub conduit and relink if necessary;
         if (Vector3.Distance(tipWP.transform.position, parentFunctC.parentMem.intMemLWP.transform.position) < Vector3.Distance(tipWP.transform.position, parentFunctC.parentMem.intMemRWP.transform.position)) {
-            if (!leftSide) {
-                termWPs.Remove(termWPs[0]);
+            if (!leftSide) {                
                 privCond = CondLoop(privCond, true, true);
-                termWPs.Insert(0, privCond);
+                termWPs[0] = privCond;
                 pubCond = CondLoop(pubCond, true, false);
                 leftSide = true;
                 StartCoroutine(UpdateLinks());
             }
         }
         else {
-            if (leftSide) {
-                termWPs.Remove(termWPs[0]);
+            if (leftSide) {                
                 privCond = CondLoop(privCond, false, true);
-                termWPs.Insert(0, privCond);
+                termWPs[0] = privCond;
                 pubCond = CondLoop(pubCond, false, false);
                 leftSide = false;
                 StartCoroutine(UpdateLinks());

@@ -63,9 +63,9 @@ public class LinkController : MonoBehaviour {
                     lg.transform.SetParent(cast.transform, false);
 
                     // RELINK
-                 //   lg.Add(cast.GetComponent<Function>().inputWPs[i - 1]);
-               //     if (cast.Children[i].GetComponent<Function>())
-                 //       lg.Add(cast.Children[i].GetComponent<Function>().returnWP);
+                    //   lg.Add(cast.GetComponent<Function>().inputWPs[i - 1]);
+                    //     if (cast.Children[i].GetComponent<Function>())
+                    //       lg.Add(cast.Children[i].GetComponent<Function>().returnWP);
 
                     links.Add(new KeyValuePair<SemanticController, SemanticController>(cast, cast.Children[i]), lg);
                 }
@@ -112,6 +112,7 @@ public class LinkController : MonoBehaviour {
 
     public IEnumerator Highlight(FunctCont fc, int state) {
         fc.SetState(state, Settings.countDown);
+        /*
         var fdc = fc.GetComponent<FunctionDeclSemanticController>();
         foreach (var dep in fdc.Deps) {
 
@@ -129,6 +130,23 @@ public class LinkController : MonoBehaviour {
                     dep.Value.GetComponent<FunctCont>().SetState(state, Settings.countDown);
             }
         }
+
+        */
+        foreach (CallFunct callF in fc.callList) {
+            if (state == 3) {
+                if (callF.mySendLinks.Count > 0)
+                    callF.mySendLinks[0].StartCoroutine(callF.mySendLinks[0].SetState(1, Settings.countDown));
+                if (callF.receiverIO)
+                    callF.receiverIO.parentFunctCont.SetState(1, Settings.countDown);
+            }
+            else {
+                if (callF.mySendLinks.Count > 0)
+                    callF.mySendLinks[0].StartCoroutine(callF.mySendLinks[0].SetState(state, Settings.countDown));
+                if (callF.receiverIO)
+                    callF.receiverIO.parentFunctCont.SetState(state, Settings.countDown);
+            }
+        }
+
         yield return null;
     }
 

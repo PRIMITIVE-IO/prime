@@ -20,12 +20,12 @@ public class CompFunct : Function {
 
     // Skeleton Vars;
     float x1;
-    float x2;
+   // float x2;
     float x3;
     float y1;
     float y2;
-    float y3;
-    float y4;
+ //   float y3;
+  //  float y4;
 
     // INIT Functions;
     protected new void Awake() {
@@ -36,9 +36,9 @@ public class CompFunct : Function {
         y2 = -varD1 * Mathf.Sqrt(2f);
         x3 = x1 * 2f;
 
-        x2 = x1 * 1.4f;
-        y3 = y1 - (x2 - x1);
-        y4 = y2 - y3;
+      //  x2 = x1 * 1.4f;
+    //    y3 = y1 - (x2 - x1);
+     //   y4 = y2 - y3;
 
         float dropD = 10f;
 
@@ -117,19 +117,24 @@ public class CompFunct : Function {
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
-        //        int passCD = System.Convert.ToInt32((float)(Settings.countDown) * .5f);
+        if (Settings.ExplodeTrits) {
+           // int passCD = System.Convert.ToInt32((float)(Settings.countDown) * .5f);
 
-        //        data1 = Items.NewData(((CompSemanticController)source).c1);
-        //        data2 = Items.NewData(((CompSemanticController)source).c2);
+            CompSemanticController compSem = GetComponent<CompSemanticController>();
 
-        //        compLevel = 0;
-        //        compTrit1 = data1.tritArr[compLevel];
-        //        compTrit2 = data2.tritArr[compLevel];
+            data1 = Items.NewData(new GameObject(), compSem.c1);
+            data2 = Items.NewData(new GameObject(), compSem.c2);
 
-        //        Comparer(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+            compLevel = 0;
+            compTrit1 = data1.tritArr[compLevel];
+            compTrit2 = data2.tritArr[compLevel];
 
-        //#warning not working.
-        //        cycling = false;
+            Comparer(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+
+            //#warning not working.
+            //        cycling = false;
+        }
+
 
         StartCoroutine(SetState(1, Settings.realCountDown));
         yield return null;
@@ -208,7 +213,7 @@ public class CompFunct : Function {
     public override void Select(bool select) {
         base.Select(select);
 
-      
+
     }
 
     // ANIMATION Functions;
