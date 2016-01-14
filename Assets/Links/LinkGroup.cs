@@ -53,6 +53,8 @@ public class LinkGroup : GraphicalController {
         parentIO = caller.GetIOFunct();
         parentFunctC = parentIO.parentFunctCont;
 
+        name = "LinkGroup:" + parentFunctC.name.ToString() + "->" + receiverIO.parentFunctCont.name.ToString();
+
         // add 2 existing escape links from caller;
         routeSeq.Add(caller.routingWPs[0]);
         AddLink(caller.escLink1, true, true);
@@ -110,7 +112,7 @@ public class LinkGroup : GraphicalController {
                 if (Vector3.Distance(lastWP.transform.position, intMemLWP.transform.position) < Vector3.Distance(lastWP.transform.position, intMemRWP.transform.position)) {
                     privCond = intMemLWP;
                     pubCond = parentFunctC.parentObj.pubMem.intMemLWP;
-                    
+
                     termWPs[0] = intMemLWP;
                     parentFunctC.parentMem.AddCircLinks(lastWP, intMemLWP, this);
                     lastWP = intMemLWP;
@@ -300,6 +302,14 @@ public class LinkGroup : GraphicalController {
         links.Remove(link);
     }
 
+    public void RemoveLink(Link link, Waypoint removeWP) {
+        int ind = links.IndexOf(link);
+        link.RemoveFromLinkG(this);
+        routeSeq.Remove(removeWP);
+        forRev.RemoveAt(ind);
+        links.Remove(link);
+    }
+
     public void InsertLink(Link link, int ind, bool forward, bool thin) {
         if (!links.Contains(link)) {
             links.Insert(ind, link);
@@ -308,6 +318,15 @@ public class LinkGroup : GraphicalController {
                 routeSeq.Insert(ind + 1, link.To);
             else
                 routeSeq.Insert(ind + 1, link.From);
+            link.AddToLinkG(this, thin);
+        }
+    }
+
+    public void InsertLink(Link link, int ind, bool forward, bool thin, Waypoint routeAdd, int ind2) {
+        if (!links.Contains(link)) {
+            links.Insert(ind, link);
+            forRev.Insert(ind, forward);
+            routeSeq.Insert(ind2, routeAdd);
             link.AddToLinkG(this, thin);
         }
     }
@@ -415,7 +434,7 @@ public class LinkGroup : GraphicalController {
     public void UpdatePrivPubCond() {
         // identify closest priv->pub conduit and relink if necessary;
         if (Vector3.Distance(tipWP.transform.position, parentFunctC.parentMem.intMemLWP.transform.position) < Vector3.Distance(tipWP.transform.position, parentFunctC.parentMem.intMemRWP.transform.position)) {
-            if (!leftSide) {                
+            if (!leftSide) {
                 privCond = CondLoop(privCond, true, true);
                 termWPs[0] = privCond;
                 pubCond = CondLoop(pubCond, true, false);
@@ -424,7 +443,7 @@ public class LinkGroup : GraphicalController {
             }
         }
         else {
-            if (leftSide) {                
+            if (leftSide) {
                 privCond = CondLoop(privCond, false, true);
                 termWPs[0] = privCond;
                 pubCond = CondLoop(pubCond, false, false);
@@ -436,9 +455,7 @@ public class LinkGroup : GraphicalController {
 
     Waypoint CondLoop(Waypoint testWP, bool left, bool priv) {
         int ind1 = routeSeq.IndexOf(testWP);
-        if (ind1 == -1) 
-            return null;
-        
+
         // reset the WP depending on new input params;
         Waypoint retWP;
         if (left && priv)

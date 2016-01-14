@@ -205,7 +205,7 @@ public class Membrane : MonoBehaviour {
         // create a WP as a conduit from this OBJ to another OBJ;
         string labelN = "SYSIO->Conduit"; // conduit is from sysIO to obj;
         if (refOBJ)
-            labelN = "Conduit" + parentObj.name.ToString() + "->" + refOBJ.name.ToString(); // conduit is from obj to obj;
+            labelN = "Conduit:" + parentObj.name.ToString() + "->" + refOBJ.name.ToString(); // conduit is from obj to obj;
 
         Waypoint newWP = Items.NewWaypoint(false, labelN);
         newWP.transform.SetParent(transform, false);
@@ -544,9 +544,10 @@ public class Membrane : MonoBehaviour {
 
                 memCondWPs[ii] = wp2;
                 memCondWPs[ii + 1] = wp1;
+
                 if (ii < memCondWPs.Count - 2) {
                     wp1.myMemLink.To = memCondWPs[ii + 2];
-                    if (wp1.myMemLink.shown)
+                    if (wp1.myMemLink.gameObject.activeInHierarchy)
                         wp1.myMemLink.UpdateLink(false);
                 }
                 else {
@@ -555,16 +556,25 @@ public class Membrane : MonoBehaviour {
                     wp1.myMemLink.Show(false);
                 }
                 wp2.myMemLink.To = wp1.myMemLink.From;
-                if (wp2.myMemLink.shown)
+                if (wp2.myMemLink.gameObject.activeInHierarchy)
                     wp2.myMemLink.UpdateLink(false);
 
-                ii = -1;
+                if (ii > 0) {
+                    memCondWPs[ii - 1].myMemLink.To = wp2;
+                    ii -= 2;
+                }
             }
             else {
-                wp1.myMemLink.To = wp2;                
+                wp1.myMemLink.To = wp2;
+                if (wp1.myMemLink.gameObject.activeInHierarchy)
+                    wp1.myMemLink.UpdateLink(false);
+                if (ii == memCondWPs.Count - 2) {
+                    // extreme end is hidden;
+                    wp2.myMemLink.To = wp1.myMemLink.From;
+                    wp2.myMemLink.Show(false);
+                }
             }
         }
-
     }
 
     // UPDATE Functions;

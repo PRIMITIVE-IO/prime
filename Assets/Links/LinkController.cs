@@ -110,7 +110,7 @@ public class LinkController : MonoBehaviour {
         }
     }
 
-    public IEnumerator Highlight(FunctCont fc, int state) {
+    public void Highlight(FunctCont fc, int state) {
         fc.SetState(state, Settings.countDown);
         /*
         var fdc = fc.GetComponent<FunctionDeclSemanticController>();
@@ -132,22 +132,26 @@ public class LinkController : MonoBehaviour {
         }
 
         */
+
+        int reState = state;
+        if (reState == 3)
+            reState = 1;
+
         foreach (CallFunct callF in fc.callList) {
-            if (state == 3) {
-                if (callF.mySendLinks.Count > 0)
-                    callF.mySendLinks[0].StartCoroutine(callF.mySendLinks[0].SetState(1, Settings.countDown));
-                if (callF.receiverIO)
-                    callF.receiverIO.parentFunctCont.SetState(1, Settings.countDown);
-            }
-            else {
-                if (callF.mySendLinks.Count > 0)
-                    callF.mySendLinks[0].StartCoroutine(callF.mySendLinks[0].SetState(state, Settings.countDown));
-                if (callF.receiverIO)
-                    callF.receiverIO.parentFunctCont.SetState(state, Settings.countDown);
+            if (callF.mySendLinks.Count > 0)
+                callF.mySendLinks[0].StartCoroutine(callF.mySendLinks[0].SetState(reState, Settings.countDown));
+            if (callF.receiverIO) {
+                if (!callF.receiverIO.parentFunctCont.inactive)
+                    callF.receiverIO.parentFunctCont.SetState(reState, Settings.countDown);
+                else if(reState == 1) 
+                    callF.receiverIO.parentFunctCont.SetState(3, Settings.countDown);
+                else
+                    callF.receiverIO.parentFunctCont.SetState(reState, Settings.countDown);
+
             }
         }
 
-        yield return null;
+
     }
 
     //void RecursiveToggleFunctContLinks(SemanticController prev, ExprSemanticController e, bool t) {

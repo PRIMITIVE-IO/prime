@@ -156,6 +156,10 @@ public abstract class Link : MonoBehaviour {
     public void Show(bool passShown) {
         shown = passShown;
         gameObject.SetActive(shown);
+        if (!shown) {
+            update = false;
+            ovrRide = false;
+        }
     }
 
     public void AddToLinkG(LinkGroup passLG, bool thin) {
@@ -215,12 +219,13 @@ public abstract class Link : MonoBehaviour {
                     return wp;
         }
 
+        Debug.Log(lG);
         return null;
     }
 
     public void SwapLinkGs(Link passLink, Link prevLink) {
         // swap all link groups asc. with myLGs;
-        if(myLGs.Count == 0 && passLink.myLGs.Count == 0) {
+        if (myLGs.Count == 0 && passLink.myLGs.Count == 0) {
             if (prevLink) {
                 if (prevLink.myLGs.Count == 0)
                     return;
@@ -265,39 +270,42 @@ public abstract class Link : MonoBehaviour {
         foreach (LinkGroup lG in sharedLGs) {
             if (!CompareWPtoList(From, lG.termWPs) && !CompareWPtoList(From, lG.startWPs) && !CompareWPtoList(passLink.From, lG.termWPs) && !CompareWPtoList(passLink.From, lG.termWPs)) {
                 // Full Swap;
-                int ind1 = lG.links.IndexOf(this);
-                int ind2 = lG.links.IndexOf(passLink);
+                lG.routeSeq.Remove(passLink.From);
+                lG.links.Remove(passLink);
                 if (LGisCW(LGpoint(From.parentMem, lG, true), LGpoint(From.parentMem, lG, false))) {
-                    lG.RemoveLink(passLink);
-                    lG.InsertLink(passLink, ind1, false, false);
+                    lG.routeSeq.Insert(lG.routeSeq.IndexOf(From) + 1, passLink.From);
+                    lG.links.Insert(lG.links.IndexOf(this) + 1, passLink);
                 }
                 else {
-                    lG.RemoveLink(this);
-                    lG.InsertLink(this, ind2, true, false);
+                    lG.routeSeq.Insert(lG.routeSeq.IndexOf(From), passLink.From);
+                    lG.links.Insert(lG.links.IndexOf(this), passLink);
                 }
             }
             else // remove from 1;
-                lG.RemoveLink(passLink);
+                lG.RemoveLink(passLink, passLink.From);
         }
 
         // move through exclusige 0 LGs
+        int ind;
         foreach (LinkGroup lG in ex0) {
-            int ind = lG.links.IndexOf(this);
+            ind = lG.links.IndexOf(this);
+
+            lG.RemoveLink(this, From); // Remove 0;  
             if (CompareWPtoList(From, lG.termWPs))
-                lG.InsertLink(passLink, ind, true, false); // Add to 1;
+                lG.InsertLink(passLink, ind, true, false, From, ind + 1); // Add to 1;
             else if (CompareWPtoList(From, lG.startWPs))
-                lG.InsertLink(passLink, ind, false, false); // Add to 1;
-            lG.RemoveLink(this); // Remove 0;
+                lG.InsertLink(passLink, ind, false, false, From, ind); // Add to 1;
+
         }
 
         // move through exclusive 1 LGs;
         foreach (LinkGroup lG in ex1) {
             // add to 0;
-            int ind = lG.links.IndexOf(passLink);
+            ind = lG.links.IndexOf(passLink);
             if (CompareWPtoList(passLink.From, lG.startWPs))
-                lG.InsertLink(this, ind, true, false);
+                lG.InsertLink(this, ind + 1, true, false, From, ind + 1);
             else
-                lG.InsertLink(this, ind - 1, false, false);
+                lG.InsertLink(this, ind, false, false, From, ind + 1);
         }
 
         // move through special;
@@ -305,10 +313,10 @@ public abstract class Link : MonoBehaviour {
             foreach (LinkGroup lG in prevLGs) {
                 // add to 1;
                 if (CompareWPtoList(From, lG.startWPs))
-                    lG.InsertLink(passLink, lG.routeSeq.IndexOf(From), false, false);
-                else 
-                    lG.InsertLink(passLink, lG.routeSeq.IndexOf(From) - 1, true, false);
-                
+                    lG.InsertLink(passLink, lG.links.IndexOf(prevLink), false, false, passLink.From, lG.links.IndexOf(prevLink));
+                else
+                    lG.InsertLink(passLink, lG.links.IndexOf(prevLink) + 1, true, false, passLink.From, lG.links.IndexOf(prevLink) + 1);
+
             }
         }
 

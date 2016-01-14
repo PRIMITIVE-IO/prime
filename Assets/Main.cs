@@ -456,11 +456,7 @@ public class Main : MonoBehaviour {
                 Function tempFunct = target.transform.GetComponent<Function>();
                 if (tempFunct.name == "IO") {
                     hovTarget = (IOFunct)tempFunct;
-
-                    StartCoroutine(LC.Highlight(hovTarget.parentFunctCont, 2));
-
-                    // activate hovTarget and find all Call functions -> activate subsequent IOs;
-                    //HighlightIOs(hovTarget, 2);
+                    LC.Highlight(hovTarget.parentFunctCont, 2);
                 }
                 break;
             case "LINK":
@@ -641,7 +637,7 @@ public class Main : MonoBehaviour {
                 int resetState = 1;
                 if (hovTarget.parentFunctCont.inactive)
                     resetState = 3;
-                StartCoroutine(LC.Highlight(hovTarget.parentFunctCont, resetState));
+                LC.Highlight(hovTarget.parentFunctCont, resetState);
                 hovTarget = null;
             }
         }

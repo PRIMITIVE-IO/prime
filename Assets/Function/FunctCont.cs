@@ -59,8 +59,8 @@ public class FunctCont : GraphicalController {
         llWPCont.transform.SetParent(transform, false);
 
         // 0 - 1 Side external bypass WPs;
-        routingWPs[0] = Items.NewWaypoint(false, "O");
-        routingWPs[1] = Items.NewWaypoint(false, "O");
+        routingWPs[0] = Items.NewWaypoint(false, "O-LBypass");
+        routingWPs[1] = Items.NewWaypoint(false, "O-RBypass");
 
         routingWPs[0].rhs = false;
         routingWPs[1].rhs = true;
@@ -69,8 +69,8 @@ public class FunctCont : GraphicalController {
         routingWPs[1].myTipGroup = urWPCont;
 
         // 10 - 11 bottom internal WPs;
-        routingWPs[2] = Items.NewWaypoint(false, "O");
-        routingWPs[3] = Items.NewWaypoint(false, "O");
+        routingWPs[2] = Items.NewWaypoint(false, "O-LInternal");
+        routingWPs[3] = Items.NewWaypoint(false, "O-RInternal");
 
         routingWPs[2].rhs = false;
         routingWPs[3].rhs = true;
@@ -82,8 +82,8 @@ public class FunctCont : GraphicalController {
         routingWPs[3].myTipGroup = lrWPCont;
 
         // recursive rouWPs;
-        routingWPs[4] = Items.NewWaypoint(false, "O");
-        routingWPs[5] = Items.NewWaypoint(false, "O");
+        routingWPs[4] = Items.NewWaypoint(false, "O-LRecursive");
+        routingWPs[5] = Items.NewWaypoint(false, "O-RRecursive");
 
         routingWPs[4].rhs = false;
         routingWPs[5].rhs = true;
@@ -131,10 +131,14 @@ public class FunctCont : GraphicalController {
                 SetState(1, 0);
             ShowAll(false);
         }
+
+        foreach (Waypoint rouWP in routingWPs)
+            rouWP.name = rouWP.name.ToString() + ":" + name.ToString();
+
     }
 
     public void LoadFunctFromAST(ExprSemanticController esc, List<string> paras) {
-      //  Dictionary<ExprSemanticController, int> placement = new Dictionary<ExprSemanticController, int>();
+        //  Dictionary<ExprSemanticController, int> placement = new Dictionary<ExprSemanticController, int>();
 
         foreach (string p in paras)
             ioFunct.AddInput(p);
@@ -494,7 +498,7 @@ public class FunctCont : GraphicalController {
         // explode all sub functions;
         foreach (Monad funct in monadList)
             funct.Explode(passExp, passCD);
-        
+
         // check if mem needs updating and perform update on inputs / explode stack fC's
         ioFunct.StartCoroutine(ioFunct.ExpandInps(passExp, passCD));
         if (upMem && parentMem)
@@ -555,7 +559,7 @@ public class FunctCont : GraphicalController {
                 }
             }
     }
-    
+
     // REFERENCE Functions;
     public float GetFCH() {
         // Gets accurate H info;
@@ -718,13 +722,19 @@ public class FunctCont : GraphicalController {
         float spc = 1f;
         float drop = -2f;
         foreach (Waypoint wp in escTipWPsL) {
-            wp.MoveTo(new Vector3(-count * spc, 0f, drop));
+            if (wp.escUp)
+                wp.MoveTo(new Vector3(-count * spc, 0f, drop));
+            else
+                wp.MoveTo(new Vector3(-count * spc, 0f, -drop));
             count++;
         }
 
         count = 1;
         foreach (Waypoint wp in escTipWPsR) {
-            wp.MoveTo(new Vector3(count * spc, 0f, drop));
+            if (wp.escUp)
+                wp.MoveTo(new Vector3(count * spc, 0f, drop));
+            else
+                wp.MoveTo(new Vector3(-count * spc, 0f, -drop));
             count++;
         }
 
