@@ -39,14 +39,16 @@ public abstract class Function : Monad {
     protected bool cycling = false;
 
     // Calibration Vars;
-    protected float LW = .5f;
+    protected float LW = .5f * Settings.globalScale;
+    protected float stackD = 1f * Settings.globalScale;
+
     public Color[] outlineColorList = new Color[5] { Settings.noColor, Settings.offColor2, Settings.onColor, Settings.dimColor2, Settings.errorColor };
     public Color[] backColorList = new Color[5] { Settings.noColor, Settings.offColor2, Settings.backColor, Settings.dimColor2, Settings.errorColor };
 
     // INIT Functions;
     public void InitContGOs() {
         graphicalGO = new GameObject();
-        graphicalGO.transform.SetParent(transform,false);
+        graphicalGO.transform.SetParent(transform, false);
         graphicalGO.name = "Models";
 
         Clones.Push(graphicalGO);
@@ -68,12 +70,12 @@ public abstract class Function : Monad {
             back.DrawCompBack(baseF);
 
         foreach (Polygon outline in back.outlines) {
-            outline.transform.SetParent(graphicalGO.transform,false);
+            outline.transform.SetParent(graphicalGO.transform, false);
             outlineModels.Add(outline.rend);
         }
 
         foreach (Polygon flatBase in back.flatBases) {
-            flatBase.transform.SetParent(graphicalGO.transform,false);
+            flatBase.transform.SetParent(graphicalGO.transform, false);
             backModels.Add(flatBase.rend);
         }
 
@@ -105,7 +107,7 @@ public abstract class Function : Monad {
     }
 
     public virtual void SmartReturn() {
-      //  ExprSemanticController esc = GetComponent<ExprSemanticController>();
+        //  ExprSemanticController esc = GetComponent<ExprSemanticController>();
 
         // base return function ensures that final var0 gets moved to parent function;
         StartCoroutine(SetState(0, Settings.realCountDown));
@@ -115,7 +117,10 @@ public abstract class Function : Monad {
     public virtual void SmartClone() {
         GameObject modelClone = Instantiate(Clones.Peek());
         modelClone.transform.parent = CloneParent.transform;
-        modelClone.transform.position = new Vector3(Clones.Peek().transform.position.x + 1f, Clones.Peek().transform.position.y + 3f, Clones.Peek().transform.position.z + 1f);
+        float offset = 0f;
+        if (!Settings.vrMode)
+            offset = 1f;
+        modelClone.transform.position = new Vector3(Clones.Peek().transform.position.x + offset, Clones.Peek().transform.position.y + stackD, Clones.Peek().transform.position.z + offset);
         modelClone.transform.rotation = CloneParent.transform.rotation;
 
         Clones.Push(modelClone);
@@ -145,12 +150,12 @@ public abstract class Function : Monad {
 
     public virtual void Select(bool select) {
         int newState = 1;
-        if (select) 
+        if (select)
             newState = 2;
 
-        if (baseF)             
+        if (baseF)
             StartCoroutine(SetState(newState, Settings.countDown));// only highlight if base function;
-        
+
     }
 
     public virtual IEnumerator SetState(int passState, int passCD) {
@@ -184,18 +189,18 @@ public abstract class Function : Monad {
         else {
             foreach (LinkGroup lg in mySendLinks)
                 lg.Show(shown);
-            
+
 
             // This is messing up the internal links;
             //
             //
             foreach (StraightLink sL in internalLinks)
                 sL.Show(passShow);
-            
+
             foreach (Transform child in transform) // this should be more targeted...;
                 if (child.GetComponent<LinkGroup>())
                     child.GetComponent<LinkGroup>().Show(shown);
-                    
+
         }
     }
 
@@ -244,7 +249,7 @@ public abstract class Function : Monad {
         currLerp = lerp;
 
         // either move function to "home position" in overall function / or local zero;
-        
+
         foreach (Waypoint inpWP in inputWPs) {
             if (exp)
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, inpWP.homePos, lerp));
@@ -257,7 +262,7 @@ public abstract class Function : Monad {
             else
                 rouWP.MoveTo(Vector3.Lerp(rouWP.transform.localPosition, Vector3.zero, lerp));
         }
-        
+
     }
 
     void Stater(float lerp) {

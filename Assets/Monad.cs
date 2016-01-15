@@ -17,7 +17,7 @@ public abstract class Monad : GraphicalController {
     public Vector3 localHomePos;
     public bool baseF;
     public bool multStack = false;
-    protected float wayH = .3f;
+    protected float wayH = .3f * Settings.globalScale;
 
     // Explode vars;
     Coroutine Exploding;
@@ -45,8 +45,8 @@ public abstract class Monad : GraphicalController {
 
         if ((returnTo.name == "ADD" || returnTo.name == "MULT") && returnTo.inputWPs.IndexOf(wp) == 0 && !multStack) {
             // parathentical shift;
-            transform.Translate(Vector3.left * 15f);
-            transform.Translate(Vector3.back * 7.5f);
+            transform.Translate(Vector3.left * 15f * Settings.globalScale);
+            transform.Translate(Vector3.back * 7.5f * Settings.globalScale);
         }
 
         transform.Translate(Vector3.down * wayH); // drop function down from WP level;

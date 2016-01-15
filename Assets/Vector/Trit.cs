@@ -14,12 +14,12 @@ public class Trit : MonoBehaviour {
     public int state;
 
     // Calibration Vars;
-   public Color[] colorList = new Color[4] { Settings.offColor, Settings.posColor, Settings.negColor, Settings.noColor };
+    public Color[] colorList = new Color[4] { Settings.offColor, Settings.posColor, Settings.negColor, Settings.noColor };
 
     // INIT Functions;
     void Awake() {
         rend = GetComponent<Renderer>();
-        transform.localScale = new Vector3(Settings.tritD, .1f, Settings.tritD);
+        transform.localScale = new Vector3(Settings.tritD, Settings.tritD * .03f, Settings.tritD);
         GetComponent<Collider>().enabled = false;
     }
 

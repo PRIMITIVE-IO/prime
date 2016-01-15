@@ -30,7 +30,7 @@ public class Set : MonoBehaviour {
         int side2 = (int)(36f * prct2);
 
         Vector3[] skinList = new Vector3[5 + side2];
-        float arrW = 4f;
+        float arrW = 4f * Settings.globalScale;
         skinList[0] = Vector3.zero;
         skinList[1] = new Vector3(arrW, 0f, -arrW);
         skinList[2] = new Vector3(arrW, 0f, -varD1 * .7f);

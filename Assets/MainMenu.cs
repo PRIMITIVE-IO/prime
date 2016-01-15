@@ -194,7 +194,7 @@ public class MainMenu : MonoBehaviour {
             currTheme.fontSize = System.Convert.ToInt16((float)currTheme.fontSize * 1.1f);
             Outline oL = currTheme.gameObject.AddComponent<Outline>();
             oL.effectColor = Color.black;
-            oL.effectDistance = new Vector2(3f, 3f);
+            oL.effectDistance = new Vector2(3f * Settings.globalScale, 3f * Settings.globalScale);
         }
 
         currTheme.transform.SetParent(themeInt.transform, false);

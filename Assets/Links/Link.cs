@@ -31,7 +31,9 @@ public abstract class Link : MonoBehaviour {
     //  HashSet<IEnumerator> runningSS = new HashSet<IEnumerator>();
 
     // Calibration Vars;   
-    protected float LW = .5f;
+    protected float LW = .5f * Settings.globalScale;
+    protected float stackD = 1f * Settings.globalScale;
+
     public Color[] colorList = new Color[5] { Settings.noColor, Settings.linkOffColor, Settings.onColor, Settings.dimColor2, Settings.errorColor };
 
     // ACTION functions;
@@ -132,7 +134,7 @@ public abstract class Link : MonoBehaviour {
     public void SmartClone() {
         GameObject cloneThang = Instantiate(Clones.Peek().gameObject);
         cloneThang.transform.parent = transform;
-        cloneThang.transform.position = new Vector3(transform.position.x, transform.position.y + 3f, transform.position.z);
+        cloneThang.transform.position = new Vector3(transform.position.x, transform.position.y + stackD, transform.position.z);
         cloneThang.transform.rotation = transform.rotation;
 
         Polygon l = cloneThang.GetComponent<Polygon>();
@@ -166,7 +168,7 @@ public abstract class Link : MonoBehaviour {
         myLGs.Add(passLG);
         Show(true);
         if (myLGs.Count > 1 && !thin) {
-            LW = 1.2f;
+            LW = 1.2f * Settings.globalScale;
             UpdateLink(true);
         }
     }
@@ -176,7 +178,7 @@ public abstract class Link : MonoBehaviour {
         if (myLGs.Count == 0)
             Show(false);
         if (myLGs.Count == 1) {
-            LW = .5f;
+            LW = .5f * Settings.globalScale;
             UpdateLink(true);
         }
     }
@@ -214,11 +216,13 @@ public abstract class Link : MonoBehaviour {
                     return wp;
         }
         else {
-            foreach (Waypoint wp in lG.termWPs)
+            foreach (Waypoint wp in lG.termWPs) {
                 if (passMem.memCondWPs.Contains(wp))
                     return wp;
+                if (lG.name == "LinkGroup:privkeyGen->e")
+                    Debug.Log(wp);
+            }
         }
-
         Debug.Log(lG);
         return null;
     }
@@ -309,16 +313,9 @@ public abstract class Link : MonoBehaviour {
         }
 
         // move through special;
-        if (prevLink) {
-            foreach (LinkGroup lG in prevLGs) {
-                // add to 1;
-                if (CompareWPtoList(From, lG.startWPs))
-                    lG.InsertLink(passLink, lG.links.IndexOf(prevLink), false, false, passLink.From, lG.links.IndexOf(prevLink));
-                else
-                    lG.InsertLink(passLink, lG.links.IndexOf(prevLink) + 1, true, false, passLink.From, lG.links.IndexOf(prevLink) + 1);
-
-            }
-        }
+        if (prevLink)
+            foreach (LinkGroup lG in prevLGs) // add to 1;
+                lG.InsertLink(passLink, lG.links.IndexOf(prevLink), !CompareWPtoList(From, lG.startWPs), false, passLink.From, lG.links.IndexOf(prevLink) + 1);
 
     }
 

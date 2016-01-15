@@ -43,13 +43,13 @@ public class Membrane : MonoBehaviour {
     bool changed = true;
 
     // Calibration Vars;
-    float ioDrop = 15f; // distance from mem to IO;
-    public float memR = 50f; // current absolute radius of membrane;
-    float minR = 50f; // minimum radius from nuc center to membrane;
-    float memPad = 45f; // pad between priv and pub membrane;
-    float minSpace = 30f; // collapsed chordal distance between functions;
-    float defaultMinObjR = 100f; // default minimum radius from program center to objects;
-    float ringTh = 3f;
+    float ioDrop = 15f * Settings.globalScale; // distance from mem to IO;
+    public float memR = 50f * Settings.globalScale; // current absolute radius of membrane;
+    float minR = 50f * Settings.globalScale; // minimum radius from nuc center to membrane;
+    float memPad = 45f * Settings.globalScale; // pad between priv and pub membrane;
+    float minSpace = 30f * Settings.globalScale; // collapsed chordal distance between functions;
+    float defaultMinObjR = 100f * Settings.globalScale; // default minimum radius from program center to objects;
+    float ringTh = 3f * Settings.globalScale;
 
     // INIT Functions;
     void Awake() {
@@ -190,11 +190,11 @@ public class Membrane : MonoBehaviour {
             // only update ring tips;
             Polygon currRing = memRing[0];
             UpdateEdgeRing(currRing, .03f, 1f, false);
-            currRing.transform.localEulerAngles = new Vector3(0f, -7f, 0f);
+            currRing.transform.localEulerAngles = new Vector3(0f, -7f * Settings.globalScale, 0f);
 
             currRing = memRing[memRing.Count - 1];
             UpdateEdgeRing(currRing, .03f, 1f, false);
-            currRing.transform.localEulerAngles = new Vector3(0f, 2f, 0f);
+            currRing.transform.localEulerAngles = new Vector3(0f, 2f * Settings.globalScale, 0f);
 
             if (!pub)
                 parentObj.pubMem.StartCoroutine(parentObj.pubMem.Fan(passCD)); // fan public membrane if this is private;
@@ -278,7 +278,7 @@ public class Membrane : MonoBehaviour {
 
     // ANIMATION Functions;
     void Fanner(float lerp) {
-        float chordA = 360f * 5f / ((memR - ioDrop) * 2f * Mathf.PI);
+        float chordA = 360f * (5f * Settings.globalScale) / ((memR - ioDrop) * 2f * Mathf.PI);
         // set far left ring;
         Polygon currRing = memRing[0];
         UpdateEdgeRing(currRing, chordA / 360f, lerp, false);
@@ -312,15 +312,15 @@ public class Membrane : MonoBehaviour {
             intMemRWP.MoveTo(Vector3.Lerp(intMemRWP.transform.localPosition, new Vector3(memR * Mathf.Sin(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad), 0f, memR * Mathf.Cos(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad)), lerp));
         }
         else {
-            intMemLWP.MoveToPos(Vector3.Lerp(intMemLWP.transform.localPosition, Vector3.Lerp(parentObj.pubMem.intMemLWP.transform.position, parentObj.transform.position, (memR - 5f) / parentObj.pubMem.memR), lerp));
-            intMemRWP.MoveToPos(Vector3.Lerp(intMemRWP.transform.localPosition, Vector3.Lerp(parentObj.pubMem.intMemRWP.transform.position, parentObj.transform.position, (memR - 5f) / parentObj.pubMem.memR), lerp));
+            intMemLWP.MoveToPos(Vector3.Lerp(intMemLWP.transform.localPosition, Vector3.Lerp(parentObj.pubMem.intMemLWP.transform.position, parentObj.transform.position, (memR - 5f * Settings.globalScale) / parentObj.pubMem.memR), lerp));
+            intMemRWP.MoveToPos(Vector3.Lerp(intMemRWP.transform.localPosition, Vector3.Lerp(parentObj.pubMem.intMemRWP.transform.position, parentObj.transform.position, (memR - 5f * Settings.globalScale) / parentObj.pubMem.memR), lerp));
         }
 
         // retract parent OBJ;     
         if (parentObj.pubMem.AllCollapse() && parentObj.privMem.AllCollapse()) {
             // Parent OBJ is fully collapsed and can be set to min radius relative to main;
             main.SetObjR();
-            parentObj.transform.localPosition = Vector3.Lerp(parentObj.transform.localPosition, new Vector3((main.minObjR) * Mathf.Sin(parentObj.myAlpha), 0f, (main.minObjR) * Mathf.Cos(parentObj.myAlpha)), lerp);
+            parentObj.transform.localPosition = Vector3.Lerp(parentObj.transform.localPosition, new Vector3((main.GetMinObjR()) * Mathf.Sin(parentObj.myAlpha), 0f, (main.GetMinObjR()) * Mathf.Cos(parentObj.myAlpha)), lerp);
         }
         else {
             // retract parent OBJ to distance of tallest functionC;
@@ -356,9 +356,9 @@ public class Membrane : MonoBehaviour {
                 else if (escWP.myParentIO.parentFunctCont.exp && !escWP.rhs)
                     parAng = Mathf.Atan2(escWP.myParentIO.parentFunctCont.negW, memR) * 180f / Mathf.PI;
                 else if (!escWP.myParentIO.parentFunctCont.exp && escWP.rhs)
-                    parAng = Mathf.Atan2(10f, memR) * 180f / Mathf.PI;
+                    parAng = Mathf.Atan2(10f * Settings.globalScale, memR) * 180f / Mathf.PI;
                 else
-                    parAng = Mathf.Atan2(-10f, memR) * 180f / Mathf.PI;
+                    parAng = Mathf.Atan2(-10f * Settings.globalScale, memR) * 180f / Mathf.PI;
                 if (this == escWP.myParentIO.parentFunctCont.parentMem)
                     // esc and parent are on same mem -> adjust to current angle of parentFC ->
                     alpha = (escWP.myParentIO.parentFunctCont.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
@@ -377,7 +377,7 @@ public class Membrane : MonoBehaviour {
                 if (!escWP.toNuc) // mem to mem;
                     lerpRat = parentObj.privMem.memR / Vector3.Distance(parentObj.transform.position, escWP.myParentIO.transform.position);
                 else // mem to nuc;
-                    lerpRat = (parentObj.nucleus.nucR + 9f) / Vector3.Distance(parentObj.transform.position, escWP.myParentIO.transform.position);
+                    lerpRat = (parentObj.nucleus.nucR + 9f * Settings.globalScale) / Vector3.Distance(parentObj.transform.position, escWP.myParentIO.transform.position);
                 Vector3 lerpPos = Vector3.Lerp(parentObj.transform.position, escWP.myParentIO.transform.position, lerpRat);
                 escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, lerpPos, lerp));
             }
@@ -427,7 +427,7 @@ public class Membrane : MonoBehaviour {
             // space incrementally;
             int subCount = 0;
             while (Collision(fC2, fC1)) {
-                fC2.transform.Rotate(Vector3.up * 5f);
+                fC2.transform.Rotate(Vector3.up * 5f * Settings.globalScale);
                 subCount++;
                 if (subCount > 10)
                     break; // infinite loop protection;
@@ -455,14 +455,17 @@ public class Membrane : MonoBehaviour {
         float minAlpha = Mathf.Atan(minSpace / memR) * 180f / Mathf.PI;
         for (int ii = 1; ii < fanAngles.Length; ii++) {
             if (!functCList[ii].exp && !functCList[ii - 1].exp) {
+                // fully collapsed functions;
                 fanAngles[ii] = minAlpha + sum;
                 sum += minAlpha;
             }
             else if (functCList[ii].exp && functCList[ii - 1].exp) {
+                // fully exploded functions;
                 sum += (fanDeltas[ii - 1] / (2f * Mathf.PI * memR)) * 360f;
                 fanAngles[ii] = sum;
             }
             else {
+                // set to max of 1/2-1/2 collision D vs. min D;
                 float test = (fanDeltas[ii - 1] * .5f / (2f * Mathf.PI * memR)) * 360f;
                 sum += Mathf.Max(minAlpha, test);
                 fanAngles[ii] = sum;
@@ -536,12 +539,13 @@ public class Membrane : MonoBehaviour {
             a2 = Mathf.Atan2(wp2.transform.localPosition.z, wp2.transform.localPosition.x);
 
             if (a1 > a2) {
-                // swap positions of WPs;
+                // swap linkGroups asc. with wps;
                 if (ii > 0)
                     wp1.myMemLink.SwapLinkGs(wp2.myMemLink, memCondWPs[ii - 1].myMemLink);
                 else
                     wp1.myMemLink.SwapLinkGs(wp2.myMemLink, null);
 
+                // swap positions of WPs;
                 memCondWPs[ii] = wp2;
                 memCondWPs[ii + 1] = wp1;
 

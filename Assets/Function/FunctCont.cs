@@ -91,8 +91,8 @@ public class FunctCont : GraphicalController {
         routingWPs[4].transform.SetParent(ulWPCont.transform, false);
         routingWPs[5].transform.SetParent(urWPCont.transform, false);
 
-        routingWPs[4].transform.Translate(Vector3.back * 2f);
-        routingWPs[5].transform.Translate(Vector3.back * 2f);
+        routingWPs[4].transform.Translate(Vector3.back * 2f * Settings.globalScale);
+        routingWPs[5].transform.Translate(Vector3.back * 2f * Settings.globalScale);
 
         recWPsR.Add(routingWPs[5]);
         recWPsL.Add(routingWPs[4]);
@@ -587,7 +587,7 @@ public class FunctCont : GraphicalController {
             }
         }
 
-        H = Mathf.Abs(zH) + 15f; // add the hight of the lowestWP;
+        H = Mathf.Abs(zH) + 15f * Settings.globalScale; // add the hight of the lowestWP;
         hDet = true;
 
         return H;
@@ -711,7 +711,7 @@ public class FunctCont : GraphicalController {
         newList.Add(newTip);
         newTip.parentList = newList;
 
-        newTip.transform.localPosition = new Vector3((float)newTip.selfInd * 1f, 0f, 0f);
+        newTip.transform.localPosition = new Vector3((float)newTip.selfInd * 1f * Settings.globalScale, 0f, 0f);
 
         return newTip;
 
@@ -719,8 +719,8 @@ public class FunctCont : GraphicalController {
 
     void FlipOpen() {
         int count = 1;
-        float spc = 1f;
-        float drop = -2f;
+        float spc = 1f * Settings.globalScale;
+        float drop = -2f * Settings.globalScale;
         foreach (Waypoint wp in escTipWPsL) {
             if (wp.escUp)
                 wp.MoveTo(new Vector3(-count * spc, 0f, drop));
@@ -742,8 +742,8 @@ public class FunctCont : GraphicalController {
 
     void FlipClosed() {
         int count = 0;
-        float spc = 1f;
-        float drop = -2f;
+        float spc = 1f * Settings.globalScale;
+        float drop = -2f * Settings.globalScale;
         foreach (Waypoint wp in escTipWPsL)
             if (!wp.escUp) {
                 wp.MoveTo(new Vector3(-count * spc, 0f, -drop * 2f));

@@ -42,21 +42,21 @@ public class ModFunct : Function {
     }
 
     public override void DrawMachinery() {
-        float slashW = .5f;
-        float slashH = 3f;
-        float slashL = 1.5f;
-        float modR = .5f;
+        float slashW = .5f * Settings.globalScale;
+        float slashH = 3f * Settings.globalScale;
+        float slashL = 1.5f * Settings.globalScale;
+        float modR = .5f * Settings.globalScale;
 
         Polygon mod = Items.NewPoly(false);
         mod.DrawCirc(modR, 1f);
         mod.transform.parent = graphicalGO.transform;
-        mod.transform.localPosition = new Vector3(slashH - modR * .5f, 0f, -Settings.varD1 * .5f + 1f);
+        mod.transform.localPosition = new Vector3(slashH - modR * .5f, 0f, -Settings.varD1 * .5f + 1f * Settings.globalScale);
         OpList.Add(mod.rend);
 
         mod = Items.NewPoly(false);
         mod.DrawCirc(modR, 1f);
         mod.transform.parent = graphicalGO.transform;
-        mod.transform.localPosition = new Vector3(-slashH + modR * .5f, 0f, -Settings.varD1 * .5f - 1f);
+        mod.transform.localPosition = new Vector3(-slashH + modR * .5f, 0f, -Settings.varD1 * .5f - 1f * Settings.globalScale);
         OpList.Add(mod.rend);
 
         Polygon slash = Items.NewPoly(false);
@@ -71,15 +71,15 @@ public class ModFunct : Function {
 
         ring1 = Items.NewRing();
         ring1.transform.parent = graphicalGO.transform;
-        ring1.transform.localPosition = new Vector3(0f, .5f, 0f);
+        ring1.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, 0f);
         machineModels.Add(ring1.rend);
-        ring1.transform.Translate(Vector3.up * .5f);
+        ring1.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
         ring2 = Items.NewRing();
         ring2.transform.parent = graphicalGO.transform;
-        ring2.transform.localPosition = new Vector3(0f, .5f, -Settings.varD1);
+        ring2.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -Settings.varD1);
         machineModels.Add(ring2.rend);
-        ring2.transform.Translate(Vector3.up * .5f);
+        ring2.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
         base.DrawMachinery();
     }

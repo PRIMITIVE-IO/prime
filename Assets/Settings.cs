@@ -4,9 +4,12 @@ using UnityEngine.UI;
 
 public static class Settings {
 
-    // Mode and Speed Vars;
+    // Mode Vars;
     public static bool ExplodeSolve = false;
     public static bool ExplodeTrits = false;
+    public static bool vrMode = true;
+
+    // Countdown Vars;
     public static int countDown = 40;
     public static int realCountDown;
     public static int longDMult = 3;
@@ -14,6 +17,11 @@ public static class Settings {
     public static bool paused = false;
     public static int camCD = 40;
     public static int cycleCD = 80;
+
+    // Scale Vars;
+    public static float globalScale = .005f;
+    public static float varD1 = 15f * Settings.globalScale;
+    public static float tritD = 3f * Settings.globalScale;
 
     // Theme;
     public static string Theme;
@@ -60,9 +68,6 @@ public static class Settings {
     public static Material toonMat;
     public static Material unlitMat;
 
-    public static float varD1 = 15f;
-    public static float tritD = 3f;
-
     public static void ResetTheme(string passTheme) {
         float oldMult = mainSizeMult;
         float oldMult2 = secSizeMult;
@@ -78,11 +83,11 @@ public static class Settings {
             tempText = gO.GetComponent<Text>();
             tempText.font = mainFont;
             tempText.color = mainFontColor;
-            tempText.fontSize = System.Convert.ToInt32((float)tempText.fontSize*multiplier);
+            tempText.fontSize = System.Convert.ToInt32((float)tempText.fontSize * multiplier);
             if (Theme == "ZION") {
                 Outline oL = tempText.gameObject.AddComponent<Outline>();
                 oL.effectColor = Color.black;
-                oL.effectDistance = new Vector2(8f, 8f);
+                oL.effectDistance = new Vector2(8f * globalScale, 8f * globalScale);
             }
             else if (gO.GetComponent<Outline>())
                 GameObject.Destroy(gO.GetComponent<Outline>());
@@ -122,13 +127,13 @@ public static class Settings {
         }
 
         foreach (OBJ tempObj in main.OBJarr) {
-            foreach (Polygon memB in tempObj.pubMem.memRing) 
+            foreach (Polygon memB in tempObj.pubMem.memRing)
                 memB.rend.material.color = memColor;
 
-            foreach (Polygon memB in tempObj.privMem.memRing) 
+            foreach (Polygon memB in tempObj.privMem.memRing)
                 memB.rend.material.color = memColor;
-       
-            foreach (Polygon nucB in tempObj.nucleus.sectionList) 
+
+            foreach (Polygon nucB in tempObj.nucleus.sectionList)
                 nucB.rend.material.color = memColor;
 
             foreach (HoldFunct hold in tempObj.nucleus.NucList)

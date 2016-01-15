@@ -19,7 +19,7 @@ public class CallFunct : Function {
     // Internal
     Polygon spinner;
     float spinRot = 0f;
-    float spacing = 5f;
+    float spacing = 5f * Settings.globalScale;
 
     // calibration vars;
     float varD1 = Settings.varD1 * 2f / 3f;
@@ -76,7 +76,7 @@ public class CallFunct : Function {
         machineModels.Add(spinner.rend);
 
         base.DrawMachinery();
-        label.transform.localPosition = new Vector3(varD1 * .5f + .5f, 0f, -varD1 * .5f - 1f);
+        label.transform.localPosition = new Vector3(varD1 * .5f + .5f, 0f, -varD1 * .5f - 1f * Settings.globalScale);
     }
 
     // ACTION Functions;
@@ -165,7 +165,7 @@ public class CallFunct : Function {
         spinRot = -90f;
         spinner.transform.localRotation = Quaternion.Euler(new Vector3(0f, -180f, 0f));
         label.alignment = TextAnchor.MiddleRight;
-        label.transform.localPosition = new Vector3(-varD1 * .5f - .5f, 0f, -varD1 * .5f - 1f);
+        label.transform.localPosition = new Vector3(-varD1 * .5f - .5f * Settings.globalScale, 0f, -varD1 * .5f - 1f * Settings.globalScale);
 
     }
 
@@ -198,7 +198,7 @@ public class CallFunct : Function {
     public void AddInpWPs(int numInp) {
         for (int ii = 0; ii < numInp; ii++) {
             Waypoint newInp = Items.NewWaypoint(true, "I");
-            AddWaypoint(newInp, new Vector3(spacing * (-(float)numInp / 2f + ii + .5f), 0f, -varD1 - 2f), "I");
+            AddWaypoint(newInp, new Vector3(spacing * (-(float)numInp / 2f + ii + .5f), 0f, -varD1 - 2f * Settings.globalScale), "I");
         }
         totalInp--;
     }
@@ -216,13 +216,13 @@ public class CallFunct : Function {
         if (exp) {
             routingWPs[0].MoveTo(routingWPs[0].homePos);
             if (routingWPs[1].myTip)
-                routingWPs[1].MoveTo(new Vector3(transform.InverseTransformPoint(routingWPs[1].myTip.transform.position).x, 0f, -varD1*.5f));
+                routingWPs[1].MoveTo(new Vector3(transform.InverseTransformPoint(routingWPs[1].myTip.transform.position).x, 0f, -varD1 * .5f));
 
         }
         else {
             // if (selfInd < 0)
             //     selfInd = GetIOFunct().parentFunctCont.GetBrackCallInd(this) + 1; // only set once;
-            float spc = -1f;
+            float spc = -1f * Settings.globalScale;
             float xV = -1f;
             float zV = 1f;
             float selfInd;
@@ -233,7 +233,7 @@ public class CallFunct : Function {
             }
             else {
                 selfInd = routingWPs[1].extInd;
-                routingWPs[1].MoveTo(Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(10f - spc * selfInd * zV, 0f, spc * selfInd * zV), lerp));
+                routingWPs[1].MoveTo(Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(10f * Settings.globalScale - spc * selfInd * zV, 0f, spc * selfInd * zV), lerp));
             }
             routingWPs[0].MoveTo(Vector3.Lerp(routingWPs[0].transform.localPosition, new Vector3(spc * selfInd * xV, 0f, spc * selfInd * zV), lerp));
         }

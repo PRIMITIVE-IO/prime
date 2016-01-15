@@ -253,7 +253,7 @@ public static class Items {
             if (Settings.Theme == "ZION") {
                 Outline oL = textBox.AddComponent<Outline>();
                 oL.effectColor = Color.black;
-                oL.effectDistance = new Vector2(8f, 8f);
+                oL.effectDistance = new Vector2(8f * Settings.globalScale, 8f * Settings.globalScale);
             }
         }
         else {
@@ -266,9 +266,9 @@ public static class Items {
         text.alignment = align;
         text.text = passText;
         text.fontSize = System.Convert.ToInt32((float)fontSize * fontMult * 10f);
-        float sclr = 1f;
+        float sclr = 1f * Settings.globalScale;
         if (text.fontSize > 400)
-            sclr = (float)text.fontSize / 400f;
+            sclr = ((float)text.fontSize / 400f) * Settings.globalScale;
 
 
         textBox.transform.localScale = new Vector3(.01f * sclr, .01f * sclr, .01f * sclr);

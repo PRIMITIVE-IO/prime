@@ -63,10 +63,10 @@ public class Waypoint : MonoBehaviour {
     public Vector3 homePos;
 
     // Calibration Vars;
-    public float smallR = Settings.tritD / 2f + 1f;
-    float r = Settings.tritD / 2f + 1f;
-    public float bigR = Settings.tritD + 1f;
-    float LW = 1f;
+    public float smallR = Settings.tritD / 2f + 1f * Settings.globalScale;
+    float r = Settings.tritD / 2f + 1f * Settings.globalScale;
+    public float bigR = Settings.tritD + 1f * Settings.globalScale;
+    float LW = 1f * Settings.globalScale;
     Color[] colorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.onColor };
     Vector2[] angArr = new Vector2[3] { new Vector2(90f, 180f), new Vector2(-45f - 90f, 45f), new Vector2(0f, -90f) };
     float[] orientations = new float[2] { 90f + 45f, 90f }; // label orientations;
@@ -79,7 +79,7 @@ public class Waypoint : MonoBehaviour {
         point.name = "Point";
         pointRend = point.GetComponent<Renderer>();
         pointRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        point.transform.localScale = new Vector3(1.2f, .1f, 1.2f);
+        point.transform.localScale = new Vector3(1.2f * Settings.globalScale, .1f * Settings.globalScale, 1.2f * Settings.globalScale);
         pointRend.material = Settings.mainMat;
         pointRend.material.color = Settings.offColor2;
         point.transform.parent = transform;
@@ -175,7 +175,7 @@ public class Waypoint : MonoBehaviour {
     public void OrientName(int orient) {
         // left or right align for label text;
         nameOrient = orient;
-        float pad = r + 1f; // pad is current WP radius + 1f;
+        float pad = r + 1f * Settings.globalScale; // pad is current WP radius + 1f;
         if (labelText) {
             labelText.transform.parent.localEulerAngles = new Vector3(0f, orientations[orient], 0f);
             labelText.alignment = alignments[orient];
@@ -223,9 +223,9 @@ public class Waypoint : MonoBehaviour {
     public void Spread(Vector3 lPos, Vector3 rPos) {
         // spread handles to encompass expanded Array;
         arcL.transform.position = lPos;
-        arcL.transform.Translate(Vector3.forward * 3f);
+        arcL.transform.Translate(Vector3.forward * 3f * Settings.globalScale);
         arcR.transform.position = rPos;
-        arcR.transform.Translate(Vector3.forward * 3f);
+        arcR.transform.Translate(Vector3.forward * 3f * Settings.globalScale);
     }
 
     public void Select(bool passSelect) {
@@ -247,7 +247,7 @@ public class Waypoint : MonoBehaviour {
     }
 
     void Sizer(float lerp) {
-        float pad = r + 1f;
+        float pad = r + 1f * Settings.globalScale;
 
         // redraw handles;
         arcL.DrawRing(r + LW, r, .25f);

@@ -6,7 +6,7 @@ public class Back {
 
     public List<Polygon> outlines = new List<Polygon>();
     public List<Polygon> flatBases = new List<Polygon>();
-    float LW = .5f;
+    float LW = .5f * Settings.globalScale;
 
     public void DrawBackCirc(bool baseF) {
         // draw circ and ring ();
@@ -71,7 +71,7 @@ public class Back {
     }
 
     public void DrawCompBack(bool baseF) {
-        float varD1  = 15f;
+        float varD1  = 15f * Settings.globalScale;
         float x1 = varD1 * .5f * Mathf.Sqrt(2f);
         float y1 = -varD1 * .5f * Mathf.Sqrt(2f);
         float y2 = -varD1 * Mathf.Sqrt(2f);

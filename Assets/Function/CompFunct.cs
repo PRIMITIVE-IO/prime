@@ -16,7 +16,7 @@ public class CompFunct : Function {
     int compLevel;
 
     // Calibration Vars;
-    float varD1 = 15f;
+    float varD1 = 15f * Settings.globalScale;
 
     // Skeleton Vars;
     float x1;

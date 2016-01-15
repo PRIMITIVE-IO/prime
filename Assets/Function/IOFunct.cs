@@ -22,21 +22,21 @@ public class IOFunct : Function {
     bool expa = false;
 
     // Calibration Vars;
-    float expaSep = 3f;
+    float expaSep = 3f * Settings.globalScale;
     float compSep = 0f;
     float inR = Settings.varD1 / 3f;
-    float retPad = 5f;
+    float retPad = 5f * Settings.globalScale;
     Vector3[] rotAngs = new Vector3[2] { new Vector3(60, -60, -120), new Vector3(120, -120, -120) };
 
     // INIT Functions;
     protected new void Awake() {
         backType = 0;
         // drop route WP;
-        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -inR - 5f), "I");
+        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -inR - 5f * Settings.globalScale), "I");
         totalInp = 0;
 
         // return WP (larger label);
-        AddWaypoint(Items.NewWaypoint(true, "U"), new Vector3(0f, 0f, inR + 3f), "U");
+        AddWaypoint(Items.NewWaypoint(true, "U"), new Vector3(0f, 0f, inR + 3f * Settings.globalScale), "U");
         returnWP.labelText.fontSize = System.Convert.ToInt32(40f * Settings.secSizeMult * 10f);
         returnWP.labelText.transform.localPosition = new Vector3(returnWP.labelText.transform.localPosition.x, 0f, 0f);
         returnWP.Show(true, true, true);
@@ -45,8 +45,8 @@ public class IOFunct : Function {
         internalLinks.Add(mainLink);
 
         // 0 - 1 L and R entry WPs;
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 5f), "O");
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 5f), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 5f * Settings.globalScale), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 5f * Settings.globalScale), "O");
 
         // L and R entry links;
         StraightLink entryLink = Items.NewStraightLink(routingWPs[0], returnWP, transform);
@@ -58,8 +58,8 @@ public class IOFunct : Function {
         entryLinksR[0] = entryLink;
 
         // 2 - 3 Recursive entry WPs;
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 8f), "O");
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 8f), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 8f * Settings.globalScale), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 8f * Settings.globalScale), "O");
 
         // recursive entry links (Straight);
         entryLink = Items.NewStraightLink(routingWPs[2], routingWPs[0], transform);
@@ -71,8 +71,8 @@ public class IOFunct : Function {
         entryLinksR[1] = entryLink;
 
         // 4 - 5 External entry WPs;
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 10f), "O");
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 10f), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 10f * Settings.globalScale), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 10f * Settings.globalScale), "O");
 
         // External entry links (Striaight);
         entryLink = Items.NewStraightLink(routingWPs[4], routingWPs[2], transform);
@@ -115,13 +115,13 @@ public class IOFunct : Function {
         ioFlipL.name = "IOFlipL";
         ioFlipL.transform.parent = graphicalGO.transform;
         NewHalf(ioFlipL);
-        ioFlipL.transform.Translate(Vector3.up * .5f);
+        ioFlipL.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
         ioFlipR = new GameObject();
         ioFlipR.name = "IOFlipR";
         ioFlipR.transform.parent = graphicalGO.transform;
         NewHalf(ioFlipR);
-        ioFlipR.transform.Translate(Vector3.up * .5f);
+        ioFlipR.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
         base.DrawMachinery();
     }
@@ -313,6 +313,6 @@ public class IOFunct : Function {
         flatBase.transform.parent = addTo.transform;
         machineModels.Add(flatBase.rend);
 
-        flatBase.transform.Translate(Vector3.back * .5f);
+        flatBase.transform.Translate(Vector3.back * .5f * Settings.globalScale);
     }
 }

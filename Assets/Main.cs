@@ -32,7 +32,6 @@ public class Main : MonoBehaviour {
     public Shader unlitShader;
 
     // Camera Vars;
-    public bool vrMode = false;
     public Camera cam;  // diU;
     Vector3 overheadPos;
     float camY = 0f;
@@ -49,8 +48,8 @@ public class Main : MonoBehaviour {
 
     //Animation Vars;
     int fanState = 0;
-    public float minObjR = 60f;
-    float objRPad = 60f;
+    float minObjR = 60f * Settings.globalScale;
+    float objRPad = 60f * Settings.globalScale;
     float bigH = 0f;
 
     string parseFile = "Program_RSA.txt";
@@ -193,10 +192,10 @@ public class Main : MonoBehaviour {
 
         // functCont.Explode(false, true, 0, false, false);
 
-        sysIO.transform.position = new Vector3(0f, 0f, 5f);
+        sysIO.transform.position = new Vector3(0f, 0f, 5f * Settings.globalScale);
 
         OBJ sysObj = Items.NewObj(new GameObject(), "SYSIO_obj");
-        sysObj.pubMem.memR = 5f;
+        sysObj.pubMem.memR = 5f * Settings.globalScale;
         sysObj.label.gameObject.SetActive(false);
         sysObj.nucleus.gameObject.SetActive(false);
         allObjArr.Insert(0, sysObj);
@@ -431,9 +430,8 @@ public class Main : MonoBehaviour {
     }
 
     IEnumerator ZoomTo(GameObject target, int passCD) {
-        if (vrMode) {
-            //    yield break; // disable zoom function;
-        }
+        if (Settings.vrMode)
+            yield break; // disable zoom function;
 
         // animate; 
         for (int ii = passCD; ii > 1; ii--) {
@@ -535,19 +533,19 @@ public class Main : MonoBehaviour {
         // every call checks for updated position of target;
         Vector3 zoomPos = new Vector3();
         Quaternion zoomQ = new Quaternion();
-        float orthS = 100f;
+        float orthS = 100f * Settings.globalScale;
         switch (zoomTarget.tag) {
             case "FUNCTCONT":
                 Vector3 center = Vector3.Lerp(zoomTarget.GetComponent<FunctCont>().ioFunct.transform.position, zoomTarget.transform.position, .4f);
-                zoomPos = new Vector3(center.x, center.y + 100f, center.z);
+                zoomPos = new Vector3(center.x, center.y + 100f * Settings.globalScale, center.z);
                 zoomQ = Quaternion.Euler(new Vector3(90f, 0f, -zoomTarget.transform.eulerAngles.y - 90f));
                 break;
             case "OBJECT":
-                zoomPos = new Vector3(zoomTarget.transform.position.x, zoomTarget.transform.position.y + 200f, zoomTarget.transform.position.z);
+                zoomPos = new Vector3(zoomTarget.transform.position.x, zoomTarget.transform.position.y + 200f * Settings.globalScale, zoomTarget.transform.position.z);
                 zoomQ = Quaternion.Euler(new Vector3(90f, 0f, -zoomTarget.transform.eulerAngles.y));
                 break;
             case "DATA":
-                zoomPos = new Vector3(zoomTarget.transform.position.x, zoomTarget.transform.position.y + 50f, zoomTarget.transform.position.z);
+                zoomPos = new Vector3(zoomTarget.transform.position.x, zoomTarget.transform.position.y + 50f * Settings.globalScale, zoomTarget.transform.position.z);
                 zoomQ = Quaternion.Euler(new Vector3(90f, 0f, -zoomTarget.transform.eulerAngles.y));
                 break;
             case "SYSIO":
@@ -557,7 +555,7 @@ public class Main : MonoBehaviour {
             default:
                 zoomPos = overheadPos;
                 zoomQ = Quaternion.Euler(new Vector3(90f, camY, 0f));
-                orthS = bigH - 70f;
+                orthS = bigH - 70f * Settings.globalScale;
                 break;
         }
 
@@ -734,6 +732,10 @@ public class Main : MonoBehaviour {
 
         return global;
 
+    }
+
+    public float GetMinObjR() {
+        return minObjR;
     }
 
 }

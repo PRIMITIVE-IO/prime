@@ -13,13 +13,13 @@ public class Comparer : MonoBehaviour {
     Vector2[] eqAng = new Vector2[3] { new Vector2(0f, 0f), new Vector2(-30f, 30f), new Vector2(30f, -30f) };
 
     int answer;
-    float LW = 1f;
+    float LW = 1f * Settings.globalScale;
 
     public void DrawComparer(float x1, float x2) {
         // <=>;
         Vector3[] skinL = new Vector3[6];
-        float wid = 7f;
-        float hei = 4f;
+        float wid = 7f * Settings.globalScale;
+        float hei = 4f * Settings.globalScale;
         skinL[0] = new Vector3(wid, 0f, -hei);
         skinL[1] = new Vector3(-x1, 0f, 0f);
         skinL[2] = new Vector3(wid, 0f, hei);
@@ -43,8 +43,8 @@ public class Comparer : MonoBehaviour {
         ring2.transform.parent = transform;
 
         // draw =;
-        float equalR = 2.5f;
-        float equalS = 1f;
+        float equalR = 2.5f * Settings.globalScale;
+        float equalS = 1f * Settings.globalScale;
 
         topEq = Items.NewPoly(false);
         Vector3[] pts = new Vector3[2] { new Vector3(-equalR, 0f, equalS), new Vector3(equalR, 0f, equalS) };

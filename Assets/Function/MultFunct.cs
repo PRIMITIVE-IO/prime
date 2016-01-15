@@ -12,7 +12,7 @@ public class MultFunct : Function {
     Trit checkTrit;
     int checkLevel;
 
-    float sep = 3f;
+    float sep = 3f * Settings.globalScale;
 
     // INIT Functions;
     public override IEnumerator GraphicalSolve(params int[] values) {
@@ -69,7 +69,7 @@ public class MultFunct : Function {
         ring.transform.parent = graphicalGO.transform;
         ring.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1);
         machineModels.Add(ring.rend);
-        ring.transform.Translate(Vector3.up * .5f);
+        ring.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
         base.DrawMachinery();
     }

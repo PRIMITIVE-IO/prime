@@ -206,7 +206,7 @@ public class DataVec : Vector {
             trit.transform.localScale = Vector3.Lerp(trit.transform.localScale, new Vector3(smallR, smallR / 12f, smallR), lerp);
         }
         labelText.transform.localPosition = tritArr[tritArr.Count - 1].transform.localPosition;
-        labelText.transform.Translate(Vector3.back * .5f);
+        labelText.transform.Translate(Vector3.back * .5f * Settings.globalScale);
         //   labelText.transform.Translate(Vector3.up * labelText.Height * .5f);
     }
 

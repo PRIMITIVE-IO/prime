@@ -42,8 +42,8 @@ public class AddFunct : Function {
         newAdder.name = "Adder";
 
         // draw plus sign;
-        float plusR = 2.5f;
-        float sLW = .6f;
+        float plusR = 2.5f * Settings.globalScale;
+        float sLW = .6f * Settings.globalScale;
         float outerA = Mathf.Atan(.5f * LW / plusR);
 
         // draw +;

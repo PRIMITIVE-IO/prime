@@ -11,8 +11,8 @@ public class ArrayVec : Vector {
     public List<Vector> elements = new List<Vector>();
 
     // Calibration Vars;
-    float expD = 6f;
-    float spacing = 5f;
+    float expD = 6f * Settings.globalScale;
+    float spacing = 5f * Settings.globalScale;
 
     // INIT Functions;
     protected new void Awake() {
@@ -80,7 +80,7 @@ public class ArrayVec : Vector {
 
     public void AddInps(int length) {
         for (int ii = 0; ii < length; ii++)
-            AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(spacing * (-(float)length / 2f + ii + .5f), 0f, 0f), "I");
+            AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(spacing * (-(float)length *.5f + ii + .5f * Settings.globalScale), 0f, 0f), "I");
     }
 
     void SpaceInps() {

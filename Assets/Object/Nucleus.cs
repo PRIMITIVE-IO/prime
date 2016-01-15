@@ -18,14 +18,14 @@ public class Nucleus : Function {
     public OBJ parentObj;
 
     // State Vars;
-    public float nucR = 3f;
+    public float nucR = 3f * Settings.globalScale;
 
     // INIT Functions;
     protected new void Awake() {
         SetMain = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
 
         // Add return WP at zero;
-        AddWaypoint(Items.NewWaypoint(false, "U"), new Vector3(0f, 0f, 0f), "U");
+        AddWaypoint(Items.NewWaypoint(false, "U"), Vector3.zero, "U");
 
         // init ring and filler;
         ring = new GameObject();
@@ -113,12 +113,12 @@ public class Nucleus : Function {
 
     // ANIMATION Functions;
     void UpdateR(int passCD) {
-        nucR = (float)(varList.Count * .5f) / 2f * Mathf.PI + 3f;
+        nucR = ((float)varList.Count * .5f * Settings.globalScale) / 2f * Mathf.PI + 3f * Settings.globalScale;
 
         if (varList.Count == 0) { // plain ring;
-            filler.DrawRing(nucR + .5f, nucR, 1f);
+            filler.DrawRing(nucR + .5f * Settings.globalScale, nucR, 1f);
             Vector3 currLabPos = parentObj.label.transform.localPosition;
-            parentObj.label.transform.localPosition = new Vector3(currLabPos.x, currLabPos.y, -nucR + -4f);
+            parentObj.label.transform.localPosition = new Vector3(currLabPos.x, currLabPos.y, -nucR - 4f * Settings.globalScale);
         }
         else
             StartCoroutine(Fan(passCD));
@@ -144,7 +144,7 @@ public class Nucleus : Function {
 
     void Fanner(float lerp) {
         // full ring divided into group sections;
-        float ringTh = 1f;
+        float ringTh = 1f * Settings.globalScale;
 
         // Filler "fills in" empty space up to 8 vars;
         float fillerAlph = 0f;
@@ -162,7 +162,7 @@ public class Nucleus : Function {
 
         // redraw group wedges;
         float incAlph = (360f - fillerAlph) / (float)varList.Count;
-        float edgePad = incAlph * .5f - 5f;
+        float edgePad = incAlph * .5f - 5f * Settings.globalScale;
         float prct;
         int count = 0;
         int prevVars = 0;
@@ -185,11 +185,11 @@ public class Nucleus : Function {
             tempHold.transform.localEulerAngles = new Vector3(0f, count * incAlph, 0f);
 
             // private is at r4 / public is at r7;
-            float ext = 4f;
+            float ext = 4f * Settings.globalScale;
             if (tempHold.pub)
-                ext = 7f;
+                ext = 7f * Settings.globalScale;
 
-            tempHold.leg.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, ext) }, .5f, false);
+            tempHold.leg.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, ext) }, .5f * Settings.globalScale, false);
             tempHold.leg.transform.localPosition = new Vector3(0f, 0f, nucR);
             tempHold.inputWPs[0].transform.localPosition = new Vector3(0f, 0f, nucR + ext);
 
@@ -197,7 +197,7 @@ public class Nucleus : Function {
         }
 
         Vector3 currLabPos = parentObj.label.transform.localPosition;
-        parentObj.label.transform.localPosition = Vector3.Lerp(currLabPos, new Vector3(currLabPos.x, currLabPos.y, -nucR - 4f), lerp);
+        parentObj.label.transform.localPosition = Vector3.Lerp(currLabPos, new Vector3(currLabPos.x, currLabPos.y, -nucR - 4f * Settings.globalScale), lerp);
 
     }
 
