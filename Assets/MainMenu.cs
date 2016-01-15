@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 
 public class MainMenu : MonoBehaviour {
+    public GameObject crossHair;
 
     Text title;
     Text theme;
@@ -22,7 +23,27 @@ public class MainMenu : MonoBehaviour {
     bool themesShown = false;
 
     void Start() {
-        Vector3 upperLeft = new Vector2(-Screen.width * .5f + 20f, Screen.height * .5f - 25f);
+        float wPad = 20f;
+        float hPad = 25f;
+        if (Settings.vrMode) {
+            crossHair = new GameObject();
+            crossHair.transform.SetParent(transform);
+
+            Polygon hair;
+            for (int ii = 0; ii < 4; ii++) {
+                hair = Items.NewPoly(false);
+                hair.DrawLine(new Vector3[2] { new Vector3(0f, 0f, .002f), new Vector3(0f, 0f, .01f) }, .0008f, false);
+                hair.transform.SetParent(crossHair.transform);
+                hair.transform.Rotate(Vector3.up * 90f * ii);
+            }
+
+            crossHair.transform.Rotate(Vector3.right * 90f);
+
+            //wPad = 750f;
+            // hPad = 300f;
+        }
+
+        Vector3 upperLeft = new Vector2(-Screen.width * .5f + wPad, Screen.height * .5f - hPad);
         Main main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
 
         // TITLE;

@@ -190,11 +190,11 @@ public class Membrane : MonoBehaviour {
             // only update ring tips;
             Polygon currRing = memRing[0];
             UpdateEdgeRing(currRing, .03f, 1f, false);
-            currRing.transform.localEulerAngles = new Vector3(0f, -7f * Settings.globalScale, 0f);
+            currRing.transform.localEulerAngles = new Vector3(0f, -7f, 0f);
 
             currRing = memRing[memRing.Count - 1];
             UpdateEdgeRing(currRing, .03f, 1f, false);
-            currRing.transform.localEulerAngles = new Vector3(0f, 2f * Settings.globalScale, 0f);
+            currRing.transform.localEulerAngles = new Vector3(0f, 2f, 0f);
 
             if (!pub)
                 parentObj.pubMem.StartCoroutine(parentObj.pubMem.Fan(passCD)); // fan public membrane if this is private;

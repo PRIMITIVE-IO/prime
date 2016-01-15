@@ -38,7 +38,7 @@ public class CircleLink : Link {
     }
 
     Vector3[] ThreePtCurve(Vector3 start, Vector3 end, Vector3 passCenter) {
-        int numCurv = Convert.ToInt32(GetLength() / 3f);
+        int numCurv = Convert.ToInt32(GetLength() * (.3f / Mathf.Pow(Settings.globalScale, 1.4f)));
         if (numCurv <= 1)
             numCurv = 2;
 
@@ -99,6 +99,6 @@ public class CircleLink : Link {
         update = false;
         ovrRide = false;
     }
-    
+
 }
 

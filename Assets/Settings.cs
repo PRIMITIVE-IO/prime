@@ -1,13 +1,15 @@
 ﻿using UnityEngine;
 using UnityStandardAssets.ImageEffects;
 using UnityEngine.UI;
+using UnityEngine.VR;
 
 public static class Settings {
 
     // Mode Vars;
     public static bool ExplodeSolve = false;
     public static bool ExplodeTrits = false;
-    public static bool vrMode = true;
+    //public static bool vrMode = VRDevice.isPresent;
+    public static bool vrMode = (VRSettings.loadedDevice != VRDeviceType.None);
 
     // Countdown Vars;
     public static int countDown = 40;
@@ -19,7 +21,7 @@ public static class Settings {
     public static int cycleCD = 80;
 
     // Scale Vars;
-    public static float globalScale = .005f;
+    public static float globalScale = System.Convert.ToInt32(vrMode) * .005f + System.Convert.ToInt32(!vrMode) * 1f;
     public static float varD1 = 15f * Settings.globalScale;
     public static float tritD = 3f * Settings.globalScale;
 

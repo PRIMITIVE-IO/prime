@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
+using UnityEngine.VR;
 
 /* PRIME;
  * Collaborative Graphical Programming;
@@ -31,6 +32,9 @@ public class Main : MonoBehaviour {
     public Material mainFontMat;
     public Shader unlitShader;
 
+    // state vars;
+    bool executing = false;
+
     // Camera Vars;
     public Camera cam;  // diU;
     Vector3 overheadPos;
@@ -57,6 +61,13 @@ public class Main : MonoBehaviour {
 
     // INIT Functions;
     void Awake() {
+        if (!Settings.vrMode) 
+            cam.orthographic = true;        
+        else {
+            cam.transform.eulerAngles = Vector3.zero;
+            cam.transform.position = new Vector3(0f, .6f, -.6f);            
+        }
+
         // initialize Theme and speed settings;
         Time.timeScale = 2f;
         Settings.SetTheme("BLUEPRINT", this, cam);
@@ -142,7 +153,8 @@ public class Main : MonoBehaviour {
 
         // determine spacing of objects and initial position of camera;
         SetLargestObjR();
-        StartCoroutine(ZoomTo(gameObject, 0));
+        if (!Settings.vrMode)
+            StartCoroutine(ZoomTo(gameObject, 0));
 
         // clean up links;
         LC.UpdateAllLinks();
@@ -346,7 +358,9 @@ public class Main : MonoBehaviour {
     // ACTION Functions;
     IEnumerator Execute() {
         Breadcrumbs breadcrumbs = new Breadcrumbs();
-
+        executing = true;
+        if (MM.crossHair)
+            MM.crossHair.SetActive(false);
         //multi threading commented out because it makes prime harder to debug.
         /*
         Thread t = new Thread(() => { program.Execute(breadcrumbs); });
@@ -413,6 +427,7 @@ public class Main : MonoBehaviour {
         //not necessary to join threads
         //t.Join();
         yield return null;
+        executing = false;
     }
 
     IEnumerator Fan(int passState, int passCD) {
@@ -445,6 +460,9 @@ public class Main : MonoBehaviour {
     }
 
     void HoverHighlight(GameObject target) {
+        if (executing)
+            return;
+
         if (hovTarget)
             if (target == hovTarget.gameObject)
                 return; // mouse has not left current target;
@@ -621,11 +639,14 @@ public class Main : MonoBehaviour {
         //StartCoroutine(LC.)
         // MOUSE..............
         // HIGHLIGHT: create ray from mouse point and test if it intersects with object;
-        ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        if (Settings.vrMode)
+            ray = new Ray(cam.transform.position, cam.transform.TransformDirection(Vector3.forward));
+        else
+            ray = cam.ScreenPointToRay(Input.mousePosition);
+
         if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
-            if (hit.transform.tag == "BOUNDINGBOX") {
+            if (hit.transform.tag == "BOUNDINGBOX")
                 HoverHighlight(hit.transform.gameObject); // highlight target;
-            }
         }
         else {
             if (hovTarget) {
@@ -645,20 +666,15 @@ public class Main : MonoBehaviour {
             // deselect;
             Deselect();
             if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
-                if (hit.transform.tag == "BOUNDINGBOX") {
+                if (hit.transform.tag == "BOUNDINGBOX")
                     SelectUp(hit.transform.gameObject); // get parent function/obj/data -> select;
-                }
             }
             else
                 StartCoroutine(ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
         }
-        if (Input.GetMouseButtonDown(1)) {
+        if (Input.GetMouseButtonDown(1))
             if (Physics.Raycast(ray, out hit, Mathf.Infinity))
                 CE.Open(FindUp(hit.transform.gameObject));
-            else {
-
-            }
-        }
 
         // KEYBOARD............
         if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))

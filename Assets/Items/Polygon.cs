@@ -34,7 +34,7 @@ public class Polygon : MonoBehaviour {
     }
 
     public void DrawRing(float R1, float R2, float prct) {
-        int side = System.Convert.ToInt32(numSegIn360 * prct);
+        int side = System.Convert.ToInt32(numSegIn360 * prct * 10f);
 
         Vector3[] skinList = new Vector3[side * 2];
         int[] indList = new int[side * 6];
@@ -251,7 +251,7 @@ public class Polygon : MonoBehaviour {
 
     public Vector3[] LerpLine(Vector3[] points, float frLerp, float bkLerp) {
         float totalD = 0f;
-        for (int jj = 0; jj < points.Length - 1; jj++) 
+        for (int jj = 0; jj < points.Length - 1; jj++)
             totalD += Vector3.Distance(points[jj], points[jj + 1]);
 
         float frFrac = totalD * frLerp;
