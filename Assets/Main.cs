@@ -61,11 +61,15 @@ public class Main : MonoBehaviour {
 
     // INIT Functions;
     void Awake() {
-        if (!Settings.vrMode) 
-            cam.orthographic = true;        
+        if (!Settings.vrMode) {
+            cam.orthographic = true;
+            MM.GetComponent<Canvas>().planeDistance = 10f;
+        }
         else {
+            cam.orthographic = false;
             cam.transform.eulerAngles = Vector3.zero;
-            cam.transform.position = new Vector3(0f, .6f, -.6f);            
+            cam.transform.position = new Vector3(0f, .6f, -1f);
+            MM.GetComponent<Canvas>().planeDistance = .5f;
         }
 
         // initialize Theme and speed settings;
@@ -734,6 +738,23 @@ public class Main : MonoBehaviour {
             }
             StartCoroutine(ZoomTo(gameObject, Settings.camCD));
 
+        }
+
+        if (Settings.vrMode) {
+            if (Input.GetKeyDown(KeyCode.F1))
+                MM.Show(!MM.menuShown);
+
+            if (Input.GetKeyDown(KeyCode.DownArrow)) {
+                if (MM.menuShown) {
+                    MM.ScrollTheme(false);
+                }
+            }
+
+            if (Input.GetKeyDown(KeyCode.UpArrow)) {
+                if (MM.menuShown) {
+                    MM.ScrollTheme(true);
+                }
+            }
         }
 
     }

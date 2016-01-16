@@ -312,8 +312,8 @@ public class Membrane : MonoBehaviour {
             intMemRWP.MoveTo(Vector3.Lerp(intMemRWP.transform.localPosition, new Vector3(memR * Mathf.Sin(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad), 0f, memR * Mathf.Cos(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad)), lerp));
         }
         else {
-            intMemLWP.MoveToPos(Vector3.Lerp(intMemLWP.transform.localPosition, Vector3.Lerp(parentObj.pubMem.intMemLWP.transform.position, parentObj.transform.position, (memR - 5f * Settings.globalScale) / parentObj.pubMem.memR), lerp));
-            intMemRWP.MoveToPos(Vector3.Lerp(intMemRWP.transform.localPosition, Vector3.Lerp(parentObj.pubMem.intMemRWP.transform.position, parentObj.transform.position, (memR - 5f * Settings.globalScale) / parentObj.pubMem.memR), lerp));
+            intMemLWP.MoveToPos(Vector3.Lerp(intMemLWP.transform.position, Vector3.Lerp(parentObj.transform.position, parentObj.pubMem.intMemLWP.transform.position, memR / parentObj.pubMem.memR), lerp));
+            intMemRWP.MoveToPos(Vector3.Lerp(intMemRWP.transform.position, Vector3.Lerp(parentObj.transform.position, parentObj.pubMem.intMemRWP.transform.position, memR / parentObj.pubMem.memR), lerp));
         }
 
         // retract parent OBJ;     

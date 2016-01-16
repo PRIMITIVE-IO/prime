@@ -21,7 +21,7 @@ public static class Settings {
     public static int cycleCD = 80;
 
     // Scale Vars;
-    public static float globalScale = System.Convert.ToInt32(vrMode) * .005f + System.Convert.ToInt32(!vrMode) * 1f;
+    public static float globalScale = System.Convert.ToInt32(vrMode) * .008f + System.Convert.ToInt32(!vrMode) * 1f;
     public static float varD1 = 15f * Settings.globalScale;
     public static float tritD = 3f * Settings.globalScale;
 
@@ -302,7 +302,7 @@ public static class Settings {
                 negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
                 posColor = new Color(1f, 1f, 1f, 1f);
 
-                linkOffColor = new Color(250f / 255f, 240f / 255f, 200f / 255f, 1f);
+                linkOffColor = new Color(170f / 255f, 170f / 255f, 170f / 255f, 1f);
                 memColor = new Color(250f / 255f, 240f / 255f, 200f / 255f, 1f);
 
                 mainFont = (Font)Resources.Load("Fonts/DANIEL");

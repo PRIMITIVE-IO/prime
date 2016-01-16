@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
+using System.Collections;
 
 
 public class MainMenu : MonoBehaviour {
@@ -20,11 +21,15 @@ public class MainMenu : MonoBehaviour {
 
     Ray ray;
     RaycastHit hit;
+    public bool menuShown = true;
     bool themesShown = false;
+
+    Vector3 menuCenter = new Vector2(-130f, 30f);
 
     void Start() {
         float wPad = 20f;
         float hPad = 25f;
+        Vector3 upperLeft = new Vector2(-Screen.width * .5f + wPad, Screen.height * .5f - hPad);
         if (Settings.vrMode) {
             crossHair = new GameObject();
             crossHair.transform.SetParent(transform);
@@ -39,11 +44,10 @@ public class MainMenu : MonoBehaviour {
 
             crossHair.transform.Rotate(Vector3.right * 90f);
 
-            //wPad = 750f;
-            // hPad = 300f;
+            upperLeft = menuCenter;
         }
 
-        Vector3 upperLeft = new Vector2(-Screen.width * .5f + wPad, Screen.height * .5f - hPad);
+
         Main main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
 
         // TITLE;
@@ -104,6 +108,41 @@ public class MainMenu : MonoBehaviour {
         currIPS.transform.localEulerAngles = Vector3.zero;
         currIPS.transform.localScale = new Vector3(.1f, .1f, .1f);
         currIPS.transform.localPosition = new Vector2(IPS.transform.localPosition.x + 80f, IPS.transform.localPosition.y);
+        
+    }
+
+    public void Show(bool passShown) {
+        menuShown = passShown;
+        StartCoroutine(Bring(menuShown));
+    }
+
+    void Shower(bool show) {
+        title.gameObject.SetActive(show);
+        theme.gameObject.SetActive(show);
+        load.gameObject.SetActive(show);
+        IPS.gameObject.SetActive(show);
+
+        currFile.gameObject.SetActive(show);
+        currIPS.gameObject.SetActive(show);
+        selectedTheme.transform.parent.gameObject.SetActive(show);
+    }
+
+    IEnumerator Bring(bool forward) {
+        Shower(true);
+        float endZ = .5f;
+        if (!forward)
+            endZ = .7f;
+
+        // animate;
+        Canvas can = GetComponent<Canvas>();
+        for (int ii = Settings.countDown; ii > 1; ii--) {
+            can.planeDistance = Mathf.Lerp(can.planeDistance, endZ, (1f / ii));
+            yield return new WaitForFixedUpdate();
+        }
+
+        // on complete;
+        can.planeDistance = endZ;
+        Shower(menuShown);
 
     }
 
@@ -132,7 +171,8 @@ public class MainMenu : MonoBehaviour {
 
     void ShowThemes(bool show) {
         themesShown = show;
-        selectedTheme.transform.parent.localPosition = new Vector3(theme.transform.localPosition.x + 70f, theme.transform.localPosition.y, -10f);
+        selectedTheme.transform.parent.localPosition = new Vector3(theme.transform.localPosition.x + 70f, theme.transform.localPosition.y, -2f);
+        selectedTheme.transform.parent.gameObject.SetActive(true);
 
         if (!show) {
             foreach (GameObject p in Themes)
@@ -226,6 +266,23 @@ public class MainMenu : MonoBehaviour {
         currTheme.transform.Translate(Vector3.right * 10f);
 
         return brick;
+    }
+
+    public void ScrollTheme(bool up) {
+        int currInd = Themes.IndexOf(selectedTheme);
+
+        if (up)
+            currInd--;
+        else
+            currInd++;
+        if (currInd >= Themes.Count)
+            currInd = 0;
+        if (currInd < 0)
+            currInd = Themes.Count - 1;
+
+        selectedTheme = Themes[currInd];
+        ShowThemes(false);
+        Settings.ResetTheme(selectedTheme.transform.parent.GetChild(3).GetComponent<Text>().text);
     }
 
     void Update() {

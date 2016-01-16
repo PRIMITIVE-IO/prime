@@ -77,7 +77,7 @@ public class CompFunct : Function {
         internalLinks.Add(intLink);
 
         // 5 right -> inp3;
-        intLink = Items.NewStraightLink(routingWPs[0], inputWPs[3], transform);
+        intLink = Items.NewStraightLink(routingWPs[1], inputWPs[3], transform);
         internalLinks.Add(intLink);
 
         // 6 center -> low center;
