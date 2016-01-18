@@ -157,19 +157,21 @@ public class Nucleus : Function {
             filler.DrawRing(filler.curR + ringTh * .5f, filler.curR, filler.curPrct);
         }
 
-        float biAlpha = (360f - fillerAlph) * .5f - 20f;
-        transform.localEulerAngles = new Vector3(0f, -biAlpha, 0f);
-
-        // redraw group wedges;
+        float biAlpha = (360f - fillerAlph) * .5f;
+        float gap = .03f;
         float incAlph = (360f - fillerAlph) / (float)varList.Count;
         float edgePad = incAlph * .5f - 5f * Settings.globalScale;
+        transform.localEulerAngles = new Vector3(0f, -biAlpha + edgePad + gap * 360f * .5f, 0f);
+
+        // redraw group wedges;
+
         float prct;
         int count = 0;
         int prevVars = 0;
         int varCount;
         foreach (Polygon sec in sectionList) {
             varCount = groupList[count].Count;
-            prct = (float)varCount / (float)varList.Count * (1f - fillerAlph / 360f);
+            prct = (float)varCount / (float)varList.Count * (1f - fillerAlph / 360f) - gap;
             sec.curPrct = Mathf.Lerp(sec.curPrct, prct, lerp);
             sec.curR = Mathf.Lerp(sec.curR, nucR, lerp);
             sec.DrawRing(sec.curR + ringTh, sec.curR, sec.curPrct);
@@ -177,7 +179,7 @@ public class Nucleus : Function {
             prevVars += varCount;
             count++;
         }
-        filler.transform.localEulerAngles = new Vector3(0f, prevVars * incAlph - edgePad, 0f);
+        filler.transform.localEulerAngles = new Vector3(0f, prevVars * incAlph - edgePad - gap * 360f * .5f, 0f);
 
         // fan hold functs;
         count = 0;

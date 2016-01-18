@@ -41,6 +41,7 @@ public class Membrane : MonoBehaviour {
     float[] fanAngles;
     float[] fanDeltas;
     bool changed = true;
+    public float currMemR;
 
     // Calibration Vars;
     float ioDrop = 15f * Settings.globalScale; // distance from mem to IO;
@@ -154,7 +155,7 @@ public class Membrane : MonoBehaviour {
             passFC.routingWPs[2].transform.SetParent(passFC.transform, false);
         }
 
-        AlignEscWPs(1f);
+        AlignEscWPs(memR);
         SortMemCondWPs();
     }
 
@@ -166,6 +167,7 @@ public class Membrane : MonoBehaviour {
     public IEnumerator Fan(int passCD) {
         if (functCList.Count > 0) {
             // Set the membrane radius based on tallest function / find rotation angles of functions based on final position;            
+            currMemR = memR;
             if (changed)
                 SetFanDeltas();
             memR = GetLFunctH();
@@ -278,7 +280,7 @@ public class Membrane : MonoBehaviour {
 
     // ANIMATION Functions;
     void Fanner(float lerp) {
-        float chordA = 360f * (5f * Settings.globalScale) / ((memR - ioDrop) * 2f * Mathf.PI);
+        float chordA = 360f * 5f * Settings.globalScale / ((memR - ioDrop) * 2f * Mathf.PI);
         // set far left ring;
         Polygon currRing = memRing[0];
         UpdateEdgeRing(currRing, chordA / 360f, lerp, false);
@@ -293,7 +295,7 @@ public class Membrane : MonoBehaviour {
             if (count < functCList.Count) {
                 // update ring in between;
                 currRing = memRing[count];
-                UpdateEdgeRing(currRing, (fanAngles[count] - 2.3f * chordA - functC.transform.localEulerAngles.y) / 360f, lerp, true);
+                UpdateEdgeRing(currRing, (fanAngles[count] - 2.3f * chordA - fanAngles[count - 1]) / 360f, lerp, true);
                 currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[count - 1] + chordA * 1.2f, 0f)), lerp);
             }
         }
@@ -312,8 +314,8 @@ public class Membrane : MonoBehaviour {
             intMemRWP.MoveTo(Vector3.Lerp(intMemRWP.transform.localPosition, new Vector3(memR * Mathf.Sin(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad), 0f, memR * Mathf.Cos(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad)), lerp));
         }
         else {
-            intMemLWP.MoveToPos(Vector3.Lerp(intMemLWP.transform.position, Vector3.Lerp(parentObj.transform.position, parentObj.pubMem.intMemLWP.transform.position, memR / parentObj.pubMem.memR), lerp));
-            intMemRWP.MoveToPos(Vector3.Lerp(intMemRWP.transform.position, Vector3.Lerp(parentObj.transform.position, parentObj.pubMem.intMemRWP.transform.position, memR / parentObj.pubMem.memR), lerp));
+            intMemLWP.MoveToPos(Vector3.Lerp(parentObj.transform.position, parentObj.pubMem.intMemLWP.transform.position, currMemR / parentObj.pubMem.currMemR));
+            intMemRWP.MoveToPos(Vector3.Lerp(parentObj.transform.position, parentObj.pubMem.intMemRWP.transform.position, currMemR / parentObj.pubMem.currMemR));
         }
 
         // retract parent OBJ;     
@@ -347,39 +349,49 @@ public class Membrane : MonoBehaviour {
         // realign escape WPs to be parallel with their respective functions;
         float alpha;
         float parAng;
-        float adj = 0f;
+
+        currMemR = Mathf.Lerp(currMemR, memR, lerp);
+
         foreach (Waypoint escWP in escWPs) {
             if (escWP.escUp) {
                 // find the parallel angle of the parent callF's side routingWP -> place WP directly above side routingWP;
-                if (escWP.myParentIO.parentFunctCont.exp && escWP.rhs)
-                    parAng = Mathf.Atan2(escWP.myParentIO.parentFunctCont.posW, memR) * 180f / Mathf.PI;
-                else if (escWP.myParentIO.parentFunctCont.exp && !escWP.rhs)
-                    parAng = Mathf.Atan2(escWP.myParentIO.parentFunctCont.negW, memR) * 180f / Mathf.PI;
-                else if (!escWP.myParentIO.parentFunctCont.exp && escWP.rhs)
-                    parAng = Mathf.Atan2(10f * Settings.globalScale, memR) * 180f / Mathf.PI;
-                else
-                    parAng = Mathf.Atan2(-10f * Settings.globalScale, memR) * 180f / Mathf.PI;
+                if (escWP.myParentIO.parentFunctCont.exp && escWP.rhs) {
+                    // Exploding towards RHS;
+                    escWP.currChord = Mathf.Lerp(escWP.currChord, escWP.myParentIO.parentFunctCont.posW, lerp);
+                }
+                else if (escWP.myParentIO.parentFunctCont.exp && !escWP.rhs) {
+                    // Exploding towards LHS;
+                    escWP.currChord = Mathf.Lerp(escWP.currChord, escWP.myParentIO.parentFunctCont.negW, lerp);
+                }
+                else if (!escWP.myParentIO.parentFunctCont.exp && escWP.rhs) {
+                    // Collapsing towards RHS;
+                    escWP.currChord = Mathf.Lerp(escWP.currChord, 10f * Settings.globalScale, lerp);
+                }
+                else {
+                    // Collapsing towards LHS;
+                    escWP.currChord = Mathf.Lerp(escWP.currChord, -10f * Settings.globalScale, lerp);
+                }
+
+                parAng = Mathf.Atan2(escWP.currChord, currMemR) * 180f / Mathf.PI;
+
                 if (this == escWP.myParentIO.parentFunctCont.parentMem)
-                    // esc and parent are on same mem -> adjust to current angle of parentFC ->
+                    // esc and parent are on same mem -> adjust to current angle of parentFC ->;
                     alpha = (escWP.myParentIO.parentFunctCont.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
                 else {
                     // esc is on pub and parent is on priv -> factor in angle diff between membranes;
                     float memDiff = transform.eulerAngles.y - escWP.myParentIO.parentFunctCont.parentMem.transform.eulerAngles.y;
                     alpha = (escWP.myParentIO.parentFunctCont.transform.localEulerAngles.y + parAng - memDiff) * Mathf.PI / 180f;
                 }
-                escWP.MoveTo(Vector3.Lerp(escWP.transform.localPosition, new Vector3((memR - adj) * Mathf.Sin(alpha), 0f, (memR - adj) * Mathf.Cos(alpha)), lerp));
-                adj = 0f;
-
+                escWP.MoveTo(new Vector3(currMemR * Mathf.Sin(alpha), 0f, currMemR * Mathf.Cos(alpha)));
             }
             else {
                 // drop wp straigt down to lower mem/nuc;
                 float lerpRat;
                 if (!escWP.toNuc) // mem to mem;
-                    lerpRat = parentObj.privMem.memR / Vector3.Distance(parentObj.transform.position, escWP.myParentIO.transform.position);
+                    lerpRat = parentObj.privMem.currMemR / Vector3.Distance(parentObj.transform.position, escWP.myParentIO.transform.position);
                 else // mem to nuc;
                     lerpRat = (parentObj.nucleus.nucR + 9f * Settings.globalScale) / Vector3.Distance(parentObj.transform.position, escWP.myParentIO.transform.position);
-                Vector3 lerpPos = Vector3.Lerp(parentObj.transform.position, escWP.myParentIO.transform.position, lerpRat);
-                escWP.MoveToPos(Vector3.Lerp(escWP.transform.position, lerpPos, lerp));
+                escWP.MoveToPos(Vector3.Lerp(parentObj.transform.position, escWP.myParentIO.transform.position, lerpRat));
             }
 
             // update links (WPs aren't necessarily moving so they won't automatically update refLinks);
@@ -427,12 +439,12 @@ public class Membrane : MonoBehaviour {
             // space incrementally;
             int subCount = 0;
             while (Collision(fC2, fC1)) {
-                fC2.transform.Rotate(Vector3.up * 5f * Settings.globalScale);
+                fC2.transform.Rotate(Vector3.up * 5f);
                 subCount++;
-                if (subCount > 10)
+                if (subCount > 20)
                     break; // infinite loop protection;
             }
-            //  functC.transform.Rotate(Vector3.up * 5f);          
+            fC2.transform.Rotate(Vector3.up * 5f);
             fanDeltas.SetValue((2f * Mathf.PI * memR) * (fC2.transform.localEulerAngles.y - fC1.transform.localEulerAngles.y) / 360f, ii);
 
         }

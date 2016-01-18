@@ -34,10 +34,13 @@ public class Main : MonoBehaviour {
 
     // state vars;
     bool executing = false;
+    bool initMenu = true;
+    bool gear = false;
 
     // Camera Vars;
     public Camera cam;  // diU;
     Vector3 overheadPos;
+    Vector3 vrStartPos = new Vector3(0f, .6f, 0f);
     float camY = 0f;
 
     // Selection Vars;
@@ -49,6 +52,7 @@ public class Main : MonoBehaviour {
     RaycastHit hit;
     IOFunct hovTarget;
     int accumulator = 0;
+    int holdCount = 0;
 
     //Animation Vars;
     int fanState = 0;
@@ -68,7 +72,7 @@ public class Main : MonoBehaviour {
         else {
             cam.orthographic = false;
             cam.transform.eulerAngles = Vector3.zero;
-            cam.transform.position = new Vector3(0f, .6f, -1f);
+            cam.transform.position = vrStartPos;
             MM.GetComponent<Canvas>().planeDistance = .5f;
         }
 
@@ -79,7 +83,8 @@ public class Main : MonoBehaviour {
         refName = parseFile;
 
         // Parse grammar and create program -> create layout from AST;
-        Parser p = new Parser(parseFile);
+        Parser p = new Parser(AndroidLoader.file, false);
+        //Parser p = new Parser(parseFile);
         program = p.GetProgram(transform);
         LoadFromAST(program);
 
@@ -494,6 +499,10 @@ public class Main : MonoBehaviour {
         switch (target.tag) {
             case "FUNCT":
                 selectedFunction = target.transform.GetComponent<Function>();
+                if (selectedFunction.GetIOFunct().parentFunctCont.name == "SYSIO") {
+                    StartCoroutine(Execute());
+                    return;
+                }
                 selectedFunction.Select(true);
                 StartCoroutine(ZoomTo(selectedFunction.GetIOFunct().parentFunctCont.gameObject, Settings.camCD));
                 break;
@@ -640,7 +649,30 @@ public class Main : MonoBehaviour {
 
     // UPDATE;
     void Update() {
-        //StartCoroutine(LC.)
+
+        // Menu and Theme Toggle;
+        if (Settings.vrMode && gear) {
+            if (Input.GetMouseButton(0))
+                holdCount++;
+            else
+                holdCount = 0;
+
+            if (holdCount > 50) {
+                initMenu = !initMenu;
+                MM.Show(initMenu);
+                holdCount = 0;                
+                return;
+            }
+
+            if(initMenu) {
+                if (Input.GetAxis("Mouse Y") > 50f)
+                    MM.ScrollTheme(false);
+                else if (Input.GetAxis("Mouse Y") < -50f)
+                    MM.ScrollTheme(true);
+            }
+            
+        }
+
         // MOUSE..............
         // HIGHLIGHT: create ray from mouse point and test if it intersects with object;
         if (Settings.vrMode)
@@ -744,17 +776,15 @@ public class Main : MonoBehaviour {
             if (Input.GetKeyDown(KeyCode.F1))
                 MM.Show(!MM.menuShown);
 
-            if (Input.GetKeyDown(KeyCode.DownArrow)) {
-                if (MM.menuShown) {
+            if (Input.GetKeyDown(KeyCode.DownArrow))
+                if (MM.menuShown)
                     MM.ScrollTheme(false);
-                }
-            }
 
-            if (Input.GetKeyDown(KeyCode.UpArrow)) {
-                if (MM.menuShown) {
+
+            if (Input.GetKeyDown(KeyCode.UpArrow))
+                if (MM.menuShown)
                     MM.ScrollTheme(true);
-                }
-            }
+
         }
 
     }

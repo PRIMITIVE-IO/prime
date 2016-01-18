@@ -12,6 +12,8 @@ public class Trit : MonoBehaviour {
 
     // State Vars;
     public int state;
+    public bool shown;
+    public bool reset = false;
 
     // Calibration Vars;
     public Color[] colorList = new Color[4] { Settings.offColor, Settings.posColor, Settings.negColor, Settings.noColor };
@@ -24,7 +26,7 @@ public class Trit : MonoBehaviour {
     }
 
     // ACTION Functions;
-    public IEnumerator Set(int passState, int passCD) {
+    public IEnumerator SetState(int passState, int passCD) {
         state = passState;
 
         // animate
@@ -35,6 +37,16 @@ public class Trit : MonoBehaviour {
 
         // on complete;
         Clerp(state, 1f);
+
+    }
+
+    public void Show(bool passShown) {
+        shown = passShown;
+        gameObject.SetActive(shown);
+        if (reset) {
+            StartCoroutine(SetState(state, 0));
+            reset = false;
+        }
 
     }
 

@@ -448,12 +448,12 @@ public class FunctCont : GraphicalController {
                         while (Collision(testMon1, mon)) {
                             reCollide = true;
                             if (ioFunct.transform.InverseTransformPoint(testMon1.transform.position).x < ioFunct.transform.InverseTransformPoint(mon.transform.position).x) {
-                                testMon1.transform.Translate(Vector3.left * 2f);
-                                mon.transform.Translate(Vector3.right * 2f);
+                                testMon1.transform.Translate(Vector3.left * 2f * Settings.globalScale);
+                                mon.transform.Translate(Vector3.right * 2f * Settings.globalScale);
                             }
                             else {
-                                testMon1.transform.Translate(Vector3.right * 2f);
-                                mon.transform.Translate(Vector3.left * 2f);
+                                testMon1.transform.Translate(Vector3.right * 2f * Settings.globalScale);
+                                mon.transform.Translate(Vector3.left * 2f * Settings.globalScale);
                             }
                         }
                         testMon1.localHomePos = testMon1.returnTo.transform.InverseTransformPoint(testMon1.transform.position);
@@ -483,14 +483,14 @@ public class FunctCont : GraphicalController {
             parentObj.EnableColliders(false);
 
         if (exp) {
-            FlipOpen();
+            StartCoroutine(Flip(true, passCD));
             if (!setFanAng)
                 ShowAll(true); // show on explode;            
             else
                 ShowAllBounds(true);
         }
         else {
-            FlipClosed();
+            StartCoroutine(Flip(false, passCD));
             foreach (CallFunct callF in callList)
                 callF.label.gameObject.SetActive(false);
         }
@@ -657,8 +657,8 @@ public class FunctCont : GraphicalController {
                 // copy LGs up;
                 int copyInd;
                 foreach (LinkGroup lG in wp1.myEscLink.myLGs) {
-                    copyInd = lG.routeSeq.IndexOf(wp1);
-                    lG.InsertLink(wp2.myEscLink, copyInd, true, true);
+                    copyInd = lG.GetComponent<LinkGroup>().routeSeq.IndexOf(wp1);
+                    lG.GetComponent<LinkGroup>().InsertLink(wp2.myEscLink, copyInd, true, true);
                 }
 
                 ii = 0;
@@ -717,57 +717,69 @@ public class FunctCont : GraphicalController {
 
     }
 
-    void FlipOpen() {
-        int count = 1;
-        float spc = 1f * Settings.globalScale;
-        float drop = -2f * Settings.globalScale;
-        foreach (Waypoint wp in escTipWPsL) {
-            if (wp.escUp)
-                wp.MoveTo(new Vector3(-count * spc, 0f, drop));
-            else
-                wp.MoveTo(new Vector3(-count * spc, 0f, -drop));
-            count++;
+    IEnumerator Flip(bool open, int passCD) {
+        for (int ii = passCD; ii > 1; ii--) {
+            Flipper(open, 1f / ii);
+            yield return new WaitForFixedUpdate();
         }
 
-        count = 1;
-        foreach (Waypoint wp in escTipWPsR) {
-            if (wp.escUp)
-                wp.MoveTo(new Vector3(count * spc, 0f, drop));
-            else
-                wp.MoveTo(new Vector3(-count * spc, 0f, -drop));
-            count++;
-        }
+        // on complete;
+        Flipper(open, 1f);
+
 
     }
 
-    void FlipClosed() {
-        int count = 0;
+    void Flipper(bool open, float lerp) {
+        int count = 1;
+        if (!open)
+            count = 0;
         float spc = 1f * Settings.globalScale;
         float drop = -2f * Settings.globalScale;
-        foreach (Waypoint wp in escTipWPsL)
-            if (!wp.escUp) {
-                wp.MoveTo(new Vector3(-count * spc, 0f, -drop * 2f));
+
+        if (open) {
+            foreach (Waypoint wp in escTipWPsL) {
+                if (wp.escUp)
+                    wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(-count * spc, 0f, drop), lerp));
+                else
+                    wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(-count * spc, 0f, -drop), lerp));
                 count++;
             }
 
-        foreach (Waypoint wp in escTipWPsR)
-            if (!wp.escUp) {
-                wp.MoveTo(new Vector3(-count * spc, 0f, -drop * 2f));
+            count = 1;
+            foreach (Waypoint wp in escTipWPsR) {
+                if (wp.escUp)
+                    wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(count * spc, 0f, drop), lerp));
+                else
+                    wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(-count * spc, 0f, -drop), lerp));
                 count++;
             }
+        }
+        else {
+            foreach (Waypoint wp in escTipWPsL)
+                if (!wp.escUp) {
+                    wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(-count * spc, 0f, -drop * 2f), lerp));
+                    count++;
+                }
 
-        count = 1;
-        foreach (Waypoint wp in escTipWPsL)
-            if (wp.escUp) {
-                wp.MoveTo(new Vector3(count * spc, 0f, drop));
-                count++;
-            }
+            foreach (Waypoint wp in escTipWPsR)
+                if (!wp.escUp) {
+                    wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(-count * spc, 0f, -drop * 2f), lerp));
+                    count++;
+                }
 
-        foreach (Waypoint wp in escTipWPsR)
-            if (wp.escUp) {
-                wp.MoveTo(new Vector3(count * spc, 0f, drop));
-                count++;
-            }
+            count = 1;
+            foreach (Waypoint wp in escTipWPsL)
+                if (wp.escUp) {
+                    wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(count * spc, 0f, drop), lerp));
+                    count++;
+                }
+
+            foreach (Waypoint wp in escTipWPsR)
+                if (wp.escUp) {
+                    wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(count * spc, 0f, drop), lerp));
+                    count++;
+                }
+        }
     }
 
 }

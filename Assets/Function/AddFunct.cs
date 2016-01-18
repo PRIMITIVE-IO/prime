@@ -31,7 +31,7 @@ public class AddFunct : Function {
     public override void DrawMachinery() {
         adder = DrawAdder(Settings.varD1);
         adder.transform.localPosition = Vector3.zero;
-        adder.transform.Translate(Vector3.up * .5f);
+        adder.transform.Translate(Vector3.up * .5f * Settings.globalScale);
         machineModels.Add(set.ring1.rend);
         machineModels.Add(set.arrow.rend);
         base.DrawMachinery();
@@ -56,7 +56,7 @@ public class AddFunct : Function {
         for (int ii = 0; ii < 4; ii++) {
             alph1 = ii * Mathf.PI * 2f / 4f - outerA;
             alph2 = ii * Mathf.PI * 2f / 4f + outerA;
-            alph3 = ii * Mathf.PI * 2f / 4f+Mathf.PI/4f;
+            alph3 = ii * Mathf.PI * 2f / 4f + Mathf.PI / 4f;
             skinList[ii * 3] = new Vector3(plusR * Mathf.Sin(alph1), 0f, plusR * Mathf.Cos(alph1));
             skinList[ii * 3 + 1] = new Vector3(plusR * Mathf.Sin(alph2), 0f, plusR * Mathf.Cos(alph2));
             skinList[ii * 3 + 2] = new Vector3(sLW * Mathf.Sin(alph3), 0f, sLW * Mathf.Cos(alph3));
@@ -131,7 +131,7 @@ public class AddFunct : Function {
         //yield return StartCoroutine(SetState())
     }
 
-    public override IEnumerator GraphicalReturn(params int[] values) {       
+    public override IEnumerator GraphicalReturn(params int[] values) {
 
         if (Settings.ExplodeTrits) {
             AddSemanticController filth = GetComponent<AddSemanticController>();

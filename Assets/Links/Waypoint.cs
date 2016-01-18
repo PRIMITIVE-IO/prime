@@ -61,6 +61,7 @@ public class Waypoint : MonoBehaviour {
 
     // Animation vars;
     public Vector3 homePos;
+    public float currChord = 0f; // used to lerp escWP to position on mem;
 
     // Calibration Vars;
     public float smallR = Settings.tritD / 2f + 1f * Settings.globalScale;

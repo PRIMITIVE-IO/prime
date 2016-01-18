@@ -60,7 +60,7 @@ public class MultFunct : Function {
 
     public override void DrawMachinery() {
         mult = Items.NewPoly(false);
-        mult.DrawCirc(1f, 1f);
+        mult.DrawCirc(1f * Settings.globalScale, 1f);
         mult.transform.parent = graphicalGO.transform;
         mult.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1 * .5f);
         OpList.Add(mult.rend);
@@ -124,7 +124,7 @@ public class MultFunct : Function {
             DataVec split2 = Items.NewData(new GameObject(), splitVal);
             split2.Toggle(true, 0);
 
-            checkTrit.StartCoroutine(checkTrit.Set(0, 0));
+            checkTrit.StartCoroutine(checkTrit.SetState(0, 0));
             checkTrit.SetData();
             data2.UpdateLabel();
 

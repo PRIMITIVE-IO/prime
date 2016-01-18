@@ -109,6 +109,8 @@ public static class Settings {
             tempLink = gO.GetComponent<Link>();
             tempLink.colorList = new Color[5] { noColor, linkOffColor, onColor, dimColor2, errorColor };
             tempLink.StartCoroutine(tempLink.SetState(tempLink.state, 0));
+            if (!tempLink.gameObject.activeInHierarchy)
+                tempLink.reset = true;
         }
 
         Function tempF;
@@ -125,7 +127,9 @@ public static class Settings {
         foreach (GameObject gO in allTrits) {
             tempTrit = gO.GetComponent<Trit>();
             tempTrit.colorList = new Color[4] { Settings.offColor, Settings.posColor, Settings.negColor, Settings.noColor };
-            tempTrit.StartCoroutine(tempTrit.Set(tempTrit.state, 0));
+            tempTrit.StartCoroutine(tempTrit.SetState(tempTrit.state, 0));
+            if (!tempTrit.gameObject.activeInHierarchy)
+                tempTrit.reset = true;
         }
 
         foreach (OBJ tempObj in main.OBJarr) {

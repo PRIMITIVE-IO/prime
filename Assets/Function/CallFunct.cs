@@ -70,13 +70,13 @@ public class CallFunct : Function {
         spinner = Items.NewPoly(false);
         spinner.DrawCirc(varD1 * .5f, .25f);
         spinner.transform.parent = graphicalGO.transform;
-        spinner.transform.localPosition = new Vector3(0f, .5f, -varD1 * .5f);
+        spinner.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -varD1 * .5f);
         spinner.transform.Rotate(Vector3.up, 90f);
 
         machineModels.Add(spinner.rend);
 
         base.DrawMachinery();
-        label.transform.localPosition = new Vector3(varD1 * .5f + .5f, 0f, -varD1 * .5f - 1f * Settings.globalScale);
+        label.transform.localPosition = new Vector3(varD1 * .5f + .5f * Settings.globalScale, 0f, -varD1 * .5f - 1f * Settings.globalScale);
     }
 
     // ACTION Functions;

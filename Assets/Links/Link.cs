@@ -11,6 +11,7 @@ public abstract class Link : MonoBehaviour {
     public bool multi = false;
     public bool shown;
     public List<LinkGroup> myLGs = new List<LinkGroup>();
+    public List<int> instanceIDs = new List<int>();
 
     protected Vector3 lastF;
     protected Vector3 lastT;
@@ -20,6 +21,7 @@ public abstract class Link : MonoBehaviour {
 
     protected bool update = false;
     protected bool ovrRide = false;
+    public bool reset = false;
 
     protected Vector3[] final;
 
@@ -116,7 +118,7 @@ public abstract class Link : MonoBehaviour {
         //    state = 2;
         //}
 
-        StartCoroutine(Clones.Peek().SetColor(colorList[passState], passCD));
+        Clones.Peek().StartCoroutine(Clones.Peek().SetColor(colorList[passState], passCD));
         //startWP.StartCoroutine(startWP.SetState(state, passCD));
         //if (endWP.gameObject.activeInHierarchy)
         //    endWP.StartCoroutine(endWP.SetState(state, passCD));
@@ -162,10 +164,15 @@ public abstract class Link : MonoBehaviour {
             update = false;
             ovrRide = false;
         }
+        else if (reset) {
+            StartCoroutine(SetState(state, 0));
+            reset = false;
+        }
     }
 
     public void AddToLinkG(LinkGroup passLG, bool thin) {
         myLGs.Add(passLG);
+        instanceIDs.Add(passLG.GetInstanceID());
         Show(true);
         if (myLGs.Count > 1 && !thin) {
             LW = 1.2f * Settings.globalScale;
@@ -174,7 +181,9 @@ public abstract class Link : MonoBehaviour {
     }
 
     public void RemoveFromLinkG(LinkGroup passLG) {
-        myLGs.Remove(passLG);
+        int ind = instanceIDs.IndexOf(passLG.GetInstanceID());
+        instanceIDs.RemoveAt(ind);
+        myLGs.RemoveAt(ind);
         if (myLGs.Count == 0)
             Show(false);
         if (myLGs.Count == 1) {
@@ -219,11 +228,12 @@ public abstract class Link : MonoBehaviour {
             foreach (Waypoint wp in lG.termWPs) {
                 if (passMem.memCondWPs.Contains(wp))
                     return wp;
-                if (lG.name == "LinkGroup:privkeyGen->e")
-                    Debug.Log(wp);
             }
         }
-        Debug.Log(lG);
+
+        // Debug.Log("From: " + From.name.ToString());
+        // Debug.Log("lG:" + lG.name.ToString());
+
         return null;
     }
 
@@ -239,84 +249,97 @@ public abstract class Link : MonoBehaviour {
         }
 
         // LinkGroups that are shared by both links;
-        List<LinkGroup> sharedLGs = new List<LinkGroup>();
-        foreach (LinkGroup lG in myLGs)
-            if (passLink.myLGs.Contains(lG))
-                sharedLGs.Add(lG);
+        List<int> sharedLGs = new List<int>();
+        foreach (int instance in instanceIDs)
+            if (passLink.instanceIDs.Contains(instance))
+                sharedLGs.Add(instance);
 
         // LinkGroups that are exclusive to this;
-        List<LinkGroup> ex0 = new List<LinkGroup>();
-        foreach (LinkGroup lG in myLGs)
-            if (!passLink.myLGs.Contains(lG))
-                ex0.Add(lG);
+        List<int> ex0 = new List<int>();
+        foreach (int instance in instanceIDs)
+            if (!passLink.instanceIDs.Contains(instance))
+                ex0.Add(instance);
 
         // LinkGroups that eare exclusive to passLink;
-        List<LinkGroup> ex1 = new List<LinkGroup>();
-        foreach (LinkGroup lG in passLink.myLGs)
-            if (!myLGs.Contains(lG))
-                ex1.Add(lG);
+        List<int> ex1 = new List<int>();
+        foreach (int instance in passLink.instanceIDs)
+            if (!instanceIDs.Contains(instance))
+                ex1.Add(instance);
 
         // special condition where neither have the LG but passLink will need to add it;
-        List<LinkGroup> prevLGs = new List<LinkGroup>();
+        List<int> prevLGs = new List<int>();
+        LinkGroup tempLG;
         if (prevLink) {
-            foreach (LinkGroup lG in prevLink.myLGs) {
-                if (LGpoint(From.parentMem, lG, false) == From)
-                    if (!LGisCW(LGpoint(From.parentMem, lG, true), LGpoint(From.parentMem, lG, false)))
-                        prevLGs.Add(lG);
+            foreach (int instance in prevLink.instanceIDs) {
+                tempLG = prevLink.myLGs[prevLink.instanceIDs.IndexOf(instance)].GetComponent<LinkGroup>();
+                if (LGpoint(From.parentMem, tempLG, false) == From)
+                    if (!LGisCW(LGpoint(From.parentMem, tempLG, true), LGpoint(From.parentMem, tempLG, false)))
+                        prevLGs.Add(instance);
 
-                if (LGpoint(From.parentMem, lG, true) == From)
-                    if (LGisCW(LGpoint(From.parentMem, lG, true), LGpoint(From.parentMem, lG, false)))
-                        prevLGs.Add(lG);
+                if (LGpoint(From.parentMem, tempLG, true) == From)
+                    if (LGisCW(LGpoint(From.parentMem, tempLG, true), LGpoint(From.parentMem, tempLG, false)))
+                        prevLGs.Add(instance);
             }
         }
 
         // move through shared LGs;
-        foreach (LinkGroup lG in sharedLGs) {
-            if (!CompareWPtoList(From, lG.termWPs) && !CompareWPtoList(From, lG.startWPs) && !CompareWPtoList(passLink.From, lG.termWPs) && !CompareWPtoList(passLink.From, lG.termWPs)) {
+        foreach (int instance in sharedLGs) {
+            tempLG = myLGs[instanceIDs.IndexOf(instance)].GetComponent<LinkGroup>();
+            if (!CompareWPtoList(From, tempLG.termWPs) && !CompareWPtoList(From, tempLG.startWPs)) {
                 // Full Swap;
-                lG.routeSeq.Remove(passLink.From);
-                lG.links.Remove(passLink);
-                if (LGisCW(LGpoint(From.parentMem, lG, true), LGpoint(From.parentMem, lG, false))) {
-                    lG.routeSeq.Insert(lG.routeSeq.IndexOf(From) + 1, passLink.From);
-                    lG.links.Insert(lG.links.IndexOf(this) + 1, passLink);
+                // Remove from 1;
+                //       if (From.name == "O-RBypass:exp")
+                //           Debug.Log("Instance:" + instance.ToString() + ", LG:" + tempLG.GetInstanceID().ToString());
+                tempLG.routeSeq.Remove(passLink.From);
+                tempLG.links.Remove(passLink);
+                if (LGisCW(LGpoint(From.parentMem, tempLG, true), LGpoint(From.parentMem, tempLG, false))) {
+                    // reinsert 1 at from + 1;
+                    tempLG.routeSeq.Insert(tempLG.routeSeq.IndexOf(From) + 1, passLink.From);
+                    tempLG.links.Insert(tempLG.links.IndexOf(this) + 1, passLink);
                 }
                 else {
-                    lG.routeSeq.Insert(lG.routeSeq.IndexOf(From), passLink.From);
-                    lG.links.Insert(lG.links.IndexOf(this), passLink);
+                    // reinsert 1 at from;
+                    tempLG.routeSeq.Insert(tempLG.routeSeq.IndexOf(From), passLink.From);
+                    tempLG.links.Insert(tempLG.links.IndexOf(this), passLink);
                 }
+
             }
             else // remove from 1;
-                lG.RemoveLink(passLink, passLink.From);
+                tempLG.RemoveLink(passLink, passLink.From);
         }
 
         // move through exclusige 0 LGs
         int ind;
-        foreach (LinkGroup lG in ex0) {
-            ind = lG.links.IndexOf(this);
+        foreach (int instance in ex0) {
+            tempLG = myLGs[instanceIDs.IndexOf(instance)].GetComponent<LinkGroup>();
+            ind = tempLG.links.IndexOf(this);
 
-            lG.RemoveLink(this, From); // Remove 0;  
-            if (CompareWPtoList(From, lG.termWPs))
-                lG.InsertLink(passLink, ind, true, false, From, ind + 1); // Add to 1;
-            else if (CompareWPtoList(From, lG.startWPs))
-                lG.InsertLink(passLink, ind, false, false, From, ind); // Add to 1;
+            tempLG.RemoveLink(this, From); // Remove 0;  
+            if (CompareWPtoList(From, tempLG.termWPs))
+                tempLG.InsertLink(passLink, ind, true, false, From, ind + 1); // Add to 1;
+            else if (CompareWPtoList(From, tempLG.startWPs))
+                tempLG.InsertLink(passLink, ind, false, false, From, ind); // Add to 1;
 
         }
 
         // move through exclusive 1 LGs;
-        foreach (LinkGroup lG in ex1) {
+        foreach (int instance in ex1) {
             // add to 0;
-            ind = lG.links.IndexOf(passLink);
-            if (CompareWPtoList(passLink.From, lG.startWPs))
-                lG.InsertLink(this, ind + 1, true, false, From, ind + 1);
+            tempLG = passLink.myLGs[passLink.instanceIDs.IndexOf(instance)].GetComponent<LinkGroup>();
+            ind = tempLG.links.IndexOf(passLink);
+            if (CompareWPtoList(passLink.From, tempLG.startWPs))
+                tempLG.InsertLink(this, ind + 1, true, false, From, ind + 1);
             else
-                lG.InsertLink(this, ind, false, false, From, ind + 1);
+                tempLG.InsertLink(this, ind, false, false, From, ind + 1);
         }
 
         // move through special;
         if (prevLink)
-            foreach (LinkGroup lG in prevLGs) // add to 1;
-                lG.InsertLink(passLink, lG.links.IndexOf(prevLink), !CompareWPtoList(From, lG.startWPs), false, passLink.From, lG.links.IndexOf(prevLink) + 1);
-
+            foreach (int instance in prevLGs) {
+                // add to 1;
+                tempLG = prevLink.myLGs[prevLink.instanceIDs.IndexOf(instance)].GetComponent<LinkGroup>();
+                tempLG.InsertLink(passLink, tempLG.links.IndexOf(prevLink), !CompareWPtoList(From, tempLG.startWPs), false, passLink.From, tempLG.links.IndexOf(prevLink) + 1);
+            }
     }
 
     // Update functions;

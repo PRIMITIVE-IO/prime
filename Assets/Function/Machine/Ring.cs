@@ -6,7 +6,7 @@ public class Ring : Polygon {
     public DataVec dat;
 
     void Start() {
-        DrawRing(Settings.varD1 / 3f, Settings.varD1 / 3f - .5f, 1f);
+        DrawRing(Settings.varD1 / 3f, Settings.varD1 / 3f - .5f * Settings.globalScale, 1f);
     }
 
     public int Check(Trit passTrit) {

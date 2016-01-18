@@ -250,9 +250,9 @@ public class LinkGroup : GraphicalController {
             count++;
         }
 
-        for (int g = 0; g < afterSplit.Count - 1; ++g) {
+        for (int g = 0; g < afterSplit.Count - 1; ++g)
             afterSplit[g].StartCoroutine(afterSplit[g].GraphicalSolve(1));
-        }
+
         if (afterSplit.Count > 0)
             yield return afterSplit[afterSplit.Count - 1].StartCoroutine(afterSplit[afterSplit.Count - 1].GraphicalSolve(1));
     }
@@ -266,9 +266,9 @@ public class LinkGroup : GraphicalController {
         for (int i = Links.Count - 1; i >= 0; --i)
             yield return Links[i].StartCoroutine(Links[i].SendAB(!forRev[i], System.Convert.ToInt32(Links[i].GetLength() * Settings.realCountDown / speedFactor), (values != null && values.Length > 0) ? values[0] : 0));
 
-        for (int g = 0; g < afterSplit.Count - 1; ++g) {
+        for (int g = 0; g < afterSplit.Count - 1; ++g)
             afterSplit[g].StartCoroutine(afterSplit[g].GraphicalReturn(1));
-        }
+
         if (afterSplit.Count > 0)
             yield return afterSplit[afterSplit.Count - 1].StartCoroutine(afterSplit[afterSplit.Count - 1].GraphicalReturn(1));
 

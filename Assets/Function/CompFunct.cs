@@ -20,12 +20,12 @@ public class CompFunct : Function {
 
     // Skeleton Vars;
     float x1;
-   // float x2;
+    // float x2;
     float x3;
     float y1;
     float y2;
- //   float y3;
-  //  float y4;
+    //   float y3;
+    //  float y4;
 
     // INIT Functions;
     protected new void Awake() {
@@ -36,11 +36,11 @@ public class CompFunct : Function {
         y2 = -varD1 * Mathf.Sqrt(2f);
         x3 = x1 * 2f;
 
-      //  x2 = x1 * 1.4f;
-    //    y3 = y1 - (x2 - x1);
-     //   y4 = y2 - y3;
+        //  x2 = x1 * 1.4f;
+        //    y3 = y1 - (x2 - x1);
+        //   y4 = y2 - y3;
 
-        float dropD = 10f;
+        float dropD = 10f * Settings.globalScale;
 
         // add waypoints;
         AddWaypoint(Items.NewWaypoint(true, "U"), Vector3.zero, "U"); // point for return Var;
@@ -94,7 +94,7 @@ public class CompFunct : Function {
         comparerGO.transform.parent = graphicalGO.transform;
         comparer = comparerGO.AddComponent<Comparer>();
         comparer.DrawComparer(routingWPs[0].transform.localPosition.x, inputWPs[0].transform.localPosition.x);
-        comparer.transform.localPosition = new Vector3(inputWPs[0].transform.localPosition.x, .5f, inputWPs[0].transform.localPosition.z);
+        comparer.transform.localPosition = new Vector3(inputWPs[0].transform.localPosition.x, .5f * Settings.globalScale, inputWPs[0].transform.localPosition.z);
 
         OpList.Add(comparer.topEq.rend);
         OpList.Add(comparer.botEq.rend);
@@ -118,7 +118,7 @@ public class CompFunct : Function {
 
     public override IEnumerator GraphicalReturn(params int[] values) {
         if (Settings.ExplodeTrits) {
-           // int passCD = System.Convert.ToInt32((float)(Settings.countDown) * .5f);
+            // int passCD = System.Convert.ToInt32((float)(Settings.countDown) * .5f);
 
             CompSemanticController compSem = GetComponent<CompSemanticController>();
 

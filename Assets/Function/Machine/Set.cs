@@ -61,7 +61,7 @@ public class Set : MonoBehaviour {
         // on complete;
         if (trit2.state == 1) {
             if (trit1.state == 0) {
-                StartCoroutine(trit1.Set(1, passCD));
+                StartCoroutine(trit1.SetState(1, passCD));
                 trit1.SetData();
             }
             else if (trit1.state == 1)

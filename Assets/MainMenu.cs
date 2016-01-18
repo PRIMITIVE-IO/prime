@@ -25,6 +25,7 @@ public class MainMenu : MonoBehaviour {
     bool themesShown = false;
 
     Vector3 menuCenter = new Vector2(-130f, 30f);
+    float indent = 105f;
 
     void Start() {
         float wPad = 20f;
@@ -90,7 +91,7 @@ public class MainMenu : MonoBehaviour {
         currFile.transform.SetParent(transform, false);
         currFile.transform.localEulerAngles = Vector3.zero;
         currFile.transform.localScale = new Vector3(.1f, .1f, .1f);
-        currFile.transform.localPosition = new Vector2(load.transform.localPosition.x + 80f, load.transform.localPosition.y);
+        currFile.transform.localPosition = new Vector2(load.transform.localPosition.x + indent, load.transform.localPosition.y);
 
         // IPS;
         IPS = Items.NewText("IPS:", false, 20, TextAnchor.MiddleLeft);
@@ -107,7 +108,7 @@ public class MainMenu : MonoBehaviour {
         currIPS.transform.SetParent(transform, false);
         currIPS.transform.localEulerAngles = Vector3.zero;
         currIPS.transform.localScale = new Vector3(.1f, .1f, .1f);
-        currIPS.transform.localPosition = new Vector2(IPS.transform.localPosition.x + 80f, IPS.transform.localPosition.y);
+        currIPS.transform.localPosition = new Vector2(IPS.transform.localPosition.x + indent, IPS.transform.localPosition.y);
         
     }
 
@@ -135,7 +136,7 @@ public class MainMenu : MonoBehaviour {
 
         // animate;
         Canvas can = GetComponent<Canvas>();
-        for (int ii = Settings.countDown; ii > 1; ii--) {
+        for (int ii = 0; ii > 1; ii--) {
             can.planeDistance = Mathf.Lerp(can.planeDistance, endZ, (1f / ii));
             yield return new WaitForFixedUpdate();
         }
@@ -171,7 +172,7 @@ public class MainMenu : MonoBehaviour {
 
     void ShowThemes(bool show) {
         themesShown = show;
-        selectedTheme.transform.parent.localPosition = new Vector3(theme.transform.localPosition.x + 70f, theme.transform.localPosition.y, -2f);
+        selectedTheme.transform.parent.localPosition = new Vector3(theme.transform.localPosition.x + indent-10f, theme.transform.localPosition.y, -2f);
         selectedTheme.transform.parent.gameObject.SetActive(true);
 
         if (!show) {

@@ -36,7 +36,7 @@ public abstract class Monad : GraphicalController {
         // Attach function to return and wp;
         returnToWP = wp;
         returnTo = wp.parent;
-        transform.SetParent(returnTo.transform,false);
+        transform.SetParent(returnTo.transform, false);
         transform.localPosition = returnToWP.transform.localPosition;
         transform.localEulerAngles = Vector3.zero;
 
@@ -73,7 +73,7 @@ public abstract class Monad : GraphicalController {
         shown = passShow;
         foreach (Waypoint wp in inputWPs)
             wp.Show(passShow, false, false);
-        
+
     }
 
     public virtual void AddWaypoint(Waypoint passWay, Vector3 position, string wayType) {
@@ -124,12 +124,12 @@ public abstract class Monad : GraphicalController {
         }
 
         if (GetComponent<CallFunct>() || GetComponent<AddFunct>() || GetComponent<SubFunct>() || GetComponent<MultFunct>() || GetComponent<ModFunct>())
-            lg.InsertLink(GetComponent<Function>().internalLinks[0], 1,true, false);
+            lg.InsertLink(GetComponent<Function>().internalLinks[0], 1, true, false);
 
         // add next waypoint up that link is landing on;
-        if (returnTo) 
+        if (returnTo)
             returnTo.Thread(lg);
-        
+
     }
 
     // EXPLODE Functions;
@@ -166,7 +166,7 @@ public abstract class Monad : GraphicalController {
             else
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, Vector3.zero, lerp));
         }
-        
+
     }
 
     public void PauseExplode() {

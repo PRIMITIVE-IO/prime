@@ -34,6 +34,7 @@ public class Polygon : MonoBehaviour {
     }
 
     public void DrawRing(float R1, float R2, float prct) {
+        prct = Mathf.Abs(prct);
         int side = System.Convert.ToInt32(numSegIn360 * prct * 10f);
 
         Vector3[] skinList = new Vector3[side * 2];

@@ -60,14 +60,14 @@ public class DataVec : Vector {
             if (flPt.values[ii] == comp[0]) {
                 // ON trit;
                 if (pos)
-                    StartCoroutine(tritArr[tritArr.Count - 1 - ii].Set(1, 0));
+                    StartCoroutine(tritArr[tritArr.Count - 1 - ii].SetState(1, 0));
                 else
-                    StartCoroutine(tritArr[tritArr.Count - 1 - ii].Set(-1, 0));
+                    StartCoroutine(tritArr[tritArr.Count - 1 - ii].SetState(-1, 0));
                 dataArr[dataArr.Count - 1 - ii] = 1;
             }
             else {
                 // OFF trit;
-                StartCoroutine(tritArr[tritArr.Count - 1 - ii].Set(0, 0));
+                StartCoroutine(tritArr[tritArr.Count - 1 - ii].SetState(0, 0));
                 dataArr[dataArr.Count - 1 - ii] = 0;
             }
         }
@@ -103,7 +103,7 @@ public class DataVec : Vector {
         }
 
         // set trit val;
-        addTrit.StartCoroutine(addTrit.Set(val, 0));
+        addTrit.StartCoroutine(addTrit.SetState(val, 0));
     }
 
     public void RemoveTritAt(int ind) {
@@ -133,7 +133,7 @@ public class DataVec : Vector {
     public override void Show(bool passShow) {
         base.Show(passShow);
         foreach (Trit trit in tritArr)
-            trit.gameObject.SetActive(passShow);
+            trit.Show(passShow);
     }
 
     public override void AutoDestroy() {
