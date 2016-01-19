@@ -8,7 +8,7 @@ public static class Settings {
     // Mode Vars;
     public static bool ExplodeSolve = false;
     public static bool ExplodeTrits = false;
-    //public static bool vrMode = VRDevice.isPresent;
+  //  public static bool vrMode = VRDevice.isPresent;
     public static bool vrMode = (VRSettings.loadedDevice != VRDeviceType.None);
 
     // Countdown Vars;

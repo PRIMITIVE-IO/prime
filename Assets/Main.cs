@@ -53,6 +53,8 @@ public class Main : MonoBehaviour {
     IOFunct hovTarget;
     int accumulator = 0;
     int holdCount = 0;
+    int upCount = 0;
+    int downCount = 0;
 
     //Animation Vars;
     int fanState = 0;
@@ -681,10 +683,25 @@ public class Main : MonoBehaviour {
             }
 
             if (initMenu) {
-                if (Input.GetAxis("Mouse Y") > 50f)
+                if (Input.GetAxis("Mouse Y") > 0f)
+                    upCount++;
+                else
+                    upCount = 0;
+
+                if (Input.GetAxis("Mouse Y") < 0f)
+                    downCount++;
+                else
+                    downCount = 0;
+
+                if (upCount > 5) {
                     MM.ScrollTheme(false);
-                else if (Input.GetAxis("Mouse Y") < -50f)
+                    upCount = 0;
+                }
+
+                if (downCount > 5) {
                     MM.ScrollTheme(true);
+                    downCount = 0;
+                }
             }
 
         }
@@ -711,8 +728,8 @@ public class Main : MonoBehaviour {
             }
         }
 
-        // SELECT: if mouse is down -> select;
-        if (Input.GetMouseButtonDown(0)) {
+        // SELECT: if mouse is down -> select;        
+        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.PageUp)) {
             // deselect;
             Deselect();
             if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
@@ -722,9 +739,11 @@ public class Main : MonoBehaviour {
             else
                 StartCoroutine(ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
         }
-        if (Input.GetMouseButtonDown(1))
+        if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.PageDown))
             if (Physics.Raycast(ray, out hit, Mathf.Infinity))
                 CE.Open(FindUp(hit.transform.gameObject));
+            else
+                CE.CloseAll();
 
         // KEYBOARD............
         if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))
@@ -766,7 +785,7 @@ public class Main : MonoBehaviour {
         if (Input.GetKeyDown(KeyCode.Space))
             Settings.SetPause(); //pause/unpause;
 
-        if (Input.GetKeyDown(KeyCode.F7)) {
+        if (Input.GetKeyDown(KeyCode.F7) || Input.GetKeyDown(KeyCode.F5)) {
             // Explode/Collapse;
             bool allCollapse = true;
             foreach (OBJ obj in OBJarr) {
@@ -787,18 +806,16 @@ public class Main : MonoBehaviour {
         }
 
         if (Settings.vrMode) {
-            if (Input.GetKeyDown(KeyCode.F1))
+            if (Input.GetKeyDown(KeyCode.F1) || Input.GetKeyDown(KeyCode.B))
                 MM.Show(!MM.menuShown);
 
-            if (Input.GetKeyDown(KeyCode.DownArrow))
+            if (Input.GetKeyDown(KeyCode.PageDown))
                 if (MM.menuShown)
                     MM.ScrollTheme(false);
 
-
-            if (Input.GetKeyDown(KeyCode.UpArrow))
+            if (Input.GetKeyDown(KeyCode.PageUp))
                 if (MM.menuShown)
                     MM.ScrollTheme(true);
-
         }
 
     }

@@ -54,4 +54,13 @@ public class CodeEditor : MonoBehaviour {
         Destroy(close);
     }
 
+    public void CloseAll() {
+        cloneSCs.Clear();
+        for (int ii = 0; ii<clones.Count; ii++) {
+            Destroy(clones[ii]);            
+        }
+
+        clones.Clear();
+    }
+
 }
