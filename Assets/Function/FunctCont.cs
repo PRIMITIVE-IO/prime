@@ -611,14 +611,16 @@ public class FunctCont : GraphicalController {
     }
 
     // Side Conduit Functions;
-    public Waypoint FindTipWP(IOFunct receiver) {
-        foreach (Waypoint wp in escTipWPsR)
-            if (wp.myReceiver == receiver)
-                return wp;
-
-        foreach (Waypoint wp in escTipWPsL)
-            if (wp.myReceiver == receiver)
-                return wp;
+    public Waypoint FindTipWP(IOFunct receiver, bool right) {
+        if (right) {
+            foreach (Waypoint wp in escTipWPsR)
+                if (wp.myReceiver == receiver)
+                    return wp;
+        }
+        else
+            foreach (Waypoint wp in escTipWPsL)
+                if (wp.myReceiver == receiver)
+                    return wp;
 
         return null;
     }
@@ -644,22 +646,27 @@ public class FunctCont : GraphicalController {
         Waypoint wp1;
         Waypoint wp2;
 
+        float z1;
+        float z2;
+
         for (int ii = 1; ii < tList.Count - 1; ii++) {
             wp1 = tList[ii];
             wp2 = tList[ii + 1];
-            if (transform.InverseTransformPoint(wp1.transform.position).z < transform.InverseTransformPoint(wp2.transform.position).z) {
+            z1 = transform.InverseTransformPoint(wp1.transform.position).z;
+            z2 = transform.InverseTransformPoint(wp2.transform.position).z;
+
+            if ((wp1.escUp && z1 < z2) || (!wp1.escUp && z1 > z2)) {
                 tList[ii] = wp2;
                 tList[ii + 1] = wp1;
 
                 // remove down;
-                wp1.myEscLink.RemoveLGsInboundFrom(wp2.myEscLink);
+                foreach (LinkGroup lG in wp2.myEscLink.myLGs)
+                    if (lG.links.Contains(wp1.myEscLink))
+                        lG.RemoveLink(wp1.myEscLink);
 
                 // copy LGs up;
-                int copyInd;
-                foreach (LinkGroup lG in wp1.myEscLink.myLGs) {
-                    copyInd = lG.GetComponent<LinkGroup>().routeSeq.IndexOf(wp1);
-                    lG.GetComponent<LinkGroup>().InsertLink(wp2.myEscLink, copyInd, true, true);
-                }
+                foreach (LinkGroup lG in wp1.myEscLink.myLGs)
+                    lG.InsertLink(wp2.myEscLink, lG.links.IndexOf(wp1.myEscLink) + 1, true, true);
 
                 ii = 0;
             }
@@ -674,36 +681,59 @@ public class FunctCont : GraphicalController {
         }
     }
 
-    public Waypoint NewTip(bool escUp, IOFunct receiver) {
+    public Waypoint NewTip(bool escUp, IOFunct receiver, bool right) {
         // create escapeWP and add to membrane;
         Waypoint newTip = Items.NewWaypoint(false, "EscapeTip_" + name.ToString());
         newTip.escUp = escUp;
 
         newTip.myReceiver = receiver;
 
-        escTipWPsR.Add(newTip);
         List<Waypoint> newList = new List<Waypoint>();
-        escWPsR.Add(newList);
-        newTip.selfInd = escWPsR.Count;
+        if (right) {
+            escTipWPsR.Add(newTip);
+            escWPsR.Add(newList);
+            newTip.selfInd = escWPsR.Count;
+        }
+        else {
+            escTipWPsL.Add(newTip);
+            escWPsL.Add(newList);
+            newTip.selfInd = escWPsL.Count;
+        }
         StraightLink tipLink;
         if (escUp) {
-            tipLink = Items.NewStraightLink(newTip, routingWPs[1], urWPCont.transform);
-            newTip.transform.SetParent(urWPCont.transform, false);
             int extInd = 0;
-            foreach (Waypoint wp in escTipWPsR)
-                if (wp.escUp)
-                    extInd++;
-
+            if (right) {
+                tipLink = Items.NewStraightLink(newTip, routingWPs[1], urWPCont.transform);
+                newTip.transform.SetParent(urWPCont.transform, false);
+                foreach (Waypoint wp in escTipWPsR)
+                    if (wp.escUp)
+                        extInd++;
+            }
+            else {
+                tipLink = Items.NewStraightLink(newTip, routingWPs[1], ulWPCont.transform);
+                newTip.transform.SetParent(ulWPCont.transform, false);
+                foreach (Waypoint wp in escTipWPsL)
+                    if (wp.escUp)
+                        extInd++;
+            }
             newTip.extInd = extInd;
         }
         else {
-            tipLink = Items.NewStraightLink(newTip, routingWPs[3], lrWPCont.transform);
-            newTip.transform.SetParent(lrWPCont.transform, false);
             int intInd = 0;
-            foreach (Waypoint wp in escTipWPsR)
-                if (!wp.escUp)
-                    intInd++;
-
+            if (right) {
+                tipLink = Items.NewStraightLink(newTip, routingWPs[3], lrWPCont.transform);
+                newTip.transform.SetParent(lrWPCont.transform, false);
+                foreach (Waypoint wp in escTipWPsR)
+                    if (!wp.escUp)
+                        intInd++;
+            }
+            else {
+                tipLink = Items.NewStraightLink(newTip, routingWPs[3], llWPCont.transform);
+                newTip.transform.SetParent(llWPCont.transform, false);
+                foreach (Waypoint wp in escTipWPsL)
+                    if (!wp.escUp)
+                        intInd++;
+            }
             newTip.intInd = intInd;
         }
         newTip.myEscLink = tipLink;

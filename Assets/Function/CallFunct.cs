@@ -15,11 +15,14 @@ public class CallFunct : Function {
     // Links;
     public StraightLink escLink1;
     public StraightLink escLink2;
+    public LinkGroup myEscLG;
 
     // Internal
     Polygon spinner;
     float spinRot = 0f;
     float spacing = 5f * Settings.globalScale;
+
+    public bool right = true;
 
     // calibration vars;
     float varD1 = Settings.varD1 * 2f / 3f;
@@ -161,6 +164,7 @@ public class CallFunct : Function {
     }
 
     public void Mirror() {
+        right = false;
         routingWPs[1].transform.localPosition = new Vector3(-varD1, 0f, -varD1 * .5f);
         spinRot = -90f;
         spinner.transform.localRotation = Quaternion.Euler(new Vector3(0f, -180f, 0f));
@@ -171,11 +175,14 @@ public class CallFunct : Function {
 
     public override void Select(bool select) {
         if (receiverIO) {
-            if (select)
+            if (select) {
                 receiverIO.ioFunct.StartCoroutine(receiverIO.ioFunct.SetState(2, Settings.countDown));
-            else
+                myEscLG.StartCoroutine(myEscLG.SetState(2, Settings.countDown));
+            }
+            else {
                 receiverIO.ioFunct.StartCoroutine(receiverIO.ioFunct.SetState(1, Settings.countDown));
-
+                myEscLG.StartCoroutine(myEscLG.SetState(1, Settings.countDown));
+            }
         }
         base.Select(select);
     }

@@ -49,7 +49,7 @@ public class LinkGroup : GraphicalController {
         receiverIO = passReceiverIO;
 
         caller.receiverIO = receiverIO;
-        caller.mySendLinks.Add(this);
+        caller.myEscLG = this;
         parentIO = caller.GetIOFunct();
         parentFunctC = parentIO.parentFunctCont;
 
@@ -80,10 +80,10 @@ public class LinkGroup : GraphicalController {
 
             if (!recursive) {
                 // search existing escape WPs to determine if one already exists;                
-                Waypoint result = parentFunctC.FindTipWP(receiverIO);
+                Waypoint result = parentFunctC.FindTipWP(receiverIO, caller.right);
 
                 if (result == null)
-                    result = parentFunctC.NewTip(escUp, receiverIO); // create new tipWP;
+                    result = parentFunctC.NewTip(escUp, receiverIO, caller.right); // create new tipWP;
 
                 caller.routingWPs[1].selfInd = result.selfInd;
                 if (escUp)
@@ -179,15 +179,16 @@ public class LinkGroup : GraphicalController {
         }
 
         if (!recursive) {
-            // add final circle Links to end and route end;
-            float d1 = Vector3.Distance(lastWP.transform.position, receiverIO.parentFunctCont.routingWPs[0].transform.position);
-            float d2 = Vector3.Distance(lastWP.transform.position, receiverIO.parentFunctCont.routingWPs[1].transform.position);
-
             startWPs[2] = lastWP;
+
+            // add final circle Links to end and route end;
+            float d1 = Vector3.Distance(startWPs[2].transform.position, receiverIO.parentFunctCont.routingWPs[0].transform.position);
+            float d2 = Vector3.Distance(startWPs[2].transform.position, receiverIO.parentFunctCont.routingWPs[1].transform.position);
+
             if (d1 < d2) {
                 enterLeft = true;
                 termWPs[2] = receiverIO.parentFunctCont.routingWPs[0];
-                receiverIO.parentFunctCont.parentMem.AddCircLinks(lastWP, receiverIO.parentFunctCont.routingWPs[0], this);
+                receiverIO.parentFunctCont.parentMem.AddCircLinks(startWPs[2], termWPs[2], this);
                 AddLink(receiverIO.entryLinksL[4], true, true);
                 AddLink(receiverIO.entryLinksL[2], true, true);
                 AddLink(receiverIO.entryLinksL[1], true, true);
@@ -195,7 +196,7 @@ public class LinkGroup : GraphicalController {
             }
             else {
                 termWPs[2] = receiverIO.parentFunctCont.routingWPs[1];
-                receiverIO.parentFunctCont.parentMem.AddCircLinks(lastWP, receiverIO.parentFunctCont.routingWPs[1], this);
+                receiverIO.parentFunctCont.parentMem.AddCircLinks(startWPs[2], termWPs[2], this);
                 AddLink(receiverIO.entryLinksR[4], true, true);
                 AddLink(receiverIO.entryLinksR[2], true, true);
                 AddLink(receiverIO.entryLinksR[1], true, true);
@@ -381,52 +382,71 @@ public class LinkGroup : GraphicalController {
             return;
 
         // connect end of sequence with closest IO entry point;
-        int mod = 0;
-        if (!recursive)
-            mod = 1;
-        if (routeSeq.Count > 3 + mod) {
-            Vector3 test = routeSeq[routeSeq.Count - 4 - mod].transform.position;
-            float d1 = Vector3.Distance(test, receiverIO.routingWPs[2 + mod * 2].transform.position);
-            float d2 = Vector3.Distance(test, receiverIO.routingWPs[3 + mod * 2].transform.position);
+        if (!recursive && startWPs[2] != null) {
+            float d1 = Vector3.Distance(startWPs[2].transform.position, receiverIO.parentFunctCont.routingWPs[0].transform.position);
+            float d2 = Vector3.Distance(startWPs[2].transform.position, receiverIO.parentFunctCont.routingWPs[1].transform.position);
 
             if ((d1 < d2 && !enterLeft) || (d1 >= d2 && enterLeft)) {
                 // swap end waypoints to link to other IO rouWP;
                 enterLeft = !enterLeft;
 
                 if (enterLeft) {
-                    if (!recursive)
-                        termWPs[2] = receiverIO.routingWPs[2 + mod * 2];
+                    // reassign termWP and memLink.To;
+                    termWPs[2] = receiverIO.parentFunctCont.routingWPs[0];
+
+
+                    // remove LG from RHS links;
                     receiverIO.entryLinksR[0].RemoveFromLinkG(this);
                     receiverIO.entryLinksR[1].RemoveFromLinkG(this);
-                    links[links.Count - 3 - mod].To = receiverIO.routingWPs[2 + mod * 2];
-                    if (!recursive) {
-                        receiverIO.entryLinksR[2].RemoveFromLinkG(this);
-                        links[links.Count - 3] = receiverIO.entryLinksL[2];
-                        receiverIO.entryLinksL[2].AddToLinkG(this, true);
-                    }
+                    receiverIO.entryLinksR[2].RemoveFromLinkG(this);
+                    receiverIO.entryLinksR[4].RemoveFromLinkG(this);
+
+                    // reassign to LHS links;
+                    links[links.Count - 4] = receiverIO.entryLinksL[4];
+                    routeSeq[routeSeq.Count - 5] = receiverIO.entryLinksL[4].From;
+                    receiverIO.entryLinksL[4].AddToLinkG(this, true);
+
+                    links[links.Count - 3] = receiverIO.entryLinksL[2];
+                    routeSeq[routeSeq.Count - 4] = receiverIO.entryLinksL[2].From;
+                    receiverIO.entryLinksL[2].AddToLinkG(this, true);
+
                     links[links.Count - 2] = receiverIO.entryLinksL[1];
-                    links[links.Count - 1] = receiverIO.entryLinksL[0];
+                    routeSeq[routeSeq.Count - 3] = receiverIO.entryLinksL[1].From;
                     receiverIO.entryLinksL[1].AddToLinkG(this, true);
+
+                    links[links.Count - 1] = receiverIO.entryLinksL[0];
+                    routeSeq[routeSeq.Count - 2] = receiverIO.entryLinksL[0].From;
                     receiverIO.entryLinksL[0].AddToLinkG(this, true);
                 }
                 else {
-                    if (!recursive)
-                        termWPs[2] = receiverIO.routingWPs[3 + mod * 2];
+                    // reassign termWP and memLink.To;
+                    termWPs[2] = receiverIO.parentFunctCont.routingWPs[1];
+
+
+                    // remove LG from LHS links;
                     receiverIO.entryLinksL[0].RemoveFromLinkG(this);
                     receiverIO.entryLinksL[1].RemoveFromLinkG(this);
-                    links[links.Count - 3 - mod].To = receiverIO.routingWPs[3 + mod * 2];
-                    if (!recursive) {
-                        receiverIO.entryLinksL[2].RemoveFromLinkG(this);
-                        links[links.Count - 3] = receiverIO.entryLinksR[2];
-                        receiverIO.entryLinksR[2].AddToLinkG(this, true);
-                    }
+                    receiverIO.entryLinksL[2].RemoveFromLinkG(this);
+                    receiverIO.entryLinksL[4].RemoveFromLinkG(this);
+
+                    // reassign to RHS links;
+                    links[links.Count - 4] = receiverIO.entryLinksR[4];
+                    routeSeq[routeSeq.Count - 5] = receiverIO.entryLinksR[4].From;
+                    receiverIO.entryLinksR[4].AddToLinkG(this, true);
+
+                    links[links.Count - 3] = receiverIO.entryLinksR[2];
+                    routeSeq[routeSeq.Count - 4] = receiverIO.entryLinksR[2].From;
+                    receiverIO.entryLinksR[2].AddToLinkG(this, true);
+
                     links[links.Count - 2] = receiverIO.entryLinksR[1];
-                    links[links.Count - 1] = receiverIO.entryLinksR[0];
+                    routeSeq[routeSeq.Count - 3] = receiverIO.entryLinksR[1].From;
                     receiverIO.entryLinksR[1].AddToLinkG(this, true);
+
+                    links[links.Count - 1] = receiverIO.entryLinksR[0];
+                    routeSeq[routeSeq.Count - 2] = receiverIO.entryLinksR[0].From;
                     receiverIO.entryLinksR[0].AddToLinkG(this, true);
                 }
-                routeSeq[routeSeq.Count - 3 - mod] = links[links.Count - 2 - mod].From;
-                links[links.Count - 3 - mod].UpdateLink(false);
+
             }
         }
     }

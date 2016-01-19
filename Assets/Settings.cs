@@ -89,7 +89,7 @@ public static class Settings {
             if (Theme == "ZION") {
                 Outline oL = tempText.gameObject.AddComponent<Outline>();
                 oL.effectColor = Color.black;
-                oL.effectDistance = new Vector2(8f * globalScale, 8f * globalScale);
+                oL.effectDistance = new Vector2(8f, 8f);
             }
             else if (gO.GetComponent<Outline>())
                 GameObject.Destroy(gO.GetComponent<Outline>());
@@ -120,6 +120,8 @@ public static class Settings {
             tempF.outlineColorList = new Color[5] { noColor, offColor2, onColor, dimColor2, errorColor };
             tempF.backColorList = new Color[5] { noColor, offColor2, backColor, dimColor2, errorColor };
             tempF.StartCoroutine(tempF.SetState(tempF.state, 0));
+            foreach (Renderer rend in tempF.machineModels)
+                rend.material.color = offColor;
         }
 
         Trit tempTrit;
@@ -163,6 +165,8 @@ public static class Settings {
         float dimmer2 = .5f;
         float dimmer3 = .3f;
 
+        backMat = new Material(main.mainShaderO);
+        mainMat = new Material(main.mainShaderO);
         unlitMat = new Material(main.unlitShader);
 
         switch (Theme) {
@@ -178,10 +182,10 @@ public static class Settings {
 
                 float offs = 0f;
                 noColor = new Color(0f, 0f, 0f, 0f);
-                offColor = new Color(reds * dimmer3 / 255f, greens * dimmer3 / 255f, blues * dimmer3 / 255f, .5f);
-                offColor2 = new Color(reds * .3f / 255f, greens * .3f / 255f, blues * .3f / 255f, .2f);
+                offColor = new Color(reds * .7f / 255f, greens * .7f / 255f, blues / 255f, .8f);
+                offColor2 = new Color((reds * .7f) / 255f, (greens * .7f) / 255f, blues / 255f, 1f);
                 dimColor = new Color(reds * dimmer2 / 255f, greens * dimmer2 / 255f, blues * dimmer2 / 255f, .7f);
-                dimColor2 = new Color(reds * .3f / 255f, greens * .3f / 255f, blues * .3f / 255f, .05f);
+                dimColor2 = new Color(170f / 255f, 180f / 255f, 255f / 255f, .8f);
                 onColor = new Color(240f / 255f, 240f / 255f, 255f / 255f, 1f);
 
                 negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
@@ -201,9 +205,6 @@ public static class Settings {
 
                 secSizeMult = 1.3f;
 
-                backMat = new Material(main.toonShaderO);
-                mainMat = new Material(main.toonShaderO);
-
                 cam.hdr = false;
                 bloom.enabled = false;
                 QualitySettings.antiAliasing = 8;
@@ -218,10 +219,10 @@ public static class Settings {
                 backColor = new Color(255f / 255f, 255f / 255f, 255f / 255f, 1f);
 
                 noColor = new Color(1f, 1f, 1f, 0f);
-                offColor = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .5f);
-                offColor2 = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, .3f);
+                offColor = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, dimmer2);
+                offColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .5f);
                 dimColor = new Color(reds / 255f, greens / 255f, blues / 255f, .7f);
-                dimColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .4f);
+                dimColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .7f);
                 onColor = Color.black;
 
                 negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
@@ -240,9 +241,6 @@ public static class Settings {
                 secFontColor = Color.black;
                 secSizeMult = 1f;
 
-                backMat = new Material(main.toonShaderO);
-                mainMat = new Material(main.toonShaderO);
-
                 cam.hdr = false;
                 bloom.enabled = false;
                 QualitySettings.antiAliasing = 8;
@@ -258,10 +256,10 @@ public static class Settings {
                 backColor = new Color(reds / 255f, greens / 255f, blues / 255f, .8f);
 
                 noColor = new Color(0f, 0f, 0f, 0f);
-                offColor = new Color((reds * dimmer2) / 255f, (greens * dimmer2) / 255f, (blues * dimmer2) / 255f, .5f);
-                offColor2 = new Color((reds) / 255f, (greens) / 255f, (blues) / 255f, .3f);
+                offColor = new Color((reds * dimmer2) / 255f, (greens * dimmer2) / 255f, (blues * dimmer2) / 255f, dimmer2);
+                offColor2 = new Color((reds * .7f) / 255f, (greens * .7f) / 255f, (blues) / 255f, .5f);
                 dimColor = new Color(reds / 255f, greens / 255f, blues / 255f, .7f);
-                dimColor2 = new Color(reds * .3f / 255f, greens * .3f / 255f, blues * .3f / 255f, .4f);
+                dimColor2 = new Color(reds * .6f / 255f, greens * .6f / 255f, blues / 255f, .4f);
                 onColor = new Color(reds / 255f, greens / 255f, blues / 255f, 1f);
 
                 negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
@@ -282,9 +280,6 @@ public static class Settings {
 
                 secSizeMult = 1f;
 
-                backMat = new Material(main.toonShaderO);
-                mainMat = new Material(main.toonShaderO);
-
                 cam.hdr = true;
                 bloom.enabled = true;
                 QualitySettings.antiAliasing = 0;
@@ -297,8 +292,8 @@ public static class Settings {
 
                 offs = 0f;
                 noColor = new Color(0f, 0f, 0f, 0f);
-                offColor = new Color(140f / 255f, 140f / 255f, 140f / 255f, .5f);
-                offColor2 = new Color(170f / 255f, 170f / 255f, 170f / 255f, .5f);
+                offColor = new Color(140f / 255f, 140f / 255f, 140f / 255f, dimmer2);
+                offColor2 = new Color(170f / 255f, 170f / 255f, 170f / 255f, dimmer2);
                 dimColor = new Color(170f / 255f, 170f / 255f, 170f / 255f, .7f);
                 dimColor2 = new Color(170f / 255f, 170f / 255f, 170f / 255f, .4f);
                 onColor = Color.black;
@@ -357,9 +352,6 @@ public static class Settings {
                 secFontColor = Color.green;
                 secSizeMult = 2f;
 
-                backMat = new Material(main.toonShaderO);
-                mainMat = new Material(main.toonShaderO);
-
                 cam.hdr = false;
                 bloom.enabled = false;
                 QualitySettings.antiAliasing = 8;
@@ -367,6 +359,21 @@ public static class Settings {
             default:
                 break;
         }
+
+        backColor = new Color(backColor.r * backColor.a, backColor.g * backColor.a, backColor.b * backColor.a);
+
+        noColor = new Color(noColor.r * noColor.a, noColor.g * noColor.a, noColor.b * noColor.a);
+        offColor = new Color(offColor.r * offColor.a, offColor.g * offColor.a, offColor.b * offColor.a);
+        offColor2 = new Color(offColor2.r * offColor2.a, offColor2.g * offColor2.a, offColor2.b * offColor2.a);
+        dimColor = new Color(dimColor.r * dimColor.a, dimColor.g * dimColor.a, dimColor.b * dimColor.a);
+        dimColor2 = new Color(dimColor2.r * dimColor2.a, dimColor2.g * dimColor2.a, dimColor2.b * dimColor2.a);
+        onColor = new Color(onColor.r * onColor.a, onColor.g * onColor.a, onColor.b * onColor.a);
+
+        negColor = new Color(negColor.r * negColor.a, negColor.g * negColor.a, negColor.b * negColor.a);
+        posColor = new Color(posColor.r * posColor.a, posColor.g * posColor.a, posColor.b * posColor.a);
+
+        linkOffColor = new Color(linkOffColor.r * linkOffColor.a, linkOffColor.g * linkOffColor.a, linkOffColor.b * linkOffColor.a);
+        memColor = new Color(memColor.r * memColor.a, memColor.g * memColor.a, memColor.b * memColor.a);
 
         mainFontMat = main.mainFontMat;
         cam.backgroundColor = background;

@@ -383,15 +383,15 @@ public class Polygon : MonoBehaviour {
     public IEnumerator SetColor(Color passColor, int passCD) {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
-            Colorer(rend, passColor, (float)(passCD - ii) / passCD);
+            Colorer(passColor, (float)(passCD - ii) / passCD);
             yield return new WaitForFixedUpdate();
         }
 
         // on complete;
-        Colorer(rend, passColor, 1f);
+        Colorer(passColor, 1f);
     }
 
-    void Colorer(Renderer rend, Color passColor, float lerp) {
+    void Colorer(Color passColor, float lerp) {
         rend.material.color = Color.Lerp(rend.material.color, passColor, lerp);
     }
 

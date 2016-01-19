@@ -355,22 +355,18 @@ public class Membrane : MonoBehaviour {
         foreach (Waypoint escWP in escWPs) {
             if (escWP.escUp) {
                 // find the parallel angle of the parent callF's side routingWP -> place WP directly above side routingWP;
-                if (escWP.myParentIO.parentFunctCont.exp && escWP.rhs) {
+                if (escWP.myParentIO.parentFunctCont.exp && escWP.rhs) 
                     // Exploding towards RHS;
                     escWP.currChord = Mathf.Lerp(escWP.currChord, escWP.myParentIO.parentFunctCont.posW, lerp);
-                }
-                else if (escWP.myParentIO.parentFunctCont.exp && !escWP.rhs) {
+                else if (escWP.myParentIO.parentFunctCont.exp && !escWP.rhs) 
                     // Exploding towards LHS;
                     escWP.currChord = Mathf.Lerp(escWP.currChord, escWP.myParentIO.parentFunctCont.negW, lerp);
-                }
-                else if (!escWP.myParentIO.parentFunctCont.exp && escWP.rhs) {
+                else if(!escWP.myParentIO.parentFunctCont.exp && escWP.rhs)
                     // Collapsing towards RHS;
                     escWP.currChord = Mathf.Lerp(escWP.currChord, 10f * Settings.globalScale, lerp);
-                }
-                else {
+                else 
                     // Collapsing towards LHS;
                     escWP.currChord = Mathf.Lerp(escWP.currChord, -10f * Settings.globalScale, lerp);
-                }
 
                 parAng = Mathf.Atan2(escWP.currChord, currMemR) * 180f / Mathf.PI;
 

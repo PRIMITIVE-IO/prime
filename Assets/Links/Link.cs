@@ -11,7 +11,6 @@ public abstract class Link : MonoBehaviour {
     public bool multi = false;
     public bool shown;
     public List<LinkGroup> myLGs = new List<LinkGroup>();
-    public List<int> instanceIDs = new List<int>();
 
     protected Vector3 lastF;
     protected Vector3 lastT;
@@ -171,8 +170,7 @@ public abstract class Link : MonoBehaviour {
     }
 
     public void AddToLinkG(LinkGroup passLG, bool thin) {
-        myLGs.Add(passLG);
-        instanceIDs.Add(passLG.GetInstanceID());
+        myLGs.Add(passLG);      
         Show(true);
         if (myLGs.Count > 1 && !thin) {
             LW = 1.2f * Settings.globalScale;
@@ -181,9 +179,7 @@ public abstract class Link : MonoBehaviour {
     }
 
     public void RemoveFromLinkG(LinkGroup passLG) {
-        int ind = instanceIDs.IndexOf(passLG.GetInstanceID());
-        instanceIDs.RemoveAt(ind);
-        myLGs.RemoveAt(ind);
+        myLGs.Remove(passLG);
         if (myLGs.Count == 0)
             Show(false);
         if (myLGs.Count == 1) {
@@ -193,17 +189,6 @@ public abstract class Link : MonoBehaviour {
     }
 
     // Memsort Functions;
-    public void RemoveLGsInboundFrom(Link passLink) {
-        LinkGroup tempLG;
-        for (int jj = 0; jj < myLGs.Count; jj++) {
-            tempLG = myLGs[jj];
-            if (passLink.myLGs.Contains(tempLG)) {
-                tempLG.RemoveLink(this);
-                jj--;
-            }
-        }
-    }
-
     bool CompareWPtoList(Waypoint passWP, Waypoint[] passList) {
         foreach (Waypoint wp in passList)
             if (passWP == wp)
@@ -249,47 +234,47 @@ public abstract class Link : MonoBehaviour {
         }
 
         // LinkGroups that are shared by both links;
-        List<int> sharedLGs = new List<int>();
-        foreach (int instance in instanceIDs)
-            if (passLink.instanceIDs.Contains(instance))
-                sharedLGs.Add(instance);
+        List<LinkGroup> sharedLGs = new List<LinkGroup>();
+        foreach (LinkGroup lG in myLGs)
+            if (passLink.myLGs.Contains(lG))
+                sharedLGs.Add(lG);
 
         // LinkGroups that are exclusive to this;
-        List<int> ex0 = new List<int>();
-        foreach (int instance in instanceIDs)
-            if (!passLink.instanceIDs.Contains(instance))
-                ex0.Add(instance);
+        List<LinkGroup> ex0 = new List<LinkGroup>();
+        foreach (LinkGroup lG in myLGs)
+            if (!passLink.myLGs.Contains(lG))
+                ex0.Add(lG);
 
         // LinkGroups that eare exclusive to passLink;
-        List<int> ex1 = new List<int>();
-        foreach (int instance in passLink.instanceIDs)
-            if (!instanceIDs.Contains(instance))
-                ex1.Add(instance);
+        List<LinkGroup> ex1 = new List<LinkGroup>();
+        foreach (LinkGroup lG in passLink.myLGs)
+            if (!myLGs.Contains(lG))
+                ex1.Add(lG);
 
         // special condition where neither have the LG but passLink will need to add it;
-        List<int> prevLGs = new List<int>();
+        List<LinkGroup> prevLGs = new List<LinkGroup>();
         LinkGroup tempLG;
         if (prevLink) {
-            foreach (int instance in prevLink.instanceIDs) {
-                tempLG = prevLink.myLGs[prevLink.instanceIDs.IndexOf(instance)].GetComponent<LinkGroup>();
+            foreach (LinkGroup lG in prevLink.myLGs) {
+                tempLG = prevLink.myLGs[prevLink.myLGs.IndexOf(lG)].GetComponent<LinkGroup>();
                 if (LGpoint(From.parentMem, tempLG, false) == From)
                     if (!LGisCW(LGpoint(From.parentMem, tempLG, true), LGpoint(From.parentMem, tempLG, false)))
-                        prevLGs.Add(instance);
+                        prevLGs.Add(lG);
 
                 if (LGpoint(From.parentMem, tempLG, true) == From)
                     if (LGisCW(LGpoint(From.parentMem, tempLG, true), LGpoint(From.parentMem, tempLG, false)))
-                        prevLGs.Add(instance);
+                        prevLGs.Add(lG);
             }
         }
 
         // move through shared LGs;
-        foreach (int instance in sharedLGs) {
-            tempLG = myLGs[instanceIDs.IndexOf(instance)].GetComponent<LinkGroup>();
+        foreach (LinkGroup lG in sharedLGs) {
+            tempLG = myLGs[myLGs.IndexOf(lG)].GetComponent<LinkGroup>();
             if (!CompareWPtoList(From, tempLG.termWPs) && !CompareWPtoList(From, tempLG.startWPs)) {
                 // Full Swap;
                 // Remove from 1;
                 //       if (From.name == "O-RBypass:exp")
-                //           Debug.Log("Instance:" + instance.ToString() + ", LG:" + tempLG.GetInstanceID().ToString());
+                //           Debug.Log("Instance:" + lG.ToString() + ", LG:" + tempLG.GetInstanceID().ToString());
                 tempLG.routeSeq.Remove(passLink.From);
                 tempLG.links.Remove(passLink);
                 if (LGisCW(LGpoint(From.parentMem, tempLG, true), LGpoint(From.parentMem, tempLG, false))) {
@@ -310,8 +295,8 @@ public abstract class Link : MonoBehaviour {
 
         // move through exclusige 0 LGs
         int ind;
-        foreach (int instance in ex0) {
-            tempLG = myLGs[instanceIDs.IndexOf(instance)].GetComponent<LinkGroup>();
+        foreach (LinkGroup lG in ex0) {
+            tempLG = myLGs[myLGs.IndexOf(lG)].GetComponent<LinkGroup>();
             ind = tempLG.links.IndexOf(this);
 
             tempLG.RemoveLink(this, From); // Remove 0;  
@@ -323,9 +308,9 @@ public abstract class Link : MonoBehaviour {
         }
 
         // move through exclusive 1 LGs;
-        foreach (int instance in ex1) {
+        foreach (LinkGroup lG in ex1) {
             // add to 0;
-            tempLG = passLink.myLGs[passLink.instanceIDs.IndexOf(instance)].GetComponent<LinkGroup>();
+            tempLG = passLink.myLGs[passLink.myLGs.IndexOf(lG)].GetComponent<LinkGroup>();
             ind = tempLG.links.IndexOf(passLink);
             if (CompareWPtoList(passLink.From, tempLG.startWPs))
                 tempLG.InsertLink(this, ind + 1, true, false, From, ind + 1);
@@ -335,9 +320,9 @@ public abstract class Link : MonoBehaviour {
 
         // move through special;
         if (prevLink)
-            foreach (int instance in prevLGs) {
+            foreach (LinkGroup lG in prevLGs) {
                 // add to 1;
-                tempLG = prevLink.myLGs[prevLink.instanceIDs.IndexOf(instance)].GetComponent<LinkGroup>();
+                tempLG = prevLink.myLGs[prevLink.myLGs.IndexOf(lG)].GetComponent<LinkGroup>();
                 tempLG.InsertLink(passLink, tempLG.links.IndexOf(prevLink), !CompareWPtoList(From, tempLG.startWPs), false, passLink.From, tempLG.links.IndexOf(prevLink) + 1);
             }
     }

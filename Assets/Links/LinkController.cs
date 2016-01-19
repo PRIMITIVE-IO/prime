@@ -138,12 +138,13 @@ public class LinkController : MonoBehaviour {
             reState = 1;
 
         foreach (CallFunct callF in fc.callList) {
-            if (callF.mySendLinks.Count > 0)
-                callF.mySendLinks[0].StartCoroutine(callF.mySendLinks[0].SetState(reState, Settings.countDown));
+            if (callF.myEscLG)
+                callF.myEscLG.StartCoroutine(callF.myEscLG.SetState(reState, Settings.countDown));
+
             if (callF.receiverIO) {
                 if (!callF.receiverIO.parentFunctCont.inactive)
                     callF.receiverIO.parentFunctCont.SetState(reState, Settings.countDown);
-                else if(reState == 1) 
+                else if (reState == 1)
                     callF.receiverIO.parentFunctCont.SetState(3, Settings.countDown);
                 else
                     callF.receiverIO.parentFunctCont.SetState(reState, Settings.countDown);

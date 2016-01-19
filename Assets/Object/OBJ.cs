@@ -61,7 +61,7 @@ public class OBJ : MonoBehaviour {
     public void LoadFunctionsFromAST(List<FunctionDeclSemanticController> functions) {
         //ignore nucleus for now.
         FunctCont newFC;
-        foreach (FunctionDeclSemanticController f in functions) {            
+        foreach (FunctionDeclSemanticController f in functions) {
             newFC = Items.NewFunctCont(f.gameObject, f.ID, true);
 
             if (f.priv)
@@ -74,9 +74,14 @@ public class OBJ : MonoBehaviour {
 
             newFC.Explode(false, true, 0, false);
 
-            //doesn't work correctly.
-            //functCont.Comb();
+            // Clean up functionC contents;
+            newFC.Comb();
 
+            /*
+            foreach(CallFunct callF in newFC.callList)
+                if (transform.InverseTransformPoint(callF.transform.position).x < 0f)
+                    callF.Mirror();
+                    */
         }
     }
 

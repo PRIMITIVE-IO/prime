@@ -25,8 +25,8 @@ public class Main : MonoBehaviour {
 
     // Shaders, Materials, and Fonts Declared in Unity //;
     // Shaders and Materials - diU;
-    public Shader toonShaderO;
-    public Shader toonShader;
+    public Shader mainShaderO;
+    public Shader mainShader;
     public Material paperMat;
     public Material shade1TMat;
     public Material mainFontMat;
@@ -83,8 +83,11 @@ public class Main : MonoBehaviour {
         refName = parseFile;
 
         // Parse grammar and create program -> create layout from AST;
-        Parser p = new Parser(AndroidLoader.file, false);
-        //Parser p = new Parser(parseFile);
+        Parser p;
+        if (gear)
+            p = new Parser(AndroidLoader.file, false);
+        else
+            p = new Parser(parseFile, true);
         program = p.GetProgram(transform);
         LoadFromAST(program);
 
@@ -472,25 +475,39 @@ public class Main : MonoBehaviour {
         if (executing)
             return;
 
-        if (hovTarget)
-            if (target == hovTarget.gameObject)
-                return; // mouse has not left current target;
+        if (hovTarget) {
+            if (GetFunct(target) != hovTarget) {
+                // deselect other target;
+                int resetState = 1;
+                if (hovTarget.parentFunctCont.inactive)
+                    resetState = 3;
+                LC.Highlight(hovTarget.parentFunctCont, resetState);
+                hovTarget = null;
+                HoverHighlight(target);
+                return;
+            }
 
+            // target has not left curr target;
+            return;
+        }
+
+        Function tempFunct = GetFunct(target);
+        if (tempFunct.name == "IO") {
+            hovTarget = (IOFunct)tempFunct;
+            LC.Highlight(hovTarget.parentFunctCont, 2);
+        }
+    }
+
+    Function GetFunct(GameObject target) {
         switch (target.tag) {
             case "FUNCT":
-                Function tempFunct = target.transform.GetComponent<Function>();
-                if (tempFunct.name == "IO") {
-                    hovTarget = (IOFunct)tempFunct;
-                    LC.Highlight(hovTarget.parentFunctCont, 2);
-                }
-                break;
+                return target.GetComponent<Function>();
             case "LINK":
-                return;
+                return null;
             case "MAIN":
-                return;
+                return null;
             default:
-                HoverHighlight(target.transform.parent.gameObject); // get next object up;
-                break;
+                return GetFunct(target.transform.parent.gameObject); // get next object up;                
         }
     }
 
@@ -649,7 +666,6 @@ public class Main : MonoBehaviour {
 
     // UPDATE;
     void Update() {
-
         // Menu and Theme Toggle;
         if (Settings.vrMode && gear) {
             if (Input.GetMouseButton(0))
@@ -660,17 +676,17 @@ public class Main : MonoBehaviour {
             if (holdCount > 50) {
                 initMenu = !initMenu;
                 MM.Show(initMenu);
-                holdCount = 0;                
+                holdCount = 0;
                 return;
             }
 
-            if(initMenu) {
+            if (initMenu) {
                 if (Input.GetAxis("Mouse Y") > 50f)
                     MM.ScrollTheme(false);
                 else if (Input.GetAxis("Mouse Y") < -50f)
                     MM.ScrollTheme(true);
             }
-            
+
         }
 
         // MOUSE..............
@@ -686,9 +702,7 @@ public class Main : MonoBehaviour {
         }
         else {
             if (hovTarget) {
-                // ray has passed out of hov Target -> de-highlight;
-                //HighlightIOs(hovTarget, 1);
-
+                // ray has passed out of hov Target -> de-highlight;                
                 int resetState = 1;
                 if (hovTarget.parentFunctCont.inactive)
                     resetState = 3;

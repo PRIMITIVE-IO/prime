@@ -202,17 +202,19 @@ public abstract class Monad : GraphicalController {
         if (returnWP == null)
             return 1;
 
-        /*
-        if (returnWP.mySendLinks.Count > 0) {
-            int[] lengthArr = new int[returnWP.mySendLinks.Count];
-            for (int ii = 0; ii < returnWP.mySendLinks.Count; ii++)
-                lengthArr[ii] = returnWP.mySendLinks[ii].endWP.parent.GetLongestRoute() + 1;
-            return Mathf.Max(lengthArr);
+        if (GetComponent<Function>()) {
+            Function tempF = GetComponent<Function>();
+            if (tempF.myReturnLinks.Count > 0) {
+                int[] lengthArr = new int[tempF.myReturnLinks.Count];
+                for (int ii = 0; ii < tempF.myReturnLinks.Count; ii++)
+                    lengthArr[ii] = tempF.myReturnLinks[ii].routeSeq[tempF.myReturnLinks[ii].routeSeq.Count - 1].parent.GetLongestRoute() + 1;
+                return Mathf.Max(lengthArr);
+            }
         }
-        else if (returnTo)
+
+        if (returnTo)
             return returnTo.GetLongestRoute() + 1;
 
-    */
         return 1;
     }
 

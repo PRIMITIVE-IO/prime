@@ -35,12 +35,13 @@ public class MainMenu : MonoBehaviour {
             crossHair = new GameObject();
             crossHair.transform.SetParent(transform);
 
-            Polygon hair;
+            GameObject hair;
             for (int ii = 0; ii < 4; ii++) {
-                hair = Items.NewPoly(false);
-                hair.DrawLine(new Vector3[2] { new Vector3(0f, 0f, .002f), new Vector3(0f, 0f, .01f) }, .0008f, false);
-                hair.transform.SetParent(crossHair.transform);
-                hair.transform.Rotate(Vector3.up * 90f * ii);
+                hair = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                hair.transform.parent = crossHair.transform;
+                hair.transform.Rotate(Vector3.up * 90 * ii);
+                hair.transform.Translate(Vector3.forward * .01f);
+                hair.transform.localScale = new Vector3(.001f, .001f, .01f);
             }
 
             crossHair.transform.Rotate(Vector3.right * 90f);
@@ -109,7 +110,7 @@ public class MainMenu : MonoBehaviour {
         currIPS.transform.localEulerAngles = Vector3.zero;
         currIPS.transform.localScale = new Vector3(.1f, .1f, .1f);
         currIPS.transform.localPosition = new Vector2(IPS.transform.localPosition.x + indent, IPS.transform.localPosition.y);
-        
+
     }
 
     public void Show(bool passShown) {
@@ -172,7 +173,7 @@ public class MainMenu : MonoBehaviour {
 
     void ShowThemes(bool show) {
         themesShown = show;
-        selectedTheme.transform.parent.localPosition = new Vector3(theme.transform.localPosition.x + indent-10f, theme.transform.localPosition.y, -2f);
+        selectedTheme.transform.parent.localPosition = new Vector3(theme.transform.localPosition.x + indent - 10f, theme.transform.localPosition.y, -2f);
         selectedTheme.transform.parent.gameObject.SetActive(true);
 
         if (!show) {
@@ -256,7 +257,7 @@ public class MainMenu : MonoBehaviour {
             currTheme.fontSize = System.Convert.ToInt16((float)currTheme.fontSize * 1.1f);
             Outline oL = currTheme.gameObject.AddComponent<Outline>();
             oL.effectColor = Color.black;
-            oL.effectDistance = new Vector2(3f * Settings.globalScale, 3f * Settings.globalScale);
+            oL.effectDistance = new Vector2(3f, 3f);
         }
 
         currTheme.transform.SetParent(themeInt.transform, false);
@@ -283,6 +284,15 @@ public class MainMenu : MonoBehaviour {
 
         selectedTheme = Themes[currInd];
         ShowThemes(false);
+        if (selectedTheme.transform.parent.GetChild(3).GetComponent<Text>().text == "ZION") {
+            foreach (Transform trans in crossHair.transform)
+                trans.GetComponent<Renderer>().material.color = Color.black;
+        }
+        else {
+            foreach (Transform trans in crossHair.transform)
+                trans.GetComponent<Renderer>().material.color = Color.white;
+        }
+
         Settings.ResetTheme(selectedTheme.transform.parent.GetChild(3).GetComponent<Text>().text);
     }
 

@@ -4,7 +4,7 @@ using System.Collections;
 public class ModFunct : Function {
 
     Ring ring2;
-    Ring ring1;
+   // Ring ring1;
 
     // Multiplying Vars;    
  //   DataVec data1;
@@ -69,11 +69,13 @@ public class ModFunct : Function {
         slash.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1 * .5f);
         OpList.Add(slash.rend);
 
+        /*
         ring1 = Items.NewRing();
         ring1.transform.parent = graphicalGO.transform;
         ring1.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, 0f);
         machineModels.Add(ring1.rend);
         ring1.transform.Translate(Vector3.up * .5f * Settings.globalScale);
+        */
 
         ring2 = Items.NewRing();
         ring2.transform.parent = graphicalGO.transform;

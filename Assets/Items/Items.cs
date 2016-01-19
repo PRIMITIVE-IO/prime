@@ -202,6 +202,9 @@ public static class Items {
         filter.mesh = msh;
         polyGO.AddComponent(typeof(MeshRenderer));
         polyGO.transform.GetComponent<Renderer>().material = Settings.mainMat;
+        polyGO.transform.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        polyGO.transform.GetComponent<Renderer>().receiveShadows = false;
+        polyGO.transform.GetComponent<Renderer>().useLightProbes = false;
         basePoly.meshFilter = filter;
 
         // ..... mesh colliders are creating invalid geometry when scaled to zero...;

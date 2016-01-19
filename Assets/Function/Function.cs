@@ -17,13 +17,13 @@ public abstract class Function : Monad {
     protected List<Renderer> outlineModels = new List<Renderer>(); // container of outline models in funct for lighting;
     protected List<Renderer> backModels = new List<Renderer>(); // container for back models;
     protected List<Renderer> OpList = new List<Renderer>(); // container of operation gameobjects;
-    protected List<Renderer> machineModels = new List<Renderer>(); // container of machinery models;
+    public List<Renderer> machineModels = new List<Renderer>(); // container of machinery models;
     public List<StraightLink> internalLinks = new List<StraightLink>();
 
     public Stack<GameObject> Clones = new Stack<GameObject>();
     protected GameObject CloneParent;
     protected GameObject graphicalGO;
-    public List<LinkGroup> mySendLinks = new List<LinkGroup>();
+    public List<LinkGroup> myReturnLinks = new List<LinkGroup>();
 
     public Text label;
 
@@ -44,6 +44,7 @@ public abstract class Function : Monad {
 
     public Color[] outlineColorList = new Color[5] { Settings.noColor, Settings.offColor2, Settings.onColor, Settings.dimColor2, Settings.errorColor };
     public Color[] backColorList = new Color[5] { Settings.noColor, Settings.offColor2, Settings.backColor, Settings.dimColor2, Settings.errorColor };
+    public Color[] machColorList = new Color[5] { Settings.noColor, Settings.offColor, Settings.backColor, Settings.dimColor2, Settings.errorColor };
 
     // INIT Functions;
     public void InitContGOs() {
@@ -86,7 +87,7 @@ public abstract class Function : Monad {
 
     public virtual void DrawMachinery() {
         // init colors of machine models;
-        SetColor(machineModels, backColorList[1], 1f);
+        SetColor(machineModels, machColorList[1], 1f);
 
         label = Items.NewText(name, false, 20, TextAnchor.MiddleLeft);
         label.transform.SetParent(transform, false);
@@ -187,7 +188,7 @@ public abstract class Function : Monad {
             //label.gameObject.SetActive(shown);
         }
         else {
-            foreach (LinkGroup lg in mySendLinks)
+            foreach (LinkGroup lg in myReturnLinks)
                 lg.Show(shown);
 
 

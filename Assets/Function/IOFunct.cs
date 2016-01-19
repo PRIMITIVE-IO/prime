@@ -38,7 +38,7 @@ public class IOFunct : Function {
         // return WP (larger label);
         AddWaypoint(Items.NewWaypoint(true, "U"), new Vector3(0f, 0f, inR + 3f * Settings.globalScale), "U");
         returnWP.labelText.fontSize = System.Convert.ToInt32(40f * Settings.secSizeMult * 10f);
-        returnWP.labelText.transform.localPosition = new Vector3(returnWP.labelText.transform.localPosition.x, 0f, 0f);
+        returnWP.labelText.GetComponent<RectTransform>().localPosition.Set(returnWP.labelText.transform.localPosition.x, 1f * Settings.globalScale, 0f);
         returnWP.Show(true, true, true);
 
         mainLink = Items.NewStraightLink(returnWP, inputWPs[0], transform);
@@ -217,7 +217,7 @@ public class IOFunct : Function {
     }
 
     public void ShowLinks(bool passShown) {
-        foreach (LinkGroup lg in mySendLinks)
+        foreach (LinkGroup lg in myReturnLinks)
             lg.Show(passShown);
 
     }
@@ -249,11 +249,14 @@ public class IOFunct : Function {
 
     void Expander(float lerp) {
         float mySep = compSep;
-        if (expa)
+        float pad = 0f;
+        if (expa) {
             mySep = expaSep;
+            pad = 10f * Settings.globalScale;
+        }
 
         // expand input waypoints in long line or collapse in short line;
-        Vector3 prevWPpos = new Vector3(0, 0f, inR * .5f + retPad);
+        Vector3 prevWPpos = new Vector3(0, 0f, inR * .5f + retPad + pad);
         int count = 0;
         foreach (Waypoint wp in inputWPs) {
             if (count > 0) {
@@ -268,6 +271,13 @@ public class IOFunct : Function {
             Vector3 toPos = inputWPs[inputWPs.Count - 1].transform.localPosition;
             returnWP.MoveTo(Vector3.Lerp(returnWP.transform.localPosition, new Vector3(0f, 0f, toPos.z + mySep), lerp));
         }
+        else {
+            returnWP.MoveTo(Vector3.Lerp(returnWP.transform.localPosition, new Vector3(0f, 0f, inR + 3f * Settings.globalScale + pad), lerp));
+        }
+
+        routingWPs[0].MoveTo(Vector3.Lerp(routingWPs[0].transform.localPosition, new Vector3(-inR, 0f, inR + 5f * Settings.globalScale + pad * .7f), lerp));
+        routingWPs[1].MoveTo(Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(inR, 0f, inR + 5f * Settings.globalScale + pad * .7f), lerp));
+
 
         // move routing WPs to either expanded or home positions;
         if (expa && lerp >= 1f)
