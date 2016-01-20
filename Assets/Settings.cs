@@ -183,9 +183,9 @@ public static class Settings {
                 float offs = 0f;
                 noColor = new Color(0f, 0f, 0f, 0f);
                 offColor = new Color(reds * .7f / 255f, greens * .7f / 255f, blues / 255f, .8f);
-                offColor2 = new Color((reds * .7f) / 255f, (greens * .7f) / 255f, blues / 255f, 1f);
+                offColor2 = new Color((reds * .8f) / 255f, (greens * .8f) / 255f, blues / 255f, .9f);
                 dimColor = new Color(reds * dimmer2 / 255f, greens * dimmer2 / 255f, blues * dimmer2 / 255f, .7f);
-                dimColor2 = new Color(170f / 255f, 180f / 255f, 255f / 255f, .8f);
+                dimColor2 = new Color(170f / 255f, 180f / 255f, 255f / 255f, .95f);
                 onColor = new Color(240f / 255f, 240f / 255f, 255f / 255f, 1f);
 
                 negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);
@@ -220,9 +220,9 @@ public static class Settings {
 
                 noColor = new Color(1f, 1f, 1f, 0f);
                 offColor = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, dimmer2);
-                offColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .5f);
+                offColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .7f);
                 dimColor = new Color(reds / 255f, greens / 255f, blues / 255f, .7f);
-                dimColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .7f);
+                dimColor2 = new Color(reds / 255f, greens / 255f, blues / 255f, .9f);
                 onColor = Color.black;
 
                 negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f, 1f);

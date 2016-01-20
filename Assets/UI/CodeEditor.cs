@@ -11,6 +11,13 @@ public class CodeEditor : MonoBehaviour {
     List<GameObject> clones = new List<GameObject>();
     List<SemanticController> cloneSCs = new List<SemanticController>();
 
+    void Start() {
+        if (Settings.globalScale == 1f)
+            transform.GetChild(0).localScale = new Vector3(.5f, .5f, .5f);
+        else
+            transform.GetChild(0).localScale = new Vector3(Settings.globalScale * 2f, Settings.globalScale * 2f, Settings.globalScale * 2f);
+    }
+
     public void Open(SemanticController f) {
         if (f == null)
             return;
@@ -35,7 +42,7 @@ public class CodeEditor : MonoBehaviour {
         //rt.anchorMin = Input.mousePosition.normalized;
         //rt.anchorMax = Input.mousePosition.normalized;
         rt.anchoredPosition = Vector2.zero;
-        g.SetActive(true); 
+        g.SetActive(true);
     }
 
     public void Compile(GameObject obj) {
@@ -56,8 +63,8 @@ public class CodeEditor : MonoBehaviour {
 
     public void CloseAll() {
         cloneSCs.Clear();
-        for (int ii = 0; ii<clones.Count; ii++) {
-            Destroy(clones[ii]);            
+        for (int ii = 0; ii < clones.Count; ii++) {
+            Destroy(clones[ii]);
         }
 
         clones.Clear();

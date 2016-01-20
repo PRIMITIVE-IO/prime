@@ -38,6 +38,7 @@ public class MainMenu : MonoBehaviour {
             GameObject hair;
             for (int ii = 0; ii < 4; ii++) {
                 hair = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                hair.GetComponent<Renderer>().material = Settings.mainMat;
                 hair.transform.parent = crossHair.transform;
                 hair.transform.Rotate(Vector3.up * 90 * ii);
                 hair.transform.Translate(Vector3.forward * .01f);

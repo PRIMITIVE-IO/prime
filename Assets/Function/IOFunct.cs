@@ -237,6 +237,11 @@ public class IOFunct : Function {
     public IEnumerator ExpandInps(bool passEx, int passCD) {
         expa = passEx;
 
+        if (expa) {
+            entryLinksL[0].Show(false);
+            entryLinksR[0].Show(false);
+        }
+
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
             Expander((float)(passCD - ii) / passCD);
@@ -245,6 +250,17 @@ public class IOFunct : Function {
 
         // on complete;
         Expander(1f);
+
+        if (!expa) {
+            if (entryLinksL[0].myLGs.Count > 0) {
+                entryLinksL[0].Show(true);
+                entryLinksL[0].StartCoroutine(entryLinksL[0].SetState(1, 0));
+            }
+            if (entryLinksR[0].myLGs.Count > 0) {
+                entryLinksR[0].Show(true);
+                entryLinksR[0].StartCoroutine(entryLinksR[0].SetState(1, 0));
+            }
+        }
     }
 
     void Expander(float lerp) {
@@ -271,13 +287,6 @@ public class IOFunct : Function {
             Vector3 toPos = inputWPs[inputWPs.Count - 1].transform.localPosition;
             returnWP.MoveTo(Vector3.Lerp(returnWP.transform.localPosition, new Vector3(0f, 0f, toPos.z + mySep), lerp));
         }
-        else {
-            returnWP.MoveTo(Vector3.Lerp(returnWP.transform.localPosition, new Vector3(0f, 0f, inR + 3f * Settings.globalScale + pad), lerp));
-        }
-
-        routingWPs[0].MoveTo(Vector3.Lerp(routingWPs[0].transform.localPosition, new Vector3(-inR, 0f, inR + 5f * Settings.globalScale + pad * .7f), lerp));
-        routingWPs[1].MoveTo(Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(inR, 0f, inR + 5f * Settings.globalScale + pad * .7f), lerp));
-
 
         // move routing WPs to either expanded or home positions;
         if (expa && lerp >= 1f)
