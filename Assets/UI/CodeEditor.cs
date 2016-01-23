@@ -6,68 +6,54 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 public class CodeEditor : MonoBehaviour {
-    public GameObject CloneInputField;
 
-    List<GameObject> clones = new List<GameObject>();
-    List<SemanticController> cloneSCs = new List<SemanticController>();
+    public Text codeText;
+    public Polygon codeBack;
+    SemanticController currSemCon;
 
     void Start() {
-        if (Settings.globalScale == 1f)
-            transform.GetChild(0).localScale = new Vector3(.5f, .5f, .5f);
-        else
-            transform.GetChild(0).localScale = new Vector3(Settings.globalScale * 2f, Settings.globalScale * 2f, Settings.globalScale * 2f);
+        codeBack = Items.NewPoly(false);
+        codeBack.DrawRect(550f, 300f);
+        codeBack.transform.SetParent(transform, false);
+        codeBack.transform.Rotate(Vector3.right * -90f);
+        codeBack.rend.material = Settings.transMat;
+        codeBack.rend.material.color = new Color(1f, 1f, 1f, .15f);
+
+        codeText = Items.NewText("", false, 20, TextAnchor.UpperLeft);
+        codeText.GetComponent<RectTransform>().sizeDelta = new Vector2(5500f, 5000f);
+        codeText.transform.localScale = new Vector3(.1f, .1f, .1f);
+        codeText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        codeText.name = "code text";
+        codeText.transform.SetParent(codeBack.transform, false);
+        codeText.transform.localPosition = new Vector3(10f, 5f, -110f);
+        //  codeText.transform.localEulerAngles = Vector3.zero;
+
+        if (Settings.vrMode)
+            codeBack.transform.Rotate(Vector3.right * 25f);
+        codeBack.transform.localPosition = new Vector3(20f, -200f, 0f);
+        gameObject.SetActive(false);
+
     }
 
     public void Open(SemanticController f) {
         if (f == null)
             return;
-        GameObject g = Instantiate(CloneInputField);
-        g.transform.SetParent(transform);
-        g.name = f.name;
 
-        clones.Add(g);
-        cloneSCs.Add(f);
+        gameObject.SetActive(true);
+        currSemCon = f;
+        codeText.text = currSemCon.Original;
 
-
-        GameObject gChild = g.transform.GetChild(0).gameObject;
-
-
-        InputField inp = gChild.GetComponent<InputField>();
-        inp.text = f.Original;
-
-        RectTransform rt = g.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(.5f, .5f);
-        rt.anchorMax = new Vector2(.5f, .5f);
-        //rt.localPosition = Input.mousePosition;
-        //rt.anchorMin = Input.mousePosition.normalized;
-        //rt.anchorMax = Input.mousePosition.normalized;
-        rt.anchoredPosition = Vector2.zero;
-        g.SetActive(true);
     }
 
-    public void Compile(GameObject obj) {
-        GameObject gc = obj.transform.GetChild(0).gameObject;
-
-        InputField inp = gc.GetComponent<InputField>();
-
-        cloneSCs[clones.IndexOf(obj)].ReCompile(inp.text);
-
-        Close(obj);
+    public void Compile() {
+        currSemCon.ReCompile(codeText.text);
     }
 
-    public void Close(GameObject close) {
-        cloneSCs.RemoveAt(clones.IndexOf(close));
-        clones.Remove(close);
-        Destroy(close);
-    }
+    public void Close() {
+        codeText.text = "";
+        currSemCon = null;
+        gameObject.SetActive(false);
 
-    public void CloseAll() {
-        cloneSCs.Clear();
-        for (int ii = 0; ii < clones.Count; ii++) {
-            Destroy(clones[ii]);
-        }
-
-        clones.Clear();
     }
 
 }

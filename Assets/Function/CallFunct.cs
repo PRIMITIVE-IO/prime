@@ -50,6 +50,7 @@ public class CallFunct : Function {
 
         StraightLink sL = Items.NewStraightLink(returnWP, routingWPs[0], transform);
         internalLinks.Add(sL);
+        routingWPs[0].myReceiveLink = sL;
 
         escLink1 = Items.NewStraightLink(routingWPs[0], routingWPs[1], transform);
         escLink2 = Items.NewStraightLink(routingWPs[1], routingWPs[0], transform); // second link that is temporarily linked back to [0];
@@ -203,14 +204,21 @@ public class CallFunct : Function {
     }
 
     public void AddInpWPs(int numInp) {
+        Waypoint newInp;
+        StraightLink sL;
         for (int ii = 0; ii < numInp; ii++) {
-            Waypoint newInp = Items.NewWaypoint(true, "I");
+            newInp = Items.NewWaypoint(true, "I");
             AddWaypoint(newInp, new Vector3(spacing * (-(float)numInp / 2f + ii + .5f), 0f, -varD1 - 2f * Settings.globalScale), "I");
+
+            sL = Items.NewStraightLink(routingWPs[0], newInp, transform);
+            internalLinks.Add(sL);
+            newInp.myReceiveLink = sL;
+
         }
         totalInp--;
     }
 
-    // ANIMATION Functions;
+    // ANIMATION Functions; 
     protected override void Exploder(float lerp) {
         // override base so as not to move Routing WPs;
         foreach (Waypoint inpWP in inputWPs) {

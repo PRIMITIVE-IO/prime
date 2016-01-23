@@ -71,6 +71,7 @@ public static class Items {
     public static LinkGroup NewLinkGroup(string name) {
         GameObject go = new GameObject();
         go.name = name;
+        go.tag = "LINKGROUP";
         return go.AddComponent<LinkGroup>();
     }
 
@@ -105,10 +106,10 @@ public static class Items {
         // create VAR;
         dataGO.tag = "DATA";
         dataGO.name = dataGO.tag + passNum.ToString();
-        DataVec dataContScript = (DataVec)dataGO.AddComponent<DataVec>();
-        dataContScript.SetDec(passNum);
-        dataContScript.Toggle(false, 0);
-        return dataContScript;
+        DataVec newDV = (DataVec)dataGO.AddComponent<DataVec>();
+        newDV.SetDec(passNum);
+        newDV.Toggle(false, 0);
+        return newDV;
     }
 
     public static ArrayVec NewArray(int length) {
@@ -239,7 +240,6 @@ public static class Items {
         textBox.transform.Rotate(Vector3.right * 90f);
         textBox.name = passText;
 
-
         Text text = textBox.AddComponent<Text>();
         text.horizontalOverflow = HorizontalWrapMode.Overflow;
         text.verticalOverflow = VerticalWrapMode.Overflow;
@@ -256,7 +256,7 @@ public static class Items {
             if (Settings.Theme == "ZION") {
                 Outline oL = textBox.AddComponent<Outline>();
                 oL.effectColor = Color.black;
-                oL.effectDistance = new Vector2(8f * Settings.globalScale, 8f * Settings.globalScale);
+                oL.effectDistance = new Vector2(8f, 8f);
             }
         }
         else {
@@ -268,7 +268,7 @@ public static class Items {
         }
         text.alignment = align;
         text.text = passText;
-        text.fontSize = System.Convert.ToInt32((float)fontSize * fontMult * 10f);
+        text.fontSize = System.Convert.ToInt16((float)fontSize * fontMult * 10f);
         float sclr = 1f * Settings.globalScale;
         if (text.fontSize > 400)
             sclr = ((float)text.fontSize / 400f) * Settings.globalScale;

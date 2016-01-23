@@ -40,8 +40,8 @@ public class FunctCont : GraphicalController {
     public bool exp = false; // functionC is collapsed or exploded;
     public bool baseFC;
     public float H; // height of function (z);
-    public float posW; // width of function (x);
-    public float negW;
+    public float posW = 0f; // width of function (x);
+    public float negW = 0f;
     bool hDet = false;
     public int conScore = 0;
     public bool inactive = true;
@@ -114,14 +114,13 @@ public class FunctCont : GraphicalController {
         // activate or deactivate waypoints on start;
         if (baseFC) {
             foreach (Monad funct in monadList) {
-                foreach (Waypoint way in funct.inputWPs) {
+                foreach (Waypoint way in funct.inputWPs)
                     if (way.hasHandles)
                         way.Show(true, !baseFC, false);
-                }
-                if (funct.returnWP) {
+
+                if (funct.returnWP)
                     if (funct.returnWP.hasHandles)
                         funct.returnWP.Show(true, false, funct.name == "IO");
-                }
             }
 
             // hide all sub functions;
@@ -195,16 +194,18 @@ public class FunctCont : GraphicalController {
                 }
             }
             else {
+                // add 5 channels for Comp Function;
                 LoadFunctFromASTRec(cast.Children[1], indx, 0);
-                LoadFunctFromASTRec(cast.Children[2], indx, 4);
-                LoadFunctFromASTRec(cast.Children[3], indx, 1);
-                LoadFunctFromASTRec(cast.Children[4], indx, 2);
+                LoadFunctFromASTRec(cast.Children[2], indx, 1);
+                LoadFunctFromASTRec(cast.Children[3], indx, 2);
+                LoadFunctFromASTRec(cast.Children[4], indx, 4);
                 LoadFunctFromASTRec(cast.Children[5], indx, 3);
             }
         }
         else if (esc is ExprVarSemanticController) {
             ExprVarSemanticController cast = esc as ExprVarSemanticController;
-            if (cast.name != "varexpr1") {
+            if (cast.name == "varexpr2" && cast.Source.name != name) {
+                // if varexpr2 links to another FC -> create CallF to that FC;
                 string tempName = cast.name;
                 CallFunct callF = (CallFunct)Items.NewFunct(esc.gameObject, "CALL", baseFC, 1);
                 callF.name = tempName;
@@ -218,6 +219,14 @@ public class FunctCont : GraphicalController {
                 // attach and wait for IOLink to establish connection;
                 if (parentMem)
                     parentMem.callFuncts.Add(callF);
+            }
+            else if (cast.name == "varexpr2" && cast.Source.name == name) {
+                // link var to param in IO thru LG;
+                foreach (Waypoint wp in ioFunct.inputWPs)
+                    if (cast.ID == wp.name) {
+                        cast.transform.SetParent(monadList[parent].inputWPs[ind].transform, false);
+                        LinkIOInputToVar(wp, monadList[parent].inputWPs[ind]);
+                    }
             }
 
         }
@@ -255,8 +264,29 @@ public class FunctCont : GraphicalController {
         else throw new System.Exception("I'm confused.");
     }
 
-    void LinkIOInputs(Waypoint inp1, Waypoint inp2) {
+    void LinkIOInputToVar(Waypoint inp1, Waypoint inp2) {
+
+        inp1.labelText.text = inp1.name;
+        inp2.name = inp1.name;
         inp2.labelText.text = inp1.labelText.text;
+
+        LinkGroup varToIOLG = Items.NewLinkGroup("VarToIO");
+        varToIOLG.transform.SetParent(ioFunct.transform);
+        ioFunct.mySendLGs.Add(varToIOLG);
+        varToIOLG.routeSeq.Add(inp2);
+        LinkUp(varToIOLG, inp2);
+
+        varToIOLG.routeSeq.Add(inp1);
+    }
+
+    void LinkUp(LinkGroup lG, Waypoint passWP) {
+        if (passWP.parent.name == "IO")
+            return;
+        if (passWP.myReceiveLink) {
+            lG.AddLink(passWP.myReceiveLink, false, true);
+            LinkUp(lG, passWP.myReceiveLink.From);
+        }
+
     }
 
     // ACTION Functions;
@@ -386,19 +416,19 @@ public class FunctCont : GraphicalController {
     }
 
     void ShowAll(bool passShown) {
-        foreach (Monad funct in monadList)
-            if (funct.name != "IO")
-                funct.Show(passShown);
+        foreach (Monad mon in monadList)
+            if (mon.name != "IO")
+                mon.Show(passShown);
 
         ioFunct.ShowLinks(passShown);
 
     }
 
     public void ShowAllBounds(bool passShown) {
-        foreach (Monad funct in monadList)
-            if (funct.name != "IO")
-                if (funct.boundingBox)
-                    funct.boundingBox.gameObject.SetActive(passShown);
+        foreach (Monad mon in monadList)
+            if (mon.name != "IO")
+                if (mon.boundingBox)
+                    mon.boundingBox.gameObject.SetActive(passShown);
 
     }
 
@@ -466,10 +496,11 @@ public class FunctCont : GraphicalController {
             }
 
             // realign WPs;
-            foreach (Monad mon in bracket) {
-                mon.returnToWP.homePos = mon.localHomePos;
-                mon.returnToWP.MoveTo(mon.returnToWP.homePos);
-            }
+            foreach (Monad mon in bracket)
+                if (!mon.shifted) {
+                    mon.returnToWP.homePos = mon.localHomePos;
+                    mon.returnToWP.MoveTo(mon.returnToWP.homePos);
+                }
         }
     }
 
@@ -495,10 +526,6 @@ public class FunctCont : GraphicalController {
                 callF.label.gameObject.SetActive(false);
         }
 
-        // explode all sub functions;
-        foreach (Monad funct in monadList)
-            funct.Explode(passExp, passCD);
-
         // check if mem needs updating and perform update on inputs / explode stack fC's
         ioFunct.StartCoroutine(ioFunct.ExpandInps(passExp, passCD));
         if (upMem && parentMem)
@@ -520,6 +547,10 @@ public class FunctCont : GraphicalController {
                     callF.label.gameObject.SetActive(true);
             }
         }
+
+        // explode all sub functions;
+        foreach (Monad funct in monadList)
+            funct.Explode(passExp, passCD);
 
     }
 
@@ -543,6 +574,7 @@ public class FunctCont : GraphicalController {
             parentObj.EnableColliders(true);
             foreach (CallFunct callF in callList)
                 callF.label.gameObject.SetActive(true);
+
         }
 
     }
@@ -570,8 +602,6 @@ public class FunctCont : GraphicalController {
         Explode(true, false, 0, true);
 
         float zH = 0f;
-        posW = 0f;
-        negW = 0f;
         Vector3 temp;
         float w;
         foreach (Monad f in monadList) {
@@ -660,9 +690,9 @@ public class FunctCont : GraphicalController {
                 tList[ii + 1] = wp1;
 
                 // remove down;
-                foreach (LinkGroup lG in wp2.myEscLink.myLGs)
-                    if (lG.links.Contains(wp1.myEscLink))
-                        lG.RemoveLink(wp1.myEscLink);
+                foreach (LinkGroup lG in wp1.myEscLink.myLGs)
+                    if (lG.links.Contains(wp2.myEscLink))
+                        lG.RemoveLink(wp2.myEscLink);
 
                 // copy LGs up;
                 foreach (LinkGroup lG in wp1.myEscLink.myLGs)

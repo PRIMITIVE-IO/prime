@@ -4,31 +4,15 @@ using System.Collections;
 public class ModFunct : Function {
 
     Ring ring2;
-   // Ring ring1;
+    // Ring ring1;
 
     // Multiplying Vars;    
- //   DataVec data1;
- //   DataVec data2;
- //   Trit checkTrit;
-  //  int checkLevel;
+    //   DataVec data1;
+    //   DataVec data2;
+    //   Trit checkTrit;
+    //  int checkLevel;
 
     // INIT Functions;
-    public override IEnumerator GraphicalSolve(params int[] values) {
-        OpList[0].material.color = outlineColorList[2];
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalReturn(params int[] values) {
-        yield return new WaitForSeconds(1);
-    }
-
-    public override IEnumerator GraphicalInstantSolve() {
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantReturn() {
-        yield return null;
-    }
 
     protected new void Awake() {
         backType = 2;
@@ -39,6 +23,13 @@ public class ModFunct : Function {
 
         StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         internalLinks.Add(sL);
+        sL.Show(false);
+        inputWPs[1].myReceiveLink = sL;
+
+        sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        shiftLinks.Add(sL);
+        sL.Show(false);
+
     }
 
     public override void DrawMachinery() {
@@ -50,13 +41,13 @@ public class ModFunct : Function {
         Polygon mod = Items.NewPoly(false);
         mod.DrawCirc(modR, 1f);
         mod.transform.parent = graphicalGO.transform;
-        mod.transform.localPosition = new Vector3(slashH - modR * .5f, 0f, -Settings.varD1 * .5f + 1f * Settings.globalScale);
+        mod.transform.localPosition = new Vector3(slashH - modR * .5f, .5f * Settings.globalScale, -Settings.varD1 * .5f + 1f * Settings.globalScale);
         OpList.Add(mod.rend);
 
         mod = Items.NewPoly(false);
         mod.DrawCirc(modR, 1f);
         mod.transform.parent = graphicalGO.transform;
-        mod.transform.localPosition = new Vector3(-slashH + modR * .5f, 0f, -Settings.varD1 * .5f - 1f * Settings.globalScale);
+        mod.transform.localPosition = new Vector3(-slashH + modR * .5f, .5f * Settings.globalScale, -Settings.varD1 * .5f - 1f * Settings.globalScale);
         OpList.Add(mod.rend);
 
         Polygon slash = Items.NewPoly(false);
@@ -66,7 +57,7 @@ public class ModFunct : Function {
         int[] indList = new int[6] { 0, 1, 2, 2, 3, 0 };
 
         slash.Draw3DPoly(vecArr, indList);
-        slash.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1 * .5f);
+        slash.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -Settings.varD1 * .5f);
         OpList.Add(slash.rend);
 
         /*
@@ -85,7 +76,25 @@ public class ModFunct : Function {
 
         base.DrawMachinery();
     }
+    
+    public override IEnumerator GraphicalSolve(params int[] values) {
+        OpList[0].material.color = outlineColorList[2];
+        yield return null;
+    }
 
+    public override IEnumerator GraphicalReturn(params int[] values) {
+        yield return new WaitForSeconds(1);
+    }
+
+    public override IEnumerator GraphicalInstantSolve() {
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalInstantReturn() {
+        yield return null;
+    }
+
+  
     // Animation Functions;
     void Checker(int passCD) {
         /*

@@ -29,7 +29,7 @@ public class DataVec : Vector {
         // create label;
         labelText = Items.NewText("", false, 20, TextAnchor.MiddleCenter);
         labelText.transform.SetParent(transform);
-        labelText.gameObject.SetActive(false);
+        //  labelText.gameObject.SetActive(false);
     }
 
     // ACTION Functions;
@@ -127,13 +127,17 @@ public class DataVec : Vector {
 
     public void UpdateLabel() {
         labelText.text = BinaryToDecimal(GetBinVal()).ToString();
-        name = "DATA" + labelText.text.ToString();
+        name = "DATA:" + labelText.text.ToString();
     }
 
     public override void Show(bool passShow) {
         base.Show(passShow);
-        foreach (Trit trit in tritArr)
-            trit.Show(passShow);
+        if (exp)
+            foreach (Trit trit in tritArr)
+                trit.Show(passShow);
+        else
+            tritArr[tritArr.Count - 1].Show(passShow);
+        labelText.gameObject.SetActive(passShow);
     }
 
     public override void AutoDestroy() {
@@ -196,7 +200,7 @@ public class DataVec : Vector {
             tritArr[jj].gameObject.SetActive(false);
 
         // switch off label;
-        labelText.gameObject.SetActive(false);
+        // labelText.gameObject.SetActive(false);
 
     }
 

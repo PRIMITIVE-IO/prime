@@ -15,6 +15,39 @@ public class MultFunct : Function {
     float sep = 3f * Settings.globalScale;
 
     // INIT Functions;
+    protected new void Awake() {
+        backType = 2;
+        Waypoint retWay = Items.NewWaypoint(true, "U");
+        AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
+        returnWP = retWay;
+        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
+
+        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        internalLinks.Add(sL);
+        sL.Show(false);
+        inputWPs[1].myReceiveLink = sL;
+
+        sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        shiftLinks.Add(sL);
+        sL.Show(false);
+    }
+
+    public override void DrawMachinery() {
+        mult = Items.NewPoly(false);
+        mult.DrawCirc(1f * Settings.globalScale, 1f);
+        mult.transform.parent = graphicalGO.transform;
+        mult.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -Settings.varD1 * .5f);
+        OpList.Add(mult.rend);
+
+        ring = Items.NewRing();
+        ring.transform.parent = graphicalGO.transform;
+        ring.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1);
+        machineModels.Add(ring.rend);
+        ring.transform.Translate(Vector3.up * .5f * Settings.globalScale);
+
+        base.DrawMachinery();
+    }
+
     public override IEnumerator GraphicalSolve(params int[] values) {
         StartCoroutine(SetState(2, Settings.realCountDown));
         yield return null;
@@ -32,7 +65,7 @@ public class MultFunct : Function {
             checkLevel = 0;
             checkTrit = data2.tritArr[checkLevel];
 
-            Checker(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+            Checker(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
             //yield return new WaitForSeconds(1);
         }
         StartCoroutine(SetState(1, Settings.realCountDown));
@@ -46,34 +79,7 @@ public class MultFunct : Function {
     public override IEnumerator GraphicalInstantReturn() {
         yield return null;
     }
-
-    protected new void Awake() {
-        backType = 2;
-        Waypoint retWay = Items.NewWaypoint(true, "U");
-        AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
-        returnWP = retWay;
-        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
-
-        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
-        internalLinks.Add(sL);
-    }
-
-    public override void DrawMachinery() {
-        mult = Items.NewPoly(false);
-        mult.DrawCirc(1f * Settings.globalScale, 1f);
-        mult.transform.parent = graphicalGO.transform;
-        mult.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1 * .5f);
-        OpList.Add(mult.rend);
-
-        ring = Items.NewRing();
-        ring.transform.parent = graphicalGO.transform;
-        ring.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1);
-        machineModels.Add(ring.rend);
-        ring.transform.Translate(Vector3.up * .5f * Settings.globalScale);
-
-        base.DrawMachinery();
-    }
-
+      
     // Animation Functions;
     void Checker(int passCD) {
         if (checkLevel == data2.tritArr.Count - 1) {

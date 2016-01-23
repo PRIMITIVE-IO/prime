@@ -51,12 +51,14 @@ public class Comparer : MonoBehaviour {
         topEq.DrawLine(pts, LW, false);
         topEq.transform.parent = transform;
         topEq.transform.Translate(Vector3.left * x2);
+        topEq.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
         botEq = Items.NewPoly(false);
         pts = new Vector3[2] { new Vector3(-equalR, 0f, -equalS), new Vector3(equalR, 0f, -equalS) };
         botEq.DrawLine(pts, LW, false);
         botEq.transform.parent = transform;
         botEq.transform.Translate(Vector3.left * x2);
+        botEq.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
     }
 

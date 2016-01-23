@@ -19,11 +19,12 @@ public abstract class Function : Monad {
     protected List<Renderer> OpList = new List<Renderer>(); // container of operation gameobjects;
     public List<Renderer> machineModels = new List<Renderer>(); // container of machinery models;
     public List<StraightLink> internalLinks = new List<StraightLink>();
+    public List<StraightLink> shiftLinks = new List<StraightLink>();
 
     public Stack<GameObject> Clones = new Stack<GameObject>();
     protected GameObject CloneParent;
     protected GameObject graphicalGO;
-    public List<LinkGroup> myReturnLinks = new List<LinkGroup>();
+
 
     public Text label;
 
@@ -94,6 +95,10 @@ public abstract class Function : Monad {
         label.gameObject.SetActive(false);
 
         returnWP.OrientName(0);
+
+        if (name != "IO")
+            foreach (Link l in internalLinks)
+                l.Show(false);
 
         // determine function bounding box as last init step;
         GetBoundingBox();
@@ -184,25 +189,9 @@ public abstract class Function : Monad {
         foreach (Vector vec in varList)
             vec.Show(shown);
 
-        if (GetComponent<CallFunct>()) {
-            //label.gameObject.SetActive(shown);
-        }
-        else {
-            foreach (LinkGroup lg in myReturnLinks)
-                lg.Show(shown);
+        foreach (LinkGroup lG in myReturnLGs) 
+            lG.Show(shown);
 
-
-            // This is messing up the internal links;
-            //
-            //
-            foreach (StraightLink sL in internalLinks)
-                sL.Show(passShow);
-
-            foreach (Transform child in transform) // this should be more targeted...;
-                if (child.GetComponent<LinkGroup>())
-                    child.GetComponent<LinkGroup>().Show(shown);
-
-        }
     }
 
     protected IEnumerator Discharge(int passCD) {
@@ -224,33 +213,11 @@ public abstract class Function : Monad {
         }
     }
 
-    public void HoldChildren(bool passHold) {
-        Hold = passHold;
-
-        if (name != "COMP") {
-            foreach (Monad child in inputs)
-                if (child.GetComponent<Function>())
-                    child.GetComponent<Function>().HoldChildren(passHold);
-        }
-        else {
-            if (inputWPs[0].childFunct) {
-                if (inputWPs[0].childFunct.GetComponent<Function>())
-                    inputWPs[0].childFunct.GetComponent<Function>().HoldChildren(passHold);
-            }
-            if (inputWPs[1].childFunct) {
-                if (inputWPs[1].childFunct.GetComponent<Function>())
-                    inputWPs[1].childFunct.GetComponent<Function>().HoldChildren(passHold);
-            }
-        }
-
-    }
-
     // ANIMATION Functions;
     protected override void Exploder(float lerp) {
         currLerp = lerp;
 
         // either move function to "home position" in overall function / or local zero;
-
         foreach (Waypoint inpWP in inputWPs) {
             if (exp)
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, inpWP.homePos, lerp));
@@ -271,7 +238,10 @@ public abstract class Function : Monad {
         SetColor(backModels, backColorList[state], lerp);
 
         // set all Operators to pass state;
-        SetColor(OpList, outlineColorList[state], lerp);
+        if (name == "MULT" || name == "MOD")
+            SetColor(OpList, machColorList[state], lerp);
+        else
+            SetColor(OpList, outlineColorList[state], lerp);
     }
 
     protected void SetColor(List<Renderer> passRendList, Color setColor, float lerp) {

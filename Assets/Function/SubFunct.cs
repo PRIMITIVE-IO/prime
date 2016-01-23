@@ -32,6 +32,14 @@ public class SubFunct : Function {
 
         StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         internalLinks.Add(sL);
+        sL.Show(false);
+        inputWPs[1].myReceiveLink = sL;
+
+        sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        shiftLinks.Add(sL);
+        sL.Show(false);
+
+
     }
 
     public override void DrawMachinery() {
@@ -47,11 +55,12 @@ public class SubFunct : Function {
         GameObject newAdder = new GameObject();
         newAdder.name = "Adder";
 
-        Polygon plus = Items.NewPoly(false);
-        plus.DrawLine(new Vector3[2] { new Vector3(0f, 0f, -2.5f * Settings.globalScale), new Vector3(0f, 0f, 2.5f * Settings.globalScale) }, .6f * Settings.globalScale, false);
-        plus.transform.parent = newAdder.transform;
-        plus.transform.Translate(Vector3.back * varD1 * .5f);
-        OpList.Add(plus.rend);
+        Polygon min = Items.NewPoly(false);
+        min.DrawLine(new Vector3[2] { new Vector3(0f, 0f, -2.5f * Settings.globalScale), new Vector3(0f, 0f, 2.5f * Settings.globalScale) }, .6f * Settings.globalScale, false);
+        min.transform.SetParent(newAdder.transform, false);
+        min.transform.Translate(Vector3.back * varD1 * .5f);
+        min.transform.Translate(Vector3.up * Settings.globalScale * .5f);
+        OpList.Add(min.rend);
 
         // draw SET <=();
         GameObject setGO = new GameObject();
@@ -84,7 +93,7 @@ public class SubFunct : Function {
             //adderTrit1 = data1.tritArr[adderLevel];
             // adderTrit2 = data2.tritArr[adderLevel];
 
-            Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+            Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
 
         }
 
@@ -107,13 +116,14 @@ public class SubFunct : Function {
             // adderTrit1 = data1.tritArr[adderLevel];
             // adderTrit2 = data2.tritArr[adderLevel];
 
-            Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+            Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
             throw new System.NotImplementedException();
         }
         StartCoroutine(SetState(1, Settings.realCountDown));
         yield return null;
 
     }
+
     public override IEnumerator GraphicalInstantSolve() {
         yield return null;
     }

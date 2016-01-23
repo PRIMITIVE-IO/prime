@@ -7,17 +7,21 @@ public abstract class Monad : GraphicalController {
     public Monad returnTo; // the destination for the return value (parent function);
     public Waypoint returnWP;
     public List<Waypoint> inputWPs = new List<Waypoint>(); // list of input waypoints (from top -> down);
-    public List<Monad> inputs = new List<Monad>();
+
     // Outside function;
     //public LinkContainer returnLink; // slot for return link if it is needed;
 
     public Waypoint returnToWP; // Waypoint that function is mounted to;
     public IOFunct ioFunct; // top io function;
+    public List<LinkGroup> myReturnLGs = new List<LinkGroup>();
+    public List<LinkGroup> mySendLGs = new List<LinkGroup>();
 
     public Vector3 localHomePos;
+    public bool shifted = false;
     public bool baseF;
     public bool multStack = false;
     protected float wayH = .3f * Settings.globalScale;
+    public bool varexpr2 = false;
 
     // Explode vars;
     Coroutine Exploding;
@@ -40,14 +44,32 @@ public abstract class Monad : GraphicalController {
         transform.localPosition = returnToWP.transform.localPosition;
         transform.localEulerAngles = Vector3.zero;
 
-        if (returnTo.GetComponent<Function>())
-            returnTo.GetComponent<Function>().inputs.Add(this);
-
-        if ((returnTo.name == "ADD" || returnTo.name == "MULT") && returnTo.inputWPs.IndexOf(wp) == 0 && !multStack) {
+        if (GetComponent<Function>() && (returnTo.name == "ADD" || returnTo.name == "SUB" || returnTo.name == "MULT" || returnTo.name == "MOD") && returnTo.inputWPs.IndexOf(wp) == 0 && !multStack) {
             // parathentical shift;
+            shifted = true;
             transform.Translate(Vector3.left * 15f * Settings.globalScale);
             transform.Translate(Vector3.back * 7.5f * Settings.globalScale);
+
+            returnTo.GetComponent<Function>().shiftLinks[0].To = returnWP;
+
+            returnWP.myReceiveLink = returnTo.GetComponent<Function>().shiftLinks[0];
+            returnWP.mySendLinks.Add(returnTo.GetComponent<Function>().shiftLinks[0]);
         }
+        else if (returnTo.name == "COMP") {
+            returnWP.myReceiveLink = returnToWP.myReceiveLink;
+            returnToWP.myReceiveLink.To = returnWP;
+        }
+
+
+        if (returnWP.myReceiveLink && name != "varexpr2") {
+            // Thread Up;
+            LinkGroup sendReceiveLG = Items.NewLinkGroup("LinkGroup:Internal");
+            sendReceiveLG.transform.SetParent(transform, false);
+            sendReceiveLG.routeSeq.Add(returnWP);
+            myReturnLGs.Add(sendReceiveLG);
+            ThreadUp(sendReceiveLG, returnToWP);
+        }
+
 
         transform.Translate(Vector3.down * wayH); // drop function down from WP level;
         localHomePos = transform.localPosition;
@@ -69,6 +91,9 @@ public abstract class Monad : GraphicalController {
     }
 
     public virtual void Show(bool passShow) {
+        if (varexpr2)
+            return;
+
         // Show or hide all objects;
         shown = passShow;
         foreach (Waypoint wp in inputWPs)
@@ -92,11 +117,19 @@ public abstract class Monad : GraphicalController {
         passWay.parent = this;
     }
 
-    public void Thread(LinkGroup lg) {
+    public void ThreadUp(LinkGroup passLG, Waypoint wp) {
+        if (wp.myReceiveLink == null)
+            return;
+
+        passLG.AddLink(wp.myReceiveLink, false, true);
+        ThreadUp(passLG, wp.myReceiveLink.From);
+    }
+
+    public void Thread2(LinkGroup lg) {
         // thread link up through waypoints in each parent function until top IO reached;
         // always add next WP to position 1 as thread is moving from end -> start;
         if (GetComponent<IOFunct>()) {
-            lg.InsertLink(GetComponent<IOFunct>().mainLink, 1, true, false);
+            lg.InsertLink(GetComponent<IOFunct>().internalLinks[0], 1, true, false);
             return;
         }
         else if (GetComponent<CompFunct>()) {
@@ -128,7 +161,7 @@ public abstract class Monad : GraphicalController {
 
         // add next waypoint up that link is landing on;
         if (returnTo)
-            returnTo.Thread(lg);
+            returnTo.Thread2(lg);
 
     }
 
@@ -136,7 +169,7 @@ public abstract class Monad : GraphicalController {
     public void Explode(bool passExp, int passCD) {
         exp = passExp;
         currCD = passCD;
-        if (passCD > 0)
+        if (passCD > 0 && gameObject.activeInHierarchy)
             Exploding = StartCoroutine(IExplode(passCD));
         else
             Exploder(1f);
@@ -195,19 +228,20 @@ public abstract class Monad : GraphicalController {
     }
 
     public int GetLongestRoute() {
+        //FUBAR;
         if (returnToWP) {
             if (returnToWP.parent.name == "IO")
                 return 1;
         }
-        if (returnWP == null)
+        else
             return 1;
 
         if (GetComponent<Function>()) {
             Function tempF = GetComponent<Function>();
-            if (tempF.myReturnLinks.Count > 0) {
-                int[] lengthArr = new int[tempF.myReturnLinks.Count];
-                for (int ii = 0; ii < tempF.myReturnLinks.Count; ii++)
-                    lengthArr[ii] = tempF.myReturnLinks[ii].routeSeq[tempF.myReturnLinks[ii].routeSeq.Count - 1].parent.GetLongestRoute() + 1;
+            if (tempF.myReturnLGs.Count > 0) {
+                int[] lengthArr = new int[tempF.myReturnLGs.Count];
+                for (int ii = 0; ii < tempF.myReturnLGs.Count; ii++)
+                    lengthArr[ii] = tempF.returnTo.GetLongestRoute() + 1; // this is not correct;
                 return Mathf.Max(lengthArr);
             }
         }

@@ -21,8 +21,10 @@ public class MainMenu : MonoBehaviour {
 
     Ray ray;
     RaycastHit hit;
-    public bool menuShown = true;
+    public bool shown = true;
     bool themesShown = false;
+
+    public int currMenuItem = 0;
 
     Vector3 menuCenter = new Vector2(-130f, 30f);
     float indent = 105f;
@@ -57,8 +59,7 @@ public class MainMenu : MonoBehaviour {
         title = Items.NewText("P   R   I   M   E", false, 20, TextAnchor.MiddleLeft);
         title.font = (Font)Resources.Load("Fonts/JLSDATAGOTHICR_NC");
         title.tag = "THEMETEXT";
-        Color greyColor = new Color(.4f, .4f, .4f, .5f);
-        title.color = greyColor;
+        title.color = new Color(.4f, .4f, .4f, .5f);
 
         title.transform.SetParent(transform, false);
         title.transform.localEulerAngles = Vector3.zero;
@@ -67,8 +68,6 @@ public class MainMenu : MonoBehaviour {
 
         // THEME;
         theme = Items.NewText("Theme:", false, 20, TextAnchor.MiddleLeft);
-        theme.color = greyColor;
-
         theme.transform.SetParent(transform, false);
         theme.transform.localEulerAngles = Vector3.zero;
         theme.transform.localScale = new Vector3(.1f, .1f, .1f);
@@ -80,16 +79,12 @@ public class MainMenu : MonoBehaviour {
 
         // LOAD;
         load = Items.NewText("Load:", false, 20, TextAnchor.MiddleLeft);
-        load.color = greyColor;
-
         load.transform.SetParent(transform, false);
         load.transform.localEulerAngles = Vector3.zero;
         load.transform.localScale = new Vector3(.1f, .1f, .1f);
         load.transform.localPosition = new Vector2(upperLeft.x, upperLeft.y - 35f * 2f - 10f);
 
         currFile = Items.NewText(main.refName, false, 20, TextAnchor.MiddleLeft);
-        currFile.color = greyColor;
-
         currFile.transform.SetParent(transform, false);
         currFile.transform.localEulerAngles = Vector3.zero;
         currFile.transform.localScale = new Vector3(.1f, .1f, .1f);
@@ -97,16 +92,12 @@ public class MainMenu : MonoBehaviour {
 
         // IPS;
         IPS = Items.NewText("IPS:", false, 20, TextAnchor.MiddleLeft);
-        IPS.color = greyColor;
-
         IPS.transform.SetParent(transform, false);
         IPS.transform.localEulerAngles = Vector3.zero;
         IPS.transform.localScale = new Vector3(.1f, .1f, .1f);
         IPS.transform.localPosition = new Vector2(upperLeft.x, upperLeft.y - 35f * 3f - 10f);
 
         currIPS = Items.NewText("0.0", false, 20, TextAnchor.MiddleLeft);
-        currIPS.color = greyColor;
-
         currIPS.transform.SetParent(transform, false);
         currIPS.transform.localEulerAngles = Vector3.zero;
         currIPS.transform.localScale = new Vector3(.1f, .1f, .1f);
@@ -115,8 +106,8 @@ public class MainMenu : MonoBehaviour {
     }
 
     public void Show(bool passShown) {
-        menuShown = passShown;
-        StartCoroutine(Bring(menuShown));
+        shown = passShown;
+        StartCoroutine(Bring(shown));
     }
 
     void Shower(bool show) {
@@ -145,7 +136,7 @@ public class MainMenu : MonoBehaviour {
 
         // on complete;
         can.planeDistance = endZ;
-        Shower(menuShown);
+        Shower(shown);
 
     }
 
@@ -295,6 +286,29 @@ public class MainMenu : MonoBehaviour {
         }
 
         Settings.ResetTheme(selectedTheme.transform.parent.GetChild(3).GetComponent<Text>().text);
+    }
+
+    public void ScrollMenuItemDown() {
+        if (currMenuItem == 0)
+            foreach (GameObject tm in Themes)
+                tm.transform.parent.localPosition = new Vector3(tm.transform.parent.localPosition.x, tm.transform.parent.localPosition.y, 10f);
+        else if (currMenuItem == 1)
+            currFile.transform.localPosition = new Vector3(currFile.transform.localPosition.x, currFile.transform.localPosition.y, 0f);
+        else if (currMenuItem == 2)
+            currIPS.transform.localPosition = new Vector3(currIPS.transform.localPosition.x, currIPS.transform.localPosition.y, 0f);
+
+        currMenuItem++;
+        if (currMenuItem > 2)
+            currMenuItem = 0;
+
+        if (currMenuItem == 0)
+            foreach (GameObject tm in Themes)
+                tm.transform.parent.localPosition = new Vector3(tm.transform.parent.localPosition.x, tm.transform.parent.localPosition.y, 0f);
+        else if (currMenuItem == 1)
+            currFile.transform.localPosition = new Vector3(currFile.transform.localPosition.x, currFile.transform.localPosition.y, -10f);
+        else if (currMenuItem == 2)
+            currIPS.transform.localPosition = new Vector3(currIPS.transform.localPosition.x, currIPS.transform.localPosition.y, -10f);
+
     }
 
     void Update() {

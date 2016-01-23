@@ -57,9 +57,9 @@ public class LinkController : MonoBehaviour {
             var cast = parent as ExprListSemanticController;
 
             for (int i = 1; i < cast.Children.Count; ++i) {
-                //link parent to its children
+                //link ExprLet to all of its parents;
                 if (!(cast.Children[i] is ExprLetSemanticController)) {
-                    LinkGroup lg = Items.NewLinkGroup("linkGroupExpSem");
+                    LinkGroup lg = Items.NewLinkGroup("linkGroupExprLetSem");
                     lg.transform.SetParent(cast.transform, false);
 
                     // RELINK
@@ -69,6 +69,7 @@ public class LinkController : MonoBehaviour {
 
                     links.Add(new KeyValuePair<SemanticController, SemanticController>(cast, cast.Children[i]), lg);
                 }
+
                 //link parent's children
                 LinkIntraFunction(cast.Children[i]);
             }

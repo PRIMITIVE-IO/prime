@@ -12,7 +12,7 @@ public class Waypoint : MonoBehaviour {
 
     // Persistent Vars;
     // Construction objects;
-    GameObject point;
+    public GameObject point;
     Polygon arcL;
     Polygon arcR;
     public Text labelText;
@@ -25,9 +25,11 @@ public class Waypoint : MonoBehaviour {
     public Monad childFunct;
     public List<Link> refLinks = new List<Link>(); // linkCs that are depending on this;
 
-    public StraightLink myIntObjLink;
-    public CircleLink myMemLink;
-    public StraightLink myEscLink;
+    public StraightLink myIntObjLink; // Link between two objects;
+    public CircleLink myMemLink; // Link on perimeter of membrane;
+    public StraightLink myEscLink; // Link escaping Call Funct to membrane;
+    public Link myReceiveLink; // link that feeds WP;
+    public List<Link> mySendLinks = new List<Link>();
 
     // external routing references;
     public OBJ myObj; // if conduit -> reference OBJ;
@@ -82,7 +84,7 @@ public class Waypoint : MonoBehaviour {
         pointRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         point.transform.localScale = new Vector3(1.2f * Settings.globalScale, .1f * Settings.globalScale, 1.2f * Settings.globalScale);
         pointRend.material = Settings.mainMat;
-        pointRend.material.color = Settings.offColor2;
+        pointRend.material.color = Settings.offColor;
         point.transform.parent = transform;
         point.SetActive(false);
 

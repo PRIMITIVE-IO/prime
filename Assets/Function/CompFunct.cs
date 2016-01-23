@@ -52,37 +52,51 @@ public class CompFunct : Function {
 
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(-x1, 0f, y1 - dropD), "I"); // point for LHS input;
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(x1, 0f, y1 - dropD), "I"); // point for RHS input;
-        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, y2 - dropD), "I"); // point for Equal input;
+        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, y2), "I"); // point for Equal input;
 
         totalInp = 2;
 
         // 0 center -> left;
         StraightLink intLink = Items.NewStraightLink(returnWP, routingWPs[0], transform);
         internalLinks.Add(intLink);
+        routingWPs[0].myReceiveLink = intLink;
+        routingWPs[0].mySendLinks.Add(intLink);
 
         // 1 center -> right;
         intLink = Items.NewStraightLink(returnWP, routingWPs[1], transform);
         internalLinks.Add(intLink);
+        routingWPs[1].myReceiveLink = intLink;
+        routingWPs[1].mySendLinks.Add(intLink);
 
         // 2 left -> inp0;
         intLink = Items.NewStraightLink(routingWPs[0], inputWPs[0], transform);
         internalLinks.Add(intLink);
+        inputWPs[0].myReceiveLink = intLink;
+        inputWPs[0].mySendLinks.Add(intLink);
 
         // 3 left -> inp2;
         intLink = Items.NewStraightLink(routingWPs[0], inputWPs[2], transform);
         internalLinks.Add(intLink);
+        inputWPs[2].myReceiveLink = intLink;
+        inputWPs[2].mySendLinks.Add(intLink);
 
         // 4 right -> inp1;
         intLink = Items.NewStraightLink(routingWPs[1], inputWPs[1], transform);
         internalLinks.Add(intLink);
+        inputWPs[1].myReceiveLink = intLink;
+        inputWPs[1].mySendLinks.Add(intLink);
 
         // 5 right -> inp3;
         intLink = Items.NewStraightLink(routingWPs[1], inputWPs[3], transform);
         internalLinks.Add(intLink);
+        inputWPs[3].myReceiveLink = intLink;
+        inputWPs[3].mySendLinks.Add(intLink);
 
         // 6 center -> low center;
         intLink = Items.NewStraightLink(returnWP, inputWPs[4], transform);
         internalLinks.Add(intLink);
+        inputWPs[4].myReceiveLink = intLink;
+        inputWPs[4].mySendLinks.Add(intLink);
 
         returnWP.Show(true, false, true);
     }
@@ -118,7 +132,7 @@ public class CompFunct : Function {
 
     public override IEnumerator GraphicalReturn(params int[] values) {
         if (Settings.ExplodeTrits) {
-            // int passCD = System.Convert.ToInt32((float)(Settings.countDown) * .5f);
+            // int passCD = System.Convert.ToInt16((float)(Settings.countDown) * .5f);
 
             CompSemanticController compSem = GetComponent<CompSemanticController>();
 
@@ -129,7 +143,7 @@ public class CompFunct : Function {
             compTrit1 = data1.tritArr[compLevel];
             compTrit2 = data2.tritArr[compLevel];
 
-            Comparer(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+            Comparer(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
 
             //#warning not working.
             //        cycling = false;

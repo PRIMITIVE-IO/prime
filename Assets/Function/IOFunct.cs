@@ -13,7 +13,6 @@ public class IOFunct : Function {
     public List<CallFunct> CallerList = new List<CallFunct>(); // list of call functions referencing this;
     public Link[] entryLinksL = new Link[5];
     public Link[] entryLinksR = new Link[5];
-    public StraightLink mainLink;
 
     //public Waypoint escapeWaypoint;
 
@@ -37,11 +36,11 @@ public class IOFunct : Function {
 
         // return WP (larger label);
         AddWaypoint(Items.NewWaypoint(true, "U"), new Vector3(0f, 0f, inR + 3f * Settings.globalScale), "U");
-        returnWP.labelText.fontSize = System.Convert.ToInt32(40f * Settings.secSizeMult * 10f);
+        returnWP.labelText.fontSize = System.Convert.ToInt16(40f * Settings.secSizeMult * 10f);
         returnWP.labelText.GetComponent<RectTransform>().localPosition.Set(returnWP.labelText.transform.localPosition.x, 1f * Settings.globalScale, 0f);
         returnWP.Show(true, true, true);
 
-        mainLink = Items.NewStraightLink(returnWP, inputWPs[0], transform);
+        StraightLink mainLink = Items.NewStraightLink(returnWP, inputWPs[0], transform);
         internalLinks.Add(mainLink);
 
         // 0 - 1 L and R entry WPs;
@@ -82,7 +81,6 @@ public class IOFunct : Function {
         entryLink = Items.NewStraightLink(routingWPs[5], routingWPs[3], transform);
         entryLink.Show(false);
         entryLinksR[2] = entryLink;
-
 
     }
 
@@ -217,7 +215,7 @@ public class IOFunct : Function {
     }
 
     public void ShowLinks(bool passShown) {
-        foreach (LinkGroup lg in myReturnLinks)
+        foreach (LinkGroup lg in myReturnLGs)
             lg.Show(passShown);
 
     }
@@ -254,11 +252,13 @@ public class IOFunct : Function {
         if (!expa) {
             if (entryLinksL[0].myLGs.Count > 0) {
                 entryLinksL[0].Show(true);
-                entryLinksL[0].StartCoroutine(entryLinksL[0].SetState(1, 0));
+                if (entryLinksL[0].gameObject.activeInHierarchy)
+                    entryLinksL[0].StartCoroutine(entryLinksL[0].SetState(1, 0));
             }
             if (entryLinksR[0].myLGs.Count > 0) {
                 entryLinksR[0].Show(true);
-                entryLinksR[0].StartCoroutine(entryLinksR[0].SetState(1, 0));
+                if (entryLinksL[0].gameObject.activeInHierarchy)
+                    entryLinksR[0].StartCoroutine(entryLinksR[0].SetState(1, 0));
             }
         }
     }

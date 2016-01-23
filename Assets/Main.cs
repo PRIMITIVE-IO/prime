@@ -27,6 +27,7 @@ public class Main : MonoBehaviour {
     // Shaders and Materials - diU;
     public Shader mainShaderO;
     public Shader mainShader;
+    public Shader transShader;
     public Material paperMat;
     public Material shade1TMat;
     public Material mainFontMat;
@@ -34,7 +35,6 @@ public class Main : MonoBehaviour {
 
     // state vars;
     bool executing = false;
-    bool initMenu = true;
     bool gear = false;
 
     // Camera Vars;
@@ -67,6 +67,8 @@ public class Main : MonoBehaviour {
 
     // INIT Functions;
     void Awake() {
+        Settings.InitMaterials(this);
+
         if (!Settings.vrMode) {
             cam.orthographic = true;
             MM.GetComponent<Canvas>().planeDistance = 10f;
@@ -80,9 +82,10 @@ public class Main : MonoBehaviour {
 
         // initialize Theme and speed settings;
         Time.timeScale = 2f;
-        Settings.SetTheme("BLUEPRINT", this, cam);
+        Settings.SetTheme("BLUEPRINT", cam);
         LC = GetComponent<LinkController>();
         refName = parseFile;
+
 
         // Parse grammar and create program -> create layout from AST;
         Parser p;
@@ -148,7 +151,6 @@ public class Main : MonoBehaviour {
         foreach (OBJ obj in OBJarr)
             obj.privMem.StartCoroutine(obj.privMem.Fan(0));
 
-
         // second fan...smth is wrong because intObjCondWPs whose rotations are negative are not going to final position;
         // this causes a problem with the memSort function and then messes up linkgroup routes;
         foreach (OBJ obj in OBJarr)
@@ -192,6 +194,15 @@ public class Main : MonoBehaviour {
             caller.receiverIO.parentFunctCont.SetState(1, 0);
             RecursiveCheckActive(caller.receiverIO.parentFunctCont);
         }
+
+        // hide all extra "varexpr2" -> need to remove from 1st input as it is redundant....
+        GameObject[] allF = GameObject.FindGameObjectsWithTag("FUNCT");
+        foreach (GameObject gO in allF)
+            if (gO.name == "varexpr2") {
+                gO.GetComponent<Function>().varexpr2 = true;
+                gO.SetActive(false);
+            }
+
 
     }
 
@@ -666,29 +677,105 @@ public class Main : MonoBehaviour {
         }
     }
 
-    // UPDATE;
-    void Update() {
-        // Menu and Theme Toggle;
+    void InputHandler(int passInput) {
+        // Menu toggle;
+        if (passInput == 2)
+            MM.Show(!MM.shown);
+
+        // In-engine;
+        if (!MM.shown || !Settings.vrMode) {
+            // SELECT: if mouse is down -> select;        
+            if (passInput == 0) {
+                // deselect;
+                Deselect();
+                if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
+                    if (hit.transform.tag == "BOUNDINGBOX")
+                        SelectUp(hit.transform.gameObject); // get parent function/obj/data -> select;
+                }
+                else
+                    StartCoroutine(ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
+            }
+
+            // CODE Box;
+            if (passInput == 1)
+                if (Physics.Raycast(ray, out hit, Mathf.Infinity))
+                    CE.Open(FindUp(hit.transform.gameObject));
+                else
+                    CE.Close();
+
+            if (passInput == 3) {
+                if (!executing) {
+                    // Explode/Collapse;
+                    bool allCollapse = true;
+                    foreach (OBJ obj in OBJarr) {
+                        if (!obj.pubMem.AllCollapse())
+                            allCollapse = false;
+                        if (!obj.privMem.AllCollapse())
+                            allCollapse = false;
+                    }
+
+                    foreach (OBJ obj in OBJarr) {
+                        foreach (FunctCont fC in obj.pubMem.functCList)
+                            fC.Explode(allCollapse, true, Settings.countDown, false);
+                        foreach (FunctCont fC in obj.privMem.functCList)
+                            fC.Explode(allCollapse, true, Settings.countDown, false);
+                    }
+                    StartCoroutine(ZoomTo(gameObject, Settings.camCD));
+                }
+                else {
+                    //pause/unpause;
+                    Settings.SetPause();
+                }
+            }
+        }
+        else {
+            // In Menu;
+
+            // Change menu item down;
+            if (passInput == 3)
+                MM.ScrollMenuItemDown();
+
+            // Set Theme;
+            if (MM.currMenuItem == 0) {
+                if (passInput == 1)
+                    if (MM.shown)
+                        MM.ScrollTheme(false);
+
+                if (passInput == 0)
+                    if (MM.shown)
+                        MM.ScrollTheme(true);
+            }
+
+            // Speed adjustment;
+            if (MM.currMenuItem == 2) {
+                if (passInput == 1)
+                    Time.timeScale += .2f;
+                if (passInput == 0)
+                    Time.timeScale -= .2f;
+            }
+
+        }
+
+        // Menu and Theme Toggle for Gear;
         if (Settings.vrMode && gear) {
-            if (Input.GetMouseButton(0))
+            if (passInput == 0)
                 holdCount++;
             else
                 holdCount = 0;
 
             if (holdCount > 50) {
-                initMenu = !initMenu;
-                MM.Show(initMenu);
+                MM.Show(!MM.shown);
                 holdCount = 0;
                 return;
             }
 
-            if (initMenu) {
-                if (Input.GetAxis("Mouse Y") > 0f)
+            if (MM.shown && MM.currMenuItem == 0) {
+                if (passInput == 2)
                     upCount++;
                 else
                     upCount = 0;
 
-                if (Input.GetAxis("Mouse Y") < 0f)
+                if (passInput == 3)
                     downCount++;
                 else
                     downCount = 0;
@@ -705,8 +792,11 @@ public class Main : MonoBehaviour {
             }
 
         }
+    }
 
-        // MOUSE..............
+    // UPDATE;
+    void Update() {
+        // MOUSE / Gaze ..............
         // HIGHLIGHT: create ray from mouse point and test if it intersects with object;
         if (Settings.vrMode)
             ray = new Ray(cam.transform.position, cam.transform.TransformDirection(Vector3.forward));
@@ -728,26 +818,24 @@ public class Main : MonoBehaviour {
             }
         }
 
-        // SELECT: if mouse is down -> select;        
-        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.PageUp)) {
-            // deselect;
-            Deselect();
-            if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
-                if (hit.transform.tag == "BOUNDINGBOX")
-                    SelectUp(hit.transform.gameObject); // get parent function/obj/data -> select;
-            }
-            else
-                StartCoroutine(ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
-        }
+        // Input Handler Mapping;
+        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.PageUp))
+            InputHandler(0); // "Left Click";
         if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.PageDown))
-            if (Physics.Raycast(ray, out hit, Mathf.Infinity))
-                CE.Open(FindUp(hit.transform.gameObject));
-            else
-                CE.CloseAll();
+            InputHandler(1); // "Right Click";
+        if (Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.Period) || Input.GetKeyDown(KeyCode.F1) || Input.GetKeyDown(KeyCode.UpArrow) || (gear && Input.GetAxis("Mouse Y") > 0f))
+            InputHandler(2); // "Up Arrow"
+        if (Input.GetKeyDown(KeyCode.F5) || Input.GetKeyDown(KeyCode.DownArrow) || (gear && Input.GetAxis("Mouse Y") < 0f))
+            InputHandler(3); // "Down Arrow"
+        if (Input.GetMouseButtonUp(0))
+            InputHandler(4); // release (for GearVR);
 
         // KEYBOARD............
         if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))
             StartCoroutine(Execute());
+
+        if (Input.GetKeyDown(KeyCode.Space))
+            Settings.SetPause(); //pause/unpause;
 
         if (Input.GetKeyDown(KeyCode.Keypad0) || Input.GetKeyDown(KeyCode.Keypad1) || Input.GetKeyDown(KeyCode.Keypad2) || Input.GetKeyDown(KeyCode.Keypad3) || Input.GetKeyDown(KeyCode.Keypad4) || Input.GetKeyDown(KeyCode.Keypad5) || Input.GetKeyDown(KeyCode.Keypad6) || Input.GetKeyDown(KeyCode.Keypad7) || Input.GetKeyDown(KeyCode.Keypad8) || Input.GetKeyDown(KeyCode.Keypad9)) {
             int tempVal = 0;
@@ -775,47 +863,6 @@ public class Main : MonoBehaviour {
                 accumulator += tempVal;
                 Debug.Log(accumulator);
             }
-        }
-
-        // Speed adjustment;
-        if (Input.GetKeyDown(KeyCode.RightBracket))
-            Time.timeScale += .2f;
-        if (Input.GetKeyDown(KeyCode.LeftBracket))
-            Time.timeScale -= .2f;
-        if (Input.GetKeyDown(KeyCode.Space))
-            Settings.SetPause(); //pause/unpause;
-
-        if (Input.GetKeyDown(KeyCode.F7) || Input.GetKeyDown(KeyCode.F5)) {
-            // Explode/Collapse;
-            bool allCollapse = true;
-            foreach (OBJ obj in OBJarr) {
-                if (!obj.pubMem.AllCollapse())
-                    allCollapse = false;
-                if (!obj.privMem.AllCollapse())
-                    allCollapse = false;
-            }
-
-            foreach (OBJ obj in OBJarr) {
-                foreach (FunctCont fC in obj.pubMem.functCList)
-                    fC.Explode(allCollapse, true, Settings.countDown, false);
-                foreach (FunctCont fC in obj.privMem.functCList)
-                    fC.Explode(allCollapse, true, Settings.countDown, false);
-            }
-            StartCoroutine(ZoomTo(gameObject, Settings.camCD));
-
-        }
-
-        if (Settings.vrMode) {
-            if (Input.GetKeyDown(KeyCode.F1) || Input.GetKeyDown(KeyCode.B))
-                MM.Show(!MM.menuShown);
-
-            if (Input.GetKeyDown(KeyCode.PageDown))
-                if (MM.menuShown)
-                    MM.ScrollTheme(false);
-
-            if (Input.GetKeyDown(KeyCode.PageUp))
-                if (MM.menuShown)
-                    MM.ScrollTheme(true);
         }
 
     }

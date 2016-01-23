@@ -14,7 +14,7 @@ public class Polygon : MonoBehaviour {
 
     // DRAW Functions;
     public void DrawCirc(float R, float prct) {
-        int side = System.Convert.ToInt32(numSegIn360 * prct);
+        int side = System.Convert.ToInt16(numSegIn360 * prct);
         Vector3[] skinList = new Vector3[side + 1];
         int[] indList = new int[side * 3];
 
@@ -35,7 +35,7 @@ public class Polygon : MonoBehaviour {
 
     public void DrawRing(float R1, float R2, float prct) {
         prct = Mathf.Abs(prct);
-        int side = System.Convert.ToInt32(numSegIn360 * prct * 10f);
+        int side = System.Convert.ToInt16(numSegIn360 * prct * 10f);
 
         Vector3[] skinList = new Vector3[side * 2];
         int[] indList = new int[side * 6];
@@ -144,6 +144,19 @@ public class Polygon : MonoBehaviour {
         if (indList.Length >= 6 && skinList.Length >= 4)
             Draw3DPoly(skinList, indList);
 
+    }
+
+    public void DrawRect(float w, float h) {
+        Vector3[] skinList = new Vector3[4];
+
+        skinList[0] = new Vector3(-w * .5f, 0f, h * .5f);
+        skinList[1] = new Vector3(w * .5f, 0f, h * .5f);
+        skinList[2] = new Vector3(w * .5f, 0f, -h * .5f);
+        skinList[3] = new Vector3(-w * .5f, 0f, -h * .5f);
+
+        int[] indList = new int[6] { 0, 1, 2, 0, 2, 3 };
+
+        Draw3DPoly(skinList, indList);
     }
 
     Vector3 GetPrev(int ind, Vector3[] passV) {

@@ -157,7 +157,17 @@ public abstract class Link : MonoBehaviour {
     }
 
     public void Show(bool passShown) {
-        shown = passShown;
+        if (myLGs.Count > 0) {
+            bool noShow = true;
+            foreach (LinkGroup lG in myLGs)
+                if (lG.shown) {
+                    noShow = false;
+                    break;
+                }
+            shown = !noShow;
+        }
+        else
+            shown = passShown;
         gameObject.SetActive(shown);
         if (!shown) {
             update = false;
@@ -170,7 +180,7 @@ public abstract class Link : MonoBehaviour {
     }
 
     public void AddToLinkG(LinkGroup passLG, bool thin) {
-        myLGs.Add(passLG);      
+        myLGs.Add(passLG);
         Show(true);
         if (myLGs.Count > 1 && !thin) {
             LW = 1.2f * Settings.globalScale;

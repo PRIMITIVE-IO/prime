@@ -247,7 +247,7 @@ public class LinkGroup : GraphicalController {
 
         int count = 0;
         foreach (var link in Links) {
-            yield return link.StartCoroutine(link.SendAB(forRev[count], System.Convert.ToInt32(link.GetLength() * Settings.realCountDown / speedFactor), (values != null && values.Length > 0) ? values[0] : 0));
+            yield return link.StartCoroutine(link.SendAB(forRev[count], System.Convert.ToInt16(link.GetLength() * Settings.realCountDown / speedFactor), (values != null && values.Length > 0) ? values[0] : 0));
             count++;
         }
 
@@ -265,7 +265,7 @@ public class LinkGroup : GraphicalController {
         }
 
         for (int i = Links.Count - 1; i >= 0; --i)
-            yield return Links[i].StartCoroutine(Links[i].SendAB(!forRev[i], System.Convert.ToInt32(Links[i].GetLength() * Settings.realCountDown / speedFactor), (values != null && values.Length > 0) ? values[0] : 0));
+            yield return Links[i].StartCoroutine(Links[i].SendAB(!forRev[i], System.Convert.ToInt16(Links[i].GetLength() * Settings.realCountDown / speedFactor), (values != null && values.Length > 0) ? values[0] : 0));
 
         for (int g = 0; g < afterSplit.Count - 1; ++g)
             afterSplit[g].StartCoroutine(afterSplit[g].GraphicalReturn(1));
@@ -358,9 +358,8 @@ public class LinkGroup : GraphicalController {
 
     public void Show(bool passShow) {
         shown = passShow;
-        foreach (Link l in links) {
-            l.gameObject.SetActive(shown);
-        }
+        foreach (Link l in links) 
+            l.Show(passShow);        
     }
 
     // UPDATE Functions;

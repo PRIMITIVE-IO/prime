@@ -8,7 +8,7 @@ public static class Settings {
     // Mode Vars;
     public static bool ExplodeSolve = false;
     public static bool ExplodeTrits = false;
-  //  public static bool vrMode = VRDevice.isPresent;
+    //  public static bool vrMode = VRDevice.isPresent;
     public static bool vrMode = (VRSettings.loadedDevice != VRDeviceType.None);
 
     // Countdown Vars;
@@ -21,7 +21,7 @@ public static class Settings {
     public static int cycleCD = 80;
 
     // Scale Vars;
-    public static float globalScale = System.Convert.ToInt32(vrMode) * .008f + System.Convert.ToInt32(!vrMode) * 1f;
+    public static float globalScale = System.Convert.ToInt16(vrMode) * .008f + System.Convert.ToInt16(!vrMode) * 1f;
     public static float varD1 = 15f * Settings.globalScale;
     public static float tritD = 3f * Settings.globalScale;
 
@@ -68,16 +68,29 @@ public static class Settings {
     public static Material mainMat;
     public static Material backMat;
     public static Material toonMat;
+    public static Material transMat;
     public static Material unlitMat;
+
+    public static void InitMaterials(Main passMain) {
+        main = passMain;
+
+        backMat = new Material(main.mainShaderO);
+        mainMat = new Material(main.mainShaderO);
+        unlitMat = new Material(main.unlitShader);
+        transMat = new Material(main.transShader);
+    }
 
     public static void ResetTheme(string passTheme) {
         float oldMult = mainSizeMult;
         float oldMult2 = secSizeMult;
 
-        SetTheme(passTheme, main, cam);
+        SetTheme(passTheme, cam);
 
         float multiplier = mainSizeMult / oldMult;
         float multiplier2 = secSizeMult / oldMult2;
+
+        bool oldActive = main.CE.gameObject.activeInHierarchy;
+        main.CE.gameObject.SetActive(true);
 
         GameObject[] mainText = GameObject.FindGameObjectsWithTag("MAINTEXT");
         Text tempText;
@@ -85,7 +98,7 @@ public static class Settings {
             tempText = gO.GetComponent<Text>();
             tempText.font = mainFont;
             tempText.color = mainFontColor;
-            tempText.fontSize = System.Convert.ToInt32((float)tempText.fontSize * multiplier);
+            tempText.fontSize = System.Convert.ToInt16((float)tempText.fontSize * multiplier);
             if (Theme == "ZION") {
                 Outline oL = tempText.gameObject.AddComponent<Outline>();
                 oL.effectColor = Color.black;
@@ -100,8 +113,14 @@ public static class Settings {
             tempText = gO.GetComponent<Text>();
             tempText.font = secFont;
             tempText.color = secFontColor;
-            tempText.fontSize = System.Convert.ToInt32((float)tempText.fontSize * multiplier2);
+            tempText.fontSize = System.Convert.ToInt16((float)tempText.fontSize * multiplier2);
         }
+
+        if (Theme == "L33T")
+            main.CE.codeText.fontSize = System.Convert.ToInt16(14f * secSizeMult * 10f);
+        else
+            main.CE.codeText.fontSize = System.Convert.ToInt16(20f * secSizeMult * 10f);
+        main.CE.gameObject.SetActive(oldActive);
 
         Link tempLink;
         GameObject[] allLinks = GameObject.FindGameObjectsWithTag("LINK");
@@ -114,26 +133,54 @@ public static class Settings {
         }
 
         Function tempF;
+        DataVec tempDV;
         GameObject[] allFunctions = GameObject.FindGameObjectsWithTag("FUNCT");
         foreach (GameObject gO in allFunctions) {
             tempF = gO.GetComponent<Function>();
             tempF.outlineColorList = new Color[5] { noColor, offColor2, onColor, dimColor2, errorColor };
             tempF.backColorList = new Color[5] { noColor, offColor2, backColor, dimColor2, errorColor };
+            tempF.machColorList = new Color[5] { noColor, offColor, backColor, dimColor2, errorColor };
             tempF.StartCoroutine(tempF.SetState(tempF.state, 0));
             foreach (Renderer rend in tempF.machineModels)
                 rend.material.color = offColor;
+
+            foreach (Transform trans in tempF.transform) {
+                if (trans.tag == "DATA") {
+                    tempDV = trans.GetComponent<DataVec>();
+                    foreach (Trit trit in tempDV.tritArr) {
+                        trit.colorList = new Color[4] { offColor, posColor, negColor, noColor };
+                        if (!trit.gameObject.activeInHierarchy)
+                            trit.reset = true;
+                        else
+                            trit.StartCoroutine(trit.SetState(trit.state, 0));
+                    }
+                }
+                else if (trans.tag == "LINK") {
+                    tempLink = trans.GetComponent<Link>();
+                    tempLink.colorList = new Color[5] { noColor, linkOffColor, onColor, dimColor2, errorColor };
+                    if (!tempLink.gameObject.activeInHierarchy)
+                        tempLink.reset = true;
+                    else
+                        tempLink.StartCoroutine(tempLink.SetState(tempLink.state, 0));
+                }
+            }
         }
 
         Trit tempTrit;
         GameObject[] allTrits = GameObject.FindGameObjectsWithTag("TRIT");
         foreach (GameObject gO in allTrits) {
             tempTrit = gO.GetComponent<Trit>();
-            tempTrit.colorList = new Color[4] { Settings.offColor, Settings.posColor, Settings.negColor, Settings.noColor };
+            tempTrit.colorList = new Color[4] { offColor, posColor, negColor, noColor };
             tempTrit.StartCoroutine(tempTrit.SetState(tempTrit.state, 0));
-            if (!tempTrit.gameObject.activeInHierarchy)
+            if (!gO.activeInHierarchy)
                 tempTrit.reset = true;
         }
 
+        GameObject[] allWPs = GameObject.FindGameObjectsWithTag("WAYPOINT");
+        foreach (GameObject gO in allWPs)
+            gO.GetComponent<Waypoint>().point.GetComponent<Renderer>().material.color = offColor;
+
+        // nucleus and membrane recolor;
         foreach (OBJ tempObj in main.OBJarr) {
             foreach (Polygon memB in tempObj.pubMem.memRing)
                 memB.rend.material.color = memColor;
@@ -152,9 +199,8 @@ public static class Settings {
 
     }
 
-    public static void SetTheme(string passTheme, Main passMain, Camera passCam) {
+    public static void SetTheme(string passTheme,  Camera passCam) {
         Theme = passTheme;
-        main = passMain;
         cam = passCam;
 
         Bloom bloom = (Bloom)cam.transform.GetComponent<Bloom>();
@@ -165,9 +211,7 @@ public static class Settings {
         float dimmer2 = .5f;
         float dimmer3 = .3f;
 
-        backMat = new Material(main.mainShaderO);
-        mainMat = new Material(main.mainShaderO);
-        unlitMat = new Material(main.unlitShader);
+
 
         switch (Theme) {
             case "BLUEPRINT":

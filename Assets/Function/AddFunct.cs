@@ -26,6 +26,12 @@ public class AddFunct : Function {
 
         StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         internalLinks.Add(sL);
+        sL.Show(false);
+        inputWPs[1].myReceiveLink = sL;
+
+        sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        shiftLinks.Add(sL);
+        sL.Show(false);
     }
 
     public override void DrawMachinery() {
@@ -89,6 +95,7 @@ public class AddFunct : Function {
         plus.Draw3DPoly(skinList, indList);
         plus.transform.parent = newAdder.transform;
         plus.transform.Translate(Vector3.back * varD1 * .5f);
+        plus.transform.Translate(Vector3.up * .5f * Settings.globalScale);
         OpList.Add(plus.rend);
 
         // draw SET <=();
@@ -121,7 +128,7 @@ public class AddFunct : Function {
             adderTrit1 = data1.tritArr[adderLevel];
             adderTrit2 = data2.tritArr[adderLevel];
 
-            Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+            Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
         }
 
 
@@ -147,7 +154,7 @@ public class AddFunct : Function {
             adderTrit2 = data2.tritArr[adderLevel];
         }
 
-        //Adder(System.Convert.ToInt32((float)(Settings.countDown) * .5f));
+        //Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
         yield return StartCoroutine(SetState(1, Settings.realCountDown));
         //yield return null;
     }

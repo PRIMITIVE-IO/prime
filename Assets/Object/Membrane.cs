@@ -355,16 +355,16 @@ public class Membrane : MonoBehaviour {
         foreach (Waypoint escWP in escWPs) {
             if (escWP.escUp) {
                 // find the parallel angle of the parent callF's side routingWP -> place WP directly above side routingWP;
-                if (escWP.myParentIO.parentFunctCont.exp && escWP.rhs) 
+                if (escWP.myParentIO.parentFunctCont.exp && escWP.rhs)
                     // Exploding towards RHS;
                     escWP.currChord = Mathf.Lerp(escWP.currChord, escWP.myParentIO.parentFunctCont.posW, lerp);
-                else if (escWP.myParentIO.parentFunctCont.exp && !escWP.rhs) 
+                else if (escWP.myParentIO.parentFunctCont.exp && !escWP.rhs)
                     // Exploding towards LHS;
                     escWP.currChord = Mathf.Lerp(escWP.currChord, escWP.myParentIO.parentFunctCont.negW, lerp);
-                else if(!escWP.myParentIO.parentFunctCont.exp && escWP.rhs)
+                else if (!escWP.myParentIO.parentFunctCont.exp && escWP.rhs)
                     // Collapsing towards RHS;
                     escWP.currChord = Mathf.Lerp(escWP.currChord, 10f * Settings.globalScale, lerp);
-                else 
+                else
                     // Collapsing towards LHS;
                     escWP.currChord = Mathf.Lerp(escWP.currChord, -10f * Settings.globalScale, lerp);
 
@@ -474,8 +474,11 @@ public class Membrane : MonoBehaviour {
             }
             else {
                 // set to max of 1/2-1/2 collision D vs. min D;
-                float test = (fanDeltas[ii - 1] * .5f / (2f * Mathf.PI * memR)) * 360f;
-                sum += Mathf.Max(minAlpha, test);
+                if (functCList[ii].exp && !functCList[ii - 1].exp) 
+                    sum += Mathf.Max(minAlpha, Mathf.Atan2(Mathf.Abs(functCList[ii].negW) + 10f * Settings.globalScale, memR) * 180f / Mathf.PI);
+                else if (!functCList[ii].exp && functCList[ii - 1].exp) 
+                    sum += Mathf.Max(minAlpha, Mathf.Atan2(Mathf.Abs(functCList[ii - 1].posW) + 10f * Settings.globalScale, memR) * 180f / Mathf.PI);
+                
                 fanAngles[ii] = sum;
             }
         }
