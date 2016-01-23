@@ -96,8 +96,6 @@ public class LinkController : MonoBehaviour {
         linkG = Items.NewLinkGroup("LinkGroup");
         linkG.transform.SetParent(dependency.Key.transform, false);
         if (dependency.Value is FunctionDeclSemanticController) {
-            linkG.name = "linkGroupCIO";
-
             linkG.LinkCallToIO(dependency.Key.GetComponent<CallFunct>(), dependency.Value.GetComponent<FunctCont>().ioFunct);
             linkG.drawn = true;
             links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);

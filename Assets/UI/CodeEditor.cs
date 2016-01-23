@@ -10,6 +10,9 @@ public class CodeEditor : MonoBehaviour {
     public Text codeText;
     public Polygon codeBack;
     SemanticController currSemCon;
+    public GameObject codeLink;
+    bool updateCodeLink = false;
+    Waypoint currentWPLink;
 
     void Start() {
         codeBack = Items.NewPoly(false);
@@ -28,8 +31,16 @@ public class CodeEditor : MonoBehaviour {
         codeText.transform.localPosition = new Vector3(10f, 5f, -110f);
         //  codeText.transform.localEulerAngles = Vector3.zero;
 
+        codeLink = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        codeLink.transform.SetParent(transform.parent);
+        codeLink.GetComponent<Renderer>().material = Settings.transMat;
+        codeLink.GetComponent<Renderer>().material.color = new Color(1f, 1f, 1f, .15f);
+        codeLink.SetActive(false);
+
         if (Settings.vrMode)
             codeBack.transform.Rotate(Vector3.right * 25f);
+        else
+            GetComponent<Canvas>().planeDistance = 10f;
         codeBack.transform.localPosition = new Vector3(20f, -200f, 0f);
         gameObject.SetActive(false);
 
@@ -43,6 +54,11 @@ public class CodeEditor : MonoBehaviour {
         currSemCon = f;
         codeText.text = currSemCon.Original;
 
+        if (Settings.vrMode) {
+            updateCodeLink = true;
+            codeLink.SetActive(true);
+            currentWPLink = f.GetComponent<FunctCont>().ioFunct.returnWP;
+        }
     }
 
     public void Compile() {
@@ -54,6 +70,20 @@ public class CodeEditor : MonoBehaviour {
         currSemCon = null;
         gameObject.SetActive(false);
 
+        if (Settings.vrMode) {
+            currentWPLink = null;
+            updateCodeLink = false;
+            codeLink.gameObject.SetActive(false);
+        }
+    }
+
+    void Update() {
+        if (updateCodeLink) {
+            codeLink.transform.position = Vector3.Lerp(currentWPLink.transform.position, codeBack.transform.position, .5f);
+            codeLink.transform.localScale = new Vector3(.5f * Settings.globalScale, Vector3.Distance(currentWPLink.transform.position, codeBack.transform.position) * .5f, .5f * Settings.globalScale);
+            codeLink.transform.LookAt(codeBack.transform);
+            codeLink.transform.Rotate(Vector3.right * 90f);
+        }
     }
 
 }

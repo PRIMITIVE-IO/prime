@@ -570,7 +570,7 @@ public class Membrane : MonoBehaviour {
                     wp1.myMemLink.To = wp2;
                     wp1.myMemLink.Show(false);
                 }
-                wp2.myMemLink.To = wp1.myMemLink.From;
+                wp2.myMemLink.To = wp1;
                 if (wp2.myMemLink.gameObject.activeInHierarchy)
                     wp2.myMemLink.UpdateLink(false);
 
@@ -585,7 +585,7 @@ public class Membrane : MonoBehaviour {
                     wp1.myMemLink.UpdateLink(false);
                 if (ii == memCondWPs.Count - 2) {
                     // extreme end is hidden;
-                    wp2.myMemLink.To = wp1.myMemLink.From;
+                    wp2.myMemLink.To = wp1;
                     wp2.myMemLink.Show(false);
                 }
             }

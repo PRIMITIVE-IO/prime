@@ -656,8 +656,21 @@ public class FunctCont : GraphicalController {
     }
 
     public void AddToEscRoute(Waypoint passWP, LinkGroup passLG, List<Waypoint> tList) {
+        // insert one below tip and then get sorted into place;
         tList.Insert(1, passWP);
+        passWP.myEscLink.To = tList[0];
         passLG.routeSeq[2] = tList[0];
+
+        if (tList.Count > 2) {
+            StraightLink nextLink = tList[2].myEscLink;
+            nextLink.To = passWP;
+            if (nextLink.gameObject.activeInHierarchy)
+                nextLink.UpdateLink(false);
+            // copy LGs up;
+            foreach (LinkGroup lG in nextLink.myLGs)
+                lG.InsertLink(passWP.myEscLink, lG.links.IndexOf(nextLink) + 1, true, true);
+        }
+
         SortLinkList(tList);
     }
 
@@ -698,17 +711,23 @@ public class FunctCont : GraphicalController {
                 foreach (LinkGroup lG in wp1.myEscLink.myLGs)
                     lG.InsertLink(wp2.myEscLink, lG.links.IndexOf(wp1.myEscLink) + 1, true, true);
 
-                ii = 0;
+                wp2.parent.GetComponent<CallFunct>().myEscLG.RemoveLink(wp1.myEscLink);
+
+                wp2.myEscLink.To = wp1.myEscLink.To;
+                wp1.myEscLink.To = wp2;
+
+                if (wp1.myEscLink.gameObject.activeInHierarchy)
+                    wp1.myEscLink.UpdateLink(false);
+
+                if (wp2.myEscLink.gameObject.activeInHierarchy)
+                    wp2.myEscLink.UpdateLink(false);
+
+                if (ii > 1)
+                    ii -= 2;
             }
+
         }
 
-        // reassign link TOs;
-        for (int ii = 1; ii < tList.Count; ii++) {
-            wp1 = tList[ii - 1];
-            wp2 = tList[ii];
-
-            wp2.myEscLink.To = wp1;
-        }
     }
 
     public Waypoint NewTip(bool escUp, IOFunct receiver, bool right) {
