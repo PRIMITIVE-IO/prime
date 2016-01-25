@@ -73,7 +73,7 @@ public class CallFunct : Function {
         // );
         spinner = Items.NewPoly(false);
         spinner.DrawCirc(varD1 * .5f, .25f);
-        spinner.transform.parent = graphicalGO.transform;
+        spinner.transform.parent = baseGO.transform;
         spinner.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -varD1 * .5f);
         spinner.transform.Rotate(Vector3.up, 90f);
 
@@ -155,15 +155,7 @@ public class CallFunct : Function {
         //StopCoroutine(Cycle());
         yield return null;
     }
-
-    public override IEnumerator GraphicalInstantSolve() {
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantReturn() {
-        yield return null;
-    }
-
+    
     public void Mirror() {
         right = false;
         routingWPs[1].transform.localPosition = new Vector3(-varD1, 0f, -varD1 * .5f);

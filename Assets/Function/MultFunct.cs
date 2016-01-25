@@ -35,12 +35,12 @@ public class MultFunct : Function {
     public override void DrawMachinery() {
         mult = Items.NewPoly(false);
         mult.DrawCirc(1f * Settings.globalScale, 1f);
-        mult.transform.parent = graphicalGO.transform;
+        mult.transform.parent = baseGO.transform;
         mult.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -Settings.varD1 * .5f);
         OpList.Add(mult.rend);
 
         ring = Items.NewRing();
-        ring.transform.parent = graphicalGO.transform;
+        ring.transform.parent = baseGO.transform;
         ring.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1);
         machineModels.Add(ring.rend);
         ring.transform.Translate(Vector3.up * .5f * Settings.globalScale);
@@ -69,14 +69,6 @@ public class MultFunct : Function {
             //yield return new WaitForSeconds(1);
         }
         StartCoroutine(SetState(1, Settings.realCountDown));
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantSolve() {
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantReturn() {
         yield return null;
     }
       

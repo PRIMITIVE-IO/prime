@@ -23,11 +23,4 @@ public class HoldFunct : Function {
         yield return null;
     }
 
-    public override IEnumerator GraphicalInstantSolve() {
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantReturn() {
-        yield return null;
-    }
 }

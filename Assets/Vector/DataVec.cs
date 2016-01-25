@@ -29,6 +29,7 @@ public class DataVec : Vector {
         // create label;
         labelText = Items.NewText("", false, 20, TextAnchor.MiddleCenter);
         labelText.transform.SetParent(transform);
+        exp = false;
         //  labelText.gameObject.SetActive(false);
     }
 
@@ -39,7 +40,20 @@ public class DataVec : Vector {
         if (passNum < 0)
             pos = false;
 
-        Set(DecimalToBinary(Mathf.Abs((float)passNum)));
+        if (exp)
+            Set(DecimalToBinary(Mathf.Abs((float)passNum)));
+        else {
+            labelText.text = passNum.ToString();
+            int val = 0;
+            if (passNum > 0)
+                val = 1;
+            else if (passNum < 0)
+                val = -1;
+            if (tritArr.Count == 0)
+                AddTrit(val);
+            StartCoroutine(Collapse(0));
+        }
+
     }
 
     public void Set(FloatPt flPt) {
@@ -52,7 +66,6 @@ public class DataVec : Vector {
 
         while (flPt.values.Length < dataArr.Count)
             RemoveTritAt(dataArr.Count - 1);
-
 
         string comp = "1";
         // build dataArr from LSB up;

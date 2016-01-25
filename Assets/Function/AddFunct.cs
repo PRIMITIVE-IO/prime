@@ -113,7 +113,7 @@ public class AddFunct : Function {
         set.carry = carry;
         set.parent = this;
 
-        newAdder.transform.parent = graphicalGO.transform;
+        newAdder.transform.parent = baseGO.transform;
         return newAdder;
     }
 
@@ -159,13 +159,6 @@ public class AddFunct : Function {
         //yield return null;
     }
 
-    public override IEnumerator GraphicalInstantSolve() {
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantReturn() {
-        yield return null;
-    }
 
     void MathlessAdder() {
 

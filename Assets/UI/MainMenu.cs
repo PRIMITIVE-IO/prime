@@ -5,8 +5,9 @@ using System.Collections;
 
 
 public class MainMenu : MonoBehaviour {
-    public GameObject crossHair;
 
+    // persistent objects;
+    public GameObject crossHair;
     Text title;
     Text theme;
     Text load;
@@ -19,13 +20,16 @@ public class MainMenu : MonoBehaviour {
 
     List<GameObject> Themes = new List<GameObject>();
 
+    // selection vars;
     Ray ray;
     RaycastHit hit;
-    public bool shown = true;
-    bool themesShown = false;
 
+    // state vars;
+    public bool shown = true;
+    bool themesShown = false;    
     public int currMenuItem = 0;
 
+    // calibration vars;
     Vector3 menuCenter = new Vector2(-130f, 30f);
     float indent = 105f;
 
@@ -51,7 +55,6 @@ public class MainMenu : MonoBehaviour {
 
             upperLeft = menuCenter;
         }
-
 
         Main main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
 
@@ -103,6 +106,7 @@ public class MainMenu : MonoBehaviour {
         currIPS.transform.localScale = new Vector3(.1f, .1f, .1f);
         currIPS.transform.localPosition = new Vector2(IPS.transform.localPosition.x + indent, IPS.transform.localPosition.y);
 
+        
     }
 
     public void Show(bool passShown) {

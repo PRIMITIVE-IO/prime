@@ -33,14 +33,6 @@ public class Vector : Monad {
         yield return null;
     }
 
-    public override IEnumerator GraphicalInstantSolve() {
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantReturn() {
-        yield return null;
-    }
-
     public void Toggle(bool passExp, int passCD) {
         // expand/collapse if change;
         if (passExp != exp) {

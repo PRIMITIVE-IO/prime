@@ -40,18 +40,18 @@ public class ModFunct : Function {
 
         Polygon mod = Items.NewPoly(false);
         mod.DrawCirc(modR, 1f);
-        mod.transform.parent = graphicalGO.transform;
+        mod.transform.parent = baseGO.transform;
         mod.transform.localPosition = new Vector3(slashH - modR * .5f, .5f * Settings.globalScale, -Settings.varD1 * .5f + 1f * Settings.globalScale);
         OpList.Add(mod.rend);
 
         mod = Items.NewPoly(false);
         mod.DrawCirc(modR, 1f);
-        mod.transform.parent = graphicalGO.transform;
+        mod.transform.parent = baseGO.transform;
         mod.transform.localPosition = new Vector3(-slashH + modR * .5f, .5f * Settings.globalScale, -Settings.varD1 * .5f - 1f * Settings.globalScale);
         OpList.Add(mod.rend);
 
         Polygon slash = Items.NewPoly(false);
-        slash.transform.parent = graphicalGO.transform;
+        slash.transform.parent = baseGO.transform;
 
         Vector3[] vecArr = new Vector3[4] { new Vector3(slashH, 0f, -slashL + slashW), new Vector3(slashH, 0f, -slashL - slashW), new Vector3(-slashH, 0f, slashL - slashW), new Vector3(-slashH, 0f, slashL + slashW) };
         int[] indList = new int[6] { 0, 1, 2, 2, 3, 0 };
@@ -69,7 +69,7 @@ public class ModFunct : Function {
         */
 
         ring2 = Items.NewRing();
-        ring2.transform.parent = graphicalGO.transform;
+        ring2.transform.parent = baseGO.transform;
         ring2.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -Settings.varD1);
         machineModels.Add(ring2.rend);
         ring2.transform.Translate(Vector3.up * .5f * Settings.globalScale);
@@ -85,15 +85,6 @@ public class ModFunct : Function {
     public override IEnumerator GraphicalReturn(params int[] values) {
         yield return new WaitForSeconds(1);
     }
-
-    public override IEnumerator GraphicalInstantSolve() {
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantReturn() {
-        yield return null;
-    }
-
   
     // Animation Functions;
     void Checker(int passCD) {

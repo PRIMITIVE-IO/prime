@@ -23,8 +23,7 @@ public abstract class Function : Monad {
 
     public Stack<GameObject> Clones = new Stack<GameObject>();
     protected GameObject CloneParent;
-    protected GameObject graphicalGO;
-
+    protected GameObject baseGO;
 
     public Text label;
 
@@ -49,16 +48,14 @@ public abstract class Function : Monad {
 
     // INIT Functions;
     public void InitContGOs() {
-        graphicalGO = new GameObject();
-        graphicalGO.transform.SetParent(transform, false);
-        graphicalGO.name = "Models";
-
-        Clones.Push(graphicalGO);
+        baseGO = new GameObject();
+        baseGO.transform.SetParent(transform, false);
+        baseGO.transform.SetParent(transform, false);
 
         CloneParent = new GameObject();
         CloneParent.transform.SetParent(transform, false);
         CloneParent.name = "clones";
-        graphicalGO.transform.parent = CloneParent.transform;
+
     }
 
     public virtual void DrawBase() {
@@ -72,12 +69,12 @@ public abstract class Function : Monad {
             back.DrawCompBack(baseF);
 
         foreach (Polygon outline in back.outlines) {
-            outline.transform.SetParent(graphicalGO.transform, false);
+            outline.transform.SetParent(baseGO.transform, false);
             outlineModels.Add(outline.rend);
         }
 
         foreach (Polygon flatBase in back.flatBases) {
-            flatBase.transform.SetParent(graphicalGO.transform, false);
+            flatBase.transform.SetParent(baseGO.transform, false);
             backModels.Add(flatBase.rend);
         }
 
@@ -121,21 +118,25 @@ public abstract class Function : Monad {
     }
 
     public virtual void SmartClone() {
-        GameObject modelClone = Instantiate(Clones.Peek());
-        modelClone.transform.parent = CloneParent.transform;
+        GameObject modelClone = Instantiate(baseGO);
+        modelClone.transform.SetParent(CloneParent.transform, false);
         float offset = 0f;
         if (!Settings.vrMode)
             offset = 1f;
-        modelClone.transform.position = new Vector3(Clones.Peek().transform.position.x + offset, Clones.Peek().transform.position.y + stackD, Clones.Peek().transform.position.z + offset);
-        modelClone.transform.rotation = CloneParent.transform.rotation;
+        if (Clones.Count > 0)
+            modelClone.transform.position = new Vector3(Clones.Peek().transform.position.x + offset, Clones.Peek().transform.position.y + stackD, Clones.Peek().transform.position.z + offset);
+        else
+            modelClone.transform.position = new Vector3(baseGO.transform.position.x + offset, baseGO.transform.position.y + stackD, baseGO.transform.position.z + offset);
 
         Clones.Push(modelClone);
 
     }
 
     public virtual void SmartDestroy() {
-        GameObject mc = Clones.Pop();
-        Destroy(mc);
+        if (Clones.Count > 0) {
+            GameObject mc = Clones.Pop();
+            Destroy(mc);
+        }
     }
 
     public override void AddWaypoint(Waypoint passWay, Vector3 position, string wayType) {
@@ -183,13 +184,15 @@ public abstract class Function : Monad {
     public override void Show(bool passShow) {
         base.Show(passShow);
 
-        foreach (var clone in Clones)
-            clone.gameObject.SetActive(shown);
+        baseGO.SetActive(shown);
+
+        foreach (GameObject go in Clones)
+            go.SetActive(shown);
 
         foreach (Vector vec in varList)
             vec.Show(shown);
 
-        foreach (LinkGroup lG in myReturnLGs) 
+        foreach (LinkGroup lG in myReturnLGs)
             lG.Show(shown);
 
     }
@@ -238,9 +241,9 @@ public abstract class Function : Monad {
         SetColor(backModels, backColorList[state], lerp);
 
         // set all Operators to pass state;
-        if (name == "MULT" || name == "MOD")
+        if (name == "MULT" || name == "MOD") // dark;
             SetColor(OpList, machColorList[state], lerp);
-        else
+        else // light;
             SetColor(OpList, outlineColorList[state], lerp);
     }
 
@@ -265,10 +268,10 @@ public abstract class Function : Monad {
 
         // animate to on color;
         for (int jj = cycCD; jj > 0; jj--) {
-            SetColor(backModels, backColorList[state], (float)(cycCD - jj) / cycCD);
+            SetColor(backModels, backColorList[1], (float)(cycCD - jj) / cycCD);
             yield return new WaitForFixedUpdate();
         }
-        SetColor(backModels, backColorList[state], 1f);
+        SetColor(backModels, backColorList[1], 1f);
 
         // restart cycle;
         if (cycling)

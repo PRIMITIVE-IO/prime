@@ -111,13 +111,13 @@ public class IOFunct : Function {
         // draw flippers and place in containers;
         ioFlipL = new GameObject();
         ioFlipL.name = "IOFlipL";
-        ioFlipL.transform.parent = graphicalGO.transform;
+        ioFlipL.transform.parent = baseGO.transform;
         NewHalf(ioFlipL);
         ioFlipL.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
         ioFlipR = new GameObject();
         ioFlipR.name = "IOFlipR";
-        ioFlipR.transform.parent = graphicalGO.transform;
+        ioFlipR.transform.parent = baseGO.transform;
         NewHalf(ioFlipR);
         ioFlipR.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
@@ -164,14 +164,6 @@ public class IOFunct : Function {
 
         // remove from parent fC and collapse base if last solve state;
 
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantSolve() {
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantReturn() {
         yield return null;
     }
 
@@ -268,7 +260,7 @@ public class IOFunct : Function {
         float pad = 0f;
         if (expa) {
             mySep = expaSep;
-            pad = 10f * Settings.globalScale;
+            pad = 7f * Settings.globalScale;
         }
 
         // expand input waypoints in long line or collapse in short line;

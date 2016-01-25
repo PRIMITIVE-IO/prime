@@ -291,17 +291,11 @@ public class FunctCont : GraphicalController {
 
     // ACTION Functions;
     void SmartClone() {
-        for (int i = 0; i < monadList.Count; ++i) {
-            Monad m = monadList[i];
-            if (m is Function)
-                ((Function)m).SmartClone();
-        }
+        foreach (Monad mon in monadList)
+            if (mon.shown && mon is Function)
+                mon.GetComponent<Function>().SmartClone();
     }
-
-    void InstantSmartClone() {
-        ((Function)monadList[0]).SmartClone();
-    }
-
+    
     void SmartDestroy() {
         for (int i = 0; i < monadList.Count; ++i) {
             Monad m = monadList[i];
@@ -309,11 +303,7 @@ public class FunctCont : GraphicalController {
                 ((Function)m).SmartDestroy();
         }
     }
-
-    void InstantSmartDestroy() {
-        ((Function)monadList[0]).SmartDestroy();
-    }
-
+    
     public override IEnumerator GraphicalError() {
         yield return StartCoroutine(ioFunct.GraphicalError());
     }
@@ -349,7 +339,7 @@ public class FunctCont : GraphicalController {
         //}
         SmartDestroy();
 
-        if (ioFunct.Clones.Count == 1) {
+        if (ioFunct.Clones.Count == 0) {
             if (Settings.ExplodeSolve)
                 Explode(false, true, 0, false);
             yield return ioFunct.StartCoroutine(ioFunct.GraphicalReturn(null));
@@ -361,21 +351,7 @@ public class FunctCont : GraphicalController {
         //yield return ioFunct.GraphicalReturn(source);
 
     }
-
-    public override IEnumerator GraphicalInstantSolve() {
-
-        InstantSmartClone();
-
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantReturn() {
-
-        InstantSmartDestroy();
-
-        yield return null;
-    }
-
+    
     public void AddIO() {
         // 0 - create IO Function;      
         ioFunct = (IOFunct)Items.NewFunct(new GameObject(), "IO", baseFC, 0);

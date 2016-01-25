@@ -33,6 +33,9 @@ public class Main : MonoBehaviour {
     public Material mainFontMat;
     public Shader unlitShader;
 
+    List<Breadcrumbs> ExecutionStack = new List<Breadcrumbs>();
+    List<int> crumbList = new List<int>();
+
     // state vars;
     bool executing = false;
     bool gear = false;
@@ -383,9 +386,11 @@ public class Main : MonoBehaviour {
     // ACTION Functions;
     IEnumerator Execute() {
         Breadcrumbs breadcrumbs = new Breadcrumbs();
+        ExecutionStack.Add(breadcrumbs);
         executing = true;
         if (MM.crossHair)
             MM.crossHair.SetActive(false);
+
         //multi threading commented out because it makes prime harder to debug.
         /*
         Thread t = new Thread(() => { program.Execute(breadcrumbs); });
@@ -395,59 +400,83 @@ public class Main : MonoBehaviour {
         Thread.Sleep(100);
         */
 
+        GameObject newClock = breadcrumbs.NewClock();
+        newClock.transform.SetParent(transform, false);
+
+        Polygon circ = newClock.transform.GetChild(0).GetComponent<Polygon>();
+        GameObject tickGO = newClock.transform.GetChild(1).gameObject;
+        GameObject endTickGO = newClock.transform.GetChild(2).gameObject;
+        float prct;
+        float r = ((ExecutionStack.Count - 1) * 3f + 20f) * Settings.globalScale;
+        tickGO.transform.GetChild(0).Translate(Vector3.forward * (r - 3f * Settings.globalScale));
+        endTickGO.transform.GetChild(0).Translate(Vector3.forward * (r - 3f * Settings.globalScale));
+        float errMt = 0f;
+        float total = 360f;
+
+        // Run through entire program and create breadcrumb trail;
         bool completed = true;
         try {
             program.Execute(breadcrumbs);
         }
         catch {
             completed = false;
+            endTickGO.transform.Rotate(Vector3.up * -10f);
+            endTickGO.transform.GetChild(0).GetComponent<Polygon>().rend.material.color = Settings.errorColor;
+            errMt = 10f / 360f;
+            total = 350f;
+            endTickGO.transform.GetChild(0).GetChild(0).gameObject.SetActive(true);
         }
 
+        circ.curPrct = 1 - errMt;
+        circ.DrawRing(r - .5f * Settings.globalScale, r + .5f * Settings.globalScale, 1f - errMt);
 
-        for (int crumb = 0; crumb < breadcrumbs.Count; ++crumb) {
-            GraphicalController man = breadcrumbs.Object(crumb).GetComponent<GraphicalController>();
+        // Animate every crumb that is attached to active object / or skip;
+        int currCrumb;
+        for (breadcrumbs.crumb = 0; breadcrumbs.crumb < breadcrumbs.Count; ++breadcrumbs.crumb) {
+            currCrumb = breadcrumbs.crumb;
+            GraphicalController man = breadcrumbs.Object(currCrumb).GetComponent<GraphicalController>();
+            prct = (total * (float)breadcrumbs.crumb) / (360f * (float)breadcrumbs.Count);
+            if (circ.curPrct - (1f - prct - errMt) > .001f) {
+                circ.curPrct = (1f - prct - errMt);
+                circ.DrawRing(r - .5f * Settings.globalScale, r + .5f * Settings.globalScale, 1f - prct - errMt);
+                circ.transform.localEulerAngles = new Vector3(0f, -(1f - prct) * 360f, 0f);
+                tickGO.transform.localEulerAngles = new Vector3(0f, (prct) * 360f, 0f);
+            }
 
-            if (man && man.isActiveAndEnabled && man.shown && !(man.GetComponent<Idk>())
-                && (crumb < breadcrumbs.Count - 1 || completed)) {
-                int depth = breadcrumbs.RecursiveDepths[crumb];
-                if (depth > 100)
-                    continue;
-                else if (depth > 7) {
-                    switch (breadcrumbs.Tag(crumb)) {
-                        case Breadcrumbs.BType.Enter:
-                            man.StartCoroutine(man.GraphicalInstantSolve());
-                            break;
-                        case Breadcrumbs.BType.Exit:
-                            yield return man.StartCoroutine(man.GraphicalInstantReturn());
-                            break;
-                        default:
-                            break;
+            if (man && man.isActiveAndEnabled && man.shown && !(man.GetComponent<Idk>()) && (currCrumb < breadcrumbs.Count - 1 || completed)) {
+                // Active -> determine level of repetition and speedramp animation accordingly;
+                //int depth = breadcrumbs.RecursiveDepths[breadcrumbs.crumb];
+
+                // ramped speed;
+                Settings.realCountDown = (int)breadcrumbs.AnimationTime(currCrumb);
+                if (Settings.realCountDown == 0)
+                    MM.currIPS.text = "0.0";
+                else
+                    MM.currIPS.text = (Mathf.Round(1f / ((float)Settings.realCountDown * .002f)) * .1f).ToString();
+
+                if (currCrumb >= breadcrumbs.jumpPoint && breadcrumbs.Tag(currCrumb) == Breadcrumbs.BType.Enter)
+                    yield return man.StartCoroutine(man.GraphicalSolve(breadcrumbs.Val(currCrumb)));
+                else if (breadcrumbs.Tag(currCrumb) == Breadcrumbs.BType.Exit)
+                    if (man.GetComponent<Function>()) {
+                        if (man.GetComponent<Function>().Clones.Count > 0)
+                            yield return man.StartCoroutine(man.GraphicalReturn(breadcrumbs.Val(currCrumb)));
                     }
-                }
-                else {
-                    Settings.realCountDown = (int)breadcrumbs.AnimationTime(crumb);
-                    if (Settings.realCountDown == 0)
-                        MM.currIPS.text = "0.0";
+                    else if (man.GetComponent<LinkGroup>()) {
+                        if (currCrumb >= breadcrumbs.jumpPoint)
+                            yield return man.StartCoroutine(man.GraphicalReturn(breadcrumbs.Val(currCrumb)));
+                    }
+                    else if (man.GetComponent<FunctCont>()) {
+                        if (man.GetComponent<FunctCont>().ioFunct.Clones.Count > 0)
+                            yield return man.StartCoroutine(man.GraphicalReturn(breadcrumbs.Val(currCrumb)));
+                    }
                     else
-                        MM.currIPS.text = (Mathf.Round(1f / ((float)Settings.realCountDown * .002f)) * .1f).ToString();
-                    switch (breadcrumbs.Tag(crumb)) {
-                        case Breadcrumbs.BType.Enter:
-                            yield return man.StartCoroutine(man.GraphicalSolve(breadcrumbs.Val(crumb)));
-                            break;
-                        case Breadcrumbs.BType.Exit:
-                            yield return man.StartCoroutine(man.GraphicalReturn(breadcrumbs.Val(crumb)));
-                            break;
-                        default:
-                            break;
-                    }
-                }
+                        yield return man.StartCoroutine(man.GraphicalReturn(breadcrumbs.Val(currCrumb)));
+
             }
-            else if (crumb == breadcrumbs.Count - 1 && !completed) {
-                man.StartCoroutine(man.GraphicalError());
-            }
+            else if (currCrumb == breadcrumbs.Count - 1 && !completed)
+                man.StartCoroutine(man.GraphicalError()); // error at end of breadcrub trail;
 
         }
-
 
         //not necessary to join threads
         //t.Join();
@@ -679,32 +708,32 @@ public class Main : MonoBehaviour {
 
     void InputHandler(int passInput) {
         // Menu toggle;
-        if (passInput == 2)
+        if (passInput == 2 && !gear)
             MM.Show(!MM.shown);
 
         // In-engine;
         if (!MM.shown || !Settings.vrMode) {
-            // SELECT: if mouse is down -> select;        
-            if (passInput == 0) {
-                // deselect;
-                Deselect();
-                if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
-                    if (hit.transform.tag == "BOUNDINGBOX")
-                        SelectUp(hit.transform.gameObject); // get parent function/obj/data -> select;
+            if (!executing) {
+                // SELECT: if mouse is down -> select;        
+                if (passInput == 0) {
+                    // deselect;
+                    Deselect();
+                    if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
+                        if (hit.transform.tag == "BOUNDINGBOX")
+                            SelectUp(hit.transform.gameObject); // get parent function/obj/data -> select;
+                    }
+                    else
+                        StartCoroutine(ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
                 }
-                else
-                    StartCoroutine(ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
-            }
 
-            // CODE Box;
-            if (passInput == 1)
-                if (Physics.Raycast(ray, out hit, Mathf.Infinity))
-                    CE.Open(FindUp(hit.transform.gameObject));
-                else
-                    CE.Close();
+                // CODE Box;
+                if (passInput == 1)
+                    if (Physics.Raycast(ray, out hit, Mathf.Infinity))
+                        CE.Open(FindUp(hit.transform.gameObject));
+                    else
+                        CE.Close();
 
-            if (passInput == 3) {
-                if (!executing) {
+                if (passInput == 3) {
                     // Explode/Collapse;
                     bool allCollapse = true;
                     foreach (OBJ obj in OBJarr) {
@@ -721,11 +750,35 @@ public class Main : MonoBehaviour {
                             fC.Explode(allCollapse, true, Settings.countDown, false);
                     }
                     StartCoroutine(ZoomTo(gameObject, Settings.camCD));
+
+
                 }
-                else {
-                    //pause/unpause;
+
+            }
+            else {
+                // Time controls;              
+                if (!Settings.paused) {
+                    if (passInput < 2) {
+                        foreach (Breadcrumbs bC in ExecutionStack) {
+                            if (passInput == 0) {
+                                /*
+                                bC.crumb -= System.Convert.ToInt32(.05f * (float)bC.Count);
+                                if (bC.crumb < 0)
+                                    bC.crumb = 0;
+                                    */
+                            }
+
+                            if (passInput == 1) {
+                                bC.jumpPoint = bC.crumb + System.Convert.ToInt32(.05f * (float)bC.Count);
+                                if (bC.jumpPoint > bC.Count - 2)
+                                    bC.jumpPoint = bC.Count - 2;
+                            }
+                        }
+                    }
+                }
+                if (passInput == 3) //pause/unpause;
                     Settings.SetPause();
-                }
+
             }
         }
         else {
@@ -756,42 +809,7 @@ public class Main : MonoBehaviour {
 
         }
 
-        // Menu and Theme Toggle for Gear;
-        if (Settings.vrMode && gear) {
-            if (passInput == 0)
-                holdCount++;
-            else
-                holdCount = 0;
 
-            if (holdCount > 50) {
-                MM.Show(!MM.shown);
-                holdCount = 0;
-                return;
-            }
-
-            if (MM.shown && MM.currMenuItem == 0) {
-                if (passInput == 2)
-                    upCount++;
-                else
-                    upCount = 0;
-
-                if (passInput == 3)
-                    downCount++;
-                else
-                    downCount = 0;
-
-                if (upCount > 5) {
-                    MM.ScrollTheme(false);
-                    upCount = 0;
-                }
-
-                if (downCount > 5) {
-                    MM.ScrollTheme(true);
-                    downCount = 0;
-                }
-            }
-
-        }
     }
 
     // UPDATE;
@@ -818,17 +836,54 @@ public class Main : MonoBehaviour {
             }
         }
 
-        // Input Handler Mapping;
-        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.PageUp))
-            InputHandler(0); // "Left Click";
-        if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.PageDown))
-            InputHandler(1); // "Right Click";
-        if (Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.Period) || Input.GetKeyDown(KeyCode.F1) || Input.GetKeyDown(KeyCode.UpArrow) || (gear && Input.GetAxis("Mouse Y") > 0f))
-            InputHandler(2); // "Up Arrow"
-        if (Input.GetKeyDown(KeyCode.F5) || Input.GetKeyDown(KeyCode.DownArrow) || (gear && Input.GetAxis("Mouse Y") < 0f))
-            InputHandler(3); // "Down Arrow"
-        if (Input.GetMouseButtonUp(0))
-            InputHandler(4); // release (for GearVR);
+        if (!gear) {
+            // Input Handler Mapping;
+            if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.PageUp))
+                InputHandler(0); // "Left Click";
+            if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.PageDown))
+                InputHandler(1); // "Right Click";
+            if (Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.Period) || Input.GetKeyDown(KeyCode.F1) || Input.GetKeyDown(KeyCode.UpArrow) || (gear && Input.GetAxis("Mouse Y") > 0f))
+                InputHandler(2); // "Up Arrow"
+            if (Input.GetKeyDown(KeyCode.F5) || Input.GetKeyDown(KeyCode.DownArrow) || (gear && Input.GetAxis("Mouse Y") < 0f))
+                InputHandler(3); // "Down Arrow"
+
+        }
+        else {
+            // Menu and Theme Toggle for Gear;
+            if (Input.GetMouseButtonDown(0))
+                holdCount++;
+            else
+                holdCount = 0;
+
+            if (holdCount > 50) {
+                MM.Show(!MM.shown);
+                holdCount = 0;
+                return;
+            }
+
+            if (MM.shown && MM.currMenuItem == 0) {
+                if (Input.GetAxis("Mouse Y") > 0f)
+                    upCount++;
+                else
+                    upCount = 0;
+
+                if (Input.GetAxis("Mouse Y") < 0f)
+                    downCount++;
+                else
+                    downCount = 0;
+
+                if (upCount > 5) {
+                    MM.ScrollTheme(false);
+                    upCount = 0;
+                }
+
+                if (downCount > 5) {
+                    MM.ScrollTheme(true);
+                    downCount = 0;
+                }
+            }
+        }
+
 
         // KEYBOARD............
         if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))

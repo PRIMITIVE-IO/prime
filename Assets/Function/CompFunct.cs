@@ -105,7 +105,7 @@ public class CompFunct : Function {
         // COMPARER;
         GameObject comparerGO = new GameObject();
         comparerGO.name = "Comparer";
-        comparerGO.transform.parent = graphicalGO.transform;
+        comparerGO.transform.parent = baseGO.transform;
         comparer = comparerGO.AddComponent<Comparer>();
         comparer.DrawComparer(routingWPs[0].transform.localPosition.x, inputWPs[0].transform.localPosition.x);
         comparer.transform.localPosition = new Vector3(inputWPs[0].transform.localPosition.x, .5f * Settings.globalScale, inputWPs[0].transform.localPosition.z);
@@ -151,14 +151,6 @@ public class CompFunct : Function {
 
 
         StartCoroutine(SetState(1, Settings.realCountDown));
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantSolve() {
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantReturn() {
         yield return null;
     }
 

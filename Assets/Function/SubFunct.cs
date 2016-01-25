@@ -79,7 +79,7 @@ public class SubFunct : Function {
 #warning set parent not set. this is temp
         //set.parent = this;
 
-        newAdder.transform.parent = graphicalGO.transform;
+        newAdder.transform.parent = baseGO.transform;
         return newAdder;
     }
 
@@ -122,14 +122,6 @@ public class SubFunct : Function {
         StartCoroutine(SetState(1, Settings.realCountDown));
         yield return null;
 
-    }
-
-    public override IEnumerator GraphicalInstantSolve() {
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantReturn() {
-        yield return null;
     }
 
     void Adder(int passInt) {

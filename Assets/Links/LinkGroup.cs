@@ -275,14 +275,6 @@ public class LinkGroup : GraphicalController {
 
     }
 
-    public override IEnumerator GraphicalInstantSolve() {
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalInstantReturn() {
-        yield return null;
-    }
-
     public void AddLink(Link link, bool forward, bool thin) {
         if (!links.Contains(link)) {
             links.Add(link);
