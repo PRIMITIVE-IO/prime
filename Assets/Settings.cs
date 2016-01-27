@@ -92,6 +92,23 @@ public static class Settings {
         bool oldActive = main.CE.gameObject.activeInHierarchy;
         main.CE.gameObject.SetActive(true);
 
+        if (Theme == "ZION" || Theme == "SKETCH") {
+            main.CE.codeBack.rend.material.color = new Color(0f, 0f, 0f, .15f);
+            main.CE.codeLink.GetComponent<Renderer>().material.color = new Color(0f, 0f, 0f, .05f);
+
+            foreach (Breadcrumbs bC in main.ExecutionStack)
+                bC.SetColor(new Color(0f, 0f, 0f, .4f));
+
+        }
+        else {
+            main.CE.codeBack.rend.material.color = new Color(1f, 1f, 1f, .15f);
+            main.CE.codeLink.GetComponent<Renderer>().material.color = new Color(1f, 1f, 1f, .15f);
+
+            foreach (Breadcrumbs bC in main.ExecutionStack)
+                bC.SetColor(new Color(1f, 1f, 1f, .4f));
+
+        }
+
         GameObject[] mainText = GameObject.FindGameObjectsWithTag("MAINTEXT");
         Text tempText;
         foreach (GameObject gO in mainText) {
@@ -199,7 +216,7 @@ public static class Settings {
 
     }
 
-    public static void SetTheme(string passTheme,  Camera passCam) {
+    public static void SetTheme(string passTheme, Camera passCam) {
         Theme = passTheme;
         cam = passCam;
 
@@ -210,8 +227,6 @@ public static class Settings {
         float dimmer = .1f;
         float dimmer2 = .5f;
         float dimmer3 = .3f;
-
-
 
         switch (Theme) {
             case "BLUEPRINT":
@@ -384,7 +399,7 @@ public static class Settings {
                 posColor = Color.yellow;
 
                 linkOffColor = new Color(0f / 255f, 240f / 255f, 0f / 255f, 1f);
-                memColor = new Color(0f / 255f, 180f / 255f, 0f / 255f, 1f);
+                memColor = new Color(0f / 255f, 90f / 255f, 0f / 255f, 1f);
 
                 mainFont = (Font)Resources.Load("Fonts/JLSSPACEGOTHICR_NC");
                 mainFontColor = Color.green;
@@ -393,7 +408,7 @@ public static class Settings {
                 textOff = new Color(reds * dimmer / 255f, greens * dimmer / 255f, blues * dimmer / 255f, 1f);
 
                 secFont = (Font)Resources.Load("Fonts/CODERS_CRUX");
-                secFontColor = Color.green;
+                secFontColor = new Color(0f, 130f, 0f, 1f);
                 secSizeMult = 2f;
 
                 cam.hdr = false;

@@ -177,7 +177,7 @@ public class CompFunct : Function {
         }
 
 
-        StartCoroutine(Cycle());
+        cycler = StartCoroutine(Cycle());
     }
 
     void Comparer(int passCD) {

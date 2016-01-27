@@ -202,7 +202,7 @@ public class IOFunct : Function {
         // on complete;
         Toggler(1f);
         if (!open)
-            StartCoroutine(Cycle());
+            cycler = StartCoroutine(Cycle());
 
     }
 

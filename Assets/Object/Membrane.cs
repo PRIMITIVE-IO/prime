@@ -319,7 +319,7 @@ public class Membrane : MonoBehaviour {
         }
 
         // retract parent OBJ;     
-        if (parentObj.pubMem.AllCollapse() && parentObj.privMem.AllCollapse()) {
+        if (parentObj.pubMem.AllCollapsed() && parentObj.privMem.AllCollapsed()) {
             // Parent OBJ is fully collapsed and can be set to min radius relative to main;
             main.SetObjR();
             parentObj.transform.localPosition = Vector3.Lerp(parentObj.transform.localPosition, new Vector3((main.GetMinObjR()) * Mathf.Sin(parentObj.myAlpha), 0f, (main.GetMinObjR()) * Mathf.Cos(parentObj.myAlpha)), lerp);
@@ -485,7 +485,7 @@ public class Membrane : MonoBehaviour {
 
     }
 
-    public bool AllCollapse() {
+    public bool AllCollapsed() {
         // determine if all fC's in membrane are currently collapsed;
         foreach (FunctCont fC in functCList)
             if (fC.exp)

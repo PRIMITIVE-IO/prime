@@ -37,6 +37,7 @@ public abstract class Function : Monad {
     public int state = 1;
     public int backType;
     protected bool cycling = false;
+    public Coroutine cycler;
 
     // Calibration Vars;
     protected float LW = .5f * Settings.globalScale;
@@ -275,9 +276,17 @@ public abstract class Function : Monad {
 
         // restart cycle;
         if (cycling)
-            StartCoroutine(Cycle());
+            cycler = StartCoroutine(Cycle());
         else
             SetColor(backModels, backColorList[1], 0);
+    }
+
+    public void StopCycle() {
+        if (cycling) {
+            StopCoroutine(cycler);
+            cycler = null;
+            cycling = false;
+        }
     }
 
     // BOUNDS Computation;

@@ -8,6 +8,7 @@ using UnityEngine;
 public abstract class GraphicalController : Controller {
 
     public bool shown = true;
+    public int tally = 0;
 
     public abstract IEnumerator GraphicalError();
 

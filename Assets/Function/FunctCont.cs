@@ -295,7 +295,7 @@ public class FunctCont : GraphicalController {
             if (mon.shown && mon is Function)
                 mon.GetComponent<Function>().SmartClone();
     }
-    
+
     void SmartDestroy() {
         for (int i = 0; i < monadList.Count; ++i) {
             Monad m = monadList[i];
@@ -303,7 +303,7 @@ public class FunctCont : GraphicalController {
                 ((Function)m).SmartDestroy();
         }
     }
-    
+
     public override IEnumerator GraphicalError() {
         yield return StartCoroutine(ioFunct.GraphicalError());
     }
@@ -313,7 +313,7 @@ public class FunctCont : GraphicalController {
         SmartClone();
         yield return ioFunct.StartCoroutine(ioFunct.SetState(2, Settings.realCountDown));
 
-        ioFunct.StartCoroutine(ioFunct.Cycle());
+        ioFunct.cycler = ioFunct.StartCoroutine(ioFunct.Cycle());
         if (Settings.ExplodeSolve)
             Explode(true, true, 0, false);
     }
@@ -351,7 +351,7 @@ public class FunctCont : GraphicalController {
         //yield return ioFunct.GraphicalReturn(source);
 
     }
-    
+
     public void AddIO() {
         // 0 - create IO Function;      
         ioFunct = (IOFunct)Items.NewFunct(new GameObject(), "IO", baseFC, 0);

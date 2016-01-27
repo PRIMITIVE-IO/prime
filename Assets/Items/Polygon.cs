@@ -402,6 +402,8 @@ public class Polygon : MonoBehaviour {
 
         // on complete;
         Colorer(passColor, 1f);
+        if (passColor.a == 0f)
+            gameObject.SetActive(false);
     }
 
     void Colorer(Color passColor, float lerp) {

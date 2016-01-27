@@ -8,10 +8,15 @@ public class MainMenu : MonoBehaviour {
 
     // persistent objects;
     public GameObject crossHair;
+
     Text title;
     Text theme;
     Text load;
     Text IPS;
+
+    // pause / play;
+    public GameObject FF;
+    public GameObject Pause;
 
     Text currTheme;
     Text currFile;
@@ -26,7 +31,7 @@ public class MainMenu : MonoBehaviour {
 
     // state vars;
     public bool shown = true;
-    bool themesShown = false;    
+    bool themesShown = false;
     public int currMenuItem = 0;
 
     // calibration vars;
@@ -106,7 +111,46 @@ public class MainMenu : MonoBehaviour {
         currIPS.transform.localScale = new Vector3(.1f, .1f, .1f);
         currIPS.transform.localPosition = new Vector2(IPS.transform.localPosition.x + indent, IPS.transform.localPosition.y);
 
-        
+
+        // pause / ff;
+        FF = new GameObject();
+        FF.transform.SetParent(transform, false);
+        FF.transform.Rotate(Vector3.right * 90f);
+
+        Polygon arr1 = Items.NewPoly(false);
+        arr1.transform.SetParent(FF.transform, false);
+        arr1.Draw3DPoly(new Vector3[3] { new Vector3(-30f, 0f, 20f), Vector3.zero, new Vector3(-30f, 0f, -20f) }, new int[3] { 0, 1, 2 });
+        arr1.rend.material = Settings.transMat;
+        arr1.gameObject.SetActive(false);
+
+        arr1 = Items.NewPoly(false);
+        arr1.transform.SetParent(FF.transform, false);
+        arr1.Draw3DPoly(new Vector3[3] { new Vector3(-30f, 0f, 20f), Vector3.zero, new Vector3(-30f, 0f, -20f) }, new int[3] { 0, 1, 2 });
+        arr1.rend.material = Settings.transMat;
+        arr1.transform.Translate(Vector3.right * 7f * Settings.globalScale);
+        arr1.gameObject.SetActive(false);
+
+
+        // pause;
+        Pause = new GameObject();
+        Pause.transform.SetParent(transform, false);
+        Pause.transform.Rotate(Vector3.right * 90f);
+
+        Polygon rect1 = Items.NewPoly(false);
+        rect1.transform.SetParent(Pause.transform, false);
+        rect1.DrawRect(15f, 40f);
+        rect1.rend.material = Settings.transMat;
+        rect1.transform.Translate(Vector3.right * -2f * Settings.globalScale);
+        rect1.gameObject.SetActive(false);
+
+        rect1 = Items.NewPoly(false);
+        rect1.transform.SetParent(Pause.transform, false);
+        rect1.DrawRect(15f, 40f);
+        rect1.rend.material = Settings.transMat;
+        rect1.transform.Translate(Vector3.right * 2f * Settings.globalScale);
+        rect1.gameObject.SetActive(false);
+
+
     }
 
     public void Show(bool passShown) {
@@ -280,7 +324,7 @@ public class MainMenu : MonoBehaviour {
 
         selectedTheme = Themes[currInd];
         ShowThemes(false);
-        if (selectedTheme.transform.parent.GetChild(3).GetComponent<Text>().text == "ZION") {
+        if (selectedTheme.transform.parent.GetChild(3).GetComponent<Text>().text == "ZION" || selectedTheme.transform.parent.GetChild(3).GetComponent<Text>().text == "SKETCH") {
             foreach (Transform trans in crossHair.transform)
                 trans.GetComponent<Renderer>().material.color = Color.black;
         }
@@ -313,6 +357,23 @@ public class MainMenu : MonoBehaviour {
         else if (currMenuItem == 2)
             currIPS.transform.localPosition = new Vector3(currIPS.transform.localPosition.x, currIPS.transform.localPosition.y, -10f);
 
+    }
+
+    public void FadeOut(GameObject passGO) {
+        Polygon tempPoly;
+        Color startColor = new Color(1f, 1f, 1f, .5f);
+        Color endColor = new Color(1f, 1f, 1f, 0f);
+        if (Settings.Theme == "ZION" || Settings.Theme == "SKETCH") {
+            startColor = new Color(0f, 0f, 0f, .5f);
+            endColor = new Color(0f, 0f, 0f, 0f);
+        }
+
+        foreach (Transform child in passGO.transform) {
+            tempPoly = child.GetComponent<Polygon>();
+            tempPoly.gameObject.SetActive(true);
+            tempPoly.StartCoroutine(tempPoly.SetColor(startColor, 0));
+            tempPoly.StartCoroutine(tempPoly.SetColor(endColor, 120));
+        }
     }
 
     void Update() {

@@ -119,7 +119,7 @@ public class CallFunct : Function {
         // rotate switch after vars have left;
         StartCoroutine(DelaySwitch(Settings.realCountDown));
 
-        StartCoroutine(Cycle());
+        cycler = StartCoroutine(Cycle());
 
         //GenericCallSemanticController gc = (GenericCallSemanticController)source;
         //List<Vector> smartVarList = new List<Vector>();
