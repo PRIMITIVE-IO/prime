@@ -5,9 +5,11 @@ using System.Text;
 
 using UnityEngine;
 using UnityEngine.UI;
+
 public class CodeEditor : MonoBehaviour {
 
     public Text codeText;
+    public InputField inputField;
     public Polygon codeBack;
     SemanticController currSemCon;
     public GameObject codeLink;
@@ -30,6 +32,13 @@ public class CodeEditor : MonoBehaviour {
         codeText.transform.SetParent(codeBack.transform, false);
         codeText.transform.localPosition = new Vector3(10f, 5f, -110f);
         //  codeText.transform.localEulerAngles = Vector3.zero;
+        codeText.supportRichText = false;
+
+        inputField = codeText.gameObject.AddComponent<InputField>();
+        inputField.textComponent = codeText;
+        inputField.caretWidth = 3;
+        inputField.lineType = InputField.LineType.MultiLineNewline;
+
 
         codeLink = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         codeLink.transform.SetParent(transform.parent);
@@ -52,7 +61,9 @@ public class CodeEditor : MonoBehaviour {
 
         gameObject.SetActive(true);
         currSemCon = f;
-        codeText.text = currSemCon.Original;
+        inputField.text = currSemCon.Original;
+        inputField.caretPosition = 0;
+        inputField.ActivateInputField();  
 
         if (Settings.vrMode) {
             updateCodeLink = true;
@@ -66,7 +77,8 @@ public class CodeEditor : MonoBehaviour {
     }
 
     public void Close() {
-        codeText.text = "";
+        inputField.text = "";
+        inputField.DeactivateInputField();
         currSemCon = null;
         gameObject.SetActive(false);
 

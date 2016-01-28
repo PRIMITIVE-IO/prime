@@ -385,7 +385,7 @@ public class Main : MonoBehaviour {
 
     // ACTION Functions;
     IEnumerator Execute() {
-       // AllCollapse(true);
+        // AllCollapse(true);
 
         Breadcrumbs breadcrumbs = new Breadcrumbs();
         ExecutionStack.Add(breadcrumbs);
@@ -903,6 +903,12 @@ public class Main : MonoBehaviour {
 
     // UPDATE;
     void Update() {
+        if (CE.gameObject.activeInHierarchy)
+            if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.PageDown))
+                CE.Close();
+            else
+                return;
+
         // MOUSE / Gaze ..............
         // HIGHLIGHT: create ray from mouse point and test if it intersects with object;
         if (Settings.vrMode)

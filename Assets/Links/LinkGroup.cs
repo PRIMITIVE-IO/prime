@@ -226,7 +226,7 @@ public class LinkGroup : GraphicalController {
         parentMem.escWPs.Add(newEsc);
         newEsc.myEscPair = cf.returnWP;
         //   AddCirc(newEsc, parentMem.parentObj);
-        links[links.Count - 1].GetComponent<CircleLink>().tailOut = true;
+        //links[links.Count - 1].GetComponent<CircleLink>().tailOut = true;
 
         //   Add(cf.returnWP);
 
