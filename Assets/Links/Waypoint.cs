@@ -70,7 +70,7 @@ public class Waypoint : MonoBehaviour {
     float r = Settings.tritD / 2f + 1f * Settings.globalScale;
     public float bigR = Settings.tritD + 1f * Settings.globalScale;
     float LW = 1f * Settings.globalScale;
-    Color[] colorList = new Color[3] { Settings.noColor, Settings.offColor2, Settings.onColor };
+    Color[] colorList = new Color[3] { Settings.noColor, Settings.offColor, Settings.onColor };
     Vector2[] angArr = new Vector2[3] { new Vector2(90f, 180f), new Vector2(-45f - 90f, 45f), new Vector2(0f, -90f) };
     float[] orientations = new float[2] { 90f + 45f, 90f }; // label orientations;
     TextAnchor[] alignments = new TextAnchor[2] { TextAnchor.MiddleLeft, TextAnchor.MiddleRight };

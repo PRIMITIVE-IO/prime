@@ -18,6 +18,7 @@ public class CodeEditor : MonoBehaviour {
 
     void Start() {
         codeBack = Items.NewPoly(false);
+        codeBack.name = "code back";
         codeBack.DrawRect(550f, 300f);
         codeBack.transform.SetParent(transform, false);
         codeBack.transform.Rotate(Vector3.right * -90f);
@@ -39,9 +40,9 @@ public class CodeEditor : MonoBehaviour {
         inputField.caretWidth = 3;
         inputField.lineType = InputField.LineType.MultiLineNewline;
 
-
         codeLink = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        codeLink.transform.SetParent(transform.parent);
+        codeLink.name = "code link";
+        codeLink.transform.SetParent(transform.parent, false);
         codeLink.GetComponent<Renderer>().material = Settings.transMat;
         codeLink.GetComponent<Renderer>().material.color = new Color(1f, 1f, 1f, .15f);
         codeLink.SetActive(false);

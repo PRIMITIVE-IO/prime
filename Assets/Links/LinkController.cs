@@ -19,7 +19,7 @@ public class LinkController : MonoBehaviour {
 
     // INIT Functions;
     void Awake() {
-        emptyLG = Items.NewLinkGroup("useless");
+        emptyLG = Items.NewLinkGroup("emptyLG");
         emptyLG.transform.SetParent(transform, false);
     }
 

@@ -71,7 +71,7 @@ public class MultFunct : Function {
         StartCoroutine(SetState(1, Settings.realCountDown));
         yield return null;
     }
-      
+
     // Animation Functions;
     void Checker(int passCD) {
         if (checkLevel == data2.tritArr.Count - 1) {

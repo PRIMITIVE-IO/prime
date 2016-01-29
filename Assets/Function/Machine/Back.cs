@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections.Generic;
-using System.Collections;
+using UnityEngine.UI;
 
 public class Back {
 
@@ -71,7 +71,7 @@ public class Back {
     }
 
     public void DrawCompBack(bool baseF) {
-        float varD1  = 15f * Settings.globalScale;
+        float varD1 = 15f * Settings.globalScale;
         float x1 = varD1 * .5f * Mathf.Sqrt(2f);
         float y1 = -varD1 * .5f * Mathf.Sqrt(2f);
         float y2 = -varD1 * Mathf.Sqrt(2f);
@@ -92,11 +92,11 @@ public class Back {
         // draw cube outline;
         Polygon cubeOut = Items.NewPoly(false);
         outlines.Add(cubeOut);
-        if (baseF) 
+        if (baseF)
             cubeOut.DrawLine(skinCube, LW, true);
-        else 
+        else
             cubeOut.DrawTube(skinCube, LW * .5f, true);
-        
+
         // draw cube back;        
         Polygon cube = Items.NewPoly(false);
         cube.Draw3DPoly(skinCube, indList);
@@ -114,15 +114,15 @@ public class Back {
 
         Polygon flatBaseOutline = Items.NewPoly(false);
         outlines.Add(flatBaseOutline);
-        for (int ii = side - 1; ii >= 0; ii--) 
+        for (int ii = side - 1; ii >= 0; ii--)
             skinR[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * 360f / side, prct, -45f, x3, y1);
 
         skinR[2 + side] = new Vector3(x2, 0f, y4);
 
         // draw L outline;
-        if (baseF) 
+        if (baseF)
             flatBaseOutline.DrawLine(skinR, LW, true);
-        else 
+        else
             flatBaseOutline.DrawTube(skinR, LW * .5f, true);
 
         // draw L back;
@@ -143,15 +143,15 @@ public class Back {
         Vector3[] skinL = new Vector3[3 + side];
         skinL[0] = new Vector3(-x1, 0f, y1);
         skinL[1] = new Vector3(-x2, 0f, y4);
-        for (int ii = side - 1; ii >= 0; ii--) 
+        for (int ii = side - 1; ii >= 0; ii--)
             skinL[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * 360f / side, prct, 45f + 90f, -x3, y1);
 
         skinL[2 + side] = new Vector3(-x2, 0f, y3);
 
         // draw R outline;
-        if (baseF) 
+        if (baseF)
             flatBaseOutline.DrawLine(skinL, LW, true);
-        else 
+        else
             flatBaseOutline.DrawTube(skinL, LW * .5f, true);
 
         // draw R back;
@@ -162,5 +162,5 @@ public class Back {
         flatBase.transform.Translate(Vector3.left * LW);
         flatBase.transform.Translate(Vector3.back * LW * .5f);
     }
-    
+
 }

@@ -25,13 +25,11 @@ public class Main : MonoBehaviour {
 
     // Shaders, Materials, and Fonts Declared in Unity //;
     // Shaders and Materials - diU;
-    public Shader mainShaderO;
     public Shader mainShader;
     public Shader transShader;
     public Material paperMat;
     public Material shade1TMat;
     public Material mainFontMat;
-    public Shader unlitShader;
 
     public List<Breadcrumbs> ExecutionStack = new List<Breadcrumbs>();
     List<int> crumbList = new List<int>();
@@ -916,7 +914,7 @@ public class Main : MonoBehaviour {
         else
             ray = cam.ScreenPointToRay(Input.mousePosition);
 
-        if (Physics.Raycast(ray, out hit, Mathf.Infinity) && MM.crossHair.activeInHierarchy) {
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity) && (!Settings.vrMode || MM.crossHair.activeInHierarchy)) {
             if (hit.transform.tag == "BOUNDINGBOX")
                 HoverHighlight(hit.transform.gameObject); // highlight target;
         }

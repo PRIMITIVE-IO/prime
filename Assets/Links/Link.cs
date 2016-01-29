@@ -35,7 +35,7 @@ public abstract class Link : MonoBehaviour {
     protected float LW = .5f * Settings.globalScale;
     protected float stackD = 1f * Settings.globalScale;
 
-    public Color[] colorList = new Color[5] { Settings.noColor, Settings.linkOffColor, Settings.onColor, Settings.dimColor2, Settings.errorColor };
+    public Color[] colorList = new Color[5] { Settings.noColor, Settings.linkOffColor, Settings.onColor, Settings.dimColor, Settings.errorColor };
 
     // ACTION functions;
     public IEnumerator SendAB(bool forwards, int sendCD, int dataValue) {

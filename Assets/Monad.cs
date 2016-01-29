@@ -41,25 +41,32 @@ public abstract class Monad : GraphicalController {
         returnToWP = wp;
         returnTo = wp.parent;
         transform.SetParent(returnTo.transform, false);
-        transform.localPosition = returnToWP.transform.localPosition;
+        transform.localPosition = new Vector3(returnToWP.transform.localPosition.x, 0f, returnToWP.transform.localPosition.z);
         transform.localEulerAngles = Vector3.zero;
 
-        if (GetComponent<Function>() && (returnTo.name == "ADD" || returnTo.name == "SUB" || returnTo.name == "MULT" || returnTo.name == "MOD") && returnTo.inputWPs.IndexOf(wp) == 0 && !multStack) {
-            // parathentical shift;
-            shifted = true;
-            transform.Translate(Vector3.left * 15f * Settings.globalScale);
-            transform.Translate(Vector3.back * 7.5f * Settings.globalScale);
+        if (returnTo.name == "ADD" || returnTo.name == "SUB" || returnTo.name == "MULT" || returnTo.name == "MOD") {
+            if (GetComponent<Function>() && returnTo.inputWPs.IndexOf(wp) == 0 && !multStack) {
+                // parathentical shift;
+                shifted = true;
+                transform.Translate(Vector3.left * 15f * Settings.globalScale);
+                transform.Translate(Vector3.back * 7.5f * Settings.globalScale);
 
-            returnTo.GetComponent<Function>().shiftLinks[0].To = returnWP;
+                returnTo.GetComponent<Function>().shiftLinks[0].To = returnWP;
 
-            returnWP.myReceiveLink = returnTo.GetComponent<Function>().shiftLinks[0];
-            returnWP.mySendLinks.Add(returnTo.GetComponent<Function>().shiftLinks[0]);
+                returnWP.myReceiveLink = returnTo.GetComponent<Function>().shiftLinks[0];
+                returnWP.mySendLinks.Add(returnTo.GetComponent<Function>().shiftLinks[0]);
+            }
+            else
+                transform.Translate(Vector3.up * .1f * Settings.globalScale); // drop function down from WP level;
+
         }
         else if (returnTo.name == "COMP") {
             returnWP.myReceiveLink = returnToWP.myReceiveLink;
             returnToWP.myReceiveLink.To = returnWP;
-        }
 
+            if (returnTo.inputWPs.IndexOf(returnToWP) < 2)
+                transform.Translate(Vector3.up * .1f * Settings.globalScale); // drop function down from WP level;
+        }
 
         if (returnWP.myReceiveLink && name != "varexpr2") {
             // Thread Up;
@@ -70,8 +77,6 @@ public abstract class Monad : GraphicalController {
             ThreadUp(sendReceiveLG, returnToWP);
         }
 
-
-        transform.Translate(Vector3.down * wayH); // drop function down from WP level;
         localHomePos = transform.localPosition;
         wp.childFunct = this;
     }

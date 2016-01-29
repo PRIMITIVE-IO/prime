@@ -42,13 +42,17 @@ public class MainMenu : MonoBehaviour {
         float wPad = 20f;
         float hPad = 25f;
         Vector3 upperLeft = new Vector2(-Screen.width * .5f + wPad, Screen.height * .5f - hPad);
+        crossHair = new GameObject();
+        crossHair.name = "crosshair";
+        crossHair.SetActive(false);
         if (Settings.vrMode) {
-            crossHair = new GameObject();
+            crossHair.SetActive(true);
             crossHair.transform.SetParent(transform);
 
             GameObject hair;
             for (int ii = 0; ii < 4; ii++) {
                 hair = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                hair.name = "hair";
                 hair.GetComponent<Renderer>().material = Settings.mainMat;
                 hair.transform.parent = crossHair.transform;
                 hair.transform.Rotate(Vector3.up * 90 * ii);
@@ -114,6 +118,7 @@ public class MainMenu : MonoBehaviour {
 
         // pause / ff;
         FF = new GameObject();
+        FF.name = "Fast Forward";
         FF.transform.SetParent(transform, false);
         FF.transform.Rotate(Vector3.right * 90f);
 
@@ -133,6 +138,7 @@ public class MainMenu : MonoBehaviour {
 
         // pause;
         Pause = new GameObject();
+        Pause.name = "Pause";
         Pause.transform.SetParent(transform, false);
         Pause.transform.Rotate(Vector3.right * 90f);
 
@@ -254,7 +260,9 @@ public class MainMenu : MonoBehaviour {
         verts[3] = new Vector3(0f, 0f, -H * .5f);
 
         GameObject themeInt = new GameObject();
+        themeInt.name = passName;
         GameObject brick = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        brick.name = "ThemeBox";
         brick.transform.localScale = new Vector3(W, 1f, H);
         brick.GetComponent<Renderer>().material = Settings.backMat;
         brick.GetComponent<Renderer>().material.color = c1;
@@ -271,16 +279,16 @@ public class MainMenu : MonoBehaviour {
         verts[3] = new Vector3(slant, 0f, -H * .5f);
 
         Polygon paralGm = Items.NewPoly(false);
-        paralGm.Draw3DPoly(verts, new int[6] { 0, 1, 2, 0, 2, 3 });
-        paralGm.rend.material = Settings.unlitMat;
+        paralGm.Draw3DPoly(verts, new int[6] { 0, 2, 1, 0, 3, 2 });
+        paralGm.rend.material = Settings.mainMat;
         paralGm.rend.material.color = c2;
         paralGm.transform.SetParent(themeInt.transform, false);
         paralGm.transform.Translate(Vector3.right * (W - 20f - w2));
         paralGm.transform.Translate(Vector3.down * 3f);
 
         paralGm = Items.NewPoly(false);
-        paralGm.Draw3DPoly(verts, new int[6] { 0, 1, 2, 0, 2, 3 });
-        paralGm.rend.material = Settings.unlitMat;
+        paralGm.Draw3DPoly(verts, new int[6] { 0, 2, 1, 0, 3, 2 });
+        paralGm.rend.material = Settings.mainMat;
         paralGm.rend.material.color = c3;
         paralGm.transform.SetParent(themeInt.transform, false);
         paralGm.transform.Translate(Vector3.right * (W - 20f));

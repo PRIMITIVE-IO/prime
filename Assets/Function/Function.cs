@@ -43,9 +43,9 @@ public abstract class Function : Monad {
     protected float LW = .5f * Settings.globalScale;
     protected float stackD = 1f * Settings.globalScale;
 
-    public Color[] outlineColorList = new Color[5] { Settings.noColor, Settings.offColor2, Settings.onColor, Settings.dimColor2, Settings.errorColor };
-    public Color[] backColorList = new Color[5] { Settings.noColor, Settings.offColor2, Settings.backColor, Settings.dimColor2, Settings.errorColor };
-    public Color[] machColorList = new Color[5] { Settings.noColor, Settings.offColor, Settings.backColor, Settings.dimColor2, Settings.errorColor };
+    public Color[] outlineColorList = new Color[5] { Settings.noColor, Settings.outOffColor, Settings.onColor, Settings.dimColor, Settings.errorColor };
+    public Color[] backColorList = new Color[5] { Settings.noColor, Settings.backOffColor, Settings.backOnColor, Settings.dimColor, Settings.errorColor };
+    public Color[] machColorList = new Color[5] { Settings.noColor, Settings.offColor, Settings.backOnColor, Settings.dimColor, Settings.errorColor };
 
     // INIT Functions;
     public void InitContGOs() {

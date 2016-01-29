@@ -72,7 +72,6 @@ public class ModFunct : Function {
         ring2.transform.parent = baseGO.transform;
         ring2.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -Settings.varD1);
         machineModels.Add(ring2.rend);
-        ring2.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
         base.DrawMachinery();
     }
