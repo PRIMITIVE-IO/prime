@@ -20,14 +20,13 @@ public class Set : MonoBehaviour {
 
         float varD1 = Settings.varD1;
         // ();
-        ring1 = Items.NewRing();
+        ring1 = Items.NewSocket();
         ring1.transform.parent = transform;
         ring1.transform.Translate(Vector3.back * varD1);
 
-
         // <=( ;
         float prct2 = 11f / 36f;
-        int side2 = (int)(36f * prct2);
+        int side2 = System.Convert.ToInt16(36f * prct2);
 
         Vector3[] skinList = new Vector3[5 + side2];
         float arrW = 4f * Settings.globalScale;
@@ -41,9 +40,8 @@ public class Set : MonoBehaviour {
         skinList[3 + side2] = new Vector3(-arrW, 0f, -varD1 * .7f);
         skinList[4 + side2] = new Vector3(-arrW, 0f, -arrW);
 
-        arrow.Draw3DPoly(skinList, arrow.Delauny2D(skinList));
+        arrow.Extrude(skinList, arrow.Delauny2D(skinList), Function.machThick, false);
         arrow.transform.parent = transform;
-
 
     }
 
@@ -61,7 +59,7 @@ public class Set : MonoBehaviour {
         // on complete;
         if (trit2.state == 1) {
             if (trit1.state == 0) {
-                StartCoroutine(trit1.SetState(1, passCD));
+                trit1.SetState(1, passCD);
                 trit1.SetData();
             }
             else if (trit1.state == 1)

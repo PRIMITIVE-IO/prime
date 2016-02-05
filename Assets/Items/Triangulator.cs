@@ -11,14 +11,12 @@ public class Triangulator {
             return indices.ToArray();
 
         int[] V = new int[n];
-        if (Area(points) > 0) {
+        if (Area(points) > 0)
             for (int v = 0; v < n; v++)
                 V[v] = v;
-        }
-        else {
+        else
             for (int v = 0; v < n; v++)
                 V[v] = (n - 1) - v;
-        }
 
         int nv = n;
         int count = 2 * nv;

@@ -7,19 +7,22 @@ public class Back {
     public List<Polygon> outlines = new List<Polygon>();
     public List<Polygon> flatBases = new List<Polygon>();
     float LW = .5f * Settings.globalScale;
+    float thick = .3f * Settings.globalScale;
 
     public void DrawBackCirc(bool baseF) {
         // draw circ and ring ();
         // circ;
         float inR = Settings.varD1 / 3f;
-        Polygon circ = Items.NewPoly(false);
-        circ.DrawCirc(inR, 1f);
+        GameObject circGO = GameObject.Instantiate(Shapes.cylinder.gameObject);
+        circGO.SetActive(true);
+        circGO.transform.localScale = new Vector3(inR, thick, inR);
+        Polygon circ = circGO.GetComponent<Polygon>();
         flatBases.Add(circ);
 
         // ring;
         Polygon ring = Items.NewPoly(false);
         if (baseF)
-            ring.DrawRing(inR + LW, inR, 1f);
+            ring.DrawRing(inR + LW, inR, 1f, thick);
         else {
             Vector3[] ptCirc = new Vector3[36];
             for (int ii = 0; ii < 36; ii++)
@@ -41,30 +44,43 @@ public class Back {
         Polygon outline = Items.NewPoly(false);
 
         float prct = .5f;
-        int side = (int)(36 * prct);
+        int side = System.Convert.ToInt16(36f * prct);
 
         Vector3[] skinList = new Vector3[5 + side];
         skinList[0] = Vector3.zero;
         skinList[1] = new Vector3(-x1, 0f, y1);
         skinList[2] = new Vector3(-x1, 0f, y2);
 
+        float alpha = 360f / side;
         for (int ii = side - 1; ii >= 0; ii--)
-            skinList[3 + side - 1 - ii] = outline.VectArc(x1, ii * 360f / side, prct, prct * .5f * 360f + 360f / side * .5f * .5f, 0f, y2);
+            skinList[3 + side - 1 - ii] = outline.VectArc(x1, ii * alpha, prct, prct * .5f * 360f + alpha * .25f, 0f, y2);
 
         skinList[3 + side] = new Vector3(x1, 0f, y2);
         skinList[4 + side] = new Vector3(x1, 0f, y1);
 
+
         // draw outline;
         if (baseF)
-            outline.DrawLine(skinList, LW, true);
+            outline.DrawLine(skinList, LW, true, 2);
         else
             outline.DrawTube(skinList, LW * .5f, true);
 
         outlines.Add(outline);
 
         // draw back;
+        skinList = new Vector3[5 + side];
+        skinList[0] = Vector3.zero;
+        skinList[1] = new Vector3(-x1, 0f, y1);
+        skinList[2] = new Vector3(-x1, 0f, y2);
+
+        alpha = -360f / side;
+        for (int ii = side - 1; ii >= 0; ii--)
+            skinList[3 + side - 1 - ii] = outline.VectArc(x1, ii * alpha, prct, prct * .5f * 360f + alpha * .25f, 0f, y2);
+
+        skinList[3 + side] = new Vector3(x1, 0f, y2);
+        skinList[4 + side] = new Vector3(x1, 0f, y1);
         Polygon flatBase = Items.NewPoly(false);
-        flatBase.Draw3DPoly(skinList, flatBase.Delauny2D(skinList));
+        flatBase.Extrude(skinList, flatBase.Delauny2D(skinList), thick, false);
         flatBases.Add(flatBase);
         flatBase.transform.localScale = new Vector3((Settings.varD1 - LW) / Settings.varD1, 0f, .9792f);
 
@@ -93,20 +109,21 @@ public class Back {
         Polygon cubeOut = Items.NewPoly(false);
         outlines.Add(cubeOut);
         if (baseF)
-            cubeOut.DrawLine(skinCube, LW, true);
+            cubeOut.DrawLine(skinCube, LW, true, 2);
         else
             cubeOut.DrawTube(skinCube, LW * .5f, true);
 
         // draw cube back;        
         Polygon cube = Items.NewPoly(false);
-        cube.Draw3DPoly(skinCube, indList);
+        cube.Extrude(skinCube, indList, thick, false);
         flatBases.Add(cube);
 
         cube.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
 
         // draw outer ( > < ) outline and back;
         float prct = .75f;
-        int side = (int)(36 * prct);
+        int side = System.Convert.ToInt16(36f * prct);
+        float alpha = 360f / (float)side;
 
         Vector3[] skinR = new Vector3[3 + side];
         skinR[0] = new Vector3(x1, 0f, y1);
@@ -115,52 +132,83 @@ public class Back {
         Polygon flatBaseOutline = Items.NewPoly(false);
         outlines.Add(flatBaseOutline);
         for (int ii = side - 1; ii >= 0; ii--)
-            skinR[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * 360f / side, prct, -45f, x3, y1);
+            skinR[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * alpha, prct, -45f, x3, y1);
 
         skinR[2 + side] = new Vector3(x2, 0f, y4);
 
         // draw L outline;
         if (baseF)
-            flatBaseOutline.DrawLine(skinR, LW, true);
+            flatBaseOutline.DrawLine(skinR, LW, true, 2);
         else
             flatBaseOutline.DrawTube(skinR, LW * .5f, true);
 
         // draw L back;
         Polygon flatBase = Items.NewPoly(false);
         flatBases.Add(flatBase);
-        flatBase.Draw3DPoly(skinR, flatBase.Delauny2D(skinR));
-        flatBase.transform.localPosition = Vector3.zero;
+        flatBase.DrawRing(varD1 * .5f, varD1 * .5f - 2.5f * Settings.globalScale, 1f, thick);
         flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
-        flatBase.transform.Translate(Vector3.right * LW);
-        flatBase.transform.Translate(Vector3.back * LW * .5f);
 
-        // more points;
+        // draw L arrow;
+        prct = .25f;
+        side = System.Convert.ToInt16(36f * prct);
+        alpha = -360f / (float)side;
+
+        skinR = new Vector3[3 + side];
+        skinR[0] = new Vector3(x1, 0f, y1);
+        skinR[1] = new Vector3(x2, 0f, y3);
+        skinR[2 + side] = new Vector3(x2, 0f, y4);
+        for (int ii = side - 1; ii >= 0; ii--)
+            skinR[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * alpha, prct, -45f, x3, y1);
+
+        flatBase = Items.NewPoly(false);
+        flatBases.Add(flatBase);
+        flatBase.Extrude(skinR, flatBase.Delauny2D(skinR), thick, false);
+        flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
+
+        // draw R outline;
         flatBaseOutline = Items.NewPoly(false);
         outlines.Add(flatBaseOutline);
+
         prct = .75f;
-        side = (int)(36 * prct);
+        side = System.Convert.ToInt16(36f * prct);
+        alpha = 360f / (float)side;
 
         Vector3[] skinL = new Vector3[3 + side];
         skinL[0] = new Vector3(-x1, 0f, y1);
         skinL[1] = new Vector3(-x2, 0f, y4);
         for (int ii = side - 1; ii >= 0; ii--)
-            skinL[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * 360f / side, prct, 45f + 90f, -x3, y1);
+            skinL[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * alpha, prct, 45f + 90f, -x3, y1);
 
         skinL[2 + side] = new Vector3(-x2, 0f, y3);
 
         // draw R outline;
         if (baseF)
-            flatBaseOutline.DrawLine(skinL, LW, true);
+            flatBaseOutline.DrawLine(skinL, LW, true, 2);
         else
             flatBaseOutline.DrawTube(skinL, LW * .5f, true);
 
         // draw R back;
         flatBase = Items.NewPoly(false);
         flatBases.Add(flatBase);
-        flatBase.Draw3DPoly(skinL, flatBase.Delauny2D(skinL));
+        flatBase.DrawRing(varD1 * .5f, varD1 * .5f - 2.5f * Settings.globalScale, 1f, thick);
         flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
-        flatBase.transform.Translate(Vector3.left * LW);
-        flatBase.transform.Translate(Vector3.back * LW * .5f);
+
+        // draw L arrow;
+        prct = .25f;
+        side = System.Convert.ToInt16(36f * prct);
+        alpha = -360f / (float)side;
+
+        skinL = new Vector3[3 + side];
+        skinL[0] = new Vector3(-x1, 0f, y1);
+        skinL[1] = new Vector3(-x2, 0f, y4);
+        skinL[2 + side] = new Vector3(-x2, 0f, y3);
+        for (int ii = side - 1; ii >= 0; ii--)
+            skinL[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * alpha, prct, 45f + 90f, -x3, y1);
+
+        flatBase = Items.NewPoly(false);
+        flatBases.Add(flatBase);
+        flatBase.Extrude(skinL, flatBase.Delauny2D(skinL), thick, false);
+        flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
     }
 
 }

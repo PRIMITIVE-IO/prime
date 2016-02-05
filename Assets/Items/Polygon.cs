@@ -8,76 +8,107 @@ public class Polygon : MonoBehaviour {
     public MeshCollider meshCollider;
     public Renderer rend;
 
-    float numSegIn360 = 90f;
     public float curPrct;
     public float curR;
 
     // DRAW Functions;
-    public void DrawCirc(float R, float prct) {
-        int side = System.Convert.ToInt16(numSegIn360 * prct);
+    public void DrawCirc(float R, float prct, float h) {
+        int side = Mathf.CeilToInt((R * 2f * Mathf.PI + 15f) * prct);
         Vector3[] skinList = new Vector3[side + 1];
         int[] indList = new int[side * 3];
 
         skinList[0] = Vector3.zero;
+        float alpha = -360f / (float)side;
 
         int count = 1;
         int[] insInd;
         for (int ii = side - 1; ii >= 0; ii--) {
-            skinList[count] = VectArc(R, ii * 360f / side, prct, 0f, 0f, 0f);
-            insInd = new int[3] { 0, count + 1, count };
+            skinList[count] = VectArc(R, ii * alpha, prct, 0f, 0f, 0f);
+            insInd = new int[3] { 0, count, count + 1 };
             insInd.CopyTo(indList, (count - 1) * 3);
             count++;
         }
-        indList[indList.Length - 2] = 1;
+        indList[indList.Length - 1] = 1;
 
-        Draw3DPoly(skinList, indList);
+        if (h == 0f)
+            Draw3DPoly(skinList, MirrorIndices(indList, 0));
+        else
+            Extrude(skinList, indList, h, true);
     }
 
-    public void DrawRing(float R1, float R2, float prct) {
+    public void DrawRegPoly(float R, int sides, float offSet, float h) {
+        Vector3[] verts = new Vector3[sides];
+        int numTriangles = sides - 2;
+        int[] ind = new int[numTriangles * 3];
+
+        float alpha = 2f * Mathf.PI / ((float)sides);
+        for (int ii = 0; ii < sides; ii++)
+            verts[ii] = new Vector3(R * Mathf.Sin(alpha * (float)ii + offSet), 0f, R * Mathf.Cos(alpha * (float)ii + offSet));
+
+        for (int ii = 0; ii < numTriangles; ii++) {
+            ind[ii * 3 + 0] = 0;
+            ind[ii * 3 + 1] = ii + 1;
+            ind[ii * 3 + 2] = ii + 2;
+        }
+
+        if (h == 0f)
+            Draw3DPoly(verts, MirrorIndices(ind, 0));
+        else
+            Extrude(verts, ind, h, false);
+
+    }
+
+    public void DrawRing(float R1, float R2, float prct, float h) {
         prct = Mathf.Abs(prct);
-        int side = System.Convert.ToInt16(numSegIn360 * prct * 10f);
+        int side = System.Convert.ToInt16(((R1 * 2f * Mathf.PI + 15f * Settings.globalScale) / Settings.globalScale) * prct);
 
         Vector3[] skinList = new Vector3[side * 2];
         int[] indList = new int[side * 6];
-        int count = 0;
         int[] insInd;
+        float alpha = 360f / (float)side;
 
-        for (int ii = side - 1; ii >= 0; ii--) {
-            skinList[count] = VectArc(R1, ii * 360f / side, prct, 0f, 0f, 0f);
-            skinList[count + 1] = VectArc(R2, ii * 360f / side, prct, 0f, 0f, 0f);
+        for (int ii = 0; ii < side; ii++) {
+            skinList[ii] = VectArc(R1, ii * alpha, prct, 0f, 0f, 0f);
+            skinList[side * 2 - ii - 1] = VectArc(R2, ii * alpha, prct, 0f, 0f, 0f);
 
-            insInd = new int[3] { count, count + 1, count + 2 };
-            insInd.CopyTo(indList, count * 3);
+            insInd = new int[3] { ii, side * 2 - ii - 2, side * 2 - ii - 1 };
+            insInd.CopyTo(indList, ii * 6);
 
-            insInd = new int[3] { count + 1, count + 3, count + 2 };
-            insInd.CopyTo(indList, count * 3 + 3);
+            insInd = new int[3] { ii, ii + 1, side * 2 - ii - 2 };
+            insInd.CopyTo(indList, ii * 6 + 3);
 
-            count += 2;
         }
 
         if (prct == 1f) {
-            indList[indList.Length - 1] = 0;
-            indList[indList.Length - 2] = 1;
+            indList[indList.Length - 1] = side * 2 - 1;
+            indList[indList.Length - 2] = 0;
+            //indList[indList.Length - 3] = side - 1;
 
-            indList[indList.Length - 4] = 0;
+            //indList[indList.Length - 4] = side * 2 - 1;
+            indList[indList.Length - 5] = side * 2 - 1;
+            //indList[indList.Length - 6] = side - 1;
+
         }
         else if (indList.Length > 6) {
-            int[] truncList = new int[indList.Length - 6];
+            int[] truncList = new int[indList.Length - 3];
             for (int zz = 0; zz < truncList.Length; zz++)
                 truncList[zz] = indList[zz];
 
             indList = truncList;
         }
 
-        Draw3DPoly(skinList, indList);
+        if (h == 0f)
+            Draw3DPoly(skinList, MirrorIndices(indList, 0));
+        else
+            Extrude(skinList, indList, h, false);
     }
 
-    public void DrawLine(Vector3[] points, float LW, bool closed) {
-        int skinLen = points.Length * 4 - 4;
-        int indLen = (points.Length - 1) * 6 + (points.Length - 2) * 3;
+    public void DrawLine(Vector3[] points, float LW, bool closed, int n) {
+        int skinLen = (points.Length - 1) * (n * 2);
+        int indLen = (points.Length - 1) * 3 * n + (points.Length - 2) * 3;
         if (closed) {
-            skinLen += 4;
-            indLen += 12;
+            skinLen += 2 * n;
+            indLen += 6 * n;
         }
 
         Vector3[] skinList = new Vector3[skinLen];
@@ -116,7 +147,7 @@ public class Polygon : MonoBehaviour {
             backPt = Vector3.Lerp(prevPt, currPt, 1f - x / d);
 
             // add Line;    
-            Line(fwdPt, backPt, LW).CopyTo(skinList, (ii - startInd) * 4);
+            Line(fwdPt, backPt, LW, n).CopyTo(skinList, (ii - startInd) * 4);
 
             // set forward for next iteration;
             fwdPt = Vector3.Lerp(currPt, nextPt, x / Vector3.Distance(currPt, nextPt));
@@ -146,7 +177,7 @@ public class Polygon : MonoBehaviour {
 
     }
 
-    public void DrawRect(float w, float h) {
+    public void DrawRect(float w, float h, float d) {
         Vector3[] skinList = new Vector3[4];
 
         skinList[0] = new Vector3(-w * .5f, 0f, h * .5f);
@@ -156,19 +187,10 @@ public class Polygon : MonoBehaviour {
 
         int[] indList = new int[6] { 0, 1, 2, 0, 2, 3 };
 
-        Draw3DPoly(skinList, indList);
-    }
-
-    Vector3 GetPrev(int ind, Vector3[] passV) {
-        if (ind == 0)
-            return passV[passV.Length - 1];
-        return passV[ind - 1];
-    }
-
-    Vector3 GetNext(int ind, Vector3[] passV) {
-        if (ind == passV.Length - 1)
-            return passV[0];
-        return passV[ind + 1];
+        if (d == 0)
+            Draw3DPoly(skinList, MirrorIndices(indList, 0));
+        else
+            Extrude(skinList, indList, d, false);
     }
 
     public void DrawTube(Vector3[] points, float R, bool closed) {
@@ -230,6 +252,64 @@ public class Polygon : MonoBehaviour {
 
         if (indList.Length >= ringCount * 2)
             Draw3DPoly(skinList, indList);
+    }
+
+    public int[] MirrorIndices(int[] indices, int vertLength) {
+        // copy the indices twice (mirror the second set of indices);
+        int[] retIndices = new int[indices.Length * 2];
+        int subCount = 0;
+        for (int ii = 0; ii < indices.Length; ii++) {
+            retIndices[ii] = indices[ii];
+            retIndices[ii + indices.Length] = indices[ii + subCount] + vertLength;
+
+            if (subCount == 0)
+                subCount = 1;
+            else if (subCount == 1)
+                subCount = -1;
+            else
+                subCount = 0;
+        }
+
+        return retIndices;
+    }
+
+    public void Extrude(Vector3[] vertices, int[] indices, float h, bool centerPoint) {
+        Vector3[] extVertices = new Vector3[vertices.Length * 2];
+        int[] extIndices = new int[indices.Length * 2 + vertices.Length * 6];
+
+        // create mirror of main contour at the depth of the extrusion and copy both contours into a new vertices[];
+        for (int ii = 0; ii < vertices.Length; ii++) {
+            extVertices[ii] = new Vector3(vertices[ii].x, h * .5f, vertices[ii].z);
+            extVertices[ii + vertices.Length] = new Vector3(vertices[ii].x, -h * .5f, vertices[ii].z);
+        }
+
+        int[] mirInd = MirrorIndices(indices, vertices.Length);
+        for (int ii = 0; ii < mirInd.Length; ii++)
+            extIndices[ii] = mirInd[ii];
+
+        // link up the two contours;
+        int mod = 0;
+        if (centerPoint)
+            mod = 1;
+        for (int ii = mod; ii < vertices.Length - 1; ii++) {
+            extIndices[(ii - mod) * 6 + 0 + indices.Length * 2] = ii + 0;
+            extIndices[(ii - mod) * 6 + 1 + indices.Length * 2] = ii + vertices.Length;
+            extIndices[(ii - mod) * 6 + 2 + indices.Length * 2] = ii + vertices.Length + 1;
+
+            extIndices[(ii - mod) * 6 + 3 + indices.Length * 2] = ii + 0;
+            extIndices[(ii - mod) * 6 + 4 + indices.Length * 2] = ii + vertices.Length + 1;
+            extIndices[(ii - mod) * 6 + 5 + indices.Length * 2] = ii + 1;
+        }
+
+        // close external surface end to start;
+        extIndices[extIndices.Length - 1] = vertices.Length + mod;
+        extIndices[extIndices.Length - 3] = 0 + mod;
+        extIndices[extIndices.Length - 2] = vertices.Length - 1;
+        extIndices[extIndices.Length - 4] = extVertices.Length - 1;
+        extIndices[extIndices.Length - 6] = vertices.Length + mod;
+        extIndices[extIndices.Length - 5] = vertices.Length - 1;
+
+        Draw3DPoly(extVertices, extIndices);
     }
 
     public void Draw3DPoly(Vector3[] vertices, int[] indices) {
@@ -335,32 +415,28 @@ public class Polygon : MonoBehaviour {
         return new Vector3(R * Mathf.Sin(alpha * prct * Mathf.PI / 180f + offSet * Mathf.PI / 180f) + cX, 0f, R * Mathf.Cos(alpha * prct * Mathf.PI / 180f + offSet * Mathf.PI / 180f) + cZ);
     }
 
-    protected Vector3[] Line(Vector3 ptA, Vector3 ptB, float LW) {
-        Vector3[] points = new Vector3[4];
+    protected Vector3[] Line(Vector3 ptA, Vector3 ptB, float LW, int n) {
+        Vector3[] points = new Vector3[n * 2];
         Vector3 addPt;
         Vector3 normal = ptB - ptA;
         Vector3.Normalize(normal);
         Vector3 cross = Vector3.up; //.Cross(ptA, ptB);
 
-        addPt = Vector3.Normalize(Quaternion.AngleAxis(-90f, cross) * normal);
-        addPt *= LW * .5f;
-        addPt += ptA;
-        points[0] = addPt;
+        float alpha = 360f / (float)n;
 
-        addPt = Vector3.Normalize(Quaternion.AngleAxis(90f, cross) * normal);
-        addPt *= LW * .5f;
-        addPt += ptA;
-        points[1] = addPt;
+        for (int ii = 0; ii < n; ii++) {
+            addPt = Vector3.Normalize(Quaternion.AngleAxis(ii * alpha - 90f, cross) * normal);
+            addPt *= LW * .5f;
+            addPt += ptA;
+            points[ii] = addPt;
+        }
 
-        addPt = Vector3.Normalize(Quaternion.AngleAxis(-90f, cross) * normal);
-        addPt *= LW * .5f;
-        addPt += ptB;
-        points[2] = addPt;
-
-        addPt = Vector3.Normalize(Quaternion.AngleAxis(90f, cross) * normal);
-        addPt *= LW * .5f;
-        addPt += ptB;
-        points[3] = addPt;
+        for (int ii = 0; ii < n; ii++) {
+            addPt = Vector3.Normalize(Quaternion.AngleAxis(ii * alpha - 90f, cross) * normal);
+            addPt *= LW * .5f;
+            addPt += ptB;
+            points[ii + n] = addPt;
+        }
 
         return points;
     }
@@ -390,6 +466,18 @@ public class Polygon : MonoBehaviour {
         ring2.CopyTo(points, ringCount);
 
         return points;
+    }
+
+    Vector3 GetPrev(int ind, Vector3[] passV) {
+        if (ind == 0)
+            return passV[passV.Length - 1];
+        return passV[ind - 1];
+    }
+
+    Vector3 GetNext(int ind, Vector3[] passV) {
+        if (ind == passV.Length - 1)
+            return passV[0];
+        return passV[ind + 1];
     }
 
     // ACTION Functions;

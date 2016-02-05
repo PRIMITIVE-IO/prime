@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-public abstract class GraphicalController : Controller {
+public abstract class GraphicalController : MonoBehaviour {
 
     public bool shown = true;
     public int tally = 0;

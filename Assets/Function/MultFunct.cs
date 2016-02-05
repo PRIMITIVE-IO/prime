@@ -4,7 +4,7 @@ using System.Collections;
 public class MultFunct : Function {
 
     Polygon mult;
-    Ring ring;
+    Socket ring;
 
     // Multiplying Vars;    
     DataVec data1;
@@ -15,7 +15,7 @@ public class MultFunct : Function {
     float sep = 3f * Settings.globalScale;
 
     // INIT Functions;
-    protected new void Awake() {
+    void Awake() {
         backType = 2;
         Waypoint retWay = Items.NewWaypoint(true, "U");
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
@@ -24,26 +24,25 @@ public class MultFunct : Function {
 
         StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         internalLinks.Add(sL);
-        sL.Show(false);
+        sL.Show(false, false);
         inputWPs[1].myReceiveLink = sL;
 
         sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         shiftLinks.Add(sL);
-        sL.Show(false);
+        sL.Show(false, false);
     }
 
     public override void DrawMachinery() {
         mult = Items.NewPoly(false);
-        mult.DrawCirc(1f * Settings.globalScale, 1f);
+        mult.DrawCirc(1f * Settings.globalScale, 1f, 0f);
         mult.transform.parent = baseGO.transform;
         mult.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -Settings.varD1 * .5f);
         OpList.Add(mult.rend);
 
-        ring = Items.NewRing();
+        ring = Items.NewSocket();
         ring.transform.parent = baseGO.transform;
         ring.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1);
         machineModels.Add(ring.rend);
-        ring.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
         base.DrawMachinery();
     }
@@ -122,7 +121,7 @@ public class MultFunct : Function {
             DataVec split2 = Items.NewData(new GameObject(), splitVal);
             split2.Toggle(true, 0);
 
-            checkTrit.StartCoroutine(checkTrit.SetState(0, 0));
+            checkTrit.SetState(0, 0);
             checkTrit.SetData();
             data2.UpdateLabel();
 

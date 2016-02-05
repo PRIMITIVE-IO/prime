@@ -20,25 +20,17 @@ public class CompFunct : Function {
 
     // Skeleton Vars;
     float x1;
-    // float x2;
     float x3;
     float y1;
     float y2;
-    //   float y3;
-    //  float y4;
 
     // INIT Functions;
-    protected new void Awake() {
-        SetMain = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
+    void Awake() {
         backType = 3;
         x1 = varD1 * .5f * Mathf.Sqrt(2f);
         y1 = -varD1 * .5f * Mathf.Sqrt(2f);
         y2 = -varD1 * Mathf.Sqrt(2f);
         x3 = x1 * 2f;
-
-        //  x2 = x1 * 1.4f;
-        //    y3 = y1 - (x2 - x1);
-        //   y4 = y2 - y3;
 
         float dropD = 10f * Settings.globalScale;
 
@@ -107,8 +99,8 @@ public class CompFunct : Function {
         comparerGO.name = "Comparer";
         comparerGO.transform.parent = baseGO.transform;
         comparer = comparerGO.AddComponent<Comparer>();
-        comparer.DrawComparer(routingWPs[0].transform.localPosition.x, inputWPs[0].transform.localPosition.x);
-        comparer.transform.localPosition = new Vector3(inputWPs[0].transform.localPosition.x, .5f * Settings.globalScale, inputWPs[0].transform.localPosition.z);
+        comparer.DrawComparer(routingWPs[0].transform.localPosition.x, inputWPs[0].transform.localPosition.x, machThick);
+        comparer.transform.localPosition = new Vector3(inputWPs[0].transform.localPosition.x, 0f, inputWPs[0].transform.localPosition.z);
 
         OpList.Add(comparer.topEq.rend);
         OpList.Add(comparer.botEq.rend);

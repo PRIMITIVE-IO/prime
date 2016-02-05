@@ -10,18 +10,18 @@ public class ExprLetSemanticController : ExprSemanticController {
 
     public SortedDictionary<string, ExprSemanticController> Bindings = new SortedDictionary<string, ExprSemanticController>();
 
-    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs) {
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs, ProgramSemanticController psc) {
         breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
 
         foreach (var v in Bindings) {
-            int i = v.Value.Evaluate(table, breadcrumbs);
-            LinkGroup links = SetMain.LC.Links(v.Value, Expr);
+            int i = v.Value.Evaluate(table, breadcrumbs, psc);
+            LinkGroup links = psc.LC.Links(v.Value, Expr);
             breadcrumbs.Add(links, Breadcrumbs.BType.Enter, i);
 
             table.Add(v.Key, i);
         }
 
-        int ret = Expr.Evaluate(table, breadcrumbs);
+        int ret = Expr.Evaluate(table, breadcrumbs, psc);
 
         breadcrumbs.Add(this, Breadcrumbs.BType.Exit, ret);
 

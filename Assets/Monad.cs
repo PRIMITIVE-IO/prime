@@ -71,10 +71,21 @@ public abstract class Monad : GraphicalController {
         if (returnWP.myReceiveLink && name != "varexpr2") {
             // Thread Up;
             LinkGroup sendReceiveLG = Items.NewLinkGroup("LinkGroup:Internal");
-            sendReceiveLG.transform.SetParent(transform, false);
+            sendReceiveLG.transform.SetParent(GetIOFunct().parentFunctCont.transform, false);
             sendReceiveLG.routeSeq.Add(returnWP);
             myReturnLGs.Add(sendReceiveLG);
             ThreadUp(sendReceiveLG, returnToWP);
+        }
+
+        if (GetComponent<CallFunct>()) {
+            CallFunct callF = GetComponent<CallFunct>();
+            FunctCont parentFC = GetIOFunct().parentFunctCont;
+            callF.escLink1.transform.SetParent(parentFC.transform, true);
+            callF.escLink2.transform.SetParent(parentFC.transform, true);
+            callF.escLink1.detached = true;
+            callF.escLink2.detached = true;
+            callF.escLink1.Show(false, false);
+            callF.escLink2.Show(false, false);
         }
 
         localHomePos = transform.localPosition;
@@ -128,46 +139,6 @@ public abstract class Monad : GraphicalController {
 
         passLG.AddLink(wp.myReceiveLink, false, true);
         ThreadUp(passLG, wp.myReceiveLink.From);
-    }
-
-    public void Thread2(LinkGroup lg) {
-        // thread link up through waypoints in each parent function until top IO reached;
-        // always add next WP to position 1 as thread is moving from end -> start;
-        if (GetComponent<IOFunct>()) {
-            lg.InsertLink(GetComponent<IOFunct>().internalLinks[0], 1, true, false);
-            return;
-        }
-        else if (GetComponent<CompFunct>()) {
-            int wayIndx = inputWPs.IndexOf(lg.links[1].To);
-            CompFunct tempComp = GetComponent<CompFunct>();
-            if (wayIndx == 0 || wayIndx == 2) {
-                //LHS link needs to go through LHS path and then to 0;
-                if (wayIndx == 0)
-                    lg.InsertLink(tempComp.internalLinks[2], 1, true, false);
-                else
-                    lg.InsertLink(tempComp.internalLinks[3], 1, true, false);
-                lg.InsertLink(tempComp.internalLinks[0], 1, true, false);
-            }
-            else if (wayIndx == 1 || wayIndx == 3) {
-                //RHS link needs to go through RHS path and then to 0;
-                if (wayIndx == 1)
-                    lg.InsertLink(tempComp.internalLinks[4], 1, true, false);
-                else
-                    lg.InsertLink(tempComp.internalLinks[5], 1, true, false);
-                lg.InsertLink(tempComp.internalLinks[1], 1, true, false);
-            }
-        }
-        else if (GetComponent<CompFunct>()) {
-
-        }
-
-        if (GetComponent<CallFunct>() || GetComponent<AddFunct>() || GetComponent<SubFunct>() || GetComponent<MultFunct>() || GetComponent<ModFunct>())
-            lg.InsertLink(GetComponent<Function>().internalLinks[0], 1, true, false);
-
-        // add next waypoint up that link is landing on;
-        if (returnTo)
-            returnTo.Thread2(lg);
-
     }
 
     // EXPLODE Functions;

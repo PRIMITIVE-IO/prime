@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public class LinkController : MonoBehaviour {
 
     // Persistent Objects;
-    private Dictionary<KeyValuePair<SemanticController, SemanticController>, LinkGroup> links = new Dictionary<KeyValuePair<SemanticController, SemanticController>, LinkGroup>();
+    public Dictionary<KeyValuePair<SemanticController, SemanticController>, LinkGroup> links = new Dictionary<KeyValuePair<SemanticController, SemanticController>, LinkGroup>();
     public LinkGroup Links(SemanticController from, SemanticController to) {
         LinkGroup value;
         if (links.TryGetValue(new KeyValuePair<SemanticController, SemanticController>(from, to), out value))
@@ -14,7 +14,6 @@ public class LinkController : MonoBehaviour {
             return emptyLG;
     }
 
-    LinkGroup linkG;
     LinkGroup emptyLG; // Do not set outside of Awake..
 
     // INIT Functions;
@@ -28,61 +27,45 @@ public class LinkController : MonoBehaviour {
         foreach (var dependency in psc.MainFunction.Deps)
             LinkCallToIOorVar(dependency);
 
+        // Link inter-function Calls and vars;
         foreach (ObjectSemanticController obj in psc.Objects)
             foreach (FunctionDeclSemanticController fsc in obj.Functions)
                 foreach (var dependency in fsc.Deps)
                     LinkCallToIOorVar(dependency);
 
-        //connect the insides of a function
+        // Link inter-function Calls for zero arg??;
         foreach (ObjectSemanticController obj in psc.Objects)
             foreach (FunctionDeclSemanticController fsc in obj.Functions)
-                LinkIntraFunction(fsc.Expr);
+                LinkInterFunction(fsc.Expr);
 
+        UpdateAllLinks();
     }
 
-    void LinkIntraFunction(ExprSemanticController parent) {
+    void LinkInterFunction(ExprSemanticController parent) {
         if (parent is ExprLetSemanticController) {
             var cast = parent as ExprLetSemanticController;
-
-            //link parent's child and bindings
-            LinkIntraFunction(cast.Expr);
+            // continue thru expressions and bindings;
+            LinkInterFunction(cast.Expr);
             foreach (var binding in cast.Bindings)
-                LinkIntraFunction(binding.Value);
-
-            //link parent to its child
-            // write this...? -> was warning ("not doing this");
-
+                LinkInterFunction(binding.Value);
         }
         else if (parent is ExprListSemanticController) {
             var cast = parent as ExprListSemanticController;
-
             for (int i = 1; i < cast.Children.Count; ++i) {
-                //link ExprLet to all of its parents;
-                if (!(cast.Children[i] is ExprLetSemanticController)) {
-                    LinkGroup lg = Items.NewLinkGroup("linkGroupExprLetSem");
-                    lg.transform.SetParent(cast.transform, false);
-
-                    // RELINK
-                    //   lg.Add(cast.GetComponent<Function>().inputWPs[i - 1]);
-                    //     if (cast.Children[i].GetComponent<Function>())
-                    //       lg.Add(cast.Children[i].GetComponent<Function>().returnWP);
-
-                    links.Add(new KeyValuePair<SemanticController, SemanticController>(cast, cast.Children[i]), lg);
-                }
-
-                //link parent's children
-                LinkIntraFunction(cast.Children[i]);
+                //continue thru parent's children
+                LinkInterFunction(cast.Children[i]);
             }
         }
         else if (parent is ExprVarSemanticController) {
             ExprVarSemanticController exVrSem = (ExprVarSemanticController)parent;
             if (exVrSem.GetComponent<CallFunct>() && exVrSem.Source.GetComponent<FunctCont>()) {
+                // Link Call to ExprVar;
                 CallFunct callF = exVrSem.GetComponent<CallFunct>();
                 callF.name = "CALL:" + exVrSem.Source.name.ToString();
                 callF.label.text = callF.name;
 
-                linkG = Items.NewLinkGroup("LinkGroup");
-                linkG.transform.SetParent(callF.transform, false);
+                LinkGroup linkG = Items.NewLinkGroup("LinkGroup");
+                linkG.transform.SetParent(callF.GetIOFunct().parentFunctCont.transform, false);
                 linkG.name = "linkGroupCIO";
 
                 linkG.LinkCallToIO(callF, exVrSem.Source.GetComponent<FunctCont>().ioFunct);
@@ -93,14 +76,16 @@ public class LinkController : MonoBehaviour {
     }
 
     void LinkCallToIOorVar(KeyValuePair<SemanticController, SemanticController> dependency) {
-        linkG = Items.NewLinkGroup("LinkGroup");
-        linkG.transform.SetParent(dependency.Key.transform, false);
+        LinkGroup linkG = Items.NewLinkGroup("LinkGroup");
+
         if (dependency.Value is FunctionDeclSemanticController) {
+            linkG.transform.SetParent(dependency.Key.GetComponent<CallFunct>().GetIOFunct().parentFunctCont.transform, false);
             linkG.LinkCallToIO(dependency.Key.GetComponent<CallFunct>(), dependency.Value.GetComponent<FunctCont>().ioFunct);
             linkG.drawn = true;
             links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
         }
         else {
+            linkG.transform.SetParent(dependency.Key.transform, false);
             linkG.name = "linkGroupVarDecl";
 
             linkG.LinkCallToVal(dependency.Value.GetComponent<CallFunct>(), dependency.Key.GetComponent<HoldFunct>());
@@ -138,7 +123,8 @@ public class LinkController : MonoBehaviour {
 
         foreach (CallFunct callF in fc.callList) {
             if (callF.myEscLG)
-                callF.myEscLG.StartCoroutine(callF.myEscLG.SetState(reState, Settings.countDown));
+                if (callF.myEscLG.gameObject.activeInHierarchy)
+                    callF.myEscLG.StartCoroutine(callF.myEscLG.SetState(reState, Settings.countDown));
 
             if (callF.receiverIO) {
                 if (!callF.receiverIO.parentFunctCont.inactive)
@@ -178,7 +164,9 @@ public class LinkController : MonoBehaviour {
 
     public void UpdateAllLinks() {
         foreach (var pair in links)
-            pair.Value.StartCoroutine(pair.Value.UpdateLinks());
+            if (pair.Value.gameObject.activeInHierarchy)
+                pair.Value.StartCoroutine(pair.Value.UpdateLinks());
+
     }
 
 }

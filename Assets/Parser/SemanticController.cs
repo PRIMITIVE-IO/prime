@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
 
-public abstract class SemanticController : Controller
+public abstract class SemanticController : MonoBehaviour
 {
 
     public string Original = "";

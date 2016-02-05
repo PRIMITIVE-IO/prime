@@ -19,7 +19,7 @@ public class CodeEditor : MonoBehaviour {
     void Start() {
         codeBack = Items.NewPoly(false);
         codeBack.name = "code back";
-        codeBack.DrawRect(550f, 300f);
+        codeBack.DrawRect(550f, 300f, 0f);
         codeBack.transform.SetParent(transform, false);
         codeBack.transform.Rotate(Vector3.right * -90f);
         codeBack.rend.material = Settings.transMat;
@@ -64,7 +64,8 @@ public class CodeEditor : MonoBehaviour {
         currSemCon = f;
         inputField.text = currSemCon.Original;
         inputField.caretPosition = 0;
-        inputField.ActivateInputField();  
+        inputField.ActivateInputField();
+
 
         if (Settings.vrMode) {
             updateCodeLink = true;

@@ -24,11 +24,12 @@ public class IOFunct : Function {
     float expaSep = 3f * Settings.globalScale;
     float compSep = 0f;
     float inR = Settings.varD1 / 3f;
+    float thick = .3f * Settings.globalScale;
     float retPad = 5f * Settings.globalScale;
     Vector3[] rotAngs = new Vector3[2] { new Vector3(60, -60, -120), new Vector3(120, -120, -120) };
 
     // INIT Functions;
-    protected new void Awake() {
+    void Awake() {
         backType = 0;
         // drop route WP;
         AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -inR - 5f * Settings.globalScale), "I");
@@ -49,11 +50,11 @@ public class IOFunct : Function {
 
         // L and R entry links;
         StraightLink entryLink = Items.NewStraightLink(routingWPs[0], returnWP, transform);
-        entryLink.Show(false);
+        entryLink.Show(false, false);
         entryLinksL[0] = entryLink;
 
         entryLink = Items.NewStraightLink(routingWPs[1], returnWP, transform);
-        entryLink.Show(false);
+        entryLink.Show(false, false);
         entryLinksR[0] = entryLink;
 
         // 2 - 3 Recursive entry WPs;
@@ -62,11 +63,11 @@ public class IOFunct : Function {
 
         // recursive entry links (Straight);
         entryLink = Items.NewStraightLink(routingWPs[2], routingWPs[0], transform);
-        entryLink.Show(false);
+        entryLink.Show(false, false);
         entryLinksL[1] = entryLink;
 
         entryLink = Items.NewStraightLink(routingWPs[3], routingWPs[1], transform);
-        entryLink.Show(false);
+        entryLink.Show(false, false);
         entryLinksR[1] = entryLink;
 
         // 4 - 5 External entry WPs;
@@ -75,11 +76,11 @@ public class IOFunct : Function {
 
         // External entry links (Striaight);
         entryLink = Items.NewStraightLink(routingWPs[4], routingWPs[2], transform);
-        entryLink.Show(false);
+        entryLink.Show(false, false);
         entryLinksL[2] = entryLink;
 
         entryLink = Items.NewStraightLink(routingWPs[5], routingWPs[3], transform);
-        entryLink.Show(false);
+        entryLink.Show(false, false);
         entryLinksR[2] = entryLink;
 
     }
@@ -113,13 +114,11 @@ public class IOFunct : Function {
         ioFlipL.name = "IOFlipL";
         ioFlipL.transform.parent = baseGO.transform;
         NewHalf(ioFlipL);
-        ioFlipL.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
         ioFlipR = new GameObject();
         ioFlipR.name = "IOFlipR";
         ioFlipR.transform.parent = baseGO.transform;
         NewHalf(ioFlipR);
-        ioFlipR.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
         base.DrawMachinery();
     }
@@ -165,6 +164,28 @@ public class IOFunct : Function {
         // remove from parent fC and collapse base if last solve state;
 
         yield return null;
+    }
+
+    public IEnumerator FullSize(bool passFull, int passCD) {
+        Vector3 finalScale = new Vector3(.2f * inR, .2f * thick, .2f * inR);
+        if (passFull) {
+            outlineModels[0].gameObject.SetActive(true);
+            foreach (Renderer mach in machineModels)
+                mach.gameObject.SetActive(true);
+            finalScale = new Vector3(1f * inR, 1f * thick, 1f * inR);
+        }
+
+        for (int ii = passCD; ii > 0; ii--) {
+            backModels[0].transform.localScale = Vector3.Lerp(backModels[0].transform.localScale, finalScale, 1f / (float)ii);
+            yield return new WaitForFixedUpdate();
+        }
+
+        backModels[0].transform.localScale = finalScale;
+        if (!passFull) {
+            outlineModels[0].gameObject.SetActive(false);
+            foreach (Renderer mach in machineModels)
+                mach.gameObject.SetActive(false);
+        }
     }
 
     public override void Select(bool select) {
@@ -228,8 +249,8 @@ public class IOFunct : Function {
         expa = passEx;
 
         if (expa) {
-            entryLinksL[0].Show(false);
-            entryLinksR[0].Show(false);
+            entryLinksL[0].Show(false, false);
+            entryLinksR[0].Show(false, false);
         }
 
         // animate;
@@ -243,12 +264,12 @@ public class IOFunct : Function {
 
         if (!expa) {
             if (entryLinksL[0].myLGs.Count > 0) {
-                entryLinksL[0].Show(true);
+                entryLinksL[0].Show(true, false);
                 if (entryLinksL[0].gameObject.activeInHierarchy)
                     entryLinksL[0].StartCoroutine(entryLinksL[0].SetState(1, 0));
             }
             if (entryLinksR[0].myLGs.Count > 0) {
-                entryLinksR[0].Show(true);
+                entryLinksR[0].Show(true, false);
                 if (entryLinksL[0].gameObject.activeInHierarchy)
                     entryLinksR[0].StartCoroutine(entryLinksR[0].SetState(1, 0));
             }
@@ -320,7 +341,7 @@ public class IOFunct : Function {
         int[] indList = new int[9] { 0, 1, 2, 0, 2, 3, 0, 3, 4 };
 
         Polygon flatBase = Items.NewPoly(false);
-        flatBase.Draw3DPoly(skinList, indList);
+        flatBase.Extrude(skinList, indList, machThick, false);
         flatBase.transform.parent = addTo.transform;
         machineModels.Add(flatBase.rend);
 

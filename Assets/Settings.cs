@@ -9,7 +9,10 @@ public static class Settings {
     public static bool ExplodeSolve = false;
     public static bool ExplodeTrits = false;
     //  public static bool vrMode = VRDevice.isPresent;
-    public static bool vrMode = (VRSettings.loadedDevice != VRDeviceType.None);
+    //  public static bool vrMode = (VRSettings.loadedDevice != VRDeviceType.None);
+    public static bool vrMode = false;
+    public static bool VIVE = false;
+    public static bool gear = false;
 
     // Countdown Vars;
     public static int countDown = 40;
@@ -23,7 +26,8 @@ public static class Settings {
     // Scale Vars;
     public static float globalScale = System.Convert.ToInt16(vrMode) * .008f + System.Convert.ToInt16(!vrMode) * 1f;
     public static float varD1 = 15f * Settings.globalScale;
-    public static float tritD = 3f * Settings.globalScale;
+    public static float tritD = 1.5f * Settings.globalScale;
+    public static float chestHeight = 1.2f;
 
     // Theme;
     public static string Theme;
@@ -98,11 +102,12 @@ public static class Settings {
         bool oldActive = main.CE.gameObject.activeInHierarchy;
         main.CE.gameObject.SetActive(true);
 
+
         if (Theme == "ZION" || Theme == "SKETCH") {
             main.CE.codeBack.rend.material.color = new Color(0f, 0f, 0f, .15f);
             main.CE.codeLink.GetComponent<Renderer>().material.color = new Color(0f, 0f, 0f, .05f);
 
-            foreach (Breadcrumbs bC in main.ExecutionStack)
+            foreach (Breadcrumbs bC in main.program.ExecutionStack)
                 bC.SetColor(new Color(0f, 0f, 0f, .4f));
 
         }
@@ -110,7 +115,7 @@ public static class Settings {
             main.CE.codeBack.rend.material.color = new Color(1f, 1f, 1f, .15f);
             main.CE.codeLink.GetComponent<Renderer>().material.color = new Color(1f, 1f, 1f, .15f);
 
-            foreach (Breadcrumbs bC in main.ExecutionStack)
+            foreach (Breadcrumbs bC in main.program.ExecutionStack)
                 bC.SetColor(new Color(1f, 1f, 1f, .4f));
 
         }
@@ -175,7 +180,7 @@ public static class Settings {
                         if (!trit.gameObject.activeInHierarchy)
                             trit.reset = true;
                         else
-                            trit.StartCoroutine(trit.SetState(trit.state, 0));
+                            trit.SetState(trit.state, 0);
                     }
                 }
                 else if (trans.tag == "LINK") {
@@ -194,7 +199,7 @@ public static class Settings {
         foreach (GameObject gO in allTrits) {
             tempTrit = gO.GetComponent<Trit>();
             tempTrit.colorList = new Color[4] { offColor, posColor, negColor, noColor };
-            tempTrit.StartCoroutine(tempTrit.SetState(tempTrit.state, 0));
+            tempTrit.SetState(tempTrit.state, 0);
             if (!gO.activeInHierarchy)
                 tempTrit.reset = true;
         }
@@ -204,22 +209,24 @@ public static class Settings {
             gO.GetComponent<Waypoint>().point.GetComponent<Renderer>().material.color = offColor;
 
         // nucleus and membrane recolor;
-        foreach (OBJ tempObj in main.OBJarr) {
-            foreach (Polygon memB in tempObj.pubMem.memRing)
-                memB.rend.material.color = memColor;
+        foreach (OBJGroup objGroup in main.program.objStack) {
+            foreach (OBJ tempObj in objGroup.OBJarr) {
+                foreach (Polygon memB in tempObj.pubMem.memRing)
+                    memB.rend.material.color = memColor;
 
-            foreach (Polygon memB in tempObj.privMem.memRing)
-                memB.rend.material.color = memColor;
+                foreach (Polygon memB in tempObj.privMem.memRing)
+                    memB.rend.material.color = memColor;
 
-            foreach (Polygon nucB in tempObj.nucleus.sectionList)
-                nucB.rend.material.color = memColor;
+                foreach (Polygon nucB in tempObj.nucleus.sectionList)
+                    nucB.rend.material.color = memColor;
 
-            foreach (HoldFunct hold in tempObj.nucleus.NucList)
-                hold.leg.rend.material.color = memColor;
+                foreach (HoldFunct hold in tempObj.nucleus.NucList)
+                    hold.leg.rend.material.color = memColor;
 
-            tempObj.nucleus.filler.rend.material.color = memColor;
+                tempObj.nucleus.outlineColorList = new Color[5] { noColor, outOffColor, onColor, dimColor, errorColor };
+                tempObj.nucleus.filler.rend.material.color = memColor;
+            }
         }
-
     }
 
     public static void SetTheme(string passTheme, Camera passCam) {
@@ -232,6 +239,15 @@ public static class Settings {
         float blues;
 
         noColor = new Color(0f, 0f, 0f, 0f);
+        cam.hdr = false;
+        if (!VIVE)
+            bloom.enabled = false;
+        QualitySettings.antiAliasing = 8;
+        if (Theme == "TRON" && !vrMode && !VIVE) {
+            cam.hdr = true;
+            bloom.enabled = true;
+            QualitySettings.antiAliasing = 0;
+        }
 
         switch (Theme) {
             case "BLUEPRINT":
@@ -266,9 +282,7 @@ public static class Settings {
 
                 secSizeMult = 1.3f;
 
-                cam.hdr = false;
-                bloom.enabled = false;
-                QualitySettings.antiAliasing = 8;
+
                 break;
             case "ZION":
                 // "this is Zion! And we are not afraid!"
@@ -303,9 +317,6 @@ public static class Settings {
                 secFontColor = Color.black;
                 secSizeMult = 1f;
 
-                cam.hdr = false;
-                bloom.enabled = false;
-                QualitySettings.antiAliasing = 8;
                 break;
             case "TRON":
                 // "I tried to picture clusters of information as they moved through the computer..."
@@ -338,10 +349,6 @@ public static class Settings {
                 secFontColor = new Color(60f / 255f, 150f / 255f, 170f / 255f);
 
                 secSizeMult = 1f;
-
-                cam.hdr = true;
-                bloom.enabled = true;
-                QualitySettings.antiAliasing = 0;
                 break;
 
             case "SKETCH":
@@ -373,9 +380,6 @@ public static class Settings {
                 backMat = main.paperMat;
                 mainMat = main.shade1TMat;
 
-                cam.hdr = false;
-                bloom.enabled = false;
-                QualitySettings.antiAliasing = 8;
                 break;
             case "L33T":
                 // h4ck3r;
@@ -408,9 +412,6 @@ public static class Settings {
                 secFontColor = new Color(0f, 130f, 0f);
                 secSizeMult = 2f;
 
-                cam.hdr = false;
-                bloom.enabled = false;
-                QualitySettings.antiAliasing = 8;
                 break;
             default:
                 break;

@@ -3,8 +3,8 @@ using System.Collections;
 
 public class ModFunct : Function {
 
-    Ring ring2;
-    // Ring ring1;
+    Socket ring2;
+    // Socket ring1;
 
     // Multiplying Vars;    
     //   DataVec data1;
@@ -14,7 +14,7 @@ public class ModFunct : Function {
 
     // INIT Functions;
 
-    protected new void Awake() {
+    void Awake() {
         backType = 2;
         Waypoint retWay = Items.NewWaypoint(true, "U");
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
@@ -23,12 +23,12 @@ public class ModFunct : Function {
 
         StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         internalLinks.Add(sL);
-        sL.Show(false);
+        sL.Show(false, false);
         inputWPs[1].myReceiveLink = sL;
 
         sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         shiftLinks.Add(sL);
-        sL.Show(false);
+        sL.Show(false, false);
 
     }
 
@@ -39,13 +39,13 @@ public class ModFunct : Function {
         float modR = .5f * Settings.globalScale;
 
         Polygon mod = Items.NewPoly(false);
-        mod.DrawCirc(modR, 1f);
+        mod.DrawCirc(modR, 1f, 0f);
         mod.transform.parent = baseGO.transform;
         mod.transform.localPosition = new Vector3(slashH - modR * .5f, .5f * Settings.globalScale, -Settings.varD1 * .5f + 1f * Settings.globalScale);
         OpList.Add(mod.rend);
 
         mod = Items.NewPoly(false);
-        mod.DrawCirc(modR, 1f);
+        mod.DrawCirc(modR, 1f, 0f);
         mod.transform.parent = baseGO.transform;
         mod.transform.localPosition = new Vector3(-slashH + modR * .5f, .5f * Settings.globalScale, -Settings.varD1 * .5f - 1f * Settings.globalScale);
         OpList.Add(mod.rend);
@@ -61,21 +61,21 @@ public class ModFunct : Function {
         OpList.Add(slash.rend);
 
         /*
-        ring1 = Items.NewRing();
+        ring1 = Items.NewSocket();
         ring1.transform.parent = graphicalGO.transform;
         ring1.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, 0f);
         machineModels.Add(ring1.rend);
         ring1.transform.Translate(Vector3.up * .5f * Settings.globalScale);
         */
 
-        ring2 = Items.NewRing();
+        ring2 = Items.NewSocket();
         ring2.transform.parent = baseGO.transform;
-        ring2.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -Settings.varD1);
+        ring2.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1);
         machineModels.Add(ring2.rend);
 
         base.DrawMachinery();
     }
-    
+
     public override IEnumerator GraphicalSolve(params int[] values) {
         OpList[0].material.color = outlineColorList[2];
         yield return null;
@@ -84,7 +84,7 @@ public class ModFunct : Function {
     public override IEnumerator GraphicalReturn(params int[] values) {
         yield return new WaitForSeconds(1);
     }
-  
+
     // Animation Functions;
     void Checker(int passCD) {
         /*

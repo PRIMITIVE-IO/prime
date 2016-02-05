@@ -11,7 +11,7 @@ public class CircleLink : Link {
 
     protected override void Draw(Polygon on) {
         final = ThreePtCurve(transform.InverseTransformPoint(From.transform.position), transform.InverseTransformPoint(To.transform.position), transform.InverseTransformPoint(center.transform.position));
-        on.DrawLine(final, LW, false);
+        on.GetComponent<Polygon>().DrawLine(final, LW, false, 2);
     }
 
     public override float GetLength() {
@@ -27,10 +27,8 @@ public class CircleLink : Link {
         if (d1 < d2) {
             Vector3 temp = startV;
             startV = endV;
-
             endV = Lerp(centV, temp, rad / d1);
         }
-
 
         float A = Mathf.Acos(1f - (d3 * d3) / (2f * rad * rad));
         float C = Mathf.PI * rad * 2f;
@@ -38,7 +36,7 @@ public class CircleLink : Link {
     }
 
     Vector3[] ThreePtCurve(Vector3 start, Vector3 end, Vector3 passCenter) {
-        int numCurv = Convert.ToInt16(GetLength() * (2f / Mathf.Pow(Settings.globalScale, 1.4f)));
+        int numCurv = Convert.ToInt16(GetLength() / Settings.globalScale);
         if (numCurv <= 1)
             numCurv = 2;
 
@@ -79,25 +77,32 @@ public class CircleLink : Link {
         if (center == null) {
             if (placeHolder == null) {
                 update = false;
-                ovrRide = false;
                 yield break;
             }
             center = placeHolder.parentFunctCont.parentObj;
         }
 
-        foreach (Polygon clone in Clones) {
-            if (ovrRide || clone.gameObject.activeInHierarchy && (lastF != From.transform.position || lastT != To.transform.position)) {
-                transform.position = center.transform.position;
-                transform.rotation = center.transform.rotation;
+        foreach (Polygon clone in Clones)
+            if (clone.gameObject.activeInHierarchy && (lastF != From.transform.position || lastT != To.transform.position))
+                PerformUpdateLink(clone);
 
-                Draw(clone);
-
-                lastF = From.transform.position;
-                lastT = To.transform.position;
-            }
-        }
         update = false;
-        ovrRide = false;
+    }
+
+    protected override void PerformUpdateLink(Polygon clone) {
+        if (center == null) {
+            if (placeHolder == null)
+                return;
+            center = placeHolder.parentFunctCont.parentObj;
+        }
+
+        transform.position = center.transform.position;
+        transform.rotation = center.transform.rotation;
+
+        Draw(clone);
+
+        lastF = From.transform.position;
+        lastT = To.transform.position;
     }
 
 }

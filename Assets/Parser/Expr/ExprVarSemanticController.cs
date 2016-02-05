@@ -12,8 +12,8 @@ public class ExprVarSemanticController : ExprSemanticController {
 
     public SemanticController Source;
 
-    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs) {
-        LinkGroup l = SetMain.LC.Links(Source, this);
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs, ProgramSemanticController psc) {
+        LinkGroup l = psc.LC.Links(Source, this);
         if (table.ContainsKey(ID)) {
             val = table[ID];
             breadcrumbs.Add(l, Breadcrumbs.BType.Enter, table[ID]);
@@ -29,13 +29,13 @@ public class ExprVarSemanticController : ExprSemanticController {
             }
             else if (Source is FunctionDeclSemanticController) {
                 breadcrumbs.Add(l, Breadcrumbs.BType.Enter);
-                val = (Source as FunctionDeclSemanticController).Evaluate(new List<int>(), breadcrumbs);
+                val = (Source as FunctionDeclSemanticController).Evaluate(new List<int>(), breadcrumbs, psc);
                 breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
                 return val;
             }
             else { // if (source is exprlistsemanticcontroller)
                 breadcrumbs.Add(l, Breadcrumbs.BType.Enter);
-                val = (Source as ExprListSemanticController).Evaluate(table, breadcrumbs);
+                val = (Source as ExprListSemanticController).Evaluate(table, breadcrumbs, psc);
                 breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
                 return val;
             }

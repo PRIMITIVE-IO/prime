@@ -16,9 +16,9 @@ public class Vector : Monad {
     public bool selected = false;
 
     // Calibration Vars;
-    public float exD = 1.5f; // spacing between points;
+    public float exD = 1.5f * Settings.globalScale; // spacing between points;
     public float smallR = Settings.tritD;
-    public float bigR = Settings.tritD * 2f;
+    public float bigR = 2f * Settings.globalScale;
 
     // ACTION Functions;
     public override IEnumerator GraphicalError() {
@@ -42,9 +42,9 @@ public class Vector : Monad {
                 parentWay.StartCoroutine(parentWay.SetState(2, passCD));
             }
 
-            if (exp) 
+            if (exp)
                 StartCoroutine(Expand(passCD));
-            else 
+            else
                 StartCoroutine(Collapse(passCD));
 
         }

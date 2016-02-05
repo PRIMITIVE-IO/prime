@@ -17,7 +17,7 @@ public class Breadcrumbs {
     }
 
     //first int is val, second is tag.
-    private List<KeyValuePair<KeyValuePair<Controller, int[]>, BType>> list = new List<KeyValuePair<KeyValuePair<Controller, int[]>, BType>>();
+    private List<KeyValuePair<KeyValuePair<MonoBehaviour, int[]>, BType>> list = new List<KeyValuePair<KeyValuePair<MonoBehaviour, int[]>, BType>>();
     public List<int> RecursiveDepths = new List<int>();
 
     public int crumb;
@@ -56,7 +56,7 @@ public class Breadcrumbs {
 
         tick = Items.NewPoly(false);
         tick.transform.SetParent(tickGO.transform, false);
-        tick.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, 6f * Settings.globalScale) }, 1f * Settings.globalScale, false);
+        tick.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, 6f * Settings.globalScale) }, 1f * Settings.globalScale, false, 2);
         tick.rend.material = Settings.transMat;
         tick.rend.material.color = mColor;
 
@@ -65,7 +65,7 @@ public class Breadcrumbs {
 
         Polygon endTick = Items.NewPoly(false);
         endTick.transform.SetParent(endTickGO.transform, false);
-        endTick.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, 6f * Settings.globalScale) }, 1f * Settings.globalScale, false);
+        endTick.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, 6f * Settings.globalScale) }, 1f * Settings.globalScale, false, 2);
         endTick.rend.material = Settings.transMat;
         endTick.rend.material.color = mColor;
 
@@ -83,7 +83,7 @@ public class Breadcrumbs {
         if (circ.curPrct - (1f - prct - errMt) > .001f || start) {
             // update clock every 0.1% change;
             circ.curPrct = (1f - prct - errMt);
-            circ.DrawRing(r - .5f * Settings.globalScale, r + .5f * Settings.globalScale, 1f - prct - errMt);
+            circ.DrawRing(r - .5f * Settings.globalScale, r + .5f * Settings.globalScale, 1f - prct - errMt, 0f);
             circ.transform.localEulerAngles = new Vector3(0f, -(1f - prct) * 360f, 0f);
             tickGO.transform.localEulerAngles = new Vector3(0f, (prct) * 360f, 0f);
         }
@@ -140,7 +140,7 @@ public class Breadcrumbs {
 
         Polygon mk = Items.NewPoly(false);
         mk.transform.SetParent(newTickGO.transform, false);
-        mk.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, 1f * Settings.globalScale) }, .3f * Settings.globalScale, false);
+        mk.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, 1f * Settings.globalScale) }, .3f * Settings.globalScale, false, 2);
         mk.rend.material = Settings.transMat;
         mk.rend.material.color = mColor;
         mk.transform.Translate(Vector3.forward * (r - .5f * Settings.globalScale));
@@ -162,7 +162,7 @@ public class Breadcrumbs {
         }
     }
 
-    public Controller Object(int i) {
+    public MonoBehaviour Object(int i) {
         return list[i].Key.Key;
     }
 
@@ -174,7 +174,7 @@ public class Breadcrumbs {
         return list[i].Value;
     }
 
-    public void Add(Controller obj, BType tag) {
+    public void Add(MonoBehaviour obj, BType tag) {
         if (obj is FunctionDeclSemanticController)
             RecursiveDepths.Add((obj as FunctionDeclSemanticController).RecursiveDepth);
         else if (obj is LinkGroup && (obj as LinkGroup).parentFunctC)
@@ -182,10 +182,10 @@ public class Breadcrumbs {
         else
             RecursiveDepths.Add(0);
 
-        list.Add(new KeyValuePair<KeyValuePair<Controller, int[]>, BType>(new KeyValuePair<Controller, int[]>(obj, null), tag));
+        list.Add(new KeyValuePair<KeyValuePair<MonoBehaviour, int[]>, BType>(new KeyValuePair<MonoBehaviour, int[]>(obj, null), tag));
     }
 
-    public void Add(Controller obj, BType tag, params int[] vals) {
+    public void Add(MonoBehaviour obj, BType tag, params int[] vals) {
         if (obj is FunctionDeclSemanticController)
             RecursiveDepths.Add((obj as FunctionDeclSemanticController).RecursiveDepth);
         else if (obj is LinkGroup && (obj as LinkGroup).parentFunctC)
@@ -193,7 +193,7 @@ public class Breadcrumbs {
         else
             RecursiveDepths.Add(0);
 
-        list.Add(new KeyValuePair<KeyValuePair<Controller, int[]>, BType>(new KeyValuePair<Controller, int[]>(obj, vals), tag));
+        list.Add(new KeyValuePair<KeyValuePair<MonoBehaviour, int[]>, BType>(new KeyValuePair<MonoBehaviour, int[]>(obj, vals), tag));
     }
 
     //public Breadcrumbs(SemanticController obj, int val, int tag) {

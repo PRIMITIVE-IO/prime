@@ -42,6 +42,7 @@ public abstract class Function : Monad {
     // Calibration Vars;
     protected float LW = .5f * Settings.globalScale;
     protected float stackD = 1f * Settings.globalScale;
+    public static float machThick = .5f * Settings.globalScale;
 
     public Color[] outlineColorList = new Color[5] { Settings.noColor, Settings.outOffColor, Settings.onColor, Settings.dimColor, Settings.errorColor };
     public Color[] backColorList = new Color[5] { Settings.noColor, Settings.backOffColor, Settings.backOnColor, Settings.dimColor, Settings.errorColor };
@@ -79,8 +80,13 @@ public abstract class Function : Monad {
             backModels.Add(flatBase.rend);
         }
 
-        if (backType == 3)
+        if (backType == 3) {
             back.flatBases[0].transform.Translate(Vector3.back * LW * .5f);
+            back.flatBases[1].transform.localPosition = new Vector3(inputWPs[1].transform.localPosition.x, 0f, inputWPs[1].transform.localPosition.z);
+            back.flatBases[2].transform.localPosition = new Vector3(LW, 0f, -LW * .5f);
+            back.flatBases[3].transform.localPosition = new Vector3(inputWPs[0].transform.localPosition.x, 0f, inputWPs[0].transform.localPosition.z);
+            back.flatBases[4].transform.localPosition = new Vector3(-LW, 0f, -LW * .5f);
+        }
 
     }
 
@@ -96,7 +102,7 @@ public abstract class Function : Monad {
 
         if (name != "IO")
             foreach (Link l in internalLinks)
-                l.Show(false);
+                l.Show(false, false);
 
         // determine function bounding box as last init step;
         GetBoundingBox();
@@ -294,7 +300,7 @@ public abstract class Function : Monad {
         // get bounding box of function AFTER all sub GOs have been initialized;
         boundingBox = Items.NewBoundingBox();
         Bounds bounds = GetBounds();
-        boundingBox.SetSize(bounds.center, bounds.size);
+        boundingBox.SetSize(bounds.center, new Vector3(bounds.size.x, 2f * Settings.globalScale, bounds.size.z));
         boundingBox.transform.SetParent(transform);
         boundingBox.transform.localEulerAngles = Vector3.zero;
         boundingBox.rend.enabled = false;

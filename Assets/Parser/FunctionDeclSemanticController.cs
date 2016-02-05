@@ -89,11 +89,11 @@ public class FunctionDeclSemanticController : SemanticController {
     //            RecursiveLinkToArgs(cast.Children[i], breadcrumbs);
     //        }
     //        //warning: no value even though there probably should be. 
-    //        breadcrumbs.Add(SetMain.LC.Links(this, cast), Breadcrumbs.BType.Enter);
+    //        breadcrumbs.Add(psc.LC.Links(this, cast), Breadcrumbs.BType.Enter);
     //    }
     //}
 
-    public int Evaluate(List<int> values, Breadcrumbs breadcrumbs) {
+    public int Evaluate(List<int> values, Breadcrumbs breadcrumbs, ProgramSemanticController psc) {
         breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
         SortedDictionary<string, int> t = new SortedDictionary<string, int>();
 
@@ -102,20 +102,58 @@ public class FunctionDeclSemanticController : SemanticController {
                 t[Parameters[i]] = values[i];
 
             if (!(Expr is ExprLetSemanticController)) {
-                var kk = SetMain.LC.Links(this, Expr);
+                var kk = psc.LC.Links(this, Expr);
                 breadcrumbs.Add(kk, Breadcrumbs.BType.Enter, values.ToArray());
             }
             else {
-                var kk = SetMain.LC.Links(Expr, (Expr as ExprLetSemanticController).Expr);
+                var kk = psc.LC.Links(Expr, (Expr as ExprLetSemanticController).Expr);
                 breadcrumbs.Add(kk, Breadcrumbs.BType.Enter, values.ToArray());
             }
         }
 
-        int a = Expr.Evaluate(t, breadcrumbs);
+        int a = Expr.Evaluate(t, breadcrumbs, psc);
 
         breadcrumbs.Add(this, Breadcrumbs.BType.Exit, a);
 
         result = a;
         return a;
     }
+
+    public void LinkIntraFunction(ExprSemanticController parent, LinkController LC) {
+        if (parent is ExprLetSemanticController) {
+            var cast = parent as ExprLetSemanticController;
+
+            //link parent's child and bindings
+            LinkIntraFunction(cast.Expr, LC);
+            foreach (var binding in cast.Bindings)
+                LinkIntraFunction(binding.Value, LC);
+
+            //link parent to its child
+            // write this...? -> was warning ("not doing this");
+
+        }
+        else if (parent is ExprListSemanticController) {
+            var cast = parent as ExprListSemanticController;
+
+            for (int i = 1; i < cast.Children.Count; ++i) {
+                //link ExprLet to all of its parents;
+                if (!(cast.Children[i] is ExprLetSemanticController)) {
+                    LinkGroup lg = Items.NewLinkGroup("linkGroupExprLetSem");
+                    lg.transform.SetParent(cast.transform, false);
+
+                    // RELINK
+                    //   lg.Add(cast.GetComponent<Function>().inputWPs[i - 1]);
+                    //     if (cast.Children[i].GetComponent<Function>())
+                    //       lg.Add(cast.Children[i].GetComponent<Function>().returnWP);
+
+                    LC.links.Add(new KeyValuePair<SemanticController, SemanticController>(cast, cast.Children[i]), lg);
+                }
+
+                //link parent's children
+                LinkIntraFunction(cast.Children[i], LC);
+            }
+        }
+
+    }
+
 }

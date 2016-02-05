@@ -10,18 +10,30 @@ using System.Collections.Generic;
 
 public class OBJ : MonoBehaviour {
 
-    //  Persistent Objects;
+    // Persistent Objects;
+    // Internal;
     public Membrane pubMem;
     public Membrane privMem;
     public Nucleus nucleus;
     public Text label;
-    public List<OBJ> ObjStack = new List<OBJ>(); // list of cloned objs;
+
+    // External;
+    public OBJGroup parentObjGroup;
     public List<LinkGroup> extLinkGs = new List<LinkGroup>();
+    public List<OBJ> extObjs = new List<OBJ>();
+
+    // Clones;
+    public List<OBJ> ObjStack = new List<OBJ>(); // list of cloned objs;
 
     // Animation Vars;
     public float myAlpha; // current obj rotation relative to main fan;
 
+    // State Vars;
+    bool exp = true;
     bool collidersOn = true;
+    public bool mounted = false;
+    public int uniqueScore = 0;
+    public int mode = 1;  // 0 - even / 1 - directed;
 
     // INIT Functions;
     void Awake() {
@@ -29,7 +41,7 @@ public class OBJ : MonoBehaviour {
         GameObject outMemGO = new GameObject();
         outMemGO.tag = "MEMBRANE";
         outMemGO.name = "PublicMembrane";
-        outMemGO.transform.parent = transform;
+        outMemGO.transform.SetParent(transform, false);
         pubMem = outMemGO.AddComponent<Membrane>();
         pubMem.pub = true;
         pubMem.parentObj = this;
@@ -38,7 +50,7 @@ public class OBJ : MonoBehaviour {
         GameObject inMemGO = new GameObject();
         inMemGO.tag = "MEMBRANE";
         inMemGO.name = "PrivateMembrane";
-        inMemGO.transform.parent = transform;
+        inMemGO.transform.SetParent(transform, false);
         privMem = inMemGO.AddComponent<Membrane>();
         privMem.parentObj = this;
         privMem.InitMemLink1();
@@ -48,7 +60,7 @@ public class OBJ : MonoBehaviour {
         GameObject newNuc = new GameObject();
         newNuc.tag = "NUCLEUS";
         newNuc.name = newNuc.tag;
-        newNuc.transform.parent = transform;
+        newNuc.transform.SetParent(transform, false);
         nucleus = newNuc.AddComponent<Nucleus>();
         nucleus.parentObj = this;
 
@@ -58,7 +70,7 @@ public class OBJ : MonoBehaviour {
         label.transform.Rotate(Vector3.forward * -90f);
     }
 
-    public void LoadFunctionsFromAST(List<FunctionDeclSemanticController> functions) {
+    public void LoadFunctionsFromAST(List<FunctionDeclSemanticController> functions, LinkController LC) {
         //ignore nucleus for now.
         FunctCont newFC;
         foreach (FunctionDeclSemanticController f in functions) {
@@ -82,7 +94,11 @@ public class OBJ : MonoBehaviour {
                 if (transform.InverseTransformPoint(callF.transform.position).x < 0f)
                     callF.Mirror();
                     */
+
+            // Link Internally;
+            f.LinkIntraFunction(f.Expr, LC);
         }
+
     }
 
     public void LoadNucleusFromAST(List<ValDeclSemanticController> vals) {
@@ -92,6 +108,40 @@ public class OBJ : MonoBehaviour {
     }
 
     // ACTION Functions;
+    public void Explode(bool passExp, int passCD) {
+        exp = passExp;
+
+        foreach (LinkGroup lG in extLinkGs)
+            lG.Show(passExp);
+
+        if (exp) {
+            mode = 1;
+            privMem.gameObject.SetActive(true);
+        }
+        else
+            mode = 0;
+
+        if (privMem.gameObject.activeInHierarchy)
+            privMem.StartCoroutine(privMem.Explode(passExp, passCD));
+        pubMem.StartCoroutine(pubMem.Explode(passExp, passCD));
+
+        nucleus.StartCoroutine(nucleus.Explode(passExp, passCD));
+
+        float sclr = 1f * Settings.globalScale;
+        if (label.fontSize > 400)
+            sclr = ((float)label.fontSize / 400f) * Settings.globalScale;
+
+        if (exp)
+            label.transform.localScale = new Vector3(.01f * sclr, .01f * sclr, .01f * sclr);
+        else {
+            label.transform.localScale = new Vector3(.005f * sclr, .005f * sclr, .005f * sclr);
+            foreach (StraightLink sL in pubMem.intObjLinks)
+                if (sL.myLGs.Count > 0)
+                    sL.Show(true, true);
+        }
+
+    }
+
     public void SetState(int passState, int passCD) {
         nucleus.StartCoroutine(nucleus.SetState(passState, passCD));
     }
@@ -116,16 +166,20 @@ public class OBJ : MonoBehaviour {
     }
 
     float CenterAng(Membrane passMem) {
-        float testAng = 0f;
-        foreach (FunctCont fC in passMem.functCList)
-            if (fC.transform.localEulerAngles.y > testAng)
-                testAng = fC.transform.localEulerAngles.y;
+        if (mode == 1) {
+            float testAng = 0f;
+            foreach (FunctCont fC in passMem.functCList)
+                if (fC.transform.localEulerAngles.y > testAng)
+                    testAng = fC.transform.localEulerAngles.y;
 
-        return testAng * .5f;
+            return testAng * .5f;
+        }
+        return 0;
     }
 
     public void UpdateAllExtLinkGs() {
         foreach (LinkGroup linkG in extLinkGs)
-            linkG.StartCoroutine(linkG.UpdateLinks());
+            if (linkG.gameObject.activeInHierarchy)
+                linkG.StartCoroutine(linkG.UpdateLinks());
     }
 }

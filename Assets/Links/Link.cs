@@ -3,14 +3,13 @@ using System.Collections.Generic;
 using System.Collections;
 
 public abstract class Link : MonoBehaviour {
-    //public enum Type { straight, circular }
-
-    //public Type type = Type.straight;
 
     public Stack<Polygon> Clones = new Stack<Polygon>();
     public bool multi = false;
     public bool shown;
     public List<LinkGroup> myLGs = new List<LinkGroup>();
+    public bool straightLink = false;
+    public bool detached = false;
 
     protected Vector3 lastF;
     protected Vector3 lastT;
@@ -19,20 +18,17 @@ public abstract class Link : MonoBehaviour {
     public Waypoint To;
 
     protected bool update = false;
-    protected bool ovrRide = false;
     public bool reset = false;
 
     protected Vector3[] final;
 
     // state vars;
-    // 1 means color off
-    // 2 means color on
-    public int state = 1;
+    public int state = 1;  //1 - off / 2 - on;
 
     //  HashSet<IEnumerator> runningSS = new HashSet<IEnumerator>();
 
     // Calibration Vars;   
-    protected float LW = .5f * Settings.globalScale;
+    public float LW = .5f * Settings.globalScale;
     protected float stackD = 1f * Settings.globalScale;
 
     public Color[] colorList = new Color[5] { Settings.noColor, Settings.linkOffColor, Settings.onColor, Settings.dimColor, Settings.errorColor };
@@ -40,44 +36,31 @@ public abstract class Link : MonoBehaviour {
     // ACTION functions;
     public IEnumerator SendAB(bool forwards, int sendCD, int dataValue) {
         // send a var from start point to end point along waypoint path;
-        //SmartClone();
-
         DataVec SendingVar = Items.NewData(new GameObject(), dataValue);
         SendingVar.transform.parent = transform;
-        // SendingVar.StartCoroutine(SetState(2, 0));
-
-        // StartCoroutine(SetState(2, Settings.countDown));
-
-        // animate: start animation for send var and link;
-        //List<Vector3> final = new List<Vector3>();
-        //final.Add(From.transform.position);
-        //final.Add(To.transform.position);
 
         Vector3[] lerpPts;
+        Vector3[] tempFinal = new Vector3[final.Length];
+        for (int jj = 0; jj < final.Length; jj++)
+            tempFinal[jj] = final[jj];
+
+        if (!forwards)
+            tempFinal = Reverse(tempFinal);
         for (int ii = 1; ii < sendCD; ii++) {
 
-            if (forwards) {
-                Clones.Peek().DrawLine(final, LW, false);
-                lerpPts = Clones.Peek().LerpLine(final, (float)ii / sendCD, 0f);
-            }
+            lerpPts = LerpLine(tempFinal, (float)ii / sendCD, 0f);
+            if (!straightLink)
+                Clones.Peek().GetComponent<Polygon>().DrawLine(lerpPts, LW, false, 2);
             else {
-                final = Reverse(final);
-                Clones.Peek().DrawLine(final, LW, false);
-                lerpPts = Clones.Peek().LerpLine(final, (float)ii / sendCD, 0f);
-                final = Reverse(final);
+                Clones.Peek().transform.localPosition = Vector3.Lerp(lerpPts[0], lerpPts[1], .5f);
+                Clones.Peek().transform.localScale = new Vector3(LW * .5f, LW * .5f, Vector3.Distance(lerpPts[0], lerpPts[1]));
+                Clones.Peek().transform.LookAt(To.transform);
             }
-            Clones.Peek().DrawLine(lerpPts, LW, false);
 
             SendingVar.transform.localPosition = lerpPts[0];
             yield return new WaitForFixedUpdate();
         }
 
-        // on complete: var has reached end;			
-        // give var to B waypoint and add to Var List to trigger next solve;
-        //endWP.Show(true, true, false);
-        //endWP.ReceiveVec(SendingVar, Settings.countDown);
-
-        //SendingVar.StopAllCoroutines();
         Destroy(SendingVar.gameObject);
         //  clean;
         SmartDestroy();
@@ -117,6 +100,7 @@ public abstract class Link : MonoBehaviour {
         //    state = 2;
         //}
 
+
         Clones.Peek().StartCoroutine(Clones.Peek().SetColor(colorList[passState], passCD));
         //startWP.StartCoroutine(startWP.SetState(state, passCD));
         //if (endWP.gameObject.activeInHierarchy)
@@ -133,19 +117,14 @@ public abstract class Link : MonoBehaviour {
     }
 
     public void SmartClone() {
-        GameObject cloneThang = Instantiate(Clones.Peek().gameObject);
-        cloneThang.transform.parent = transform;
-        cloneThang.transform.position = new Vector3(transform.position.x, transform.position.y + stackD, transform.position.z);
-        cloneThang.transform.rotation = transform.rotation;
+        GameObject cloneLink = Instantiate(Clones.Peek().gameObject);
+        cloneLink.transform.parent = transform;
+        cloneLink.transform.position = new Vector3(Clones.Peek().transform.position.x, Clones.Peek().transform.position.y + stackD, Clones.Peek().transform.position.z);
+        cloneLink.transform.rotation = Clones.Peek().transform.rotation;
 
-        Polygon l = cloneThang.GetComponent<Polygon>();
+        Polygon l = cloneLink.GetComponent<Polygon>();
+        Clones.Push(l);        
 
-        //Vector3[] lol = new Vector3[2];
-        //lol[0] = new Vector3(0, 0, 0);
-        //lol[1] = new Vector3(0, 0, 0);
-        //l.DrawLine(lol, LW, false);
-
-        Clones.Push(l);
     }
 
     public void SmartDestroy() {
@@ -156,8 +135,8 @@ public abstract class Link : MonoBehaviour {
         else throw new System.Exception();
     }
 
-    public void Show(bool passShown) {
-        if (myLGs.Count > 0) {
+    public void Show(bool passShown, bool ovrRide) {
+        if (myLGs.Count > 0 && !ovrRide) {
             bool noShow = true;
             foreach (LinkGroup lG in myLGs)
                 if (lG.shown) {
@@ -181,7 +160,7 @@ public abstract class Link : MonoBehaviour {
 
     public void AddToLinkG(LinkGroup passLG, bool thin) {
         myLGs.Add(passLG);
-        Show(true);
+        Show(true, false);
         if (myLGs.Count > 1 && !thin) {
             LW = 1.2f * Settings.globalScale;
             UpdateLink(true);
@@ -191,7 +170,7 @@ public abstract class Link : MonoBehaviour {
     public void RemoveFromLinkG(LinkGroup passLG) {
         myLGs.Remove(passLG);
         if (myLGs.Count == 0)
-            Show(false);
+            Show(false, false);
         if (myLGs.Count == 1) {
             LW = .5f * Settings.globalScale;
             UpdateLink(true);
@@ -340,8 +319,11 @@ public abstract class Link : MonoBehaviour {
     // Update functions;
     public void UpdateLink(bool passOvrRide) {
         // accumulater for Update Requests;
-        if (passOvrRide)
-            ovrRide = true;
+        if (passOvrRide) {
+            foreach (Polygon clone in Clones)
+                PerformUpdateLink(clone);
+            return;
+        }
         if (update)
             return;
 
@@ -353,18 +335,21 @@ public abstract class Link : MonoBehaviour {
         yield return null;
 
         foreach (Polygon clone in Clones)
-            if (ovrRide || clone.gameObject.activeInHierarchy && (lastF != transform.InverseTransformPoint(From.transform.position) || lastT != transform.InverseTransformPoint(To.transform.position))) {
-                // Update Link;
-                transform.position = From.transform.position;
-                transform.rotation = From.transform.rotation;
+            if (clone.gameObject.activeInHierarchy && (lastF != transform.InverseTransformPoint(From.transform.position) || lastT != transform.InverseTransformPoint(To.transform.position)))
+                PerformUpdateLink(clone);
 
-                Draw(clone);
-
-                lastF = transform.InverseTransformPoint(From.transform.position);
-                lastT = transform.InverseTransformPoint(To.transform.position);
-            }
         update = false;
-        ovrRide = false;
+    }
+
+    protected virtual void PerformUpdateLink(Polygon clone) {
+        // Update Link;
+        transform.position = From.transform.position;
+        transform.rotation = From.transform.rotation;
+
+        Draw(clone);
+
+        lastF = transform.InverseTransformPoint(From.transform.position);
+        lastT = transform.InverseTransformPoint(To.transform.position);
     }
 
     // REFERENCE functions;
@@ -408,5 +393,59 @@ public abstract class Link : MonoBehaviour {
         }
         return A + (B - A) * t;
     }
+
+    Vector3[] LerpLine(Vector3[] points, float frLerp, float bkLerp) {
+        float totalD = 0f;
+        for (int jj = 0; jj < points.Length - 1; jj++)
+            totalD += Vector3.Distance(points[jj], points[jj + 1]);
+
+        float frFrac = totalD * frLerp;
+        float bkFrac = totalD * bkLerp;
+        float d;
+
+        Vector3 currPt;
+        Vector3 prevPt;
+
+        int frInd = 0;
+        int bkInd = points.Length - 1;
+        Vector3 frPt = points[frInd];
+        Vector3 bkPt = points[bkInd];
+
+        // find front and back indices / create lerp pts when necessary;
+        for (int ii = 1; ii < points.Length; ii++) {
+            prevPt = points[ii - 1];
+            currPt = points[ii];
+
+            d = Vector3.Distance(prevPt, currPt);
+
+            if (d > frFrac && frFrac > 0) {
+                // new front point / lerp between pts;
+                frPt = Vector3.Lerp(prevPt, currPt, frFrac / d);
+                frInd = ii - 1;
+            }
+
+            if (d > totalD - bkFrac && totalD - bkFrac > 0) {
+                // new bk point found / lerp between pts;
+                bkPt = Vector3.Lerp(prevPt, currPt, (totalD - bkFrac) / d);
+                bkInd = ii;
+            }
+
+            totalD -= d;
+            frFrac -= d;
+        }
+
+        Vector3[] retPts = new Vector3[bkInd - frInd + 1];
+        retPts[0] = frPt;
+        retPts[retPts.Length - 1] = bkPt;
+
+        int count = 1;
+        for (int jj = frInd + 1; jj < bkInd; jj++) {
+            retPts[count] = points[jj];
+            count++;
+        }
+
+        return retPts;
+    }
+
 
 }

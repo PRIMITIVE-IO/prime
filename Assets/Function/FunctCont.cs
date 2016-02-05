@@ -47,7 +47,7 @@ public class FunctCont : GraphicalController {
     public bool inactive = true;
 
     // INIT Functions;    
-    protected new void Awake() {
+    void Awake() {
         urWPCont = new GameObject();
         ulWPCont = new GameObject();
         lrWPCont = new GameObject();
@@ -100,12 +100,12 @@ public class FunctCont : GraphicalController {
         // bridge Link;
         CircleLink bridgeLink = Items.NewCircleLink(routingWPs[0], routingWPs[1], this, transform);
         bridgeLinks.Add(bridgeLink);
-        bridgeLink.Show(false);
+        bridgeLink.Show(false, false);
         routingWPs[0].myMemLink = bridgeLink;
 
         bridgeLink = Items.NewCircleLink(routingWPs[1], routingWPs[0], this, transform);
         bridgeLinks.Add(bridgeLink);
-        bridgeLink.Show(false);
+        bridgeLink.Show(false, false);
         routingWPs[1].myMemLink = bridgeLink;
 
     }
@@ -360,20 +360,20 @@ public class FunctCont : GraphicalController {
 
         // Side recursive entry links (Circle);
         CircleLink circEntryLink = Items.NewCircleLink(routingWPs[4], ioFunct.routingWPs[2], ioFunct, ulWPCont.transform);
-        circEntryLink.Show(false);
+        circEntryLink.Show(false, false);
         ioFunct.entryLinksL[3] = circEntryLink;
 
         circEntryLink = Items.NewCircleLink(routingWPs[5], ioFunct.routingWPs[3], ioFunct, urWPCont.transform);
-        circEntryLink.Show(false);
+        circEntryLink.Show(false, false);
         ioFunct.entryLinksR[3] = circEntryLink;
 
         // Side external bypass links (Circle) -> Left to Right;
         circEntryLink = Items.NewCircleLink(routingWPs[0], ioFunct.routingWPs[4], ioFunct, ulWPCont.transform);
-        circEntryLink.Show(false);
+        circEntryLink.Show(false, false);
         ioFunct.entryLinksL[4] = circEntryLink;
 
         circEntryLink = Items.NewCircleLink(routingWPs[1], ioFunct.routingWPs[5], ioFunct, urWPCont.transform);
-        circEntryLink.Show(false);
+        circEntryLink.Show(false, false);
         ioFunct.entryLinksR[4] = circEntryLink;
 
         foreach (Waypoint rouWP in routingWPs)
@@ -388,7 +388,8 @@ public class FunctCont : GraphicalController {
 
     public void SetState(int passState, int passCD) {
         state = passState;
-        ioFunct.StartCoroutine(ioFunct.SetState(state, passCD));
+        if (ioFunct.gameObject.activeInHierarchy)
+            ioFunct.StartCoroutine(ioFunct.SetState(state, passCD));
     }
 
     void ShowAll(bool passShown) {
@@ -397,6 +398,8 @@ public class FunctCont : GraphicalController {
                 mon.Show(passShown);
 
         ioFunct.ShowLinks(passShown);
+        if (monadList.Count > 1)
+            monadList[1].gameObject.SetActive(passShown);
 
     }
 
@@ -479,7 +482,7 @@ public class FunctCont : GraphicalController {
                 }
         }
     }
-
+    
     // EXPLODE Functions;
     public void Explode(bool passExp, bool upMem, int passCD, bool setFanAng) {
         if (passExp == exp && passCD > 0 || name == "SYSIO")
@@ -598,6 +601,35 @@ public class FunctCont : GraphicalController {
 
         return H;
 
+    }
+
+    public int Score(ProgramSemanticController psc, bool externalOnly) {
+        int score = 0;
+        CallFunct caller;
+        FunctCont receiver;
+
+        // score with SysIO;
+        foreach (var dependency in psc.MainFunction.Deps) {
+            caller = dependency.Key.GetComponent<CallFunct>();
+            receiver = dependency.Value.GetComponent<FunctCont>();
+            if (receiver == this && caller.GetIOFunct().parentFunctCont != this)
+                score++;
+        }
+
+        // score with all objects in program;
+        foreach (ObjectSemanticController obj in psc.Objects)
+            foreach (FunctionDeclSemanticController fsc in obj.Functions)
+                foreach (var dependency in fsc.Deps) {
+                    caller = dependency.Key.GetComponent<CallFunct>();
+                    receiver = dependency.Value.GetComponent<FunctCont>();
+                    if (receiver == this && caller.GetIOFunct().parentFunctCont != this)
+                        if (!externalOnly || caller.GetIOFunct().parentFunctCont.parentObj != parentObj)
+                            score++;
+
+                }
+
+        score += callList.Count;
+        return score;
     }
 
     bool Collision(Monad mon1, Monad mon2) {

@@ -23,9 +23,10 @@ public class DataVec : Vector {
     // State Vars;
     public int pointPos = 0; // intiger position of point position in data array;
     public bool pos = true; // data is positive or negative;
+    public string type;
 
     // INIT Functions;
-    protected new void Awake() {
+    void Awake() {
         // create label;
         labelText = Items.NewText("", false, 20, TextAnchor.MiddleCenter);
         labelText.transform.SetParent(transform);
@@ -43,6 +44,7 @@ public class DataVec : Vector {
         if (exp)
             Set(DecimalToBinary(Mathf.Abs((float)passNum)));
         else {
+            // only draw one cylinder;
             labelText.text = passNum.ToString();
             int val = 0;
             if (passNum > 0)
@@ -73,14 +75,14 @@ public class DataVec : Vector {
             if (flPt.values[ii] == comp[0]) {
                 // ON trit;
                 if (pos)
-                    StartCoroutine(tritArr[tritArr.Count - 1 - ii].SetState(1, 0));
+                    tritArr[tritArr.Count - 1 - ii].SetState(1, 0);
                 else
-                    StartCoroutine(tritArr[tritArr.Count - 1 - ii].SetState(-1, 0));
+                    tritArr[tritArr.Count - 1 - ii].SetState(-1, 0);
                 dataArr[dataArr.Count - 1 - ii] = 1;
             }
             else {
                 // OFF trit;
-                StartCoroutine(tritArr[tritArr.Count - 1 - ii].SetState(0, 0));
+                tritArr[tritArr.Count - 1 - ii].SetState(0, 0);
                 dataArr[dataArr.Count - 1 - ii] = 0;
             }
         }
@@ -116,7 +118,7 @@ public class DataVec : Vector {
         }
 
         // set trit val;
-        addTrit.StartCoroutine(addTrit.SetState(val, 0));
+        addTrit.SetState(val, 0);
     }
 
     public void RemoveTritAt(int ind) {
@@ -129,12 +131,26 @@ public class DataVec : Vector {
     }
 
     Trit NewTrit() {
-        GameObject tritGO = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        Trit newTrit = (Trit)tritGO.AddComponent<Trit>();
-        newTrit.rend.material = Settings.mainMat;
-        newTrit.rend.material.SetFloat("_Outline", .02f);
+        GameObject tritGO;
+        if (type == "INT")
+            tritGO = Instantiate(Shapes.cylinder.gameObject);
+        else if (type == "CHAR")
+            tritGO = Instantiate(Shapes.tri.gameObject);
+        else if (type == "FLOAT")
+            tritGO = Instantiate(Shapes.hex.gameObject);
+        else
+            tritGO = new GameObject();
+        tritGO.SetActive(true);
+        tritGO.transform.localScale = new Vector3(smallR, smallR * .3f, smallR);
+        Polygon tritPoly = tritGO.GetComponent<Polygon>();
+
+        Trit newTrit = tritPoly.gameObject.AddComponent<Trit>();
+        newTrit.type = type;
+
+        tritPoly.rend.material = Settings.mainMat;
+        //newTrit.rend.material.SetFloat("_Outline", .02f);
         newTrit.tag = "TRIT";
-        newTrit.name = tritGO.tag;
+        newTrit.name = tritPoly.gameObject.tag;
         return newTrit;
     }
 
@@ -220,7 +236,7 @@ public class DataVec : Vector {
     void Collapser(float lerp) {
         foreach (Trit trit in tritArr) {
             trit.transform.localPosition = Vector3.Lerp(trit.transform.localPosition, Vector3.zero, lerp);
-            trit.transform.localScale = Vector3.Lerp(trit.transform.localScale, new Vector3(smallR, smallR / 12f, smallR), lerp);
+            trit.transform.localScale = Vector3.Lerp(trit.transform.localScale, new Vector3(smallR, smallR * .3f, smallR), lerp);
         }
         labelText.transform.localPosition = tritArr[tritArr.Count - 1].transform.localPosition;
         labelText.transform.Translate(Vector3.back * .5f * Settings.globalScale);

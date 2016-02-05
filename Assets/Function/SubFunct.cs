@@ -11,7 +11,7 @@ using System.Collections.Generic;
 public class SubFunct : Function {
 
     // Persistent Objects;
-    GameObject adder;
+    GameObject subtractor;
     public Set set;
     public Carry carry;
 
@@ -23,7 +23,7 @@ public class SubFunct : Function {
     //   int adderLevel;
 
     // INIT Functions;
-    protected new void Awake() {
+    void Awake() {
         backType = 2;
         Waypoint retWay = Items.NewWaypoint(true, "U");
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
@@ -32,32 +32,31 @@ public class SubFunct : Function {
 
         StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         internalLinks.Add(sL);
-        sL.Show(false);
+        sL.Show(false, false);
         inputWPs[1].myReceiveLink = sL;
 
         sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         shiftLinks.Add(sL);
-        sL.Show(false);
+        sL.Show(false, false);
 
 
     }
 
     public override void DrawMachinery() {
-        adder = DrawAdder(Settings.varD1);
-        adder.transform.localPosition = Vector3.zero;
-        adder.transform.Translate(Vector3.up * .5f * Settings.globalScale);
+        subtractor = DrawSubtractor(Settings.varD1);
+        subtractor.transform.localPosition = Vector3.zero;
         machineModels.Add(set.ring1.rend);
         machineModels.Add(set.arrow.rend);
         base.DrawMachinery();
     }
 
-    GameObject DrawAdder(float varD1) {
-        GameObject newAdder = new GameObject();
-        newAdder.name = "Adder";
+    GameObject DrawSubtractor(float varD1) {
+        GameObject newSubtractor = new GameObject();
+        newSubtractor.name = "Subtractor";
 
         Polygon min = Items.NewPoly(false);
-        min.DrawLine(new Vector3[2] { new Vector3(0f, 0f, -2.5f * Settings.globalScale), new Vector3(0f, 0f, 2.5f * Settings.globalScale) }, .6f * Settings.globalScale, false);
-        min.transform.SetParent(newAdder.transform, false);
+        min.DrawLine(new Vector3[2] { new Vector3(0f, 0f, -2f * Settings.globalScale), new Vector3(0f, 0f, 2f * Settings.globalScale) }, .6f * Settings.globalScale, false, 2);
+        min.transform.SetParent(newSubtractor.transform, false);
         min.transform.Translate(Vector3.back * varD1 * .5f);
         min.transform.Translate(Vector3.up * Settings.globalScale * .5f);
         OpList.Add(min.rend);
@@ -66,21 +65,21 @@ public class SubFunct : Function {
         GameObject setGO = new GameObject();
         setGO.name = "Set";
         set = (Set)setGO.AddComponent<Set>();
-        set.transform.parent = newAdder.transform;
+        set.transform.parent = newSubtractor.transform;
 
         // draw CARRIER;
-        GameObject carrierGO = new GameObject();
-        carrierGO.name = "Carrier";
-        carrierGO.transform.parent = newAdder.transform;
-        carry = (Carry)carrierGO.AddComponent<Carry>();
+        GameObject borrowerGO = new GameObject();
+        borrowerGO.name = "Borrower";
+        borrowerGO.transform.parent = newSubtractor.transform;
+        carry = borrowerGO.AddComponent<Carry>();
         carry.transform.Translate(Vector3.forward * varD1 * .5f);
         set.carry = carry;
 
-#warning set parent not set. this is temp
+        // set parent not set. this is temp
         //set.parent = this;
 
-        newAdder.transform.parent = baseGO.transform;
-        return newAdder;
+        newSubtractor.transform.parent = baseGO.transform;
+        return newSubtractor;
     }
 
     // ACTION Functions;
@@ -93,7 +92,7 @@ public class SubFunct : Function {
             //adderTrit1 = data1.tritArr[adderLevel];
             // adderTrit2 = data2.tritArr[adderLevel];
 
-            Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
+            Subtractor(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
 
         }
 
@@ -116,7 +115,7 @@ public class SubFunct : Function {
             // adderTrit1 = data1.tritArr[adderLevel];
             // adderTrit2 = data2.tritArr[adderLevel];
 
-            Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
+            Subtractor(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
             throw new System.NotImplementedException();
         }
         StartCoroutine(SetState(1, Settings.realCountDown));
@@ -124,11 +123,11 @@ public class SubFunct : Function {
 
     }
 
-    void Adder(int passInt) {
+    void Subtractor(int passInt) {
 
     }
 
-    void MathlessAdder() {
+    void MathlessSubtractor() {
 
     }
 

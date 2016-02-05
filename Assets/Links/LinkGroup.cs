@@ -167,15 +167,12 @@ public class LinkGroup : GraphicalController {
         else {
             // SYSIO;
             // find SysIO cond to obj cond and add;
-            int cw = 0;
-            for (int i = 1; i < receiverIO.parentFunctCont.parentObj.pubMem.intObWPs.Count; ++i) {
-                Waypoint intObWP = receiverIO.parentFunctCont.parentObj.pubMem.intObWPs[i];
-                if (Vector3.Distance(intObWP.transform.position, caller.routingWPs[0].transform.position) < Vector3.Distance(receiverIO.parentFunctCont.parentObj.pubMem.intObWPs[cw].transform.position, caller.routingWPs[0].transform.position))
-                    cw = i;
-            }
-            lastWP = receiverIO.parentFunctCont.parentObj.pubMem.intObWPs[cw];
-            AddLink(lastWP.myIntObjLink, true, false);
+            AddLink(receiverIO.parentFunctCont.parentObj.parentObjGroup.centerLink, true, true);
+
+            lastWP = receiverIO.parentFunctCont.parentMem.intObWPs[0];
+            AddLink(lastWP.myIntObjLink, false, false);
             receiverIO.parentFunctCont.parentObj.extLinkGs.Add(this);
+            
         }
 
         if (!recursive) {
@@ -305,6 +302,8 @@ public class LinkGroup : GraphicalController {
 
     public void InsertLink(Link link, int ind, bool forward, bool thin) {
         if (!links.Contains(link)) {
+            if (ind > links.Count)
+                ind = links.Count;
             links.Insert(ind, link);
             forRev.Insert(ind, forward);
             if (forward)
@@ -351,7 +350,7 @@ public class LinkGroup : GraphicalController {
     public void Show(bool passShow) {
         shown = passShow;
         foreach (Link l in links) 
-            l.Show(passShow);        
+            l.Show(passShow, false);        
     }
 
     // UPDATE Functions;

@@ -10,27 +10,25 @@ public static class Items {
         GameObject linkGO = new GameObject();
         linkGO.tag = "LINK";
         linkGO.name = linkGO.tag;
-        linkGO.transform.parent = parent;
+        linkGO.transform.SetParent(parent, false);
 
         // add link;
         StraightLink newLink = linkGO.AddComponent<StraightLink>();
+        newLink.straightLink = true;
         newLink.From = from;
         newLink.To = to;
         from.refLinks.Add(newLink);
         to.refLinks.Add(newLink);
 
-        // newLink.Init();
-        GameObject firstLinkGO = new GameObject();
-        firstLinkGO.name = "BaseLink";
-        firstLinkGO.transform.parent = linkGO.transform;
-
-        Polygon firstLink = firstLinkGO.AddComponent<Polygon>();
+        //    Polygon firstLink = firstLinkGO.AddComponent<Polygon>();
+        GameObject firstLinkGO = GameObject.Instantiate(Shapes.quad.gameObject);
+        firstLinkGO.SetActive(true);
+        Polygon firstLink = firstLinkGO.GetComponent<Polygon>();
+        firstLinkGO.transform.localScale = new Vector3(newLink.LW * .5f, newLink.LW * .5f, newLink.LW * .5f);
+        firstLink.name = "BaseLink";
         newLink.Clones.Push(firstLink);
-
-        AddMesh(firstLinkGO, firstLink, false);
-
-        firstLink.rend = firstLink.GetComponent<Renderer>();
-        firstLink.rend.material.color = Settings.linkOffColor;
+        firstLink.GetComponent<Polygon>().rend.material.color = Settings.linkOffColor;
+        firstLink.transform.SetParent(linkGO.transform, false);
 
         return newLink;
     }
@@ -75,19 +73,20 @@ public static class Items {
         return go.AddComponent<LinkGroup>();
     }
 
-    public static Ring NewRing() {
+    public static Socket NewSocket() {
         GameObject ringGO = new GameObject();
-        ringGO.tag = "RING";
-        ringGO.name = ringGO.tag;
+        ringGO.tag = "SOCKET";
+        ringGO.name = "SOCKET[INT]";
 
         // add link;
-        Ring newRing = (Ring)ringGO.AddComponent<Ring>();
-        AddMesh(ringGO, (Polygon)newRing, false);
+        Socket newSocket = (Socket)ringGO.AddComponent<Socket>();
+        newSocket.type = "INT";
+        AddMesh(ringGO, (Polygon)newSocket, false);
 
-        newRing.rend = newRing.GetComponent<Renderer>();
-        newRing.GetComponent<Renderer>().material.color = Settings.linkOffColor;
+        newSocket.rend = newSocket.GetComponent<Renderer>();
+        newSocket.GetComponent<Renderer>().material.color = Settings.linkOffColor;
 
-        return newRing;
+        return newSocket;
     }
 
     public static Waypoint NewWaypoint(bool inpRet, string passName) {
@@ -105,8 +104,9 @@ public static class Items {
     public static DataVec NewData(GameObject dataGO, int passNum) {
         // create VAR;
         dataGO.tag = "DATA";
-        dataGO.name = dataGO.tag + passNum.ToString();
-        DataVec newDV = (DataVec)dataGO.AddComponent<DataVec>();
+        dataGO.name = "DATA[INT]:" + passNum.ToString();
+        DataVec newDV = dataGO.AddComponent<DataVec>();
+        newDV.type = "INT";
         newDV.SetDec(passNum);
         newDV.Toggle(false, 0);
         return newDV;
@@ -115,7 +115,7 @@ public static class Items {
     public static ArrayVec NewArray(int length) {
         GameObject arrayGO = new GameObject();
         arrayGO.tag = "ARRAY";
-        arrayGO.name = "Array";
+        arrayGO.name = "Array[INT]";
         ArrayVec arrayVec = arrayGO.AddComponent<ArrayVec>();
         arrayVec.AddInps(length);
         arrayVec.Toggle(false, 0);
@@ -182,6 +182,13 @@ public static class Items {
         OBJ newObj = (OBJ)newObjGO.AddComponent<OBJ>();
         newObj.label.text = passName;
         return newObj;
+    }
+
+    public static OBJGroup NewObjGroup() {
+        GameObject newObjGroupGO = new GameObject();
+        OBJGroup objGroup = newObjGroupGO.AddComponent<OBJGroup>();
+
+        return objGroup;
     }
 
     public static Polygon NewPoly(bool collider) {
@@ -272,7 +279,6 @@ public static class Items {
         float sclr = 1f * Settings.globalScale;
         if (text.fontSize > 400)
             sclr = ((float)text.fontSize / 400f) * Settings.globalScale;
-
 
         textBox.transform.localScale = new Vector3(.01f * sclr, .01f * sclr, .01f * sclr);
         return text;

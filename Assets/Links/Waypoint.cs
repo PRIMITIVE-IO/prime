@@ -12,11 +12,10 @@ public class Waypoint : MonoBehaviour {
 
     // Persistent Vars;
     // Construction objects;
-    public GameObject point;
+    public Polygon point;
     Polygon arcL;
     Polygon arcR;
     public Text labelText;
-    Renderer pointRend;
 
     // external references;
     public Monad parent;
@@ -77,30 +76,28 @@ public class Waypoint : MonoBehaviour {
 
     // INIT Functions;
     void Awake() {
-        point = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        point.GetComponent<Collider>().enabled = false;
+        GameObject pointGO = Instantiate(Shapes.cylinder.gameObject);
+        pointGO.SetActive(true);
+        point = pointGO.GetComponent<Polygon>();
         point.name = "Point";
-        pointRend = point.GetComponent<Renderer>();
-        pointRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         point.transform.localScale = new Vector3(1.2f * Settings.globalScale, .1f * Settings.globalScale, 1.2f * Settings.globalScale);
-        pointRend.material = Settings.mainMat;
-        pointRend.material.color = Settings.offColor;
-        point.transform.parent = transform;
-        point.SetActive(false);
+        point.rend.material.color = Settings.offColor;
+        point.transform.SetParent(transform, false);
+        point.gameObject.SetActive(false);
 
     }
 
     public void DrawHandles() {
         hasHandles = true;
-        point.SetActive(true);
+        point.gameObject.SetActive(true);
 
         arcR = Items.NewPoly(false);
-        arcR.DrawRing(r + LW, r, .25f);
+        arcR.DrawRing(r + LW, r, .25f, 0f);
         arcR.transform.parent = transform;
         arcR.transform.localPosition = Vector3.zero;
 
         arcL = Items.NewPoly(false);
-        arcL.DrawRing(r + LW, r, .25f);
+        arcL.DrawRing(r + LW, r, .25f, 0f);
         arcL.transform.parent = transform;
         arcL.transform.localPosition = Vector3.zero;
     }
@@ -253,8 +250,8 @@ public class Waypoint : MonoBehaviour {
         float pad = r + 1f * Settings.globalScale;
 
         // redraw handles;
-        arcL.DrawRing(r + LW, r, .25f);
-        arcR.DrawRing(r + LW, r, .25f);
+        arcL.DrawRing(r + LW, r, .25f, 0f);
+        arcR.DrawRing(r + LW, r, .25f, 0f);
 
         if (labelText) {
             // position label at exterior of handles;
@@ -264,7 +261,7 @@ public class Waypoint : MonoBehaviour {
 
     public IEnumerator SetState(int passState, int passCD) {
         state = passState;
-        pointRend.material.color = colorList[passState];
+        point.rend.material.color = colorList[passState];
         if (labelText)
             //  labelText.SetState(passState);
 

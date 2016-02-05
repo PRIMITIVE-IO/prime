@@ -2,7 +2,7 @@
 using UnityEngine.UI;
 using System.Collections;
 
-public class LoadingController : MonoBehaviour {
+public class LoadingMonoBehaviour : MonoBehaviour {
 
     public Text LoadingText;
 

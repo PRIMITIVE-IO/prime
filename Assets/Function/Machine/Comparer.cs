@@ -4,8 +4,8 @@ using System.Collections;
 public class Comparer : MonoBehaviour {
 
     // Persistent Objs;
-    public Ring ring1;
-    public Ring ring2;
+    public Socket ring1;
+    public Socket ring2;
     public Polygon eqBack;
     public Polygon topEq;
     public Polygon botEq;
@@ -15,31 +15,31 @@ public class Comparer : MonoBehaviour {
     int answer;
     float LW = 1f * Settings.globalScale;
 
-    public void DrawComparer(float x1, float x2) {
+    public void DrawComparer(float x1, float x2, float h) {
         // <=>;
         Vector3[] skinL = new Vector3[6];
         float wid = 7f * Settings.globalScale;
         float hei = 4f * Settings.globalScale;
-        skinL[0] = new Vector3(wid, 0f, -hei);
-        skinL[1] = new Vector3(-x1, 0f, 0f);
-        skinL[2] = new Vector3(wid, 0f, hei);
-        skinL[3] = new Vector3(-wid, 0f, hei);
-        skinL[4] = new Vector3(x1, 0f, 0f);
-        skinL[5] = new Vector3(-wid, 0f, -hei);
+        skinL[0] = new Vector3(-x1, 0f, 0f);
+        skinL[1] = new Vector3(wid, 0f, -hei);
+        skinL[2] = new Vector3(-wid, 0f, -hei);
+        skinL[3] = new Vector3(x1, 0f, 0f);
+        skinL[4] = new Vector3(-wid, 0f, hei);
+        skinL[5] = new Vector3(wid, 0f, hei);
 
-        int[] indList = new int[12] { 0, 2, 1, 0, 3, 2, 0, 5, 3, 3, 5, 4 };
+        int[] indList = new int[12] { 0, 1, 5, 1, 2, 5, 3, 4, 2, 2, 4, 5 };
 
         eqBack = Items.NewPoly(false);
-        eqBack.Draw3DPoly(skinL, indList);
+        eqBack.Extrude(skinL, indList, h, false);
         eqBack.transform.parent = transform;
         eqBack.transform.Translate(Vector3.left * x2);
 
         // ()   ();
-        ring1 = Items.NewRing();        
+        ring1 = Items.NewSocket();
         ring1.transform.parent = transform;
         ring1.transform.Translate(Vector3.left * x2 * 2f);
 
-        ring2 = Items.NewRing();
+        ring2 = Items.NewSocket();
         ring2.transform.parent = transform;
 
         // draw =;
@@ -48,14 +48,14 @@ public class Comparer : MonoBehaviour {
 
         topEq = Items.NewPoly(false);
         Vector3[] pts = new Vector3[2] { new Vector3(-equalR, 0f, equalS), new Vector3(equalR, 0f, equalS) };
-        topEq.DrawLine(pts, LW, false);
+        topEq.DrawLine(pts, LW, false, 2);
         topEq.transform.parent = transform;
         topEq.transform.Translate(Vector3.left * x2);
         topEq.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
         botEq = Items.NewPoly(false);
         pts = new Vector3[2] { new Vector3(-equalR, 0f, -equalS), new Vector3(equalR, 0f, -equalS) };
-        botEq.DrawLine(pts, LW, false);
+        botEq.DrawLine(pts, LW, false, 2);
         botEq.transform.parent = transform;
         botEq.transform.Translate(Vector3.left * x2);
         botEq.transform.Translate(Vector3.up * .5f * Settings.globalScale);
@@ -64,11 +64,11 @@ public class Comparer : MonoBehaviour {
 
     public int Compare(Trit trit1, Trit trit2) {
         int ret = 0;
-        if (trit1.state > trit2.state) 
+        if (trit1.state > trit2.state)
             ret = -1;
-        else if (trit2.state > trit1.state) 
+        else if (trit2.state > trit1.state)
             ret = 1;
-        else if (trit1.state == 1 && trit2.state == 1) 
+        else if (trit1.state == 1 && trit2.state == 1)
             ret = 2;
 
         LightComp(ret);
@@ -99,7 +99,7 @@ public class Comparer : MonoBehaviour {
     public void SetEq(int passState) {
         answer = passState;
         int angVect = answer;
-        if (answer == -1) 
+        if (answer == -1)
             angVect = 2;
         topEq.transform.Rotate(Vector3.up, eqAng[angVect].x);
         botEq.transform.Rotate(Vector3.up, eqAng[angVect].y);

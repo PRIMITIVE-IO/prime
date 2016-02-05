@@ -17,7 +17,7 @@ public class AddFunct : Function {
     int adderLevel;
 
     // INIT Functions;
-    protected new void Awake() {
+    void Awake() {
         backType = 2;
         Waypoint retWay = Items.NewWaypoint(true, "U");
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
@@ -26,18 +26,17 @@ public class AddFunct : Function {
 
         StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         internalLinks.Add(sL);
-        sL.Show(false);
+        sL.Show(false, false);
         inputWPs[1].myReceiveLink = sL;
 
         sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         shiftLinks.Add(sL);
-        sL.Show(false);
+        sL.Show(false, false);
     }
 
     public override void DrawMachinery() {
         adder = DrawAdder(Settings.varD1);
         adder.transform.localPosition = Vector3.zero;
-        adder.transform.Translate(Vector3.up * .5f * Settings.globalScale);
         machineModels.Add(set.ring1.rend);
         machineModels.Add(set.arrow.rend);
         base.DrawMachinery();
@@ -101,14 +100,14 @@ public class AddFunct : Function {
         // draw SET <=();
         GameObject setGO = new GameObject();
         setGO.name = "Set";
-        set = (Set)setGO.AddComponent<Set>();
+        set = setGO.AddComponent<Set>();
         set.transform.parent = newAdder.transform;
 
         // draw CARRIER;
         GameObject carrierGO = new GameObject();
         carrierGO.name = "Carrier";
         carrierGO.transform.parent = newAdder.transform;
-        carry = (Carry)carrierGO.AddComponent<Carry>();
+        carry = carrierGO.AddComponent<Carry>();
         carry.transform.Translate(Vector3.forward * varD1 * .5f);
         set.carry = carry;
         set.parent = this;

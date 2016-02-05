@@ -28,8 +28,7 @@ public class CallFunct : Function {
     float varD1 = Settings.varD1 * 2f / 3f;
 
     // INIT Functions;
-    protected new void Awake() {
-        SetMain = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
+    void Awake() {
         backType = 0;
         // add ret waypoint;
         AddWaypoint(Items.NewWaypoint(true, "U"), Vector3.zero, "U"); // point for return Var;
@@ -72,10 +71,18 @@ public class CallFunct : Function {
         // small dot at middle .;
         // );
         spinner = Items.NewPoly(false);
-        spinner.DrawCirc(varD1 * .5f, .25f);
+
+        Vector3[] verts = new Vector3[4];
+        verts[0] = new Vector3(0f, 0f, varD1 * .5f);
+        verts[1] = new Vector3(varD1 * .7f, 0f, 0f);
+        verts[2] = new Vector3(0f, 0f, -varD1 * .5f);
+        verts[3] = new Vector3(varD1 * .1f, 0f, 0f);
+
+        int[] ind = new int[6] { 0, 1, 3, 2, 3, 1 };
+
+        spinner.Extrude(verts, ind, .7f * Settings.globalScale, false);
         spinner.transform.parent = baseGO.transform;
-        spinner.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -varD1 * .5f);
-        spinner.transform.Rotate(Vector3.up, 90f);
+        spinner.transform.localPosition = new Vector3(0f, 0f, -varD1 * .5f);
 
         machineModels.Add(spinner.rend);
 
@@ -155,7 +162,7 @@ public class CallFunct : Function {
         //StopCoroutine(Cycle());
         yield return null;
     }
-    
+
     public void Mirror() {
         right = false;
         routingWPs[1].transform.localPosition = new Vector3(-varD1, 0f, -varD1 * .5f);

@@ -6,9 +6,6 @@ using System.Collections;
 
 public class MainMenu : MonoBehaviour {
 
-    // persistent objects;
-    public GameObject crossHair;
-
     Text title;
     Text theme;
     Text load;
@@ -39,33 +36,19 @@ public class MainMenu : MonoBehaviour {
     float indent = 105f;
 
     void Start() {
+        Main main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
+        if (Settings.VIVE) {
+            GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            transform.position = new Vector3(0f, 2.2f, 1.5f);
+            transform.localScale = new Vector3(.5f * Settings.globalScale, .5f * Settings.globalScale, .5f * Settings.globalScale);
+        }
+
         float wPad = 20f;
         float hPad = 25f;
         Vector3 upperLeft = new Vector2(-Screen.width * .5f + wPad, Screen.height * .5f - hPad);
-        crossHair = new GameObject();
-        crossHair.name = "crosshair";
-        crossHair.SetActive(false);
-        if (Settings.vrMode) {
-            crossHair.SetActive(true);
-            crossHair.transform.SetParent(transform);
 
-            GameObject hair;
-            for (int ii = 0; ii < 4; ii++) {
-                hair = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                hair.name = "hair";
-                hair.GetComponent<Renderer>().material = Settings.mainMat;
-                hair.transform.parent = crossHair.transform;
-                hair.transform.Rotate(Vector3.up * 90 * ii);
-                hair.transform.Translate(Vector3.forward * .01f);
-                hair.transform.localScale = new Vector3(.001f, .001f, .01f);
-            }
-
-            crossHair.transform.Rotate(Vector3.right * 90f);
-
-            upperLeft = menuCenter;
-        }
-
-        Main main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
+        if (Settings.vrMode) 
+            upperLeft = menuCenter;        
 
         // TITLE;
         title = Items.NewText("P   R   I   M   E", false, 20, TextAnchor.MiddleLeft);
@@ -96,7 +79,7 @@ public class MainMenu : MonoBehaviour {
         load.transform.localScale = new Vector3(.1f, .1f, .1f);
         load.transform.localPosition = new Vector2(upperLeft.x, upperLeft.y - 35f * 2f - 10f);
 
-        currFile = Items.NewText(main.refName, false, 20, TextAnchor.MiddleLeft);
+        currFile = Items.NewText(main.program.label.text, false, 20, TextAnchor.MiddleLeft);
         currFile.transform.SetParent(transform, false);
         currFile.transform.localEulerAngles = Vector3.zero;
         currFile.transform.localScale = new Vector3(.1f, .1f, .1f);
@@ -114,8 +97,7 @@ public class MainMenu : MonoBehaviour {
         currIPS.transform.localEulerAngles = Vector3.zero;
         currIPS.transform.localScale = new Vector3(.1f, .1f, .1f);
         currIPS.transform.localPosition = new Vector2(IPS.transform.localPosition.x + indent, IPS.transform.localPosition.y);
-
-
+        
         // pause / ff;
         FF = new GameObject();
         FF.name = "Fast Forward";
@@ -134,8 +116,7 @@ public class MainMenu : MonoBehaviour {
         arr1.rend.material = Settings.transMat;
         arr1.transform.Translate(Vector3.right * 7f * Settings.globalScale);
         arr1.gameObject.SetActive(false);
-
-
+        
         // pause;
         Pause = new GameObject();
         Pause.name = "Pause";
@@ -144,18 +125,17 @@ public class MainMenu : MonoBehaviour {
 
         Polygon rect1 = Items.NewPoly(false);
         rect1.transform.SetParent(Pause.transform, false);
-        rect1.DrawRect(15f, 40f);
+        rect1.DrawRect(15f, 40f, 0f);
         rect1.rend.material = Settings.transMat;
         rect1.transform.Translate(Vector3.right * -2f * Settings.globalScale);
         rect1.gameObject.SetActive(false);
 
         rect1 = Items.NewPoly(false);
         rect1.transform.SetParent(Pause.transform, false);
-        rect1.DrawRect(15f, 40f);
+        rect1.DrawRect(15f, 40f, 0f);
         rect1.rend.material = Settings.transMat;
         rect1.transform.Translate(Vector3.right * 2f * Settings.globalScale);
         rect1.gameObject.SetActive(false);
-
 
     }
 
@@ -195,17 +175,17 @@ public class MainMenu : MonoBehaviour {
     }
 
     void NewThemeSelector() {
-        GameObject blueprintTheme = NewBox("BLUEPRINT", (Font)Resources.Load("Fonts/FFF_Tusj"), new Color(190f / 255f, 200f / 255f, 255f / 255f, 1f), Color.white, new Color(130f / 255f, 130f / 255f, 250f / 255f, 1f));
-        Themes.Add(blueprintTheme);
-        blueprintTheme.transform.parent.SetParent(transform, false);
-
+        GameObject tronTheme = NewBox("TRON", (Font)Resources.Load("Fonts/FLYNN"), new Color(0f / 255f, 68f / 255f, 165f / 255f, 1f), new Color(100f / 255f, 200f / 255f, 240f / 255f, 1f), new Color(20f / 255f, 70f / 255f, 130f / 255f, 1f));
+        Themes.Add(tronTheme);
+        tronTheme.transform.parent.SetParent(transform, false);
+        
         GameObject zionTheme = NewBox("ZION", (Font)Resources.Load("Fonts/JLSDATAGOTHICR_NC"), new Color(235f / 255f, 235f / 255f, 235f / 255f, 1f), Color.black, new Color(215f / 255f, 215f / 255f, 215f / 255f, 1f));
         Themes.Add(zionTheme);
         zionTheme.transform.parent.SetParent(transform, false);
 
-        GameObject tronTheme = NewBox("TRON", (Font)Resources.Load("Fonts/FLYNN"), new Color(0f / 255f, 68f / 255f, 165f / 255f, 1f), new Color(100f / 255f, 200f / 255f, 240f / 255f, 1f), new Color(20f / 255f, 70f / 255f, 130f / 255f, 1f));
-        Themes.Add(tronTheme);
-        tronTheme.transform.parent.SetParent(transform, false);
+        GameObject blueprintTheme = NewBox("BLUEPRINT", (Font)Resources.Load("Fonts/FFF_Tusj"), new Color(190f / 255f, 200f / 255f, 255f / 255f, 1f), Color.white, new Color(130f / 255f, 130f / 255f, 250f / 255f, 1f));
+        Themes.Add(blueprintTheme);
+        blueprintTheme.transform.parent.SetParent(transform, false);
 
         GameObject sketchTheme = NewBox("SKETCH", (Font)Resources.Load("Fonts/DANIEL"), new Color(240f / 255f, 230f / 255f, 190f / 255f, 1f), Color.black, new Color(250f / 255f, 240f / 255f, 200f / 255f, 1f));
         Themes.Add(sketchTheme);
@@ -312,7 +292,7 @@ public class MainMenu : MonoBehaviour {
         currTheme.transform.localEulerAngles = Vector3.zero;
         currTheme.transform.Rotate(Vector3.right * -90f);
         currTheme.transform.localScale = new Vector3(.1f, .1f, .1f);
-        currTheme.transform.Translate(Vector3.forward * -10f);
+        currTheme.transform.Translate(Vector3.forward * -3f);
         currTheme.transform.Translate(Vector3.right * 10f);
 
         return brick;
@@ -332,14 +312,7 @@ public class MainMenu : MonoBehaviour {
 
         selectedTheme = Themes[currInd];
         ShowThemes(false);
-        if (selectedTheme.transform.parent.GetChild(3).GetComponent<Text>().text == "ZION" || selectedTheme.transform.parent.GetChild(3).GetComponent<Text>().text == "SKETCH") {
-            foreach (Transform trans in crossHair.transform)
-                trans.GetComponent<Renderer>().material.color = Color.black;
-        }
-        else {
-            foreach (Transform trans in crossHair.transform)
-                trans.GetComponent<Renderer>().material.color = Color.white;
-        }
+
 
         Settings.ResetTheme(selectedTheme.transform.parent.GetChild(3).GetComponent<Text>().text);
     }

@@ -8,7 +8,7 @@ public class HoldFunct : Function {
     public Polygon leg;
 
     // INIT Functions;
-    protected new void Awake() {
+    void Awake() {
         totalInp = 1;
         Waypoint retWay = Items.NewWaypoint(true, "VAR");
         AddWaypoint(retWay, Vector3.zero, "I");

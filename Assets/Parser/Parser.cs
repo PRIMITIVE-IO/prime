@@ -43,6 +43,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
     IParseTree tree;
     CommonTokenStream tokens;
+    string programName;
 
     string parentObj = "";
     SymbolTable st;
@@ -239,11 +240,9 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
             objs.Add((ObjectSemanticController)Visit(context.@object(i)));
 
         GameObject go = new GameObject();
-        go.name = "program";
+        go.name = programName;
         ProgramSemanticController psc = go.AddComponent<ProgramSemanticController>();
         psc.Objects = objs;
-        foreach (var o in psc.Objects)
-            o.transform.parent = psc.transform;
 
         psc.MainFunction = mainFunc;
         psc.MainFunction.transform.parent = psc.transform;
@@ -270,6 +269,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
     public Parser(string fileName, bool read) {
         //StreamReader inputStream = new StreamReader(fileName);
         //AntlrInputStream input = new AntlrInputStream(inputStream.ReadToEnd());
+        programName = fileName;
         string file;
         if (read) {
             var or = File.OpenText(fileName);
@@ -426,7 +426,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         }
     }
 
-    public ProgramSemanticController GetProgram(Transform t) {
+    public ProgramSemanticController GetProgram() {
         st = new SymbolTable();
         //  encountered = new List<ExprVarSemanticController>();
         //  parentTransform = t;
@@ -436,8 +436,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
         //CheckSymbols();
         LinkRefs(sc);
-
-        sc.transform.parent = t;
+        
         return sc;
     }
 
