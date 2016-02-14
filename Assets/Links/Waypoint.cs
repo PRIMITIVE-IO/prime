@@ -80,7 +80,7 @@ public class Waypoint : MonoBehaviour {
         pointGO.SetActive(true);
         point = pointGO.GetComponent<Polygon>();
         point.name = "Point";
-        point.transform.localScale = new Vector3(1.2f * Settings.globalScale, .1f * Settings.globalScale, 1.2f * Settings.globalScale);
+        point.transform.localScale = new Vector3(.8f * Settings.globalScale, .1f * Settings.globalScale, .8f * Settings.globalScale);
         point.rend.material.color = Settings.offColor;
         point.transform.SetParent(transform, false);
         point.gameObject.SetActive(false);
@@ -103,11 +103,10 @@ public class Waypoint : MonoBehaviour {
     }
 
     public void DrawName(string passName) {
-        // - prepares name text to be added later (prevent crash);
-        labelText = Items.NewText(passName, false, 20, TextAnchor.MiddleLeft);
+        // - add text to WP;
+        labelText = Items.NewText(passName, false, 20, TextAnchor.MiddleLeft, true);
         labelText.transform.SetParent(transform);
         labelText.transform.localPosition = new Vector3(0f, 1f, 0f);
-        //       labelText.transform.localEulerAngles = Vector3.zero;
         labelText.gameObject.SetActive(labelShown);
         OrientName(nameOrient);
     }
@@ -144,8 +143,10 @@ public class Waypoint : MonoBehaviour {
 
         // show/hide handles;
         handShown = handShow;
-        arcL.gameObject.SetActive(handShown);
-        arcR.gameObject.SetActive(handShown);
+        if (arcL) {
+            arcL.gameObject.SetActive(handShown);
+            arcR.gameObject.SetActive(handShown);
+        }
 
         // show/hide label;
         labelShown = labelShow;
@@ -237,9 +238,10 @@ public class Waypoint : MonoBehaviour {
         r = passSize;
 
         // animate;
-        for (int ii = passCD; ii > 0; ii--) {
+        for (int ii = passCD; ii > 1; ii--) {
             Sizer((float)(passCD - ii) / passCD);
-            yield return new WaitForFixedUpdate();
+            //yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete;
@@ -272,9 +274,10 @@ public class Waypoint : MonoBehaviour {
                 arcR.gameObject.SetActive(handShown);
 
                 // animate;
-                for (int ii = passCD; ii > 0; ii--) {
+                for (int ii = passCD; ii > 1; ii--) {
                     Stater(arcL.rend, arcR.rend, tempColor, 1f / ii);
-                    yield return new WaitForFixedUpdate();
+                    //yield return new WaitForFixedUpdate();
+                    yield return null;
                 }
 
                 // on complete;
@@ -299,7 +302,8 @@ public class Waypoint : MonoBehaviour {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
             Phaser(1f / ii);
-            yield return new WaitForFixedUpdate();
+            // yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete;

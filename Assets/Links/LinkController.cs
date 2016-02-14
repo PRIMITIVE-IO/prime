@@ -62,7 +62,7 @@ public class LinkController : MonoBehaviour {
                 // Link Call to ExprVar;
                 CallFunct callF = exVrSem.GetComponent<CallFunct>();
                 callF.name = "CALL:" + exVrSem.Source.name.ToString();
-                callF.label.text = callF.name;
+             //   callF.label.text = callF.name;
 
                 LinkGroup linkG = Items.NewLinkGroup("LinkGroup");
                 linkG.transform.SetParent(callF.GetIOFunct().parentFunctCont.transform, false);
@@ -77,6 +77,7 @@ public class LinkController : MonoBehaviour {
 
     void LinkCallToIOorVar(KeyValuePair<SemanticController, SemanticController> dependency) {
         LinkGroup linkG = Items.NewLinkGroup("LinkGroup");
+        linkG.twoWay = true;
 
         if (dependency.Value is FunctionDeclSemanticController) {
             linkG.transform.SetParent(dependency.Key.GetComponent<CallFunct>().GetIOFunct().parentFunctCont.transform, false);

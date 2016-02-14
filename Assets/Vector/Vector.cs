@@ -9,7 +9,7 @@ using System.Collections;
 public class Vector : Monad {
 
     // Persistent Vars;
-    public Text labelText;
+    //public Text labelText;
     public Waypoint parentWay; // attach point for data or array;
 
     // State Vars;
@@ -62,11 +62,13 @@ public class Vector : Monad {
     // ANIMATION Functions
     protected virtual IEnumerator Expand(int passCD) {
         //overwritten;
-        yield return new WaitForFixedUpdate();
+        //yield return new WaitForFixedUpdate();
+        yield return null;
     }
 
     protected virtual IEnumerator Collapse(int passCD) {
         //overwritten;
-        yield return new WaitForFixedUpdate();
+        //  yield return new WaitForFixedUpdate();
+        yield return null;
     }
 }

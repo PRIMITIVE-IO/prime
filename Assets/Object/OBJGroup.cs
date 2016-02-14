@@ -9,38 +9,53 @@ public class OBJGroup : MonoBehaviour {
     public List<OBJ> OBJarr = new List<OBJ>(); // array of all objects;    
     public StraightLink centerLink;
 
-    //Animation Vars;
-    int mode = 0;
-    float minObjR = 60f * Settings.globalScale;
-    float minCollapsedObjR = 30f * Settings.globalScale;
+    // Calibration Vars;
+    public float minObjR = 60f * Settings.globalScale;
+    public float minCollapsedObjR = 30f * Settings.globalScale;
     float objRPad = 60f * Settings.globalScale;
     public float bigH = 0f;
     public float aveZ;
+    public float defaultMinObjR = 100f * Settings.globalScale; // default minimum radius from program center to objects;
 
     // State Vars;
-    public bool exp = true;
+    public int exp = 0;
+    int mode = 0; // fan pattern;
 
     // INIT Functions;
     void Awake() {
-        centerWP = Items.NewWaypoint(false, "centerWP");
+        centerWP = Items.NewWaypoint(false, "centerWP", false);
         centerWP.transform.SetParent(transform, false);
+        centerWP.Show(true, false, false);
 
+        BoxCollider boxCol = Items.AddBoxCollider(centerWP.point.gameObject);
+        boxCol.size = new Vector3(6f, 1f, 6f);
     }
+
+    public Vector3 openPosition;
+    public Vector3 closedPosition = Vector3.zero;
 
     public void Init() {
         // Sort all functions - eventually;
-        //Sort(program);
+        // Sort(program);
 
         // Add to membranes;
-        foreach (OBJ testObj in OBJarr) {
-            foreach (FunctCont fC2 in testObj.pubMem.functCList)
-                testObj.pubMem.AddFunctCont(fC2);
-            foreach (FunctCont fC2 in testObj.privMem.functCList)
-                testObj.privMem.AddFunctCont(fC2);
+        foreach (OBJ obj in OBJarr) {
+            foreach (FunctCont fC2 in obj.pubMem.functCList)
+                obj.pubMem.AddFunctCont(fC2);
+            foreach (FunctCont fC2 in obj.privMem.functCList)
+                obj.privMem.AddFunctCont(fC2);
+        }
+
+        foreach (OBJ obj in OBJarr) {
+            obj.privMem.memR = obj.privMem.GetLFunctH();
+            obj.pubMem.memR = obj.pubMem.GetLFunctH();
         }
 
         // Clean up layout;
         StartCoroutine(Fan(0, 0));
+        SetObjR();
+        foreach (OBJ obj in OBJarr)
+            obj.transform.localPosition = new Vector3(minObjR * Mathf.Sin(obj.myAlpha), 0f, minObjR * Mathf.Cos(obj.myAlpha));
 
         // generate all inter-object WPs and links;
         OBJ tempObj;
@@ -60,24 +75,21 @@ public class OBJGroup : MonoBehaviour {
         // Link all calls and IOs / fan membranes;
         // initial fan;
         foreach (OBJ obj in OBJarr) {
-            obj.privMem.StartCoroutine(obj.privMem.Fan(0));
+            obj.privMem.Explode(true, 0, false);
+            obj.pubMem.Explode(true, 0, false);
             obj.nucleus.StartCoroutine(obj.nucleus.Explode(true, 0));
         }
 
         // second fan...smth is wrong because intObjCondWPs whose rotations are negative are not going to final position;
         // this causes a problem with the memSort function and then messes up linkgroup routes;
-        foreach (OBJ obj in OBJarr)
-            obj.privMem.StartCoroutine(obj.privMem.Fan(0));
+        foreach (OBJ obj in OBJarr) {
+            obj.privMem.Explode(true,0, false);
+            obj.pubMem.Explode(true, 0, false);
+        }
 
-        StartCoroutine(DelayAction());
-    }
-
-    IEnumerator DelayAction() {
-        yield return null;
         // determine spacing of objects and initial position of camera;
         SetLargestObjR();
 
-        yield return null;
         // make sure that all escTipWPs have been set to closed position;
         foreach (OBJ obj in OBJarr) {
             foreach (FunctCont fC in obj.privMem.functCList)
@@ -86,30 +98,40 @@ public class OBJGroup : MonoBehaviour {
                 fC.Explode(false, false, 0, false);
         }
 
-        //  Explode(false, 0);
-        yield return null;
-        yield return null;
-        if (Settings.VIVE)
-            gameObject.SetActive(false);
-
     }
 
     // ACTION Functions;
-    public void Explode(bool passExp, int passCD) {
+    public void AllExplode(int passExp, int passCD, bool animate) {
         exp = passExp;
-        foreach (OBJ obj in OBJarr)
-            obj.Explode(passExp, passCD);
 
+        // disable colliders while in motion / begin each object explode/collapse anim;
+        foreach (OBJ obj in OBJarr) {
+            obj.EnableColliders(false);
+            if (passExp == 2 && animate)
+                obj.Explode(true, passCD, animate);
+            else if (animate)
+                obj.Explode(false, passCD, animate);
+        }
+
+        // ensure that intObLinks remain active;
         foreach (OBJ obj in OBJarr)
             foreach (StraightLink sL in obj.pubMem.intObjLinks)
-                if (sL.myLGs.Count > 0) {
+                if (sL.myLGs.Count > 0)
                     sL.Show(true, true);
-                    sL.UpdateLink(true);
-                }
+
         centerLink.Show(true, true);
+
+    }
+
+    public void Show(bool passShow) {
+        foreach (OBJ obj in OBJarr)
+            obj.gameObject.SetActive(passShow);
+
+        centerWP.point.GetComponent<BoxCollider>().enabled = passShow;
     }
 
     public void AllCollapse(bool collapse) {
+        // collapse/explode all FCs;
         bool allCollapse = AllCollapsed();
         if (allCollapse != collapse) {
             foreach (OBJ obj in OBJarr) {
@@ -129,7 +151,7 @@ public class OBJGroup : MonoBehaviour {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
             Fanner(1f / ii);
-            yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete;
@@ -147,13 +169,12 @@ public class OBJGroup : MonoBehaviour {
                 obj.transform.rotation = Quaternion.Euler(new Vector3(0f, Mathf.Lerp(obj.transform.rotation.eulerAngles.y, alpha + 180f, lerp), 0f));
                 count++;
             }
-
-
         }
     }
 
     // REFERENCE Functions;
     public bool AllCollapsed() {
+        // all FCs are collapsed?;
         bool allCollapse = true;
         foreach (OBJ obj in OBJarr) {
             if (!obj.pubMem.AllCollapsed())
@@ -168,7 +189,7 @@ public class OBJGroup : MonoBehaviour {
         // look through all collapsed objects and determine if default min radius is priv || priv + pub;
         float testR;
         foreach (OBJ obj in OBJarr) {
-            if (obj.pubMem.AllCollapsed() && obj.privMem.AllCollapsed()) {
+            if (obj.exp && obj.pubMem.AllCollapsed() && obj.privMem.AllCollapsed()) {
                 testR = obj.pubMem.memR + objRPad;
                 if (testR > minObjR)
                     minObjR = testR;
@@ -182,22 +203,15 @@ public class OBJGroup : MonoBehaviour {
         float smallestZ = 0f;
 
         foreach (OBJ obj in OBJarr) {
-            if (obj.transform.position.z > largestZ)
-                largestZ = obj.transform.position.z;
-            if (obj.transform.position.z < smallestZ)
-                smallestZ = obj.transform.position.z;
+            if (obj.transform.localPosition.z > largestZ)
+                largestZ = obj.transform.localPosition.z;
+            if (obj.transform.localPosition.z < smallestZ)
+                smallestZ = obj.transform.localPosition.z;
         }
 
         bigH = largestZ + Mathf.Abs(smallestZ);
         aveZ = smallestZ + bigH * .5f;
 
-
-    }
-
-    public float GetMinObjR() {
-        if (!exp)
-            return minCollapsedObjR;
-        return minObjR;
     }
 
     void Sort(ProgramSemanticController psc) {

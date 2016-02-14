@@ -25,10 +25,10 @@ public class SubFunct : Function {
     // INIT Functions;
     void Awake() {
         backType = 2;
-        Waypoint retWay = Items.NewWaypoint(true, "U");
+        Waypoint retWay = Items.NewWaypoint(true, "U", false);
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
         returnWP = retWay;
-        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
+        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
 
         StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         internalLinks.Add(sL);

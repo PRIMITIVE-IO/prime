@@ -13,7 +13,7 @@ public class Breadcrumbs {
     }
 
     public float AnimationTime(int index) {
-        return Settings.countDown * Mathf.Exp(-RecursiveDepths[index] * RecursiveDepths[index]);
+        return Settings.solveCountDown * Mathf.Exp(-RecursiveDepths[index] * RecursiveDepths[index]);
     }
 
     //first int is val, second is tag.
@@ -69,7 +69,7 @@ public class Breadcrumbs {
         endTick.rend.material = Settings.transMat;
         endTick.rend.material.color = mColor;
 
-        errText = Items.NewText("Error", false, 20, TextAnchor.MiddleLeft);
+        errText = Items.NewText("Error", false, 20, TextAnchor.MiddleLeft, true);
         errText.transform.SetParent(endTick.transform, false);
         errText.transform.Translate(Vector3.up * 8f * Settings.globalScale);
         errText.transform.Rotate(Vector3.forward * 90f);
@@ -145,7 +145,7 @@ public class Breadcrumbs {
         mk.rend.material.color = mColor;
         mk.transform.Translate(Vector3.forward * (r - .5f * Settings.globalScale));
 
-        Text label = Items.NewText(passName, false, 20, TextAnchor.MiddleLeft);
+        Text label = Items.NewText(passName, false, 20, TextAnchor.MiddleLeft, true);
         label.transform.SetParent(newTickGO.transform, false);
         label.transform.Translate(Vector3.up * (r + 1f * Settings.globalScale));
         label.transform.Rotate(Vector3.forward * 90f);

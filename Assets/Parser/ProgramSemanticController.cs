@@ -23,6 +23,9 @@ public class ProgramSemanticController : SemanticController {
     public bool executing = false;
     public bool exp = false;
 
+    public Vector3 openPosition = new Vector3(0f, Settings.chestHeight, 0f);
+    public Vector3 closedPosition = Vector3.zero;
+
     // INIT Functions;
     public void Init(string name) {
         main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
@@ -32,6 +35,7 @@ public class ProgramSemanticController : SemanticController {
         LoadFromAST();
         SysIOFromAST(true);
 
+        // name program (remove ".txt");
         string progName = "";
         string temp = ".";
         char period = temp[0];
@@ -41,7 +45,8 @@ public class ProgramSemanticController : SemanticController {
             else
                 break;
 
-        label = Items.NewText(progName, true, 40, TextAnchor.MiddleLeft);
+        // position label;
+        label = Items.NewText(progName, true, 40, TextAnchor.MiddleLeft, true);
         label.transform.SetParent(sysIO.transform, false);
         label.transform.Rotate(Vector3.up * 90f);
         label.transform.Translate(Vector3.right * 2f * Settings.globalScale);
@@ -84,6 +89,9 @@ public class ProgramSemanticController : SemanticController {
                 gO.SetActive(false);
             }
 
+        if (Settings.VIVE)
+            Explode(false, true);
+
     }
 
     void SysIOFromAST(bool baseF) {
@@ -92,6 +100,7 @@ public class ProgramSemanticController : SemanticController {
         sysIO.ioFunct.transform.localPosition = Vector3.zero;
         sysIO.ioFunct.returnWP.transform.localPosition = Vector3.zero;
         sysIO.LoadFunctFromAST(MainFunction.Expr, MainFunction.Parameters);
+        sysIO.ioFunct.sysIOPSC = this;
 
         foreach (Monad subF in sysIO.monadList) {
             subF.localHomePos = Vector3.zero;
@@ -110,6 +119,9 @@ public class ProgramSemanticController : SemanticController {
         }
 
         sysIO.ioFunct.internalLinks[0].Show(false, false);
+
+        foreach (Waypoint rouWP in sysIO.routingWPs)
+            Destroy(rouWP.gameObject);
 
     }
 
@@ -245,7 +257,7 @@ public class ProgramSemanticController : SemanticController {
                 int depth = breadcrumbs.RecursiveDepths[breadcrumbs.crumb];
 
                 // ramped speed;
-                Settings.realCountDown = System.Convert.ToInt16(breadcrumbs.AnimationTime(currCrumb));
+                Settings.realCountDown = System.Convert.ToInt32(breadcrumbs.AnimationTime(currCrumb));
                 if (Settings.realCountDown == 0)
                     main.MM.currIPS.text = "0.0";
                 else
@@ -301,41 +313,71 @@ public class ProgramSemanticController : SemanticController {
         Debug.Log(i);
     }
 
-    public IEnumerator Explode(bool passExp, int passCD) {
+    public delegate void Del(float lerp);
+
+
+
+    public void Explode(bool passExp, bool animate) {
         exp = passExp;
 
-        if (exp)
-            foreach (OBJGroup objG in objStack)
-                objG.gameObject.SetActive(true);
+        IEnumerator ien = ExplodeAnim();
+        Coroutine co = StartCoroutine(ExplodeAnim());
 
-        for (int ii = passCD; ii > 0; ii--) {
-            Exploder(1f / (float)ii);
-            yield return new WaitForFixedUpdate();
+        Del del = Exploder;
+
+        // explode/collapse all objGroups from/to point or intermediate position;
+        foreach (OBJGroup objG in objStack) {
+            if (exp) {
+                objG.Show(true);
+                objG.AllExplode(1, Settings.countDown, animate);
+            }
+            else
+                objG.AllExplode(0, Settings.countDown, animate);
+        }
+
+        // set open position based on current index;
+        foreach (OBJGroup objG in objStack)
+            objG.openPosition = new Vector3(0f, (openPosition.y - .2f) * (float)(objStack.Count - objStack.IndexOf(objG)) / (float)objStack.Count, 0f);
+
+        if (animate)
+            StartCoroutine(ExplodeAnim());
+        else if (!exp)
+            foreach (OBJGroup objG in objStack)
+                objG.Show(false);
+
+    }
+
+    IEnumerator ExplodeAnim() {
+        // animate;
+        Vector3 end = openPosition;
+        if (!exp)
+            end = closedPosition;
+        int startCD = System.Convert.ToInt32(Settings.countDown * (1f - Vector3.Distance(sysIO.transform.localPosition, end) / Vector3.Distance(closedPosition, openPosition)));
+        for (int ii = startCD; ii < Settings.countDown; ii++) {
+            Exploder((float)ii / (float)Settings.countDown);
+            yield return null;
         }
 
         // on complete;
         Exploder(1f);
 
+        // delay so that all animations may finish;
+        yield return null;
         if (!exp)
             foreach (OBJGroup objG in objStack)
-                objG.gameObject.SetActive(false);
-
+                objG.Show(false);
     }
 
-    void Exploder(float lerp) {
+    public void Exploder(float lerp) {
         if (exp) {
-            sysIO.transform.localPosition = Vector3.Lerp(sysIO.transform.localPosition, new Vector3(0f, Settings.chestHeight, 0f), lerp);
-
-            float h;
-            foreach (OBJGroup objG in objStack) {
-                h = (Settings.chestHeight - .2f) * (float)(objStack.Count - objStack.IndexOf(objG)) / (float)objStack.Count;
-                objG.transform.localPosition = Vector3.Lerp(objG.transform.localPosition, new Vector3(0f, h, 0f), lerp);
-            }
+            sysIO.transform.localPosition = Vector3.LerpUnclamped(sysIO.transform.localPosition, openPosition, lerp);
+            foreach (OBJGroup objG in objStack)
+                objG.transform.localPosition = Vector3.LerpUnclamped(objG.transform.localPosition, objG.openPosition, lerp);
         }
         else {
-            sysIO.transform.localPosition = Vector3.Lerp(sysIO.transform.localPosition, Vector3.zero, lerp);
+            sysIO.transform.localPosition = Vector3.LerpUnclamped(sysIO.transform.localPosition, closedPosition, lerp);
             foreach (OBJGroup objG in objStack)
-                objG.transform.localPosition = Vector3.Lerp(objG.transform.localPosition, Vector3.zero, lerp);
+                objG.transform.localPosition = Vector3.LerpUnclamped(objG.transform.localPosition, objG.closedPosition, lerp);
         }
 
         foreach (OBJGroup objG in objStack)

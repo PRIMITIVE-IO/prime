@@ -10,7 +10,7 @@ public class HoldFunct : Function {
     // INIT Functions;
     void Awake() {
         totalInp = 1;
-        Waypoint retWay = Items.NewWaypoint(true, "VAR");
+        Waypoint retWay = Items.NewWaypoint(true, "VAR", true);
         AddWaypoint(retWay, Vector3.zero, "I");
         returnWP = retWay;
     }

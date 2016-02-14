@@ -26,7 +26,7 @@ public static class Items {
         Polygon firstLink = firstLinkGO.GetComponent<Polygon>();
         firstLinkGO.transform.localScale = new Vector3(newLink.LW * .5f, newLink.LW * .5f, newLink.LW * .5f);
         firstLink.name = "BaseLink";
-        newLink.Clones.Push(firstLink);
+        newLink.Clones.Add(firstLink);
         firstLink.GetComponent<Polygon>().rend.material.color = Settings.linkOffColor;
         firstLink.transform.SetParent(linkGO.transform, false);
 
@@ -56,7 +56,7 @@ public static class Items {
         firstLinkGO.transform.parent = linkGO.transform;
 
         Polygon firstLink = firstLinkGO.AddComponent<Polygon>();
-        newLink.Clones.Push(firstLink);
+        newLink.Clones.Add(firstLink);
 
         AddMesh(firstLinkGO, firstLink, false);
 
@@ -89,14 +89,15 @@ public static class Items {
         return newSocket;
     }
 
-    public static Waypoint NewWaypoint(bool inpRet, string passName) {
+    public static Waypoint NewWaypoint(bool inpRet, string passName, bool drawName) {
         GameObject wpGO = new GameObject();
         wpGO.tag = "WAYPOINT";
         wpGO.name = passName;
         Waypoint newWP = wpGO.AddComponent<Waypoint>();
         if (inpRet) {
             newWP.DrawHandles();
-            newWP.DrawName(passName);
+            if (drawName)
+                newWP.DrawName(passName);
         }
         return newWP;
     }
@@ -179,13 +180,16 @@ public static class Items {
     public static OBJ NewObj(GameObject newObjGO, string passName) {
         newObjGO.name = passName;
         newObjGO.tag = "OBJECT";
+
         OBJ newObj = (OBJ)newObjGO.AddComponent<OBJ>();
+
         newObj.label.text = passName;
         return newObj;
     }
 
     public static OBJGroup NewObjGroup() {
         GameObject newObjGroupGO = new GameObject();
+        newObjGroupGO.tag = "OBJECTGROUP";
         OBJGroup objGroup = newObjGroupGO.AddComponent<OBJGroup>();
 
         return objGroup;
@@ -214,36 +218,56 @@ public static class Items {
         polyGO.transform.GetComponent<Renderer>().receiveShadows = false;
         polyGO.transform.GetComponent<Renderer>().useLightProbes = false;
         basePoly.meshFilter = filter;
-
-        // ..... mesh colliders are creating invalid geometry when scaled to zero...;
-        // ..... "cleaning the mesh failed"...;
-        // add collider;
         if (collider) {
+            // ..... mesh colliders are creating invalid geometry when scaled to zero...;
+            // ..... "cleaning the mesh failed"...;
+            // add collider;
+
             MeshCollider col = (MeshCollider)polyGO.AddComponent(typeof(MeshCollider));
             col.sharedMesh = msh;
             basePoly.meshCollider = col;
         }
+
+    }
+
+    public static BoxCollider AddBoxCollider(GameObject passGO) {
+
+        BoxCollider boxCol = passGO.AddComponent<BoxCollider>();
+        boxCol.isTrigger = true;
+
+        return boxCol;
     }
 
     public static BoundingBox NewBoundingBox() {
-        GameObject boundingGO = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        GameObject boundingGO = new GameObject();
+        AddBoxCollider(boundingGO);
         boundingGO.name = "BoundingBox";
         BoundingBox bounding = boundingGO.AddComponent<BoundingBox>();
         return bounding;
 
     }
 
-    public static void AddCanvas(GameObject passGO, RenderMode passMode) {
+    public static Canvas AddCanvas(GameObject passGO, RenderMode passMode) {
         Canvas can = passGO.AddComponent<Canvas>();
         can.renderMode = passMode;
 
         passGO.AddComponent<CanvasScaler>();
         passGO.AddComponent<GraphicRaycaster>();
 
+        return can;
     }
 
-    public static Text NewText(string passText, bool mainF, int fontSize, TextAnchor align) {
+    public static Text NewText(string passText, bool mainF, int fontSize, TextAnchor align, bool addCanvas) {
         GameObject textBox = new GameObject();
+
+        if (addCanvas) {
+            Canvas can = AddCanvas(textBox, RenderMode.WorldSpace);
+            can.GetComponent<RectTransform>().pivot = new Vector2(0f, .5f);
+            ContentSizeFitter csf = can.gameObject.AddComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        }
+
         textBox.transform.Rotate(Vector3.right * 90f);
         textBox.name = passText;
 

@@ -4,7 +4,8 @@ using System.Collections;
 
 public abstract class Link : MonoBehaviour {
 
-    public Stack<Polygon> Clones = new Stack<Polygon>();
+    public List<Polygon> Clones = new List<Polygon>();
+    Transform parentTrans;
     public bool multi = false;
     public bool shown;
     public List<LinkGroup> myLGs = new List<LinkGroup>();
@@ -34,11 +35,16 @@ public abstract class Link : MonoBehaviour {
     public Color[] colorList = new Color[5] { Settings.noColor, Settings.linkOffColor, Settings.onColor, Settings.dimColor, Settings.errorColor };
 
     // ACTION functions;
-    public IEnumerator SendAB(bool forwards, int sendCD, int dataValue) {
+    public IEnumerator SendAB(Polygon instance, bool forwards, int sendCD, int dataValue) {
         // send a var from start point to end point along waypoint path;
         DataVec SendingVar = Items.NewData(new GameObject(), dataValue);
-        SendingVar.transform.parent = transform;
+        SendingVar.transform.SetParent(transform, false);
 
+        bool follower = false;
+        if (instance.twoWayPair)
+            follower = true;
+
+        // create path waypoints;
         Vector3[] lerpPts;
         Vector3[] tempFinal = new Vector3[final.Length];
         for (int jj = 0; jj < final.Length; jj++)
@@ -46,24 +52,35 @@ public abstract class Link : MonoBehaviour {
 
         if (!forwards)
             tempFinal = Reverse(tempFinal);
-        for (int ii = 1; ii < sendCD; ii++) {
 
-            lerpPts = LerpLine(tempFinal, (float)ii / sendCD, 0f);
-            if (!straightLink)
-                Clones.Peek().GetComponent<Polygon>().DrawLine(lerpPts, LW, false, 2);
+        // animate;
+        for (int ii = 1; ii < sendCD; ii++) {
+            lerpPts = LerpLine(tempFinal, (float)ii / (float)sendCD, 0f);
+            if (!straightLink) {
+                instance.DrawLine(lerpPts, LW, false, 2);
+                if (follower) {
+
+                }
+            }
             else {
-                Clones.Peek().transform.localPosition = Vector3.Lerp(lerpPts[0], lerpPts[1], .5f);
-                Clones.Peek().transform.localScale = new Vector3(LW * .5f, LW * .5f, Vector3.Distance(lerpPts[0], lerpPts[1]));
-                Clones.Peek().transform.LookAt(To.transform);
+                instance.transform.localPosition = Vector3.Lerp(lerpPts[0], lerpPts[1], .5f);
+                instance.transform.localScale = new Vector3(LW * .5f, LW * .5f, Vector3.Distance(lerpPts[0], lerpPts[1]));
+                instance.transform.LookAt(To.transform);
+                if (follower) {
+                    instance.twoWayPair.transform.localPosition = Vector3.Lerp(tempFinal[0], lerpPts[0], .5f);
+                    instance.twoWayPair.transform.localScale = new Vector3(LW * .5f, LW * .5f, Vector3.Distance(tempFinal[0], lerpPts[0]));
+                    instance.twoWayPair.transform.LookAt(To.transform);
+                }
             }
 
             SendingVar.transform.localPosition = lerpPts[0];
-            yield return new WaitForFixedUpdate();
+            // yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
+        // on complete;
         Destroy(SendingVar.gameObject);
-        //  clean;
-        SmartDestroy();
+        SmartDestroy(instance);
     }
 
     protected Vector3[] Reverse(Vector3[] pass) {
@@ -75,62 +92,38 @@ public abstract class Link : MonoBehaviour {
         return ret;
     }
 
-    public IEnumerator SetState(int passState, int passCD) {
-        //state = passState;
-        //if (state > 0)
-        //{
-        //    gameObject.SetActive(true);
-        //}
-
-        // animate;
-        //if (passState == 2)
-        //{
-        //    state = 4;
-
-        //    yield return StartCoroutine(Clones.Peek().SetColor(colorList[passState], passCD));
-
-        //    state = 2;
-        //}
-        //else if (passState == 1)
-        //{
-
-        //    yield return StartCoroutine(Clones.Peek().SetColor(colorList[passState], passCD));
-        //    SmartDestroy();
-
-        //    state = 2;
-        //}
-
-
-        Clones.Peek().StartCoroutine(Clones.Peek().SetColor(colorList[passState], passCD));
-        //startWP.StartCoroutine(startWP.SetState(state, passCD));
-        //if (endWP.gameObject.activeInHierarchy)
-        //    endWP.StartCoroutine(endWP.SetState(state, passCD));
-        //for (int ii = passCD; ii >= 0; ii--) {
-        //    yield return new WaitForFixedUpdate();
-        //}
-        // on complete;
-        //if (state == 0)
-        //{
-        //     gameObject.SetActive(false);
-        //}
+    public IEnumerator SetState(Polygon instance, int passState, int passCD) {   
+        instance.StartCoroutine(instance.SetColor(colorList[passState], passCD));
+        instance.state = passState;
+        
         yield return null;
     }
 
-    public void SmartClone() {
-        GameObject cloneLink = Instantiate(Clones.Peek().gameObject);
-        cloneLink.transform.parent = transform;
-        cloneLink.transform.position = new Vector3(Clones.Peek().transform.position.x, Clones.Peek().transform.position.y + stackD, Clones.Peek().transform.position.z);
-        cloneLink.transform.rotation = Clones.Peek().transform.rotation;
+    public Polygon SmartClone(LinkGroup clonerLG, int stackUp) {
+        GameObject cloneLink = Instantiate(Clones[0].gameObject);
+        cloneLink.transform.SetParent(transform, false);
+        cloneLink.transform.position = new Vector3(Clones[Clones.Count - 1].transform.position.x, Clones[Clones.Count - 1].transform.position.y + stackD * stackUp, Clones[Clones.Count - 1].transform.position.z);
+        cloneLink.transform.rotation = Clones[Clones.Count - 1].transform.rotation;
 
         Polygon l = cloneLink.GetComponent<Polygon>();
-        Clones.Push(l);        
+        l.clonerLG = clonerLG;
+        Clones.Add(l);
 
+        return l;
     }
 
-    public void SmartDestroy() {
+    public Polygon FindInstance(LinkGroup clonerLG) {
+        for (int ii = Clones.Count - 1; ii >= 1; ii--)
+            if (Clones[ii].clonerLG == clonerLG)
+                return Clones[ii];
+
+        return null;
+    }
+
+    public void SmartDestroy(Polygon instance) {
         if (Clones.Count > 1) {
-            Polygon deleteMe = Clones.Pop();
-            Destroy(deleteMe.gameObject);
+            Clones.Remove(instance);
+            Destroy(instance.gameObject);            
         }
         else throw new System.Exception();
     }
@@ -153,7 +146,7 @@ public abstract class Link : MonoBehaviour {
             ovrRide = false;
         }
         else if (reset) {
-            StartCoroutine(SetState(state, 0));
+            StartCoroutine(SetState(Clones[0], state, 0));
             reset = false;
         }
     }
@@ -447,5 +440,21 @@ public abstract class Link : MonoBehaviour {
         return retPts;
     }
 
+    public Transform GetObjOrGroupContainer(Transform passTrans) {
+        if (parentTrans)
+            return parentTrans;
+
+        if (passTrans.parent.tag == "OBJECT" || passTrans.parent.tag == "OBJECTGROUP") {
+            parentTrans = passTrans.parent;
+            return parentTrans;
+        }
+        else if (passTrans.parent.name == "SYSIO") {
+            parentTrans = passTrans.parent;
+            return parentTrans;
+        }
+
+        parentTrans = GetObjOrGroupContainer(passTrans.parent);
+        return parentTrans;
+    }
 
 }

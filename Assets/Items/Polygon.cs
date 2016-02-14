@@ -11,6 +11,12 @@ public class Polygon : MonoBehaviour {
     public float curPrct;
     public float curR;
 
+    public int state;
+
+    // Link Vars;
+    public LinkGroup clonerLG;
+    public Polygon twoWayPair;
+
     // DRAW Functions;
     public void DrawCirc(float R, float prct, float h) {
         int side = Mathf.CeilToInt((R * 2f * Mathf.PI + 15f) * prct);
@@ -173,7 +179,7 @@ public class Polygon : MonoBehaviour {
         }
 
         if (indList.Length >= 6 && skinList.Length >= 4)
-            Draw3DPoly(skinList, indList);
+            Draw3DPoly(skinList, MirrorIndices(indList, 0));
 
     }
 
@@ -328,6 +334,19 @@ public class Polygon : MonoBehaviour {
 
     }
 
+    public Vector3[] BezierCurve(Vector3[] points) {
+        float linearD = 0f;
+        for (int ii = 0; ii < points.Length - 1; ii++)
+            linearD += Vector3.Distance(points[ii], points[ii + 1]);
+
+        int numPts = System.Convert.ToInt32(.3f * linearD / (float)Settings.globalScale);
+        Vector3[] curvePts = new Vector3[numPts + 1];
+        for (int ii = 0; ii <= numPts; ii++)
+            curvePts[ii] = BezierPt(points, (float)ii / (float)numPts);
+        return curvePts;
+
+    }
+
     // REFERENCE Functions;
     public int[] Delauny2D(Vector3[] vertex) {
         // Create Vector2 vertices
@@ -468,6 +487,15 @@ public class Polygon : MonoBehaviour {
         return points;
     }
 
+    Vector3 BezierPt(Vector3[] points, float t) {
+        if (points.Length == 1)
+            return points[0];
+        Vector3[] lerps = new Vector3[points.Length - 1];
+        for (int ii = 0; ii < lerps.Length; ii++)
+            lerps[ii] = Vector3.Lerp(points[ii], points[ii + 1], t);
+        return BezierPt(lerps, t);
+    }
+
     Vector3 GetPrev(int ind, Vector3[] passV) {
         if (ind == 0)
             return passV[passV.Length - 1];
@@ -485,7 +513,8 @@ public class Polygon : MonoBehaviour {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
             Colorer(passColor, (float)(passCD - ii) / passCD);
-            yield return new WaitForFixedUpdate();
+            //  yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete;

@@ -25,7 +25,7 @@ public abstract class Function : Monad {
     protected GameObject CloneParent;
     protected GameObject baseGO;
 
-    public Text label;
+ //   public Text label;
 
     // Inside function;    
     public List<Waypoint> routingWPs = new List<Waypoint>(); // list of routing waypoints (paths inside of function);
@@ -94,9 +94,9 @@ public abstract class Function : Monad {
         // init colors of machine models;
         SetColor(machineModels, machColorList[1], 1f);
 
-        label = Items.NewText(name, false, 20, TextAnchor.MiddleLeft);
-        label.transform.SetParent(transform, false);
-        label.gameObject.SetActive(false);
+      //  label = Items.NewText(name, false, 20, TextAnchor.MiddleLeft, true);
+      //  label.transform.SetParent(transform, false);
+      //  label.gameObject.SetActive(false);
 
         returnWP.OrientName(0);
 
@@ -178,7 +178,8 @@ public abstract class Function : Monad {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
             Stater(1f / ii);
-            yield return new WaitForFixedUpdate();
+            //   yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete;
@@ -210,11 +211,12 @@ public abstract class Function : Monad {
         }
 
         // animate;
-        for (int ii = passCD; ii > 0; ii--) {
+        for (int ii = passCD; ii > 1; ii--) {
             foreach (Renderer rend in machineModels) {
                 rend.material.color = Color.Lerp(rend.material.color, Settings.dimColor, (float)(passCD - ii) / passCD);
             }
-            yield return new WaitForFixedUpdate();
+            // yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete;
@@ -270,13 +272,15 @@ public abstract class Function : Monad {
         // animate to mid color;
         for (int ii = cycCD; ii > 0; ii--) {
             SetColor(backModels, midCol, (float)(cycCD - ii) / cycCD);
-            yield return new WaitForFixedUpdate();
+          //  yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // animate to on color;
         for (int jj = cycCD; jj > 0; jj--) {
             SetColor(backModels, backColorList[1], (float)(cycCD - jj) / cycCD);
-            yield return new WaitForFixedUpdate();
+            // yield return new WaitForFixedUpdate();
+            yield return null;
         }
         SetColor(backModels, backColorList[1], 1f);
 
@@ -303,7 +307,6 @@ public abstract class Function : Monad {
         boundingBox.SetSize(bounds.center, new Vector3(bounds.size.x, 2f * Settings.globalScale, bounds.size.z));
         boundingBox.transform.SetParent(transform);
         boundingBox.transform.localEulerAngles = Vector3.zero;
-        boundingBox.rend.enabled = false;
     }
 
     Bounds GetBounds() {

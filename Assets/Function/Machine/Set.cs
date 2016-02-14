@@ -51,9 +51,10 @@ public class Set : MonoBehaviour {
             StartCoroutine(Discharge(20));
 
         // animate;
-        for (int ii = passCD; ii > 0; ii--) {
+        for (int ii = passCD; ii > 1; ii--) {
             trit2.transform.position = Vector3.Lerp(trit2.transform.position, trit1.transform.position, (float)(passCD - ii) / passCD);
-            yield return new WaitForFixedUpdate();
+            //  yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete;
@@ -83,7 +84,8 @@ public class Set : MonoBehaviour {
 
         for (int ii = passCD; ii > 0; ii++) {
             Discharger((float)(passCD - ii) / passCD);
-            yield return new WaitForFixedUpdate();
+            //   yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         Discharger(1f);

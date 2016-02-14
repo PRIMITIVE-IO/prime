@@ -19,10 +19,10 @@ public class AddFunct : Function {
     // INIT Functions;
     void Awake() {
         backType = 2;
-        Waypoint retWay = Items.NewWaypoint(true, "U");
+        Waypoint retWay = Items.NewWaypoint(true, "U", false);
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
         returnWP = retWay;
-        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
+        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
 
         StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         internalLinks.Add(sL);
@@ -188,9 +188,10 @@ public class AddFunct : Function {
 
     IEnumerator Rise(int passCD) {
         // animate;
-        for (int ii = passCD; ii > 0; ii--) {
+        for (int ii = passCD; ii > 1; ii--) {
             adder.transform.position = Vector3.Lerp(adder.transform.position, adderTrit1.transform.position, (float)(passCD - ii) / passCD);
-            yield return new WaitForFixedUpdate();
+            //  yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete: add next level;

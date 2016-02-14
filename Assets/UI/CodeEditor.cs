@@ -25,7 +25,7 @@ public class CodeEditor : MonoBehaviour {
         codeBack.rend.material = Settings.transMat;
         codeBack.rend.material.color = new Color(1f, 1f, 1f, .15f);
 
-        codeText = Items.NewText("", false, 20, TextAnchor.UpperLeft);
+        codeText = Items.NewText("", false, 20, TextAnchor.UpperLeft, false);
         codeText.GetComponent<RectTransform>().sizeDelta = new Vector2(5500f, 5000f);
         codeText.transform.localScale = new Vector3(.1f, .1f, .1f);
         codeText.horizontalOverflow = HorizontalWrapMode.Wrap;

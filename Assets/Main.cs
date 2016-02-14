@@ -16,23 +16,19 @@ public class Main : MonoBehaviour {
     public ProgramSemanticController program;
 
     // Persistent Objects;
-    public CodeEditor CE;
-    public MainMenu MM;
+    public CodeEditor CE; // prefab;
+    public MainMenu MM; // prefab;
 
-    // Shaders, Materials, and Fonts Declared in Unity //;
-    // Shaders and Materials - diU;
-    public Shader mainShader;
-    public Shader transShader;
-    public Material paperMat;
-    public Material shade1TMat;
-    public Material mainFontMat;
+    // Shaders and Materials Declared in Unity;
+    public Shader mainShader, transShader;
+    public Material paperMat, shade1TMat, mainFontMat;
 
     // Camera Vars;
-    public Camera cam;  // diU;
-    public Camera viveCam; // diU
-    Vector3 overheadPos;
+    public Camera cam;  // declared in Unity;
+    CameraClickAndDrag ccD;
+    public Camera viveCam; // prefab;
+
     Vector3 vrStartPos = new Vector3(0f, .6f, 0f);
-    float camY = 0f;
 
     // Selection Vars;
     public OBJ selectedOBJ;
@@ -76,7 +72,7 @@ public class Main : MonoBehaviour {
             cam = viveCam;
 
         // initialize Theme and speed settings;
-        Time.timeScale = 2f;
+        Time.timeScale = 1f;
         Settings.SetTheme("TRON", cam);
 
         // Parse grammar and create program -> create layout from AST;
@@ -90,66 +86,16 @@ public class Main : MonoBehaviour {
         program.Init(parseFile);
 
         if (!Settings.vrMode) {
-            SetOverheadPos();
-            StartCoroutine(ZoomTo(gameObject, 0));
+            ccD = cam.gameObject.GetComponent<CameraClickAndDrag>();
+            ccD.SetOverheadPos();
+            ccD.StartCoroutine(ccD.ZoomTo(gameObject, 0));
         }
     }
 
     // ACTION Functions;
-    IEnumerator ZoomTo(GameObject target, int passCD) {
-        if (Settings.vrMode)
-            yield break; // disable zoom function;
-
-        // animate; 
-        for (int ii = passCD; ii > 1; ii--) {
-            Zoomer(target, 1f / ii);
-            yield return new WaitForFixedUpdate();
-        }
-
-        // on complete;
-        Zoomer(target, 1f);
-
-    }
-
-    void Zoomer(GameObject zoomTarget, float lerp) {
-        // every call checks for updated position of target;
-        Vector3 zoomPos = new Vector3();
-        Quaternion zoomQ = new Quaternion();
-        float orthS = 100f * Settings.globalScale;
-        switch (zoomTarget.tag) {
-            case "FUNCTCONT":
-                Vector3 center = Vector3.Lerp(zoomTarget.GetComponent<FunctCont>().ioFunct.transform.position, zoomTarget.transform.position, .4f);
-                zoomPos = new Vector3(center.x, center.y + 100f * Settings.globalScale, center.z);
-                zoomQ = Quaternion.Euler(new Vector3(90f, 0f, -zoomTarget.transform.eulerAngles.y - 90f));
-                break;
-            case "OBJECT":
-                zoomPos = new Vector3(zoomTarget.transform.position.x, zoomTarget.transform.position.y + 200f * Settings.globalScale, zoomTarget.transform.position.z);
-                zoomQ = Quaternion.Euler(new Vector3(90f, 0f, -zoomTarget.transform.eulerAngles.y));
-                break;
-            case "DATA":
-                zoomPos = new Vector3(zoomTarget.transform.position.x, zoomTarget.transform.position.y + 50f * Settings.globalScale, zoomTarget.transform.position.z);
-                zoomQ = Quaternion.Euler(new Vector3(90f, 0f, -zoomTarget.transform.eulerAngles.y));
-                break;
-            case "SYSIO":
-                zoomPos = overheadPos;
-                zoomQ = Quaternion.Euler(new Vector3(90f, 0f, 0f));
-                break;
-            default:
-                zoomPos = overheadPos;
-                zoomQ = Quaternion.Euler(new Vector3(90f, camY, 0f));
-                orthS = program.objStack[0].bigH - 70f * Settings.globalScale;
-                break;
-        }
-
-        cam.transform.position = Vector3.Lerp(cam.transform.position, zoomPos, lerp);
-        cam.transform.rotation = Quaternion.Lerp(cam.transform.rotation, zoomQ, lerp);
-
-        cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, orthS, lerp);
-    }
-
-    public void HoverHighlight(GameObject target) {
+    public IOFunct HoverHighlight(GameObject target) {
         if (program.executing)
-            return;
+            return null;
 
         if (hovTarget) {
             if (GetFunct(target) != hovTarget) {
@@ -159,12 +105,12 @@ public class Main : MonoBehaviour {
                     resetState = 3;
                 program.LC.Highlight(hovTarget.parentFunctCont, resetState);
                 hovTarget = null;
-                HoverHighlight(target);
-                return;
+                return HoverHighlight(target);
+
             }
 
             // target has not left curr target;
-            return;
+            return hovTarget;
         }
 
         Function tempFunct = GetFunct(target);
@@ -172,6 +118,7 @@ public class Main : MonoBehaviour {
             hovTarget = (IOFunct)tempFunct;
             program.LC.Highlight(hovTarget.parentFunctCont, 2);
         }
+        return hovTarget;
     }
 
     public void Deselect() {
@@ -218,21 +165,21 @@ public class Main : MonoBehaviour {
                     if (program.exp)
                         program.StartCoroutine(program.Executor());
                     else
-                        program.StartCoroutine(program.Explode(true, Settings.countDown));
+                        program.Explode(true, true);
                     return;
                 }
                 selectedFunction.Select(true);
-                StartCoroutine(ZoomTo(selectedFunction.GetIOFunct().parentFunctCont.gameObject, Settings.camCD));
+                StartCoroutine(ccD.ZoomTo(selectedFunction.GetIOFunct().parentFunctCont.gameObject, Settings.camCD));
                 break;
             case "OBJECT":
                 selectedOBJ = target.transform.GetComponent<OBJ>();
                 selectedOBJ.SetState(2, Settings.countDown);
-                StartCoroutine(ZoomTo(selectedOBJ.gameObject, Settings.camCD));
+                ccD.StartCoroutine(ccD.ZoomTo(selectedOBJ.gameObject, Settings.camCD));
                 break;
             case "DATA":
                 selectedVec = target.transform.GetComponent<Vector>();
                 selectedVec.Select(true);
-                StartCoroutine(ZoomTo(target, Settings.camCD));
+                ccD.StartCoroutine(ccD.ZoomTo(target, Settings.camCD));
                 break;
             case "WAYPOINT":
                 selectedWP = target.GetComponent<Waypoint>();
@@ -273,10 +220,10 @@ public class Main : MonoBehaviour {
             else if (!Settings.VIVE)
                 MM.Show(!MM.shown);
             else {
-                if (program.objStack[0].exp)
+                if (program.objStack[0].exp == 2)
                     program.objStack[0].AllCollapse(false);
                 else
-                    program.objStack[0].Explode(true, Settings.countDown);
+                    program.objStack[0].AllExplode(2, 0, false);
             }
 
 
@@ -294,12 +241,12 @@ public class Main : MonoBehaviour {
                             SelectUp(hit.transform.gameObject); // get parent function/obj/data -> select;
                     }
                     else if (!Settings.vrMode)
-                        StartCoroutine(ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
-                    else if(Settings.VIVE && program.exp) {
+                        StartCoroutine(ccD.ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
+                    else if (Settings.VIVE && program.exp) {
                         OBJGroup objG = program.objStack[0];
                         program.objStack.RemoveAt(0);
                         program.objStack.Insert(program.objStack.Count, objG);
-                        program.StartCoroutine(program.Explode(true, Settings.countDown));
+                        program.Explode(true, false);
 
                     }
                 }
@@ -316,7 +263,7 @@ public class Main : MonoBehaviour {
                     if (!program.objStack[0].AllCollapsed())
                         program.objStack[0].AllCollapse(true);
                     else
-                        program.objStack[0].Explode(false, Settings.countDown);
+                        program.objStack[0].AllExplode(1, 0, false);
 
 
             }
@@ -384,6 +331,9 @@ public class Main : MonoBehaviour {
 
     // UPDATE;
     void Update() {
+        //  if (Settings.VIVE)
+        //      return;
+
         if (CE.gameObject.activeInHierarchy)
             if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.PageDown))
                 CE.Close();
@@ -392,6 +342,7 @@ public class Main : MonoBehaviour {
 
         // MOUSE / Gaze ..............
         // HIGHLIGHT: create ray from mouse point and test if it intersects with object;
+        /*
         if (Settings.vrMode)
             ray = new Ray(cam.transform.position, cam.transform.TransformDirection(Vector3.forward));
         else
@@ -411,7 +362,7 @@ public class Main : MonoBehaviour {
                 hovTarget = null;
             }
         }
-
+        */
         if (!Settings.gear) {
             // Input Handler Mapping;
             if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.PageUp) || Input.GetKeyDown(KeyCode.LeftArrow))
@@ -479,7 +430,7 @@ public class Main : MonoBehaviour {
             if (program.exp)
                 program.StartCoroutine(program.Executor());
             else
-                program.StartCoroutine(program.Explode(true, Settings.countDown));
+                program.Explode(true, false);
 
         if (Input.GetKeyDown(KeyCode.Space))
             Settings.SetPause(); //pause/unpause;
@@ -524,10 +475,6 @@ public class Main : MonoBehaviour {
 
         return global;
 
-    }
-
-    void SetOverheadPos() {
-        overheadPos = new Vector3(0f, Mathf.Pow(program.objStack[0].bigH, 1.01f) * 1.4f, program.objStack[0].aveZ);
     }
 
 }

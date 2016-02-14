@@ -51,7 +51,7 @@ public class MainMenu : MonoBehaviour {
             upperLeft = menuCenter;        
 
         // TITLE;
-        title = Items.NewText("P   R   I   M   E", false, 20, TextAnchor.MiddleLeft);
+        title = Items.NewText("P   R   I   M   E", false, 20, TextAnchor.MiddleLeft, false);
         title.font = (Font)Resources.Load("Fonts/JLSDATAGOTHICR_NC");
         title.tag = "THEMETEXT";
         title.color = new Color(.4f, .4f, .4f, .5f);
@@ -62,7 +62,7 @@ public class MainMenu : MonoBehaviour {
         title.transform.localPosition = upperLeft;
 
         // THEME;
-        theme = Items.NewText("Theme:", false, 20, TextAnchor.MiddleLeft);
+        theme = Items.NewText("Theme:", false, 20, TextAnchor.MiddleLeft, false);
         theme.transform.SetParent(transform, false);
         theme.transform.localEulerAngles = Vector3.zero;
         theme.transform.localScale = new Vector3(.1f, .1f, .1f);
@@ -73,26 +73,26 @@ public class MainMenu : MonoBehaviour {
         ShowThemes(false);
 
         // LOAD;
-        load = Items.NewText("Load:", false, 20, TextAnchor.MiddleLeft);
+        load = Items.NewText("Load:", false, 20, TextAnchor.MiddleLeft, false);
         load.transform.SetParent(transform, false);
         load.transform.localEulerAngles = Vector3.zero;
         load.transform.localScale = new Vector3(.1f, .1f, .1f);
         load.transform.localPosition = new Vector2(upperLeft.x, upperLeft.y - 35f * 2f - 10f);
 
-        currFile = Items.NewText(main.program.label.text, false, 20, TextAnchor.MiddleLeft);
+        currFile = Items.NewText(main.program.label.text, false, 20, TextAnchor.MiddleLeft, false);
         currFile.transform.SetParent(transform, false);
         currFile.transform.localEulerAngles = Vector3.zero;
         currFile.transform.localScale = new Vector3(.1f, .1f, .1f);
         currFile.transform.localPosition = new Vector2(load.transform.localPosition.x + indent, load.transform.localPosition.y);
 
         // IPS;
-        IPS = Items.NewText("IPS:", false, 20, TextAnchor.MiddleLeft);
+        IPS = Items.NewText("IPS:", false, 20, TextAnchor.MiddleLeft, false);
         IPS.transform.SetParent(transform, false);
         IPS.transform.localEulerAngles = Vector3.zero;
         IPS.transform.localScale = new Vector3(.1f, .1f, .1f);
         IPS.transform.localPosition = new Vector2(upperLeft.x, upperLeft.y - 35f * 3f - 10f);
 
-        currIPS = Items.NewText("0.0", false, 20, TextAnchor.MiddleLeft);
+        currIPS = Items.NewText("0.0", false, 20, TextAnchor.MiddleLeft, false);
         currIPS.transform.SetParent(transform, false);
         currIPS.transform.localEulerAngles = Vector3.zero;
         currIPS.transform.localScale = new Vector3(.1f, .1f, .1f);
@@ -165,7 +165,8 @@ public class MainMenu : MonoBehaviour {
         Canvas can = GetComponent<Canvas>();
         for (int ii = 0; ii > 1; ii--) {
             can.planeDistance = Mathf.Lerp(can.planeDistance, endZ, (1f / ii));
-            yield return new WaitForFixedUpdate();
+            // yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete;
@@ -276,7 +277,7 @@ public class MainMenu : MonoBehaviour {
 
         themeInt.transform.Rotate(Vector3.right * 90f);
 
-        currTheme = Items.NewText(passName, false, 20, TextAnchor.MiddleLeft);
+        currTheme = Items.NewText(passName, false, 20, TextAnchor.MiddleLeft, true);
         currTheme.font = passFont;
         currTheme.tag = "THEMETEXT";
         currTheme.color = c2;

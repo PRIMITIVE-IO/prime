@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 
 public class BoundingBox : MonoBehaviour {
-    public Renderer rend;
+    public BoxCollider boxCol;
 
     public float diagonal;
     public float longLeg;
@@ -15,17 +15,17 @@ public class BoundingBox : MonoBehaviour {
         gameObject.tag = "BOUNDINGBOX";
         //Rigidbody rb = gameObject.AddComponent<Rigidbody>();
         //rb.isKinematic = true;
-        rend = GetComponent<Renderer>();
+        boxCol = GetComponent<BoxCollider>();
     }
 
     public void SetSize(Vector3 center, Vector3 size) {
         transform.position = center;
-        transform.localScale = size;
+        boxCol.size = size;
         SetLegs();
     }
 
     void SetLegs() {
-        Vector3 box = gameObject.GetComponent<BoxCollider>().size;
+        Vector3 box = boxCol.size;
         Vector3 tSize = new Vector3(box.x * transform.localScale.x * .5f, box.y * transform.localScale.y * .5f, box.z * transform.localScale.z * .5f);
         float shortest = Mathf.Min(tSize.x, tSize.y, tSize.z);
 

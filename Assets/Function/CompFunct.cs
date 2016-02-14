@@ -35,16 +35,16 @@ public class CompFunct : Function {
         float dropD = 10f * Settings.globalScale;
 
         // add waypoints;
-        AddWaypoint(Items.NewWaypoint(true, "U"), Vector3.zero, "U"); // point for return Var;
-        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(-x3, 0f, y1), "I"); // point for LHS Comp;
-        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(x3, 0f, y1), "I"); // point for RHS Comp;
+        AddWaypoint(Items.NewWaypoint(true, "U", false), Vector3.zero, "U"); // point for return Var;
+        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(-x3, 0f, y1), "I"); // point for LHS Comp;
+        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(x3, 0f, y1), "I"); // point for RHS Comp;
 
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-x1, 0f, y1), "O"); // point for LHS path;
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(x1, 0f, y1), "O"); // point for RHS path;
+        AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(-x1, 0f, y1), "O"); // point for LHS path;
+        AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(x1, 0f, y1), "O"); // point for RHS path;
 
-        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(-x1, 0f, y1 - dropD), "I"); // point for LHS input;
-        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(x1, 0f, y1 - dropD), "I"); // point for RHS input;
-        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, y2), "I"); // point for Equal input;
+        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(-x1, 0f, y1 - dropD), "I"); // point for LHS input;
+        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(x1, 0f, y1 - dropD), "I"); // point for RHS input;
+        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, y2), "I"); // point for Equal input;
 
         totalInp = 2;
 
@@ -217,9 +217,10 @@ public class CompFunct : Function {
     // ANIMATION Functions;
     IEnumerator Rise(int passCD) {
         // animate;
-        for (int ii = passCD; ii > 0; ii--) {
+        for (int ii = passCD; ii > 1; ii--) {
             comparer.transform.position = Vector3.Lerp(comparer.transform.position, compTrit1.transform.position, (float)(passCD - ii) / passCD);
-            yield return new WaitForFixedUpdate();
+            // yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete: comp next level;

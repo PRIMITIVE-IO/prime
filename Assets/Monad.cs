@@ -156,7 +156,8 @@ public abstract class Monad : GraphicalController {
         for (int ii = passCD; ii > 1; ii--) {
             currCD = ii;
             Exploder(1f / ii);
-            yield return new WaitForFixedUpdate();
+            //  yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         Exploding = null;

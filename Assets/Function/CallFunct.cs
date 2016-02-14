@@ -1,12 +1,14 @@
 ﻿using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.UI;
 
 public class CallFunct : Function {
 
     // Persistent Objects;
     // External;
     public IOFunct receiverIO; // IO;   
+                               // public Text label;
 
     // Waypoints;
     public Waypoint escapeWP; // WP at edge of Public membrane;
@@ -31,20 +33,20 @@ public class CallFunct : Function {
     void Awake() {
         backType = 0;
         // add ret waypoint;
-        AddWaypoint(Items.NewWaypoint(true, "U"), Vector3.zero, "U"); // point for return Var;
+        AddWaypoint(Items.NewWaypoint(true, "U", false), Vector3.zero, "U"); // point for return Var;
         returnWP.SetToReceive(0);
 
         // add mid routing wp - 0;
-        Waypoint midWP = Items.NewWaypoint(false, "O");
+        Waypoint midWP = Items.NewWaypoint(false, "O", false);
         AddWaypoint(midWP, new Vector3(0f, 0f, -varD1 * .5f), "O");
         midWP.transform.Rotate(Vector3.up, 90f);
 
         // add side routing wp - 1;
-        Waypoint sideWP = Items.NewWaypoint(false, "O");
+        Waypoint sideWP = Items.NewWaypoint(false, "O", false);
         AddWaypoint(sideWP, new Vector3(varD1, 0f, -varD1 * .5f), "O");
 
         // dummy iWP;
-        AddWaypoint(Items.NewWaypoint(true, "I"), Vector3.zero, "I");
+        AddWaypoint(Items.NewWaypoint(true, "I", false), Vector3.zero, "I");
         inputWPs[0].gameObject.SetActive(false);
 
         StraightLink sL = Items.NewStraightLink(returnWP, routingWPs[0], transform);
@@ -68,8 +70,8 @@ public class CallFunct : Function {
     }
 
     public override void DrawMachinery() {
-        // small dot at middle .;
-        // );
+        // arrow;
+        // <;
         spinner = Items.NewPoly(false);
 
         Vector3[] verts = new Vector3[4];
@@ -87,7 +89,12 @@ public class CallFunct : Function {
         machineModels.Add(spinner.rend);
 
         base.DrawMachinery();
+        /*
+        label = Items.NewText(name, false, 20, TextAnchor.MiddleLeft, true);
+        label.transform.SetParent(transform, false);
+        label.gameObject.SetActive(false);
         label.transform.localPosition = new Vector3(varD1 * .5f + .5f * Settings.globalScale, 0f, -varD1 * .5f - 1f * Settings.globalScale);
+    */
     }
 
     // ACTION Functions;
@@ -168,8 +175,8 @@ public class CallFunct : Function {
         routingWPs[1].transform.localPosition = new Vector3(-varD1, 0f, -varD1 * .5f);
         spinRot = -90f;
         spinner.transform.localRotation = Quaternion.Euler(new Vector3(0f, -180f, 0f));
-        label.alignment = TextAnchor.MiddleRight;
-        label.transform.localPosition = new Vector3(-varD1 * .5f - .5f * Settings.globalScale, 0f, -varD1 * .5f - 1f * Settings.globalScale);
+        //label.alignment = TextAnchor.MiddleRight;
+       // label.transform.localPosition = new Vector3(-varD1 * .5f - .5f * Settings.globalScale, 0f, -varD1 * .5f - 1f * Settings.globalScale);
 
     }
 
@@ -206,7 +213,7 @@ public class CallFunct : Function {
         Waypoint newInp;
         StraightLink sL;
         for (int ii = 0; ii < numInp; ii++) {
-            newInp = Items.NewWaypoint(true, "I");
+            newInp = Items.NewWaypoint(true, "I", false);
             AddWaypoint(newInp, new Vector3(spacing * (-(float)numInp / 2f + ii + .5f), 0f, -varD1 - 2f * Settings.globalScale), "I");
 
             sL = Items.NewStraightLink(routingWPs[0], newInp, transform);
@@ -255,8 +262,10 @@ public class CallFunct : Function {
 
     IEnumerator DelaySwitch(int passCD) {
         // wait;
-        for (int ii = passCD; ii > 0; ii--)
-            yield return new WaitForFixedUpdate();
+        for (int ii = passCD; ii > 1; ii--) {
+          //  yield return new WaitForFixedUpdate();
+            yield return null;
+        }
 
         // on complete;
         StartCoroutine(Switch(Settings.realCountDown));
@@ -266,9 +275,10 @@ public class CallFunct : Function {
     IEnumerator Switch(int passCD) {
         // animate;
         Quaternion final = Quaternion.Euler(new Vector3(0f, spinRot, 0f));
-        for (int ii = passCD; ii > 0; ii--) {
+        for (int ii = passCD; ii > 1; ii--) {
             spinner.transform.localRotation = Quaternion.Lerp(spinner.transform.localRotation, final, (float)(passCD - ii) / passCD);
-            yield return new WaitForFixedUpdate();
+            //  yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete;

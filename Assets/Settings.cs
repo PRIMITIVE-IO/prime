@@ -10,12 +10,13 @@ public static class Settings {
     public static bool ExplodeTrits = false;
     //  public static bool vrMode = VRDevice.isPresent;
     //  public static bool vrMode = (VRSettings.loadedDevice != VRDeviceType.None);
-    public static bool vrMode = false;
-    public static bool VIVE = false;
+    public static bool vrMode = true;
+    public static bool VIVE = true;
     public static bool gear = false;
 
     // Countdown Vars;
     public static int countDown = 40;
+    public static int solveCountDown = 40;
     public static int realCountDown;
     public static int longDMult = 3;
     public static int midDMult = 3;
@@ -155,7 +156,7 @@ public static class Settings {
         foreach (GameObject gO in allLinks) {
             tempLink = gO.GetComponent<Link>();
             tempLink.colorList = new Color[5] { noColor, linkOffColor, onColor, dimColor, errorColor };
-            tempLink.StartCoroutine(tempLink.SetState(tempLink.state, 0));
+            tempLink.StartCoroutine(tempLink.SetState(tempLink.Clones[0], tempLink.state, 0));
             if (!tempLink.gameObject.activeInHierarchy)
                 tempLink.reset = true;
         }
@@ -189,7 +190,7 @@ public static class Settings {
                     if (!tempLink.gameObject.activeInHierarchy)
                         tempLink.reset = true;
                     else
-                        tempLink.StartCoroutine(tempLink.SetState(tempLink.state, 0));
+                        tempLink.StartCoroutine(tempLink.SetState(tempLink.Clones[0], tempLink.state, 0));
                 }
             }
         }
@@ -429,7 +430,7 @@ public static class Settings {
             paused = true;
         }
         else {
-            Time.timeScale = 2f;
+            Time.timeScale = 1f;
             paused = false;
         }
     }

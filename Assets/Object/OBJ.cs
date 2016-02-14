@@ -27,9 +27,11 @@ public class OBJ : MonoBehaviour {
 
     // Animation Vars;
     public float myAlpha; // current obj rotation relative to main fan;
+    public Vector3 openPosition;
+    public Vector3 closedPosition;
 
     // State Vars;
-    bool exp = true;
+    public bool exp = true;
     bool collidersOn = true;
     public bool mounted = false;
     public int uniqueScore = 0;
@@ -65,7 +67,7 @@ public class OBJ : MonoBehaviour {
         nucleus.parentObj = this;
 
         // create label;
-        label = Items.NewText(name, true, 80, TextAnchor.MiddleLeft);
+        label = Items.NewText(name, true, 80, TextAnchor.MiddleLeft, true);
         label.transform.SetParent(transform, false);
         label.transform.Rotate(Vector3.forward * -90f);
     }
@@ -108,38 +110,77 @@ public class OBJ : MonoBehaviour {
     }
 
     // ACTION Functions;
-    public void Explode(bool passExp, int passCD) {
+    public void Explode(bool passExp, int passCD, bool animate) {
+        // Explode - all functions/vars are visible at range / Collapse - Public Functions are miniture and visible;
         exp = passExp;
+        EnableColliders(false);
 
-        foreach (LinkGroup lG in extLinkGs)
-            lG.Show(passExp);
-
+        // Declare mode for mem reference (directed/fan) / Show hide privem;
         if (exp) {
             mode = 1;
             privMem.gameObject.SetActive(true);
+
+            // retract parent OBJ;     
+            if (pubMem.AllCollapsed() && privMem.AllCollapsed()) {
+                // Parent OBJ is fully collapsed and can be set to min radius relative to main;
+                parentObjGroup.SetObjR();
+                openPosition = new Vector3(parentObjGroup.minObjR * Mathf.Sin(myAlpha), 0f, parentObjGroup.minObjR * Mathf.Cos(myAlpha));
+            }
+            else {
+                // retract parent OBJ to distance of tallest functionC;
+                openPosition = new Vector3((pubMem.memR + parentObjGroup.defaultMinObjR) * Mathf.Sin(myAlpha), 0f, (pubMem.memR + parentObjGroup.defaultMinObjR) * Mathf.Cos(myAlpha));
+                parentObjGroup.SetLargestObjR();
+            }
         }
-        else
+        else {
             mode = 0;
+            openPosition = new Vector3(parentObjGroup.exp * parentObjGroup.minCollapsedObjR * Mathf.Sin(myAlpha), 0f, parentObjGroup.exp * parentObjGroup.minCollapsedObjR * Mathf.Cos(myAlpha));
+        }
 
+        // Animate explode/collapse of membranes/nucleus;
         if (privMem.gameObject.activeInHierarchy)
-            privMem.StartCoroutine(privMem.Explode(passExp, passCD));
-        pubMem.StartCoroutine(pubMem.Explode(passExp, passCD));
-
+            privMem.Explode(passExp, passCD, animate);
+        pubMem.Explode(passExp, passCD, animate);
         nucleus.StartCoroutine(nucleus.Explode(passExp, passCD));
 
+        // Grow/shrink object label;
         float sclr = 1f * Settings.globalScale;
         if (label.fontSize > 400)
             sclr = ((float)label.fontSize / 400f) * Settings.globalScale;
-
         if (exp)
             label.transform.localScale = new Vector3(.01f * sclr, .01f * sclr, .01f * sclr);
         else {
             label.transform.localScale = new Vector3(.005f * sclr, .005f * sclr, .005f * sclr);
+
+            // ensure that intObLinks are visible when collapsed;
             foreach (StraightLink sL in pubMem.intObjLinks)
                 if (sL.myLGs.Count > 0)
                     sL.Show(true, true);
         }
 
+        if (animate) 
+            StartCoroutine(ExplodeAnim(passCD));        
+        else
+            EnableColliders(true);
+
+
+    }
+
+    IEnumerator ExplodeAnim(int passCD) {
+        // animate retraction;
+        for (int ii = passCD; ii > 1; ii--) {
+            Exploder(1f / (float)ii, transform.localPosition);
+            yield return null;
+        }
+
+        // on complete;
+        Exploder(1f, transform.localPosition);
+        EnableColliders(true);
+    }
+
+    public void Exploder(float lerp, Vector3 from) {
+        transform.localPosition = Vector3.Lerp(from, openPosition, lerp);
+        pubMem.UpdateConduitWPs();
     }
 
     public void SetState(int passState, int passCD) {
@@ -147,34 +188,12 @@ public class OBJ : MonoBehaviour {
     }
 
     public void EnableColliders(bool passEnable) {
-        if (passEnable != collidersOn) {
-            collidersOn = passEnable;
-            foreach (FunctCont fC in pubMem.functCList)
-                fC.ShowAllBounds(passEnable);
+        collidersOn = passEnable;
+        foreach (FunctCont fC in pubMem.functCList)
+            fC.ShowAllBounds(passEnable);
 
-            foreach (FunctCont fC in privMem.functCList)
-                fC.ShowAllBounds(passEnable);
-        }
-    }
-
-    // ANIMATION Functions;
-    public void Centerer(Membrane passMem, float lerp) {
-        // find extreme angle - divide in half and center membrane;
-        float centAng = CenterAng(passMem);
-        passMem.transform.localRotation = Quaternion.Lerp(passMem.transform.localRotation, Quaternion.Euler(new Vector3(0f, -centAng, 0f)), lerp);
-
-    }
-
-    float CenterAng(Membrane passMem) {
-        if (mode == 1) {
-            float testAng = 0f;
-            foreach (FunctCont fC in passMem.functCList)
-                if (fC.transform.localEulerAngles.y > testAng)
-                    testAng = fC.transform.localEulerAngles.y;
-
-            return testAng * .5f;
-        }
-        return 0;
+        foreach (FunctCont fC in privMem.functCList)
+            fC.ShowAllBounds(passEnable);
     }
 
     public void UpdateAllExtLinkGs() {

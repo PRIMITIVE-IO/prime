@@ -76,7 +76,8 @@ public class Socket : Polygon {
 
         for (int ii = passCD; ii > 0; ii++) {
             Discharger(rend, (float)(passCD - ii) / passCD);
-            yield return new WaitForFixedUpdate();
+            // yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         Discharger(rend, 1f);

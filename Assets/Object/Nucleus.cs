@@ -23,7 +23,7 @@ public class Nucleus : MonoBehaviour {
     public float nucR = 3f * Settings.globalScale;
 
     public Color[] outlineColorList = new Color[5] { Settings.noColor, Settings.outOffColor, Settings.onColor, Settings.dimColor, Settings.errorColor };
-    
+
     // INIT Functions;
     void Awake() {
         // init ring and filler;
@@ -37,6 +37,9 @@ public class Nucleus : MonoBehaviour {
         // create new group section (won't always be like this);
         List<Vector> newList = NewVarGroup();
         groupList.Add(newList);
+
+        BoxCollider boxCol = Items.AddBoxCollider(gameObject);
+        boxCol.size = new Vector3(nucR * 1.5f, nucR * .5f, nucR * 1.5f);
 
     }
 
@@ -95,9 +98,10 @@ public class Nucleus : MonoBehaviour {
     public IEnumerator Explode(bool passExp, int passCD) {
         exp = passExp;
 
-        for (int ii = passCD; ii > 0; ii--) {
+        for (int ii = passCD; ii > 1; ii--) {
             Exploder(1f / (float)passCD);
-            yield return new WaitForFixedUpdate();
+            // yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete;
@@ -145,7 +149,8 @@ public class Nucleus : MonoBehaviour {
     IEnumerator Fan(int passCD) {
         for (int ii = passCD; ii > 1; ii--) {
             Fanner(1f / ii);
-            yield return new WaitForFixedUpdate();
+            // yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         Fanner(1f);

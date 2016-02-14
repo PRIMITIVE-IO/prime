@@ -16,10 +16,10 @@ public class ModFunct : Function {
 
     void Awake() {
         backType = 2;
-        Waypoint retWay = Items.NewWaypoint(true, "U");
+        Waypoint retWay = Items.NewWaypoint(true, "U", false);
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
         returnWP = retWay;
-        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for modding Var;
+        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for modding Var;
 
         StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         internalLinks.Add(sL);
@@ -111,7 +111,7 @@ public class ModFunct : Function {
     IEnumerator Rise(int passCD) {
         // animate;
         /*
-        for (int ii = passCD; ii > 0; ii--) {
+        for (int ii = passCD; ii > 1; ii--) {
             ring1.transform.position = Vector3.Lerp(ring1.transform.position, checkTrit.transform.position, (float)(passCD - ii) / passCD);
             yield return new WaitForFixedUpdate();
         }

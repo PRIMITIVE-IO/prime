@@ -16,9 +16,9 @@ public class ArrayVec : Vector {
 
     // INIT Functions;
     void Awake() {
-        labelText = Items.NewText("", false, 20, TextAnchor.MiddleLeft);
-        labelText.transform.parent.parent = transform;
-        labelText.gameObject.SetActive(false);
+        //labelText = Items.NewText("", false, 20, TextAnchor.MiddleLeft, true);
+        //labelText.transform.parent.parent = transform;
+        //labelText.gameObject.SetActive(false);
     }
 
     // ACTION Functions;
@@ -80,7 +80,7 @@ public class ArrayVec : Vector {
 
     public void AddInps(int length) {
         for (int ii = 0; ii < length; ii++)
-            AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(spacing * (-(float)length * .5f + ii + .5f * Settings.globalScale), 0f, 0f), "I");
+            AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(spacing * (-(float)length * .5f + ii + .5f * Settings.globalScale), 0f, 0f), "I");
     }
 
     void SpaceInps() {
@@ -99,15 +99,17 @@ public class ArrayVec : Vector {
                 // spread handles of parent WP;
                 parentWay.Spread(inputWPs[0].transform.position, inputWPs[inputWPs.Count - 1].transform.position);
             }
-            yield return new WaitForFixedUpdate();
+            // yield return new WaitForFixedUpdate();
+            yield return null;
         }
     }
 
     protected override IEnumerator Collapse(int passCD) {
-        for (int ii = passCD; ii > 0; ii--) {
+        for (int ii = passCD; ii > 1; ii--) {
             foreach (Waypoint wp in inputWPs)
                 wp.transform.localPosition = Vector3.Lerp(wp.transform.localPosition, Vector3.zero, (passCD - ii) / passCD);
-            yield return new WaitForFixedUpdate();
+            // yield return new WaitForFixedUpdate();
+            yield return null;
         }
     }
 
@@ -119,7 +121,6 @@ public class ArrayVec : Vector {
         boundingBox.transform.localScale = new Vector3(width, 1f, 5f);
         boundingBox.transform.parent = transform;
         boundingBox.transform.localRotation = Quaternion.Euler(Vector3.zero);
-        boundingBox.rend.enabled = false;
     }
 
 }

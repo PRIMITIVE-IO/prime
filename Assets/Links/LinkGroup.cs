@@ -32,6 +32,7 @@ public class LinkGroup : GraphicalController {
     bool enterLeft = false;
     public bool drawn = false;
     bool update = false;
+    public bool twoWay = false;
 
     // Calibration vars;
     float speedFactor = 50f * Settings.globalScale;
@@ -172,7 +173,7 @@ public class LinkGroup : GraphicalController {
             lastWP = receiverIO.parentFunctCont.parentMem.intObWPs[0];
             AddLink(lastWP.myIntObjLink, false, false);
             receiverIO.parentFunctCont.parentObj.extLinkGs.Add(this);
-            
+
         }
 
         if (!recursive) {
@@ -216,7 +217,7 @@ public class LinkGroup : GraphicalController {
 
         // go to nucleus;
         Membrane parentMem = cf.GetIOFunct().parentFunctCont.parentMem;
-        Waypoint newEsc = Items.NewWaypoint(false, "escVar");
+        Waypoint newEsc = Items.NewWaypoint(false, "escVar", false);
         newEsc.escUp = false;
         newEsc.toNuc = true;
         newEsc.transform.parent = parentMem.transform;
@@ -237,32 +238,59 @@ public class LinkGroup : GraphicalController {
     }
 
     public override IEnumerator GraphicalSolve(params int[] values) {
-        foreach (var link in Links) {
-            link.SmartClone();
-            link.StartCoroutine(link.SetState(2, 0));
+        // clone links for send / if two-way -> clone 2nd set for the return route;
+        Polygon cloneLink;
+        Polygon twoWayPair;
+        List<Polygon> cloneLinks = new List<Polygon>();
+        foreach (Link link in Links) {
+            cloneLink = link.SmartClone(null, 1);
+            link.StartCoroutine(link.SetState(cloneLink.GetComponent<Polygon>(), 2, 0));
+            cloneLinks.Add(cloneLink);
+            if (twoWay) {
+                // create return path and shrink to ~zero length;
+                twoWayPair = link.SmartClone(this, 0);
+                cloneLink.twoWayPair = twoWayPair;
+                link.StartCoroutine(link.SetState(cloneLink.GetComponent<Polygon>(), 3, 0));
+                if (link.straightLink) {
+                    twoWayPair.transform.localScale = new Vector3(twoWayPair.transform.localScale.x, twoWayPair.transform.localScale.y, .00001f);
+                    twoWayPair.transform.position = link.From.transform.position;
+                }
+                else {
+
+                }
+
+            }
         }
 
+        // send vars along each link / if two-way -> include trailing link;
         int count = 0;
-        foreach (var link in Links) {
-            yield return link.StartCoroutine(link.SendAB(forRev[count], System.Convert.ToInt16(link.GetLength() * Settings.realCountDown / speedFactor), (values != null && values.Length > 0) ? values[0] : 0));
+        foreach (Link link in Links) {
+            yield return link.StartCoroutine(link.SendAB(cloneLinks[count], forRev[count], System.Convert.ToInt16(link.GetLength() * Settings.realCountDown / speedFactor), (values != null && values.Length > 0) ? values[0] : 0));
             count++;
         }
 
+        // Continue the link animation to split LinkGroups;
         for (int g = 0; g < afterSplit.Count - 1; ++g)
-            afterSplit[g].StartCoroutine(afterSplit[g].GraphicalSolve(1));
+            afterSplit[g].StartCoroutine(afterSplit[g].GraphicalSolve(values));
 
         if (afterSplit.Count > 0)
-            yield return afterSplit[afterSplit.Count - 1].StartCoroutine(afterSplit[afterSplit.Count - 1].GraphicalSolve(1));
+            yield return afterSplit[afterSplit.Count - 1].StartCoroutine(afterSplit[afterSplit.Count - 1].GraphicalSolve(values));
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
-        foreach (var link in Links) {
-            link.SmartClone();
-            link.StartCoroutine(link.SetState(2, 0));
+        Polygon cloneLink;
+        List<Polygon> cloneLinks = new List<Polygon>();
+        foreach (Link link in Links) {
+            if (!twoWay)
+                cloneLink = link.SmartClone(null, 1);
+            else
+                cloneLink = link.FindInstance(this);
+            cloneLinks.Add(cloneLink);
+            link.StartCoroutine(link.SetState(cloneLink, 2, 0));
         }
 
         for (int i = Links.Count - 1; i >= 0; --i)
-            yield return Links[i].StartCoroutine(Links[i].SendAB(!forRev[i], System.Convert.ToInt16(Links[i].GetLength() * Settings.realCountDown / speedFactor), (values != null && values.Length > 0) ? values[0] : 0));
+            yield return Links[i].StartCoroutine(Links[i].SendAB(cloneLinks[i], !forRev[i], System.Convert.ToInt16(Links[i].GetLength() * Settings.realCountDown / speedFactor), (values != null && values.Length > 0) ? values[0] : 0));
 
         for (int g = 0; g < afterSplit.Count - 1; ++g)
             afterSplit[g].StartCoroutine(afterSplit[g].GraphicalReturn(1));
@@ -339,7 +367,7 @@ public class LinkGroup : GraphicalController {
     public IEnumerator SetState(int state, int cd) {
         foreach (Link l in Links)
             if (l.gameObject.activeInHierarchy)
-                l.StartCoroutine(l.SetState(state, cd));
+                l.StartCoroutine(l.SetState(l.Clones[0], state, cd));
 
         foreach (LinkGroup g in afterSplit)
             g.StartCoroutine(g.UpdateLinks());
@@ -349,8 +377,14 @@ public class LinkGroup : GraphicalController {
 
     public void Show(bool passShow) {
         shown = passShow;
-        foreach (Link l in links) 
-            l.Show(passShow, false);        
+        foreach (Link l in links) {
+            if (l.GetObjOrGroupContainer(l.transform).tag == "OBJECT") {
+                if (!shown || l.GetObjOrGroupContainer(l.transform).GetComponent<OBJ>().exp)
+                    l.Show(passShow, false);
+            }
+            else
+                l.Show(passShow, false);
+        }
     }
 
     // UPDATE Functions;

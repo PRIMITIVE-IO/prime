@@ -17,10 +17,10 @@ public class MultFunct : Function {
     // INIT Functions;
     void Awake() {
         backType = 2;
-        Waypoint retWay = Items.NewWaypoint(true, "U");
+        Waypoint retWay = Items.NewWaypoint(true, "U", false);
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
         returnWP = retWay;
-        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
+        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
 
         StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         internalLinks.Add(sL);
@@ -134,10 +134,11 @@ public class MultFunct : Function {
 
     IEnumerator Spread(int passCD, MultFunct newMult) {
         // animate;
-        for (int ii = passCD; ii > 0; ii--) {
+        for (int ii = passCD; ii > 1; ii--) {
             transform.localPosition = Vector3.Lerp(transform.localPosition, localHomePos, (float)(passCD - ii) / passCD);
             newMult.transform.localPosition = Vector3.Lerp(newMult.transform.localPosition, newMult.localHomePos, (float)(passCD - ii) / passCD);
-            yield return new WaitForFixedUpdate();
+            //   yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // On complete -> merge newMult;
@@ -150,11 +151,12 @@ public class MultFunct : Function {
 
     IEnumerator Merge(int passCD) {
         // animate;
-        for (int ii = passCD; ii > 0; ii--) {
+        for (int ii = passCD; ii > 1; ii--) {
             data1.transform.localPosition = Vector3.Lerp(data1.transform.localPosition, new Vector3(data1.transform.localPosition.x, checkTrit.transform.localPosition.y, data1.transform.localPosition.z), (float)(passCD - ii) / passCD);
             data2.transform.position = Vector3.Lerp(data2.transform.position, new Vector3(data1.transform.position.x, data2.transform.position.y, data1.transform.position.z), (float)(passCD - ii) / passCD);
             ring.transform.position = checkTrit.transform.position;
-            yield return new WaitForFixedUpdate();
+            // yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // On complete -> merge;
@@ -188,9 +190,10 @@ public class MultFunct : Function {
 
     IEnumerator Rise(int passCD) {
         // animate;
-        for (int ii = passCD; ii > 0; ii--) {
+        for (int ii = passCD; ii > 1; ii--) {
             ring.transform.position = Vector3.Lerp(ring.transform.position, checkTrit.transform.position, (float)(passCD - ii) / passCD);
-            yield return new WaitForFixedUpdate();
+            //    yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete: check next level;

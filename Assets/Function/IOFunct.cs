@@ -6,19 +6,20 @@ using System.Collections.Generic;
 public class IOFunct : Function {
 
     // Persistent Objects;
-    GameObject ioFlipL;
-    GameObject ioFlipR;
+    GameObject ioFlipL, ioFlipR;
     public List<Renderer> sysIOmods = new List<Renderer>();
-    public FunctCont parentFunctCont;
-    public List<CallFunct> CallerList = new List<CallFunct>(); // list of call functions referencing this;
     public Link[] entryLinksL = new Link[5];
     public Link[] entryLinksR = new Link[5];
 
-    //public Waypoint escapeWaypoint;
+    // External;
+    public FunctCont parentFunctCont;
+    public List<CallFunct> CallerList = new List<CallFunct>(); // list of call functions referencing this;
+    public ProgramSemanticController sysIOPSC;
 
     // State Vars;
     bool open = true;
     bool expa = false;
+    public bool fullSize = true;
 
     // Calibration Vars;
     float expaSep = 3f * Settings.globalScale;
@@ -32,11 +33,11 @@ public class IOFunct : Function {
     void Awake() {
         backType = 0;
         // drop route WP;
-        AddWaypoint(Items.NewWaypoint(true, "I"), new Vector3(0f, 0f, -inR - 5f * Settings.globalScale), "I");
+        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, -inR - 5f * Settings.globalScale), "I");
         totalInp = 0;
 
         // return WP (larger label);
-        AddWaypoint(Items.NewWaypoint(true, "U"), new Vector3(0f, 0f, inR + 3f * Settings.globalScale), "U");
+        AddWaypoint(Items.NewWaypoint(true, "U", true), new Vector3(0f, 0f, inR + 3f * Settings.globalScale), "U");
         returnWP.labelText.fontSize = System.Convert.ToInt16(40f * Settings.secSizeMult * 10f);
         returnWP.labelText.GetComponent<RectTransform>().localPosition.Set(returnWP.labelText.transform.localPosition.x, 1f * Settings.globalScale, 0f);
         returnWP.Show(true, true, true);
@@ -45,8 +46,8 @@ public class IOFunct : Function {
         internalLinks.Add(mainLink);
 
         // 0 - 1 L and R entry WPs;
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 5f * Settings.globalScale), "O");
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 5f * Settings.globalScale), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(-inR, 0f, inR + 5f * Settings.globalScale), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(inR, 0f, inR + 5f * Settings.globalScale), "O");
 
         // L and R entry links;
         StraightLink entryLink = Items.NewStraightLink(routingWPs[0], returnWP, transform);
@@ -58,8 +59,8 @@ public class IOFunct : Function {
         entryLinksR[0] = entryLink;
 
         // 2 - 3 Recursive entry WPs;
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 8f * Settings.globalScale), "O");
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 8f * Settings.globalScale), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(-inR, 0f, inR + 8f * Settings.globalScale), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(inR, 0f, inR + 8f * Settings.globalScale), "O");
 
         // recursive entry links (Straight);
         entryLink = Items.NewStraightLink(routingWPs[2], routingWPs[0], transform);
@@ -71,8 +72,8 @@ public class IOFunct : Function {
         entryLinksR[1] = entryLink;
 
         // 4 - 5 External entry WPs;
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(-inR, 0f, inR + 10f * Settings.globalScale), "O");
-        AddWaypoint(Items.NewWaypoint(false, "O"), new Vector3(inR, 0f, inR + 10f * Settings.globalScale), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(-inR, 0f, inR + 10f * Settings.globalScale), "O");
+        AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(inR, 0f, inR + 10f * Settings.globalScale), "O");
 
         // External entry links (Striaight);
         entryLink = Items.NewStraightLink(routingWPs[4], routingWPs[2], transform);
@@ -93,11 +94,6 @@ public class IOFunct : Function {
             sysIOmods.Add(ma);
 
         sysIOmods.Add(backModels[0]);
-        StartCoroutine(DelayAction());
-    }
-
-    IEnumerator DelayAction() {
-        yield return null;
 
         // init fC data after setup;
         if (baseF)
@@ -105,7 +101,6 @@ public class IOFunct : Function {
 
         GetBoundingBox();
         parentFunctCont.GetFCH();
-
     }
 
     public override void DrawMachinery() {
@@ -167,25 +162,47 @@ public class IOFunct : Function {
     }
 
     public IEnumerator FullSize(bool passFull, int passCD) {
+        fullSize = passFull;
+
         Vector3 finalScale = new Vector3(.2f * inR, .2f * thick, .2f * inR);
+        retPad = 5f * Settings.globalScale * .2f;
+        returnWP.Show(passFull, false, passFull);
+        inputWPs[0].Show(passFull, false, false);
+
         if (passFull) {
+            retPad = 5f * Settings.globalScale;
             outlineModels[0].gameObject.SetActive(true);
+
             foreach (Renderer mach in machineModels)
                 mach.gameObject.SetActive(true);
             finalScale = new Vector3(1f * inR, 1f * thick, 1f * inR);
+
+            internalLinks[0].Show(true, true);
+        }
+        else             
+            boundingBox.gameObject.SetActive(false);
+        
+
+        inputWPs[0].MoveTo(new Vector3(0f, 0f, -inR - retPad));
+        StartCoroutine(ExpandInps(false, passCD));
+
+        // animate;
+        for (int ii = passCD; ii > 1; ii--) {
+            backModels[0].transform.localScale = Vector3.Lerp(backModels[0].transform.localScale, finalScale, 1f / (float)ii);            
+            yield return null;
         }
 
-        for (int ii = passCD; ii > 0; ii--) {
-            backModels[0].transform.localScale = Vector3.Lerp(backModels[0].transform.localScale, finalScale, 1f / (float)ii);
-            yield return new WaitForFixedUpdate();
-        }
-
+        // on complete;
         backModels[0].transform.localScale = finalScale;
         if (!passFull) {
             outlineModels[0].gameObject.SetActive(false);
             foreach (Renderer mach in machineModels)
                 mach.gameObject.SetActive(false);
+
+            internalLinks[0].Show(false, true);
         }
+        else 
+            boundingBox.gameObject.SetActive(true);
     }
 
     public override void Select(bool select) {
@@ -201,7 +218,7 @@ public class IOFunct : Function {
     }
 
     public Waypoint AddInput(string passName) {
-        Waypoint newInpWP = Items.NewWaypoint(true, passName);
+        Waypoint newInpWP = Items.NewWaypoint(true, passName, false);
         AddWaypoint(newInpWP, Vector3.zero, "I");
         newInpWP.OrientName(1);
         newInpWP.transform.localEulerAngles = new Vector3(0f, -60f, 0f);
@@ -217,7 +234,8 @@ public class IOFunct : Function {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
             Toggler(1f / ii);
-            yield return new WaitForFixedUpdate();
+            //  yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete;
@@ -251,27 +269,34 @@ public class IOFunct : Function {
         if (expa) {
             entryLinksL[0].Show(false, false);
             entryLinksR[0].Show(false, false);
+            for (int ii = 1; ii < inputWPs.Count; ii++)
+                inputWPs[ii].Show(true, false, true);
+
         }
 
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
             Expander((float)(passCD - ii) / passCD);
-            yield return new WaitForFixedUpdate();
+            //  yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete;
         Expander(1f);
 
         if (!expa) {
+            for (int ii = 1; ii < inputWPs.Count; ii++)
+                inputWPs[ii].Show(false, false, false);
+
             if (entryLinksL[0].myLGs.Count > 0) {
                 entryLinksL[0].Show(true, false);
                 if (entryLinksL[0].gameObject.activeInHierarchy)
-                    entryLinksL[0].StartCoroutine(entryLinksL[0].SetState(1, 0));
+                    entryLinksL[0].StartCoroutine(entryLinksL[0].SetState(entryLinksL[0].Clones[0], 1, 0));
             }
             if (entryLinksR[0].myLGs.Count > 0) {
                 entryLinksR[0].Show(true, false);
-                if (entryLinksL[0].gameObject.activeInHierarchy)
-                    entryLinksR[0].StartCoroutine(entryLinksR[0].SetState(1, 0));
+                if (entryLinksR[0].gameObject.activeInHierarchy)
+                    entryLinksR[0].StartCoroutine(entryLinksR[0].SetState(entryLinksR[0].Clones[0], 1, 0));
             }
         }
     }

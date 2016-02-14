@@ -59,8 +59,8 @@ public class FunctCont : GraphicalController {
         llWPCont.transform.SetParent(transform, false);
 
         // 0 - 1 Side external bypass WPs;
-        routingWPs[0] = Items.NewWaypoint(false, "O-LBypass");
-        routingWPs[1] = Items.NewWaypoint(false, "O-RBypass");
+        routingWPs[0] = Items.NewWaypoint(false, "O-LBypass", false);
+        routingWPs[1] = Items.NewWaypoint(false, "O-RBypass", false);
 
         routingWPs[0].rhs = false;
         routingWPs[1].rhs = true;
@@ -69,8 +69,8 @@ public class FunctCont : GraphicalController {
         routingWPs[1].myTipGroup = urWPCont;
 
         // 10 - 11 bottom internal WPs;
-        routingWPs[2] = Items.NewWaypoint(false, "O-LInternal");
-        routingWPs[3] = Items.NewWaypoint(false, "O-RInternal");
+        routingWPs[2] = Items.NewWaypoint(false, "O-LInternal", false);
+        routingWPs[3] = Items.NewWaypoint(false, "O-RInternal", false);
 
         routingWPs[2].rhs = false;
         routingWPs[3].rhs = true;
@@ -82,8 +82,8 @@ public class FunctCont : GraphicalController {
         routingWPs[3].myTipGroup = lrWPCont;
 
         // recursive rouWPs;
-        routingWPs[4] = Items.NewWaypoint(false, "O-LRecursive");
-        routingWPs[5] = Items.NewWaypoint(false, "O-RRecursive");
+        routingWPs[4] = Items.NewWaypoint(false, "O-LRecursive", false);
+        routingWPs[5] = Items.NewWaypoint(false, "O-RRecursive", false);
 
         routingWPs[4].rhs = false;
         routingWPs[5].rhs = true;
@@ -161,7 +161,7 @@ public class FunctCont : GraphicalController {
                 callList.Add(callF);
 
                 callF.name = "CALL:" + cast.scope.ToString() + "." + cast.symb.ToString();
-                callF.label.text = callF.name;
+                //   callF.label.text = callF.name;
                 callF.StartCoroutine(callF.SetState(1, 0));
 
                 monadList.Add(callF);
@@ -209,7 +209,7 @@ public class FunctCont : GraphicalController {
                 string tempName = cast.name;
                 CallFunct callF = (CallFunct)Items.NewFunct(esc.gameObject, "CALL", baseFC, 1);
                 callF.name = tempName;
-                callF.label.text = tempName;
+                //   callF.label.text = tempName;
                 callList.Add(callF);
                 callF.StartCoroutine(callF.SetState(1, 0));
 
@@ -266,9 +266,9 @@ public class FunctCont : GraphicalController {
 
     void LinkIOInputToVar(Waypoint inp1, Waypoint inp2) {
 
-        inp1.labelText.text = inp1.name;
+        //   inp1.labelText.text = inp1.name;
         inp2.name = inp1.name;
-        inp2.labelText.text = inp1.labelText.text;
+        //inp2.labelText.text = inp1.labelText.text;
 
         LinkGroup varToIOLG = Items.NewLinkGroup("VarToIO");
         varToIOLG.transform.SetParent(ioFunct.transform);
@@ -404,11 +404,15 @@ public class FunctCont : GraphicalController {
     }
 
     public void ShowAllBounds(bool passShown) {
-        foreach (Monad mon in monadList)
-            if (mon.name != "IO")
-                if (mon.boundingBox)
-                    mon.boundingBox.gameObject.SetActive(passShown);
+        if (ioFunct.fullSize)
+            ioFunct.boundingBox.gameObject.SetActive(passShown);
 
+        Monad mon;
+        for (int ii = 1; ii < monadList.Count; ii++) {
+            mon = monadList[ii];
+            if (mon.gameObject.activeInHierarchy && mon.boundingBox)
+                mon.boundingBox.gameObject.SetActive(passShown);
+        }
     }
 
     public void Comb() {
@@ -482,7 +486,7 @@ public class FunctCont : GraphicalController {
                 }
         }
     }
-    
+
     // EXPLODE Functions;
     public void Explode(bool passExp, bool upMem, int passCD, bool setFanAng) {
         if (passExp == exp && passCD > 0 || name == "SYSIO")
@@ -501,17 +505,17 @@ public class FunctCont : GraphicalController {
         }
         else {
             StartCoroutine(Flip(false, passCD));
-            foreach (CallFunct callF in callList)
-                callF.label.gameObject.SetActive(false);
+            //  foreach (CallFunct callF in callList)
+            // callF.label.gameObject.SetActive(false);
         }
 
         // check if mem needs updating and perform update on inputs / explode stack fC's
         ioFunct.StartCoroutine(ioFunct.ExpandInps(passExp, passCD));
         if (upMem && parentMem)
-            parentMem.StartCoroutine(parentMem.Fan(passCD));
+            parentMem.Explode(true, passCD, true);
 
         if (passCD > 0)
-            StartCoroutine(IExplode(passCD, setFanAng));
+            StartCoroutine(ExplodeAnimate(passCD, setFanAng));
         else {
             Exploder(1f);
             if (!exp) {
@@ -522,8 +526,8 @@ public class FunctCont : GraphicalController {
             }
             else {
                 parentObj.EnableColliders(true);
-                foreach (CallFunct callF in callList)
-                    callF.label.gameObject.SetActive(true);
+                //  foreach (CallFunct callF in callList)
+                //     callF.label.gameObject.SetActive(true);
             }
         }
 
@@ -533,11 +537,11 @@ public class FunctCont : GraphicalController {
 
     }
 
-    IEnumerator IExplode(int passCD, bool setFanAng) {
+    IEnumerator ExplodeAnimate(int passCD, bool setFanAng) {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
             Exploder(1f / ii);
-            yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete;
@@ -551,16 +555,19 @@ public class FunctCont : GraphicalController {
 
         if (exp) {
             parentObj.EnableColliders(true);
-            foreach (CallFunct callF in callList)
-                callF.label.gameObject.SetActive(true);
+            // foreach (CallFunct callF in callList)
+            //    callF.label.gameObject.SetActive(true);
 
         }
 
     }
 
     void Exploder(float lerp) {
-        foreach (Monad funct in monadList)
-            if (funct.name != "IO") {
+        int count = 0;
+        foreach (Monad funct in monadList) {
+            if (count == 0 && parentMem) // ioFunct;                
+                funct.transform.localPosition = Vector3.Lerp(funct.transform.localPosition, new Vector3(0f, 0f, parentMem.memR - parentMem.ioDrop), lerp);
+            else {
                 if (exp) // set to combed position;
                     funct.transform.localPosition = Vector3.Lerp(funct.transform.localPosition, funct.localHomePos, lerp);
                 else {
@@ -569,6 +576,8 @@ public class FunctCont : GraphicalController {
                     funct.transform.position = Vector3.Lerp(funct.transform.position, new Vector3(ioRouPos.x, ioRouPos.y, ioRouPos.z), lerp);
                 }
             }
+            count++;
+        }
     }
 
     // REFERENCE Functions;
@@ -586,7 +595,7 @@ public class FunctCont : GraphicalController {
         foreach (Monad f in monadList) {
             if (f.name != "IO") {
                 temp = ioFunct.transform.InverseTransformPoint(f.transform.position);
-                w = f.boundingBox.rend.bounds.size.x * .5f;
+                w = f.boundingBox.boxCol.size.x * .5f;
                 if (temp.z < zH)
                     zH = temp.z;
                 if (temp.x + w > posW)
@@ -740,7 +749,7 @@ public class FunctCont : GraphicalController {
 
     public Waypoint NewTip(bool escUp, IOFunct receiver, bool right) {
         // create escapeWP and add to membrane;
-        Waypoint newTip = Items.NewWaypoint(false, "EscapeTip_" + name.ToString());
+        Waypoint newTip = Items.NewWaypoint(false, "EscapeTip_" + name.ToString(), false);
         newTip.escUp = escUp;
 
         newTip.myReceiver = receiver;
@@ -807,7 +816,8 @@ public class FunctCont : GraphicalController {
     IEnumerator Flip(bool open, int passCD) {
         for (int ii = passCD; ii > 1; ii--) {
             Flipper(open, 1f / ii);
-            yield return new WaitForFixedUpdate();
+            //yield return new WaitForFixedUpdate();
+            yield return null;
         }
 
         // on complete;
