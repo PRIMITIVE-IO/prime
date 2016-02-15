@@ -75,16 +75,17 @@ public class OBJGroup : MonoBehaviour {
         // Link all calls and IOs / fan membranes;
         // initial fan;
         foreach (OBJ obj in OBJarr) {
-            obj.privMem.Explode(true, 0, false);
-            obj.pubMem.Explode(true, 0, false);
-            obj.nucleus.StartCoroutine(obj.nucleus.Explode(true, 0));
+            obj.privMem.Explode(true, null);
+            obj.pubMem.Explode(true, null);
+            obj.nucleus.exp = true;
+            obj.nucleus.Exploder(1f);
         }
 
         // second fan...smth is wrong because intObjCondWPs whose rotations are negative are not going to final position;
         // this causes a problem with the memSort function and then messes up linkgroup routes;
         foreach (OBJ obj in OBJarr) {
-            obj.privMem.Explode(true,0, false);
-            obj.pubMem.Explode(true, 0, false);
+            obj.privMem.Explode(true, null);
+            obj.pubMem.Explode(true, null);
         }
 
         // determine spacing of objects and initial position of camera;
@@ -93,24 +94,24 @@ public class OBJGroup : MonoBehaviour {
         // make sure that all escTipWPs have been set to closed position;
         foreach (OBJ obj in OBJarr) {
             foreach (FunctCont fC in obj.privMem.functCList)
-                fC.Explode(false, false, 0, false);
+                fC.Explode(false, false, false, null);
             foreach (FunctCont fC in obj.pubMem.functCList)
-                fC.Explode(false, false, 0, false);
+                fC.Explode(false, false, false, null);
         }
 
     }
 
     // ACTION Functions;
-    public void AllExplode(int passExp, int passCD, bool animate) {
+    public void AllExplode(int passExp, Animation anim) {
         exp = passExp;
 
         // disable colliders while in motion / begin each object explode/collapse anim;
         foreach (OBJ obj in OBJarr) {
             obj.EnableColliders(false);
-            if (passExp == 2 && animate)
-                obj.Explode(true, passCD, animate);
-            else if (animate)
-                obj.Explode(false, passCD, animate);
+            if (passExp == 2)
+                obj.Explode(true, anim);
+            else
+                obj.Explode(false, anim);
         }
 
         // ensure that intObLinks remain active;
@@ -130,15 +131,15 @@ public class OBJGroup : MonoBehaviour {
         centerWP.point.GetComponent<BoxCollider>().enabled = passShow;
     }
 
-    public void AllCollapse(bool collapse) {
+    public void AllCollapse(bool collapse, Animation anim) {
         // collapse/explode all FCs;
         bool allCollapse = AllCollapsed();
         if (allCollapse != collapse) {
             foreach (OBJ obj in OBJarr) {
                 foreach (FunctCont fC in obj.pubMem.functCList)
-                    fC.Explode(!collapse, true, Settings.countDown, false);
+                    fC.Explode(!collapse, true, false, anim);
                 foreach (FunctCont fC in obj.privMem.functCList)
-                    fC.Explode(!collapse, true, Settings.countDown, false);
+                    fC.Explode(!collapse, true, false, anim);
             }
         }
     }

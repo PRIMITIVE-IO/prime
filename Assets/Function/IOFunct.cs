@@ -179,16 +179,16 @@ public class IOFunct : Function {
 
             internalLinks[0].Show(true, true);
         }
-        else             
+        else
             boundingBox.gameObject.SetActive(false);
-        
+
 
         inputWPs[0].MoveTo(new Vector3(0f, 0f, -inR - retPad));
         StartCoroutine(ExpandInps(false, passCD));
 
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
-            backModels[0].transform.localScale = Vector3.Lerp(backModels[0].transform.localScale, finalScale, 1f / (float)ii);            
+            backModels[0].transform.localScale = Vector3.Lerp(backModels[0].transform.localScale, finalScale, 1f / (float)ii);
             yield return null;
         }
 
@@ -201,16 +201,19 @@ public class IOFunct : Function {
 
             internalLinks[0].Show(false, true);
         }
-        else 
+        else
             boundingBox.gameObject.SetActive(true);
     }
 
     public override void Select(bool select) {
         base.Select(select);
 
-        if (select)
-            // explode if collapsed / collapse if exploded;
-            parentFunctCont.Explode(!parentFunctCont.exp, true, Settings.countDown, false);
+        if (select) {
+            // explode if collapsed / collapse if exploded;            
+            Animation newAnim = new Animation();
+            parentFunctCont.Explode(!parentFunctCont.exp, true, false, newAnim);
+            StartCoroutine(newAnim.Animate(0, Settings.countDown));
+        }
 
         if (baseF)
             returnWP.labelText.gameObject.SetActive(true); // (De)activate and blink IO's return link;

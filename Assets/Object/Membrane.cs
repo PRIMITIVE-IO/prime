@@ -115,7 +115,7 @@ public class Membrane : MonoBehaviour {
     }
 
     // ACTION Functions;    
-    public void Explode(bool passExp, int passCD, bool animate) {
+    public void Explode(bool passExp, Animation anim) {
         // set current state vars;
         exp = passExp;
         currMemR = memR;
@@ -124,7 +124,7 @@ public class Membrane : MonoBehaviour {
         foreach (Polygon mem in memRing)
             mem.gameObject.SetActive(passExp);
         foreach (FunctCont fC in functCList)
-            fC.ioFunct.StartCoroutine(fC.ioFunct.FullSize(passExp, passCD));
+            fC.ioFunct.StartCoroutine(fC.ioFunct.FullSize(passExp, Settings.countDown));
 
         if (exp) {
             // set memR based on tallest functionC;
@@ -151,8 +151,14 @@ public class Membrane : MonoBehaviour {
         else
             fanAngles = new float[1] { 0f };
 
-        if (animate) 
-            StartCoroutine(ExplodeAnimate(passCD));        
+        if (anim != null) {
+            anim.lerperList.Add(Fanner);
+            anim.onCompleteList.Add(ExplodeComplete);
+        }
+        else {
+            Fanner(1f);
+            ExplodeComplete();
+        }
 
         if (functCList.Count == 0) {
             // only update ring tips;
@@ -166,15 +172,8 @@ public class Membrane : MonoBehaviour {
         }
     }
 
-    IEnumerator ExplodeAnimate(int passCD) {
-        // animate;
-        for (int ii = passCD; ii > 1; ii--) {
-            Fanner(1f / (float)ii, true);
-            yield return null;
-        }
-
+    void ExplodeComplete() {
         // on complete;
-        Fanner(1f, true);
         currMemR = memR;
         if (!pub) {
             if (!exp)
@@ -193,7 +192,6 @@ public class Membrane : MonoBehaviour {
                 }
 
             // wait for parent object thread to finish retraction;
-            yield return null;
             UpdateConduitWPs();
             SortMemCondWPs(false);
             foreach (StraightLink sL in intObjLinks)
@@ -349,7 +347,7 @@ public class Membrane : MonoBehaviour {
     }
 
     // ANIMATION Functions;
-    void Fanner(float lerp, bool modeChange) {
+    void Fanner(float lerp) {
         // determine current minimum chordal spacing between functions based on target memR;
         float chordA = 0f;
         if (parentObj.mode == 1)
@@ -365,7 +363,7 @@ public class Membrane : MonoBehaviour {
         // set all functCs and stack functCs to memR and fan angle;
         int count = 0;
         float fanA;
-        foreach (FunctCont functC in functCList) {            
+        foreach (FunctCont functC in functCList) {
             fanA = fanAngles[count];
             if (count > Mathf.CeilToInt((float)functCList.Count * .5f) && functC.transform.localEulerAngles.y > 180f) {
                 // rotate long direction for upper half of functions;
@@ -410,8 +408,8 @@ public class Membrane : MonoBehaviour {
         if (pub)
             UpdateConduitWPs(); // update conduit to conduit connections as OBJ position is changing;
 
-        if (!modeChange)
-            UpdateExtWPsAndLGs(lerp);
+        //      if (!modeChange)
+        //        UpdateExtWPsAndLGs(lerp);
     }
 
     public void UpdateExtWPsAndLGs(float lerp) {
@@ -498,7 +496,7 @@ public class Membrane : MonoBehaviour {
 
         // probably should fully explode...duh;
         foreach (FunctCont fC in functCList)
-            fC.Explode(true, false, 0, true);
+            fC.Explode(true, false, true, null);
         memR = GetLFunctH();
 
         FunctCont fC1 = functCList[0];
@@ -535,7 +533,7 @@ public class Membrane : MonoBehaviour {
         // reset all rotational positions;
         int count = 0;
         foreach (FunctCont fC in functCList) {
-            fC.Explode(false, false, 0, true);
+            fC.Explode(false, false, true, null);
             fC.transform.localEulerAngles = new Vector3(0f, minAlpha * count, 0f);
             count++;
         }

@@ -95,21 +95,7 @@ public class Nucleus : MonoBehaviour {
         return new List<Vector>();
     }
 
-    public IEnumerator Explode(bool passExp, int passCD) {
-        exp = passExp;
-
-        for (int ii = passCD; ii > 1; ii--) {
-            Exploder(1f / (float)passCD);
-            // yield return new WaitForFixedUpdate();
-            yield return null;
-        }
-
-        // on complete;
-        Exploder(1f);
-
-    }
-
-    void Exploder(float lerp) {
+    public void Exploder(float lerp) {
         if (!exp) {
             nucR = 2f * Settings.globalScale;
             Fanner(lerp);

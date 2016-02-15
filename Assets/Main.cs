@@ -164,8 +164,11 @@ public class Main : MonoBehaviour {
                     CE.Close();
                     if (program.exp)
                         program.StartCoroutine(program.Executor());
-                    else
-                        program.Explode(true, true);
+                    else {
+                        Animation newAnim = new Animation();
+                        program.Explode(true, newAnim);
+                        StartCoroutine(newAnim.Animate(0, Settings.countDown));
+                    }
                     return;
                 }
                 selectedFunction.Select(true);
@@ -221,12 +224,10 @@ public class Main : MonoBehaviour {
                 MM.Show(!MM.shown);
             else {
                 if (program.objStack[0].exp == 2)
-                    program.objStack[0].AllCollapse(false);
+                    program.objStack[0].AllCollapse(false, null);
                 else
-                    program.objStack[0].AllExplode(2, 0, false);
+                    program.objStack[0].AllExplode(2, null);
             }
-
-
         }
 
         // In-engine;
@@ -246,8 +247,7 @@ public class Main : MonoBehaviour {
                         OBJGroup objG = program.objStack[0];
                         program.objStack.RemoveAt(0);
                         program.objStack.Insert(program.objStack.Count, objG);
-                        program.Explode(true, false);
-
+                        program.Explode(true, null);
                     }
                 }
 
@@ -261,10 +261,9 @@ public class Main : MonoBehaviour {
                 if (passInput == 3)
                     // Explode/Collapse;
                     if (!program.objStack[0].AllCollapsed())
-                        program.objStack[0].AllCollapse(true);
+                        program.objStack[0].AllCollapse(true, null);
                     else
-                        program.objStack[0].AllExplode(1, 0, false);
-
+                        program.objStack[0].AllExplode(1, null);
 
             }
             else {
@@ -331,8 +330,8 @@ public class Main : MonoBehaviour {
 
     // UPDATE;
     void Update() {
-        //  if (Settings.VIVE)
-        //      return;
+        if (Settings.VIVE)
+            return;
 
         if (CE.gameObject.activeInHierarchy)
             if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.PageDown))
@@ -342,7 +341,7 @@ public class Main : MonoBehaviour {
 
         // MOUSE / Gaze ..............
         // HIGHLIGHT: create ray from mouse point and test if it intersects with object;
-        /*
+
         if (Settings.vrMode)
             ray = new Ray(cam.transform.position, cam.transform.TransformDirection(Vector3.forward));
         else
@@ -362,7 +361,7 @@ public class Main : MonoBehaviour {
                 hovTarget = null;
             }
         }
-        */
+
         if (!Settings.gear) {
             // Input Handler Mapping;
             if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.PageUp) || Input.GetKeyDown(KeyCode.LeftArrow))
@@ -429,8 +428,9 @@ public class Main : MonoBehaviour {
         if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))
             if (program.exp)
                 program.StartCoroutine(program.Executor());
-            else
-                program.Explode(true, false);
+            else {
+                program.Explode(true, null);
+            }
 
         if (Input.GetKeyDown(KeyCode.Space))
             Settings.SetPause(); //pause/unpause;

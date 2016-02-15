@@ -25,6 +25,7 @@ public class ViveInput : MonoBehaviour {
     RaycastHit hit;
     int outCount = 0;
     Transform hovTarget;
+    Animation currentAnim;
 
     // Position Vars;
     private Vector2 leftPreviousTouch = new Vector2();
@@ -200,41 +201,51 @@ public class ViveInput : MonoBehaviour {
                 if (hovIO) {
                     if (hovIO.parentFunctCont.name == "SYSIO") {
                         // complete PSC Explode animation;
-                        float curLerp = hovIO.transform.position.y / hovIO.sysIOPSC.openPosition.y;
-                      //  if (curLerp > .1f && (MovingForward(hovIO.sysIOPSC.exp) || curLerp > .9f))
-                         //   hovIO.sysIOPSC.Explode(hovIO.sysIOPSC.exp, System.Convert.ToInt32(curLerp * Settings.countDown), Settings.countDown, true);
-                     //   else
-                         //   hovIO.sysIOPSC.Explode(!hovIO.sysIOPSC.exp, System.Convert.ToInt32((1f - curLerp) * Settings.countDown), Settings.countDown, true);
+                        float totalD = Vector3.Distance(hovIO.sysIOPSC.closedPosition, hovIO.sysIOPSC.openPosition);
+                        float curLerp = hovIO.sysIOPSC.sysIO.transform.localPosition.y / totalD;
+                        if (!hovIO.sysIOPSC.exp)
+                            curLerp = (totalD - hovIO.sysIOPSC.sysIO.transform.localPosition.y) / totalD;
 
+                        int startCD = 0;
+                        if (curLerp > .1f && (MovingForward(hovIO.sysIOPSC.exp) || curLerp > .9f)) {
+                            startCD = System.Convert.ToInt32(curLerp * (float)Settings.countDown);
+                            StartCoroutine(currentAnim.Animate(startCD, Settings.countDown));
+                        }
+                        else {
+                            startCD = System.Convert.ToInt32((1f - curLerp) * (float)Settings.countDown);
+                            StartCoroutine(currentAnim.Animate(startCD, 0));
+                        }
                     }
                 }
                 else if (hovObj) {
                     // complete Obj Explode animation;
                     float curLerp = Vector3.Distance(hovObj.closedPosition, hovObj.transform.localPosition) / Vector3.Distance(hovObj.closedPosition, hovObj.openPosition);
+                    Vector3 end = hovObj.openPosition;
+                    if (!hovObj.exp)
+                        end = hovObj.closedPosition;
+                    int startCD = System.Convert.ToInt32(Settings.countDown * (1f - Vector3.Distance(hovObj.transform.localPosition, end) / Vector3.Distance(hovObj.closedPosition, hovObj.openPosition)));
+
                     if (curLerp > .1f && (MovingForward(hovObj.exp) || curLerp > .9f)) {
                         int CD = System.Convert.ToInt32((1f - curLerp) * Settings.countDown);
-                        hovObj.Explode(hovObj.exp, CD, true);
+                        StartCoroutine(currentAnim.Animate(CD, Settings.countDown));
                     }
                     else {
                         int CD = System.Convert.ToInt32(curLerp * Settings.countDown);
-                        hovObj.Explode(!hovObj.exp, CD, true);
+                        StartCoroutine(currentAnim.Animate(CD, 0));
                     }
                 }
             }
             else {
                 rightLine.StartCoroutine(rightLine.SetColor(Settings.onColor, 0));
 
-                // initial explode;
-                /*
-                if (hovIO) {
-                    if (!hovIO.sysIOPSC.exp)
-                        hovIO.sysIOPSC.Explode(true, 0, 0, false);
-                }
-                else if (hovObj) {
-                    if (!hovObj.exp)
-                        hovObj.Explode(true, 0, false);
-                }
-                */
+                // initial explode;      
+                currentAnim = new Animation();
+                if (hovIO)
+                    hovIO.sysIOPSC.Explode(!hovIO.sysIOPSC.exp, currentAnim);
+
+                else if (hovObj)
+                    hovObj.Explode(!hovObj.exp, currentAnim);
+
             }
         }
 
@@ -244,7 +255,10 @@ public class ViveInput : MonoBehaviour {
         if (hovIO) {
             if (hovIO.parentFunctCont.name == "SYSIO")
                 if (rightLine.state == 2) {
-                    hovIO.sysIOPSC.Exploder(WandLerp(controllerTrans, hovIO.sysIOPSC.closedPosition, hovIO.sysIOPSC.openPosition));
+                    if (hovIO.sysIOPSC.exp)
+                        currentAnim.Lerp(WandLerp(controllerTrans, hovIO.sysIOPSC.closedPosition, hovIO.sysIOPSC.openPosition));
+                    else
+                        currentAnim.Lerp(WandLerp(controllerTrans, hovIO.sysIOPSC.openPosition, hovIO.sysIOPSC.closedPosition));
 
                     movingAve[currPlace] = hovIO.sysIOPSC.sysIO.transform.localPosition.y;
                     currPlace++;
@@ -254,7 +268,7 @@ public class ViveInput : MonoBehaviour {
         }
         else if (hovObj) {
             if (rightLine.state == 2) {
-                hovObj.Exploder(WandLerp(controllerTrans, hovObj.closedPosition, hovObj.openPosition), hovObj.closedPosition);
+                hovObj.Exploder(WandLerp(controllerTrans, hovObj.closedPosition, hovObj.openPosition));
 
                 movingAve[currPlace] = Vector3.Distance(hovObj.closedPosition, hovObj.transform.localPosition);
                 currPlace++;

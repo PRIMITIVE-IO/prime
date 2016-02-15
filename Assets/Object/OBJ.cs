@@ -86,7 +86,7 @@ public class OBJ : MonoBehaviour {
             newFC.LoadFunctFromAST(f.Expr, f.Parameters);
             newFC.parentObj = this;
 
-            newFC.Explode(false, true, 0, false);
+            newFC.Explode(false, true, false, null);
 
             // Clean up functionC contents;
             newFC.Comb();
@@ -110,7 +110,7 @@ public class OBJ : MonoBehaviour {
     }
 
     // ACTION Functions;
-    public void Explode(bool passExp, int passCD, bool animate) {
+    public void Explode(bool passExp, Animation anim) {
         // Explode - all functions/vars are visible at range / Collapse - Public Functions are miniture and visible;
         exp = passExp;
         EnableColliders(false);
@@ -139,9 +139,10 @@ public class OBJ : MonoBehaviour {
 
         // Animate explode/collapse of membranes/nucleus;
         if (privMem.gameObject.activeInHierarchy)
-            privMem.Explode(passExp, passCD, animate);
-        pubMem.Explode(passExp, passCD, animate);
-        nucleus.StartCoroutine(nucleus.Explode(passExp, passCD));
+            privMem.Explode(passExp, anim);
+        pubMem.Explode(passExp, anim);
+        nucleus.exp = passExp;
+        anim.lerperList.Add(nucleus.Exploder);
 
         // Grow/shrink object label;
         float sclr = 1f * Settings.globalScale;
@@ -158,28 +159,23 @@ public class OBJ : MonoBehaviour {
                     sL.Show(true, true);
         }
 
-        if (animate) 
-            StartCoroutine(ExplodeAnim(passCD));        
-        else
+        if (anim != null) {
+            anim.lerperList.Add(Exploder);
+            anim.onCompleteList.Add(ExplodeComplete);
+        }
+        else {
+            Exploder(1f);
             EnableColliders(true);
-
+        }
 
     }
 
-    IEnumerator ExplodeAnim(int passCD) {
-        // animate retraction;
-        for (int ii = passCD; ii > 1; ii--) {
-            Exploder(1f / (float)ii, transform.localPosition);
-            yield return null;
-        }
-
-        // on complete;
-        Exploder(1f, transform.localPosition);
+    void ExplodeComplete() {
         EnableColliders(true);
     }
 
-    public void Exploder(float lerp, Vector3 from) {
-        transform.localPosition = Vector3.Lerp(from, openPosition, lerp);
+    public void Exploder(float lerp) {
+        transform.localPosition = Vector3.Lerp(closedPosition, openPosition, lerp);
         pubMem.UpdateConduitWPs();
     }
 

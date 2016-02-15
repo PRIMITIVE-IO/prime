@@ -89,8 +89,11 @@ public class ProgramSemanticController : SemanticController {
                 gO.SetActive(false);
             }
 
-        if (Settings.VIVE)
-            Explode(false, true);
+        if (Settings.VIVE) {
+            Animation newAnim = new Animation();
+            Explode(false, newAnim);
+            newAnim.Complete();
+        }
 
     }
 
@@ -313,56 +316,29 @@ public class ProgramSemanticController : SemanticController {
         Debug.Log(i);
     }
 
-    public delegate void Del(float lerp);
-
-
-
-    public void Explode(bool passExp, bool animate) {
+    public void Explode(bool passExp, Animation anim) {
         exp = passExp;
-
-        IEnumerator ien = ExplodeAnim();
-        Coroutine co = StartCoroutine(ExplodeAnim());
-
-        Del del = Exploder;
 
         // explode/collapse all objGroups from/to point or intermediate position;
         foreach (OBJGroup objG in objStack) {
             if (exp) {
                 objG.Show(true);
-                objG.AllExplode(1, Settings.countDown, animate);
+                objG.AllExplode(1, anim);
             }
             else
-                objG.AllExplode(0, Settings.countDown, animate);
+                objG.AllExplode(0, anim);
         }
 
         // set open position based on current index;
         foreach (OBJGroup objG in objStack)
             objG.openPosition = new Vector3(0f, (openPosition.y - .2f) * (float)(objStack.Count - objStack.IndexOf(objG)) / (float)objStack.Count, 0f);
 
-        if (animate)
-            StartCoroutine(ExplodeAnim());
-        else if (!exp)
-            foreach (OBJGroup objG in objStack)
-                objG.Show(false);
+        anim.lerperList.Add(Exploder);
+        anim.onCompleteList.Add(ExplodeComplete);
 
     }
 
-    IEnumerator ExplodeAnim() {
-        // animate;
-        Vector3 end = openPosition;
-        if (!exp)
-            end = closedPosition;
-        int startCD = System.Convert.ToInt32(Settings.countDown * (1f - Vector3.Distance(sysIO.transform.localPosition, end) / Vector3.Distance(closedPosition, openPosition)));
-        for (int ii = startCD; ii < Settings.countDown; ii++) {
-            Exploder((float)ii / (float)Settings.countDown);
-            yield return null;
-        }
-
-        // on complete;
-        Exploder(1f);
-
-        // delay so that all animations may finish;
-        yield return null;
+    void ExplodeComplete() {
         if (!exp)
             foreach (OBJGroup objG in objStack)
                 objG.Show(false);
@@ -370,14 +346,14 @@ public class ProgramSemanticController : SemanticController {
 
     public void Exploder(float lerp) {
         if (exp) {
-            sysIO.transform.localPosition = Vector3.LerpUnclamped(sysIO.transform.localPosition, openPosition, lerp);
+            sysIO.transform.localPosition = Vector3.Lerp(closedPosition, openPosition, lerp);
             foreach (OBJGroup objG in objStack)
-                objG.transform.localPosition = Vector3.LerpUnclamped(objG.transform.localPosition, objG.openPosition, lerp);
+                objG.transform.localPosition = Vector3.Lerp(objG.closedPosition, objG.openPosition, lerp);
         }
         else {
-            sysIO.transform.localPosition = Vector3.LerpUnclamped(sysIO.transform.localPosition, closedPosition, lerp);
+            sysIO.transform.localPosition = Vector3.Lerp(openPosition, closedPosition, lerp);
             foreach (OBJGroup objG in objStack)
-                objG.transform.localPosition = Vector3.LerpUnclamped(objG.transform.localPosition, objG.closedPosition, lerp);
+                objG.transform.localPosition = Vector3.Lerp(objG.openPosition, objG.closedPosition, lerp);
         }
 
         foreach (OBJGroup objG in objStack)

@@ -37,8 +37,12 @@ public class FunctCont : GraphicalController {
 
     // State vars;
     int state;
+    bool open;
     public bool exp = false; // functionC is collapsed or exploded;
+    public bool setFanAng;
     public bool baseFC;
+
+    // Vars;
     public float H; // height of function (z);
     public float posW = 0f; // width of function (x);
     public float negW = 0f;
@@ -314,8 +318,8 @@ public class FunctCont : GraphicalController {
         yield return ioFunct.StartCoroutine(ioFunct.SetState(2, Settings.realCountDown));
 
         ioFunct.cycler = ioFunct.StartCoroutine(ioFunct.Cycle());
-        if (Settings.ExplodeSolve)
-            Explode(true, true, 0, false);
+        //        if (Settings.ExplodeSolve)
+        //          Explode(true, true, 0, false);
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
@@ -340,8 +344,8 @@ public class FunctCont : GraphicalController {
         SmartDestroy();
 
         if (ioFunct.Clones.Count == 0) {
-            if (Settings.ExplodeSolve)
-                Explode(false, true, 0, false);
+            //   if (Settings.ExplodeSolve)
+            //       Explode(false, true, 0, false);
             yield return ioFunct.StartCoroutine(ioFunct.GraphicalReturn(null));
             ioFunct.StopAllCoroutines();
             ioFunct.StartCoroutine(ioFunct.SetState(1, 0));
@@ -488,64 +492,59 @@ public class FunctCont : GraphicalController {
     }
 
     // EXPLODE Functions;
-    public void Explode(bool passExp, bool upMem, int passCD, bool setFanAng) {
-        if (passExp == exp && passCD > 0 || name == "SYSIO")
+    public void Explode(bool passExp, bool upMem, bool passSetFanAng, Animation anim) {
+        if (name == "SYSIO")
             return; // escape redundant explode call (unless it's instant - 0);
 
         exp = passExp;
+        setFanAng = passSetFanAng;
         if (!setFanAng)
             parentObj.EnableColliders(false);
 
         if (exp) {
-            StartCoroutine(Flip(true, passCD));
+            open = true;
+            if (anim != null)
+                anim.lerperList.Add(Flipper);
+            else
+                Flipper(1f);
+
             if (!setFanAng)
-                ShowAll(true); // show on explode;            
+                ShowAll(true); // show on explode;
             else
                 ShowAllBounds(true);
         }
         else {
-            StartCoroutine(Flip(false, passCD));
+            open = false;
+            if (anim != null)
+                anim.lerperList.Add(Flipper);
+            else
+                Flipper(1f);
             //  foreach (CallFunct callF in callList)
             // callF.label.gameObject.SetActive(false);
         }
 
         // check if mem needs updating and perform update on inputs / explode stack fC's
-        ioFunct.StartCoroutine(ioFunct.ExpandInps(passExp, passCD));
+        ioFunct.StartCoroutine(ioFunct.ExpandInps(passExp, Settings.countDown));
         if (upMem && parentMem)
-            parentMem.Explode(true, passCD, true);
+            parentMem.Explode(true, anim);
 
-        if (passCD > 0)
-            StartCoroutine(ExplodeAnimate(passCD, setFanAng));
+        if (anim != null) {
+            anim.lerperList.Add(Exploder);
+            anim.onCompleteList.Add(ExplodeComplete);
+        }
         else {
             Exploder(1f);
-            if (!exp) {
-                if (!setFanAng)
-                    ShowAll(false); // hide on collapse;            
-                else
-                    ShowAllBounds(false);
-            }
-            else {
-                parentObj.EnableColliders(true);
-                //  foreach (CallFunct callF in callList)
-                //     callF.label.gameObject.SetActive(true);
-            }
+            ExplodeComplete();
         }
+
 
         // explode all sub functions;
         foreach (Monad funct in monadList)
-            funct.Explode(passExp, passCD);
+            funct.Explode(passExp, Settings.countDown);
 
     }
 
-    IEnumerator ExplodeAnimate(int passCD, bool setFanAng) {
-        // animate;
-        for (int ii = passCD; ii > 1; ii--) {
-            Exploder(1f / ii);
-            yield return null;
-        }
-
-        // on complete;
-        Exploder(1f);
+    void ExplodeComplete() {
         if (!exp) {
             if (!setFanAng)
                 ShowAll(false); // hide on collapse;            
@@ -587,7 +586,7 @@ public class FunctCont : GraphicalController {
         if (hDet)
             return H;
 
-        Explode(true, false, 0, true);
+        Explode(true, false, true, null);
 
         float zH = 0f;
         Vector3 temp;
@@ -813,20 +812,7 @@ public class FunctCont : GraphicalController {
 
     }
 
-    IEnumerator Flip(bool open, int passCD) {
-        for (int ii = passCD; ii > 1; ii--) {
-            Flipper(open, 1f / ii);
-            //yield return new WaitForFixedUpdate();
-            yield return null;
-        }
-
-        // on complete;
-        Flipper(open, 1f);
-
-
-    }
-
-    void Flipper(bool open, float lerp) {
+    void Flipper(float lerp) {
         int count = 1;
         if (!open)
             count = 0;
