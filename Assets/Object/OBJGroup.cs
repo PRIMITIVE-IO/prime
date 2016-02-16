@@ -19,7 +19,9 @@ public class OBJGroup : MonoBehaviour {
 
     // State Vars;
     public int exp = 0;
-    int mode = 0; // fan pattern;
+
+    public Vector3 openPosition;
+    public Vector3 closedPosition = Vector3.zero;
 
     // INIT Functions;
     void Awake() {
@@ -31,14 +33,11 @@ public class OBJGroup : MonoBehaviour {
         boxCol.size = new Vector3(6f, 1f, 6f);
     }
 
-    public Vector3 openPosition;
-    public Vector3 closedPosition = Vector3.zero;
-
     public void Init() {
         // Sort all functions - eventually;
         // Sort(program);
 
-        // Add to membranes;
+        // Add FCs to membranes;
         foreach (OBJ obj in OBJarr) {
             foreach (FunctCont fC2 in obj.pubMem.functCList)
                 obj.pubMem.AddFunctCont(fC2);
@@ -46,13 +45,14 @@ public class OBJGroup : MonoBehaviour {
                 obj.privMem.AddFunctCont(fC2);
         }
 
+        // set max memRs for priv and public membranes;
         foreach (OBJ obj in OBJarr) {
             obj.privMem.memR = obj.privMem.GetLFunctH();
             obj.pubMem.memR = obj.pubMem.GetLFunctH();
         }
 
         // Clean up layout;
-        StartCoroutine(Fan(0, 0));
+        Fanner(1f);
         SetObjR();
         foreach (OBJ obj in OBJarr)
             obj.transform.localPosition = new Vector3(minObjR * Mathf.Sin(obj.myAlpha), 0f, minObjR * Mathf.Cos(obj.myAlpha));
@@ -66,13 +66,11 @@ public class OBJGroup : MonoBehaviour {
                 tempObj.pubMem.AddIntObjWPLink(OBJarr[jj], true);
         }
 
-        // create link membranes;
-        // Add to membranes;
+        // Add WPs to membranes;
         foreach (OBJ testObj in OBJarr)
             foreach (Waypoint wp in testObj.pubMem.intObWPs)
                 testObj.pubMem.AddEscWP(wp);
 
-        // Link all calls and IOs / fan membranes;
         // initial fan;
         foreach (OBJ obj in OBJarr) {
             obj.privMem.Explode(true, null);
@@ -101,18 +99,16 @@ public class OBJGroup : MonoBehaviour {
 
     }
 
-    // ACTION Functions;
+    // ANIMATION Functions;
     public void AllExplode(int passExp, Animation anim) {
         exp = passExp;
+        bool exp2 = false;
+        if (exp == 2)
+            exp2 = true;
 
-        // disable colliders while in motion / begin each object explode/collapse anim;
-        foreach (OBJ obj in OBJarr) {
-            obj.EnableColliders(false);
-            if (passExp == 2)
-                obj.Explode(true, anim);
-            else
-                obj.Explode(false, anim);
-        }
+        // begin each object explode/collapse anim;
+        foreach (OBJ obj in OBJarr)
+            obj.Explode(exp2, anim);
 
         // ensure that intObLinks remain active;
         foreach (OBJ obj in OBJarr)
@@ -144,33 +140,17 @@ public class OBJGroup : MonoBehaviour {
         }
     }
 
-    // ANIMATION Functions;
-    IEnumerator Fan(int passState, int passCD) {
-        // 0 - fan all objects evenly in a circle;
-        mode = passState;
-
-        // animate;
-        for (int ii = passCD; ii > 1; ii--) {
-            Fanner(1f / ii);
-            yield return null;
-        }
-
-        // on complete;
-        Fanner(1f);
-    }
-
     void Fanner(float lerp) {
-        if (mode == 0) {
-            // Space OBJs evenly in circle;
-            float alpha;
-            int count = 0;
-            foreach (OBJ obj in OBJarr) {
-                alpha = (float)(count) / (float)(OBJarr.Count) * 360f;
-                obj.myAlpha = alpha * Mathf.PI / 180f;
-                obj.transform.rotation = Quaternion.Euler(new Vector3(0f, Mathf.Lerp(obj.transform.rotation.eulerAngles.y, alpha + 180f, lerp), 0f));
-                count++;
-            }
+        // Space OBJs evenly in circle;
+        float alpha;
+        int count = 0;
+        foreach (OBJ obj in OBJarr) {
+            alpha = (float)(count) / (float)(OBJarr.Count) * 360f;
+            obj.myAlpha = alpha * Mathf.PI / 180f;
+            obj.transform.rotation = Quaternion.Euler(new Vector3(0f, Mathf.Lerp(obj.transform.rotation.eulerAngles.y, alpha + 180f, lerp), 0f));
+            count++;
         }
+
     }
 
     // REFERENCE Functions;

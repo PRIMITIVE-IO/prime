@@ -28,10 +28,15 @@ public class IOFunct : Function {
     float thick = .3f * Settings.globalScale;
     float retPad = 5f * Settings.globalScale;
     Vector3[] rotAngs = new Vector3[2] { new Vector3(60, -60, -120), new Vector3(120, -120, -120) };
+    Vector3 fullScale;
+    Vector3 smallScale;
 
     // INIT Functions;
     void Awake() {
         backType = 0;
+        smallScale = new Vector3(.2f * inR, .2f * thick, .2f * inR);
+        fullScale = new Vector3(1f * inR, 1f * thick, 1f * inR);
+
         // drop route WP;
         AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, -inR - 5f * Settings.globalScale), "I");
         totalInp = 0;
@@ -161,10 +166,9 @@ public class IOFunct : Function {
         yield return null;
     }
 
-    public IEnumerator FullSize(bool passFull, int passCD) {
+    public void FullSize(bool passFull, Animation anim) {
         fullSize = passFull;
 
-        Vector3 finalScale = new Vector3(.2f * inR, .2f * thick, .2f * inR);
         retPad = 5f * Settings.globalScale * .2f;
         returnWP.Show(passFull, false, passFull);
         inputWPs[0].Show(passFull, false, false);
@@ -175,26 +179,38 @@ public class IOFunct : Function {
 
             foreach (Renderer mach in machineModels)
                 mach.gameObject.SetActive(true);
-            finalScale = new Vector3(1f * inR, 1f * thick, 1f * inR);
 
             internalLinks[0].Show(true, true);
         }
         else
             boundingBox.gameObject.SetActive(false);
 
-
         inputWPs[0].MoveTo(new Vector3(0f, 0f, -inR - retPad));
-        StartCoroutine(ExpandInps(false, passCD));
 
-        // animate;
-        for (int ii = passCD; ii > 1; ii--) {
-            backModels[0].transform.localScale = Vector3.Lerp(backModels[0].transform.localScale, finalScale, 1f / (float)ii);
-            yield return null;
+        StartCoroutine(ExpandInps(false, Settings.countDown));
+
+        if (anim != null) {
+            anim.lerperList.Add(FullSizer);
+            anim.onCompleteList.Add(SizerComplete);
+        }
+        else {
+            FullSizer(1f);
+            SizerComplete();
         }
 
+    }
+
+    void FullSizer(float lerp) {
+        if (fullSize)
+            backModels[0].transform.localScale = Vector3.Lerp(smallScale, fullScale, lerp);
+        else
+            backModels[0].transform.localScale = Vector3.Lerp(fullScale, smallScale, lerp);
+
+    }
+
+    void SizerComplete() {
         // on complete;
-        backModels[0].transform.localScale = finalScale;
-        if (!passFull) {
+        if (!fullSize) {
             outlineModels[0].gameObject.SetActive(false);
             foreach (Renderer mach in machineModels)
                 mach.gameObject.SetActive(false);
@@ -203,6 +219,7 @@ public class IOFunct : Function {
         }
         else
             boundingBox.gameObject.SetActive(true);
+
     }
 
     public override void Select(bool select) {
@@ -335,7 +352,7 @@ public class IOFunct : Function {
 
     }
 
-    protected override void Exploder(float lerp) {
+    public override void Exploder(float lerp) {
         // blank overwrite;
     }
 

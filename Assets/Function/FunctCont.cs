@@ -537,10 +537,15 @@ public class FunctCont : GraphicalController {
             ExplodeComplete();
         }
 
-
         // explode all sub functions;
-        foreach (Monad funct in monadList)
-            funct.Explode(passExp, Settings.countDown);
+        foreach (Monad mon in monadList) {
+            mon.exp = passExp;
+            if (anim != null)
+                anim.lerperList.Add(mon.Exploder);
+            else
+                mon.Exploder(1f);
+        }
+
 
     }
 

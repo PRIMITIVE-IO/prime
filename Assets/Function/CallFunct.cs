@@ -225,7 +225,7 @@ public class CallFunct : Function {
     }
 
     // ANIMATION Functions; 
-    protected override void Exploder(float lerp) {
+    public override void Exploder(float lerp) {
         // override base so as not to move Routing WPs;
         foreach (Waypoint inpWP in inputWPs) {
             if (exp)

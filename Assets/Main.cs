@@ -18,6 +18,7 @@ public class Main : MonoBehaviour {
     // Persistent Objects;
     public CodeEditor CE; // prefab;
     public MainMenu MM; // prefab;
+    public GameObject CameraRig; // prefab;
 
     // Shaders and Materials Declared in Unity;
     public Shader mainShader, transShader;
@@ -56,6 +57,8 @@ public class Main : MonoBehaviour {
             cam.gameObject.SetActive(true);
             MM.GetComponent<Canvas>().worldCamera = cam;
         }
+        else 
+            CameraRig.SetActive(true);        
 
         if (!Settings.vrMode) {
             cam.orthographic = true;

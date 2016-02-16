@@ -23,13 +23,7 @@ public abstract class Monad : GraphicalController {
     protected float wayH = .3f * Settings.globalScale;
     public bool varexpr2 = false;
 
-    // Explode vars;
-    Coroutine Exploding;
-    protected float currLerp = 0f;
-    int currCD = 0;
-    bool pauseExp;
-    float pauseLerp;
-    int pauseCD;
+    // State vars;
     public bool exp = true;
 
     // Bounds computation;
@@ -142,33 +136,7 @@ public abstract class Monad : GraphicalController {
     }
 
     // EXPLODE Functions;
-    public void Explode(bool passExp, int passCD) {
-        exp = passExp;
-        currCD = passCD;
-        if (passCD > 0 && gameObject.activeInHierarchy)
-            Exploding = StartCoroutine(IExplode(passCD));
-        else
-            Exploder(1f);
-    }
-
-    IEnumerator IExplode(int passCD) {
-        // animate;
-        for (int ii = passCD; ii > 1; ii--) {
-            currCD = ii;
-            Exploder(1f / ii);
-            //  yield return new WaitForFixedUpdate();
-            yield return null;
-        }
-
-        Exploding = null;
-
-        // on complete;
-        Exploder(1f);
-    }
-
-    protected virtual void Exploder(float lerp) {
-        currLerp = lerp;
-
+    public virtual void Exploder(float lerp) {
         // either move function to "home position" in overall function / or local zero;        
         foreach (Waypoint inpWP in inputWPs) {
             if (exp)
@@ -177,22 +145,6 @@ public abstract class Monad : GraphicalController {
                 inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, Vector3.zero, lerp));
         }
 
-    }
-
-    public void PauseExplode() {
-        if (Exploding != null)
-            StopCoroutine(Exploding);
-
-        pauseExp = exp;
-        pauseCD = currCD;
-        pauseLerp = currLerp;
-    }
-
-    public void ResumeExplode() {
-        Explode(!pauseExp, 0);
-        exp = pauseExp;
-        Exploder(pauseLerp);
-        Explode(pauseExp, pauseCD);
     }
 
     // REFERENCE Functions;

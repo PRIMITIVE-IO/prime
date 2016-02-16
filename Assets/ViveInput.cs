@@ -48,33 +48,36 @@ public class ViveInput : MonoBehaviour {
 
     // INIT;
     void Start() {
+        // Set persistent vars and escape if no VR attached;
         main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
         useVive = Settings.VIVE;
         if (!useVive)
             return;
 
-        //listen for vive controllers
+        //listen for vive controllers and assign persistent vars;
         SteamVR_Utils.Event.Listen("device_connected", OnDeviceConnected);
         leftTracker = leftController.GetComponent<SteamVR_TrackedObject>();
         rightTracker = rightController.GetComponent<SteamVR_TrackedObject>();
         CheckConnectedDevices();
 
-        float rayLW = .5f * Settings.globalScale;
-
+        // draw right line;
         rightLine = Items.NewPoly(false);
         rightLine.transform.SetParent(transform, false);
         rightLine.state = 1;
         rightLine.StartCoroutine(rightLine.SetColor(Settings.dimColor, 0));
         rightLine.gameObject.SetActive(false);
 
+        // draw direction arrow;
         NewArrow();
     }
 
     void NewArrow() {
+        // direction arrow for input reference;
         arrow = new GameObject();
         arrow.transform.SetParent(transform, false);
         arrow.name = "Arrow";
 
+        // create arrow segments;
         GameObject seg;
         for (int ii = 0; ii < 3; ii++) {
             seg = GameObject.Instantiate(Shapes.cylinder.gameObject);
@@ -87,6 +90,7 @@ public class ViveInput : MonoBehaviour {
             arrQ[ii].rend.material.color = new Color(.5f, .5f, .5f, .1f);
         }
 
+        // create arrow head;
         Polygon head = Items.NewPoly(false);
         float d1 = Settings.globalScale * 6f;
 
@@ -112,12 +116,13 @@ public class ViveInput : MonoBehaviour {
     }
 
     void OnDeviceConnected(params object[] args) {
-        var i = (int)args[0];
+        int i = (int)args[0];
         //  var connected = (bool)args[1];
         CheckAndSetControllerIdx(i);
     }
 
     void CheckAndSetControllerIdx(int i) {
+        // set indices of controllers;
         var vr = SteamVR.instance;
         if (vr.hmd.GetTrackedDeviceClass((uint)i) == Valve.VR.ETrackedDeviceClass.Controller) {
             if (rightContIdx == -1)
@@ -141,172 +146,35 @@ public class ViveInput : MonoBehaviour {
     }
 
     // DRAW/ANIMATE;
-    IEnumerator ExpandArrow() {
-        Polygon seg;
-        float sep = 5f * Settings.globalScale;
-
-        for (int jj = 0; jj < 4; jj++) {
-            seg = arrQ[jj];
-            seg.transform.localPosition = Vector3.zero;
-        }
-
-        // animate;
-        for (int ii = Settings.countDown; ii > 1; ii--) {
-            for (int jj = 0; jj < 4; jj++) {
-                seg = arrQ[jj];
-                seg.transform.localPosition = Vector3.Lerp(seg.transform.localPosition, new Vector3(0f, ((float)jj + .5f) * sep, 0f), 1f / (float)ii);
-            }
-            yield return null;
-        }
-
-    }
-
-    void RayCone(Transform passController) {
-        float alpha = 0f;
-        float rad = 0f;
-        Vector3 spiralVector;
-        for (int ii = 0; ii < rayCone.Length; ii++) {
-            spiralVector = new Vector3(rad * Mathf.Cos(alpha), rad * Mathf.Sin(alpha), 1f);
-
-            rayCone[ii] = new Ray(passController.position, passController.TransformDirection(spiralVector));
-
-            alpha += .3f;
-            rad += .001f;
-
-        }
-
-    }
-
-    void Draw(Transform controllerTrans, Vector3 handlePt) {
-        Vector3 pt4 = rightLine.transform.InverseTransformPoint(hit.transform.position);
-
-        rightLine.DrawLine(rightLine.BezierCurve(new Vector3[3] { Vector3.zero, rightLine.transform.InverseTransformPoint(handlePt), pt4 }), .2f * Settings.globalScale, false, 2);
-
-    }
-
-    void ReconcileAndDraw(Transform controllerTrans, Vector3 handlePt) {
-        IOFunct hovIO = null;
-        OBJ hovObj = null;
-        if (hovTarget)
-            if (hovTarget.GetComponent<IOFunct>())
-                hovIO = hovTarget.GetComponent<IOFunct>();
-            else if (hovTarget.tag == "NUCLEUS")
-                hovObj = hovTarget.GetComponent<Nucleus>().parentObj;
-
-        if (rightLine.state != rightState) {
-            rightLine.state = rightState;
-
-            if (rightLine.state == 1) {
-                rightLine.StartCoroutine(rightLine.SetColor(Settings.dimColor, 0));
-                if (hovIO) {
-                    if (hovIO.parentFunctCont.name == "SYSIO") {
-                        // complete PSC Explode animation;
-                        float totalD = Vector3.Distance(hovIO.sysIOPSC.closedPosition, hovIO.sysIOPSC.openPosition);
-                        float curLerp = hovIO.sysIOPSC.sysIO.transform.localPosition.y / totalD;
-                        if (!hovIO.sysIOPSC.exp)
-                            curLerp = (totalD - hovIO.sysIOPSC.sysIO.transform.localPosition.y) / totalD;
-
-                        int startCD = 0;
-                        if (curLerp > .1f && (MovingForward(hovIO.sysIOPSC.exp) || curLerp > .9f)) {
-                            startCD = System.Convert.ToInt32(curLerp * (float)Settings.countDown);
-                            StartCoroutine(currentAnim.Animate(startCD, Settings.countDown));
-                        }
-                        else {
-                            startCD = System.Convert.ToInt32((1f - curLerp) * (float)Settings.countDown);
-                            StartCoroutine(currentAnim.Animate(startCD, 0));
-                        }
-                    }
-                }
-                else if (hovObj) {
-                    // complete Obj Explode animation;
-                    float curLerp = Vector3.Distance(hovObj.closedPosition, hovObj.transform.localPosition) / Vector3.Distance(hovObj.closedPosition, hovObj.openPosition);
-                    Vector3 end = hovObj.openPosition;
-                    if (!hovObj.exp)
-                        end = hovObj.closedPosition;
-                    int startCD = System.Convert.ToInt32(Settings.countDown * (1f - Vector3.Distance(hovObj.transform.localPosition, end) / Vector3.Distance(hovObj.closedPosition, hovObj.openPosition)));
-
-                    if (curLerp > .1f && (MovingForward(hovObj.exp) || curLerp > .9f)) {
-                        int CD = System.Convert.ToInt32((1f - curLerp) * Settings.countDown);
-                        StartCoroutine(currentAnim.Animate(CD, Settings.countDown));
-                    }
-                    else {
-                        int CD = System.Convert.ToInt32(curLerp * Settings.countDown);
-                        StartCoroutine(currentAnim.Animate(CD, 0));
-                    }
-                }
-            }
-            else {
-                rightLine.StartCoroutine(rightLine.SetColor(Settings.onColor, 0));
-
-                // initial explode;      
-                currentAnim = new Animation();
-                if (hovIO)
-                    hovIO.sysIOPSC.Explode(!hovIO.sysIOPSC.exp, currentAnim);
-
-                else if (hovObj)
-                    hovObj.Explode(!hovObj.exp, currentAnim);
-
-            }
-        }
-
-        Vector3 pt4 = rightLine.transform.InverseTransformPoint(hit.transform.position);
-
-        // wand lerp;
-        if (hovIO) {
-            if (hovIO.parentFunctCont.name == "SYSIO")
-                if (rightLine.state == 2) {
-                    if (hovIO.sysIOPSC.exp)
-                        currentAnim.Lerp(WandLerp(controllerTrans, hovIO.sysIOPSC.closedPosition, hovIO.sysIOPSC.openPosition));
-                    else
-                        currentAnim.Lerp(WandLerp(controllerTrans, hovIO.sysIOPSC.openPosition, hovIO.sysIOPSC.closedPosition));
-
-                    movingAve[currPlace] = hovIO.sysIOPSC.sysIO.transform.localPosition.y;
-                    currPlace++;
-                    if (currPlace >= 10)
-                        currPlace = 0;
-                }
-        }
-        else if (hovObj) {
-            if (rightLine.state == 2) {
-                hovObj.Exploder(WandLerp(controllerTrans, hovObj.closedPosition, hovObj.openPosition));
-
-                movingAve[currPlace] = Vector3.Distance(hovObj.closedPosition, hovObj.transform.localPosition);
-                currPlace++;
-                if (currPlace >= 10)
-                    currPlace = 0;
-            }
-
-        }
-        rightLine.DrawLine(rightLine.BezierCurve(new Vector3[3] { Vector3.zero, rightLine.transform.InverseTransformPoint(handlePt), pt4 }), .2f * Settings.globalScale, false, 2);
-
-    }
-
     void RaycastAndDraw() {
         Transform controlTrans = rightController.transform;
 
+        // line up right line with right controller / update handle pt;
         rightLine.transform.position = controlTrans.position;
         rightLine.transform.rotation = controlTrans.rotation;
         rightLine.transform.Translate(controlTrans.forward * .1f * Settings.globalScale);
-
         Vector3 handlePt = controlTrans.position + controlTrans.forward * .3f;
 
-        if (rightLine.state == 2) // trigger is being held-> continue to draw;
+        if (rightLine.state == 2) // trigger is being held-> continue to draw and reconcile if changed;
             ReconcileAndDraw(controlTrans, handlePt);
         else {
-            // search raycasts to find collision;
+            // Draw new ray cone at controller position and orientation;
             RayCone(controlTrans);
+
+            // Search outward for hit with collider;
             bool newHit = false;
             foreach (Ray ray in rayCone) {
                 if (Physics.Raycast(ray, out hit, 4f)) {
                     if (hit.transform.tag == "BOUNDINGBOX" || hit.transform.name == "Point" || hit.transform.tag == "NUCLEUS") {
+                        // set new hovTarget;
                         Transform oldHovTarget = hovTarget;
                         if (hit.transform.tag == "BOUNDINGBOX")
-                            hovTarget = main.HoverHighlight(hit.transform.gameObject).transform; // find function for bounding box;
+                            hovTarget = main.HoverHighlight(hit.transform.gameObject).transform; // find function for bounding box (old target gets dehighlighted....fix this);
                         else
                             hovTarget = hit.transform;
 
                         if (oldHovTarget != hovTarget) {
-                            if (oldHovTarget) // dehighlight;
+                            if (oldHovTarget) // dehighlight old hovTarget;
                                 if (oldHovTarget.GetComponent<Nucleus>()) {
                                     Nucleus nuc = oldHovTarget.GetComponent<Nucleus>();
                                     nuc.StartCoroutine(nuc.SetState(1, 0));
@@ -336,6 +204,7 @@ public class ViveInput : MonoBehaviour {
                             StartCoroutine(ExpandArrow());
                         }
 
+                        // draw arrow and 
                         rightLine.gameObject.SetActive(true);
                         ReconcileAndDraw(controlTrans, handlePt);
                         //Draw(controlTrans, handlePt);
@@ -348,6 +217,7 @@ public class ViveInput : MonoBehaviour {
             }
 
             if (!newHit) {
+                // detect if no hits for five frames;
                 outCount++;
                 if (outCount > 5) {
                     outCount = 0;
@@ -375,6 +245,159 @@ public class ViveInput : MonoBehaviour {
             }
         }
 
+
+    }
+
+    void ReconcileAndDraw(Transform controllerTrans, Vector3 handlePt) {
+        // set state of right line and take action depending on state;
+        IOFunct hovIO = null;
+        OBJ hovObj = null;
+        if (hovTarget)
+            if (hovTarget.GetComponent<IOFunct>())
+                hovIO = hovTarget.GetComponent<IOFunct>(); // hov target is function or SysIO;
+            else if (hovTarget.tag == "NUCLEUS")
+                hovObj = hovTarget.GetComponent<Nucleus>().parentObj; // hov target is nucleus of object;
+
+        if (rightLine.state != rightState) {
+            // state has changed -> redraw line and take action;
+            rightLine.state = rightState;
+
+            if (rightLine.state == 1) {
+                // object has been released -> complete animation;
+                rightLine.StartCoroutine(rightLine.SetColor(Settings.dimColor, 0));
+                if (hovIO) {
+                    if (hovIO.parentFunctCont.name == "SYSIO") {
+                        // determine current progress of input slide of PSC;
+                        float totalD = Vector3.Distance(hovIO.sysIOPSC.closedPosition, hovIO.sysIOPSC.openPosition);
+                        float curLerp = hovIO.sysIOPSC.sysIO.transform.localPosition.y / totalD; // exploding;
+                        if (!hovIO.sysIOPSC.exp)
+                            curLerp = (totalD - hovIO.sysIOPSC.sysIO.transform.localPosition.y) / totalD; // collapsing;
+
+                        // complete PSC Explode animation;                      
+                        if (curLerp < .1f || (!MovingForward(hovIO.sysIOPSC.exp) && curLerp < .9f)) {
+                            // revert to start state;
+                            currentAnim = new Animation();
+                            hovIO.sysIOPSC.Explode(!hovIO.sysIOPSC.exp, currentAnim);
+                            curLerp = hovIO.sysIOPSC.sysIO.transform.localPosition.y / totalD; // exploding;
+                            if (!hovIO.sysIOPSC.exp)
+                                curLerp = (totalD - hovIO.sysIOPSC.sysIO.transform.localPosition.y) / totalD; // collapsing;                          
+                        }
+                        StartCoroutine(currentAnim.Animate(System.Convert.ToInt32(curLerp * (float)Settings.countDown), Settings.countDown));
+                    }
+                    else {
+                        // complete FC explode;
+
+                    }
+                }
+                else if (hovObj) {
+                    // determine current progress of input slide of Object;
+                    float totalD = Vector3.Distance(hovObj.closedPosition, hovObj.openPosition);
+                    float curLerp = Vector3.Distance(hovObj.closedPosition, hovObj.transform.localPosition) / totalD;
+                    if (!hovObj.exp)
+                        curLerp = Vector3.Distance(hovObj.openPosition, hovObj.transform.localPosition) / totalD;
+
+                    // complete Obj Explode animation;
+                    if (curLerp < .1f || (!MovingForward(hovObj.exp) && curLerp < .9f)) {
+                        // revert to start state;
+                        currentAnim = new Animation();
+                        hovObj.Explode(!hovObj.exp, currentAnim);
+                        curLerp = Vector3.Distance(hovObj.closedPosition, hovObj.transform.localPosition) / totalD;
+                        if (!hovObj.exp)
+                            curLerp = Vector3.Distance(hovObj.openPosition, hovObj.transform.localPosition) / totalD;
+                    }
+                    StartCoroutine(currentAnim.Animate(System.Convert.ToInt32((float)Settings.countDown * curLerp), Settings.countDown));
+                }
+            }
+            else {
+                // object is selected -> do initial explode and start new slider animation to drive all sub objects;
+                rightLine.StartCoroutine(rightLine.SetColor(Settings.onColor, 0));
+
+                // initial explode and grouping of animation delegates;      
+                currentAnim = new Animation();
+                if (hovIO)
+                    hovIO.sysIOPSC.Explode(!hovIO.sysIOPSC.exp, currentAnim);
+
+                else if (hovObj)
+                    hovObj.Explode(!hovObj.exp, currentAnim);
+
+            }
+        }
+
+        // Wand lerp if trigger held;
+        if (rightLine.state == 2) {
+            if (hovIO) {
+                if (hovIO.parentFunctCont.name == "SYSIO") {
+                    // set PSC explode state to wand angle between open and closed / closed and open;
+                    if (hovIO.sysIOPSC.exp)
+                        currentAnim.Lerp(WandLerp(controllerTrans, hovIO.sysIOPSC.closedPosition, hovIO.sysIOPSC.openPosition));
+                    else
+                        currentAnim.Lerp(WandLerp(controllerTrans, hovIO.sysIOPSC.openPosition, hovIO.sysIOPSC.closedPosition));
+
+                    // track motion of wand to determine forward or reverse motion;
+                    movingAve[currPlace] = hovIO.sysIOPSC.sysIO.transform.localPosition.y;
+                    currPlace++;
+                    if (currPlace >= 10)
+                        currPlace = 0;
+                }
+
+            }
+            else if (hovObj) {
+                // set Obj explode state to wand angle bewteen closed and open;
+
+                hovObj.Exploder(WandLerp(controllerTrans, hovObj.closedPosition, hovObj.openPosition));
+
+
+                // track motion of want to determine forward or reverse motion;
+                movingAve[currPlace] = Vector3.Distance(hovObj.closedPosition, hovObj.transform.localPosition);
+                currPlace++;
+                if (currPlace >= 10)
+                    currPlace = 0;
+            }
+        }
+
+        // draw line;
+        Draw(controllerTrans, handlePt);
+    }
+
+    void Draw(Transform controllerTrans, Vector3 handlePt) {
+        // only draw line for click selection purposes;
+        rightLine.DrawLine(rightLine.BezierCurve(new Vector3[3] { Vector3.zero, rightLine.transform.InverseTransformPoint(handlePt), rightLine.transform.InverseTransformPoint(hit.transform.position) }), .2f * Settings.globalScale, false, 2);
+    }
+
+    void RayCone(Transform passController) {
+        // spiral of rays to detect colliders;
+        float alpha = 0f;
+        float rad = 0f;
+        Vector3 spiralVector;
+        for (int ii = 0; ii < rayCone.Length; ii++) {
+            spiralVector = new Vector3(rad * Mathf.Cos(alpha), rad * Mathf.Sin(alpha), 1f);
+
+            rayCone[ii] = new Ray(passController.position, passController.TransformDirection(spiralVector));
+
+            alpha += .3f;
+            rad += .001f;
+
+        }
+
+    }
+
+    IEnumerator ExpandArrow() {
+        Polygon seg;
+        float sep = 5f * Settings.globalScale;
+
+        for (int jj = 0; jj < 4; jj++) {
+            seg = arrQ[jj];
+            seg.transform.localPosition = Vector3.zero;
+        }
+
+        // animate;
+        for (int ii = Settings.countDown; ii > 1; ii--) {
+            for (int jj = 0; jj < 4; jj++) {
+                seg = arrQ[jj];
+                seg.transform.localPosition = Vector3.Lerp(seg.transform.localPosition, new Vector3(0f, ((float)jj + .5f) * sep, 0f), 1f / (float)ii);
+            }
+            yield return null;
+        }
 
     }
 
@@ -407,9 +430,11 @@ public class ViveInput : MonoBehaviour {
 
     }
 
-    public bool MovingForward(bool passExp) {
-        float forward = 0f;
+    public bool MovingForward(bool forward) {
+        // is wand motion moving toward or away from end position;
+        float forwardSpeed = 0f;
 
+        // put motion data into array with most recent data at 0;
         float[] temp = new float[10];
         int counter = currPlace + 1;
         if (counter >= 10)
@@ -421,20 +446,21 @@ public class ViveInput : MonoBehaviour {
                 counter = 0;
         }
 
-        if (passExp)
+        // compare forward or back depending on explode state;
+        if (forward)
             for (int ii = 1; ii < 10; ii++)
-                forward += temp[ii] - temp[ii - 1];
+                forwardSpeed += temp[ii] - temp[ii - 1];
 
         else
             for (int ii = 1; ii < 10; ii++)
-                forward += temp[ii - 1] - temp[ii];
+                forwardSpeed += temp[ii - 1] - temp[ii];
 
+        // reset averages;
         movingAve = new float[10] { 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f };
         currPlace = 0;
-        if (forward >= 0)
+        if (forwardSpeed >= 0)
             return false;
         return true;
-
 
     }
 
@@ -444,12 +470,9 @@ public class ViveInput : MonoBehaviour {
         if (leftContIdx >= 0 && leftTracker.isValid) {
             var leftInput = SteamVR_Controller.Input(leftContIdx);
 
-            //left trigger
-            //        if (SteamVR_Controller.Input((int)trackedObj.index).GetPress(Valve.VR.EVRButtonId.k_EButton_SteamVR_Trigger)) {
-
+            // left TRIGGER;
             if (leftInput.GetPressDown(trigger)) {
                 // down;
-
 
             }
             else if (leftInput.GetPress(trigger)) {
@@ -462,7 +485,7 @@ public class ViveInput : MonoBehaviour {
 
             }
 
-            //left grip
+            //left GRIP
             if (leftInput.GetPressDown(grip)) {
                 // down;
 
@@ -473,7 +496,7 @@ public class ViveInput : MonoBehaviour {
 
             }
 
-            //left swiping;
+            //left TOUCH;
             if (leftInput.GetTouchDown(touchPress)) {
                 // touching down;
                 leftPreviousTouch = leftInput.GetAxis(touchAxis);
@@ -481,7 +504,7 @@ public class ViveInput : MonoBehaviour {
                 leftYTouchDist = 0;
             }
             else if (leftInput.GetTouch(touchPress)) {
-                // swipe;
+                // SWIPE;
                 Vector2 touchPos = leftInput.GetAxis(touchAxis);
                 Vector2 dist = touchPos - leftPreviousTouch;
                 if (Mathf.Abs(dist.x) > Mathf.Abs(dist.y) * 2) {
@@ -521,7 +544,7 @@ public class ViveInput : MonoBehaviour {
             var rightInput = SteamVR_Controller.Input(rightContIdx);
             //   bool rightConnected = SteamVR.instance.hmd.IsTrackedDeviceConnected((uint)rightContIdx);
 
-            //right trigger
+            //right TRIGGER;
             if (rightInput.GetPressDown(trigger)) {
                 // down;
                 rightState = 2;
@@ -532,7 +555,7 @@ public class ViveInput : MonoBehaviour {
                 rightState = 1;
             }
 
-            //right grip
+            //right GRIP;
             if (rightInput.GetPressDown(grip)) {
                 // down;
                 rightState = 2;
@@ -543,7 +566,7 @@ public class ViveInput : MonoBehaviour {
             }
 
 
-            //right touch
+            //right TOUCH;
             if (rightInput.GetTouchDown(touchPress)) {
                 rightPreviousTouch = rightInput.GetAxis(touchAxis);
                 rightXTouchDist = 0;

@@ -10,8 +10,8 @@ public static class Settings {
     public static bool ExplodeTrits = false;
     //  public static bool vrMode = VRDevice.isPresent;
     //  public static bool vrMode = (VRSettings.loadedDevice != VRDeviceType.None);
-    public static bool vrMode = false;
-    public static bool VIVE = false;
+    public static bool vrMode = SteamVR.active;
+    public static bool VIVE = SteamVR.active;
     public static bool gear = false;
 
     // Countdown Vars;
@@ -85,7 +85,7 @@ public static class Settings {
 
     public static void InitMaterials(Main passMain) {
         main = passMain;
-
+        
         backMat = new Material(main.mainShader);
         mainMat = new Material(main.mainShader);
         transMat = new Material(main.transShader);

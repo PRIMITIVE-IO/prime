@@ -226,9 +226,7 @@ public abstract class Function : Monad {
     }
 
     // ANIMATION Functions;
-    protected override void Exploder(float lerp) {
-        currLerp = lerp;
-
+    public override void Exploder(float lerp) {
         // either move function to "home position" in overall function / or local zero;
         foreach (Waypoint inpWP in inputWPs) {
             if (exp)

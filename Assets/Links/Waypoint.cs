@@ -71,7 +71,7 @@ public class Waypoint : MonoBehaviour {
     float LW = 1f * Settings.globalScale;
     Color[] colorList = new Color[3] { Settings.noColor, Settings.offColor, Settings.onColor };
     Vector2[] angArr = new Vector2[3] { new Vector2(90f, 180f), new Vector2(-45f - 90f, 45f), new Vector2(0f, -90f) };
-    float[] orientations = new float[2] { 90f + 45f, 90f }; // label orientations;
+    float[] orientations = new float[2] { 90f + 45f, -90f }; // label orientations;
     TextAnchor[] alignments = new TextAnchor[2] { TextAnchor.MiddleLeft, TextAnchor.MiddleRight };
 
     // INIT Functions;
@@ -104,7 +104,7 @@ public class Waypoint : MonoBehaviour {
 
     public void DrawName(string passName) {
         // - add text to WP;
-        labelText = Items.NewText(passName, false, 20, TextAnchor.MiddleLeft, true);
+        labelText = Items.NewText(passName, false, 20, alignments[0], true);
         labelText.transform.SetParent(transform);
         labelText.transform.localPosition = new Vector3(0f, 1f, 0f);
         labelText.gameObject.SetActive(labelShown);
@@ -180,16 +180,13 @@ public class Waypoint : MonoBehaviour {
         if (labelText) {
             labelText.transform.parent.localEulerAngles = new Vector3(0f, orientations[orient], 0f);
             labelText.alignment = alignments[orient];
-            if (orient == 0) {
+            if (orient == 0)
                 // left align / 45 deg;
-                labelText.alignment = TextAnchor.MiddleLeft;
                 labelText.transform.localPosition = new Vector3(pad, 0f, labelText.transform.localPosition.z);
-            }
-            else {
+            else
                 // right align / straight;
-                labelText.alignment = TextAnchor.MiddleRight;
-                labelText.transform.localPosition = new Vector3(-pad, 0f, labelText.transform.localPosition.z);
-            }
+                labelText.transform.localPosition = new Vector3(pad, 0f, labelText.transform.localPosition.z);
+
         }
     }
 

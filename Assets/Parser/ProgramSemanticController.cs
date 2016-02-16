@@ -28,6 +28,7 @@ public class ProgramSemanticController : SemanticController {
 
     // INIT Functions;
     public void Init(string name) {
+        // Set persistent vars;
         main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
         LC = gameObject.AddComponent<LinkController>();
 
@@ -65,6 +66,7 @@ public class ProgramSemanticController : SemanticController {
         LC.LoadLinkagesFromAST(this);
 
         yield return null;
+
         // hide sysIO elements;
         sysIO.ioFunct.returnWP.Show(false, false, false);
         foreach (Renderer mod in sysIO.ioFunct.sysIOmods)
@@ -90,11 +92,15 @@ public class ProgramSemanticController : SemanticController {
             }
 
         if (Settings.VIVE) {
+            // Collapse the program;
             Animation newAnim = new Animation();
             Explode(false, newAnim);
+            newAnim.Lerp(1f);
             newAnim.Complete();
         }
-
+        else // hide all groups except first;
+            for (int ii = 1; ii < objStack.Count; ii++)
+                objStack[ii].gameObject.SetActive(false);
     }
 
     void SysIOFromAST(bool baseF) {
@@ -137,6 +143,7 @@ public class ProgramSemanticController : SemanticController {
         LoadObjToObjReferences();
         SortAllObjByConnectivity();
 
+        // Sort objects into groups;
         OBJGroup newObjG;
         foreach (OBJ obj in allObjArr) {
             if (!obj.mounted) {
@@ -153,13 +160,15 @@ public class ProgramSemanticController : SemanticController {
                 newObjG.OBJarr.Add(obj);
 
                 if (obj.extObjs.Count > 0) {
+                    // add connected objs up to 6 total;
+                    int counter = 0;
                     foreach (OBJ conObj in obj.extObjs)
-                        // add connected objs up to 6 total;
-                        if (!newObjG.OBJarr.Contains(conObj)) {
+                        if (!newObjG.OBJarr.Contains(conObj) && counter < 6) {
                             conObj.mounted = true;
                             conObj.transform.SetParent(newObjG.transform, false);
                             conObj.parentObjGroup = newObjG;
                             newObjG.OBJarr.Add(conObj);
+                            counter++;
                         }
                 }
                 else {
@@ -179,6 +188,7 @@ public class ProgramSemanticController : SemanticController {
             }
         }
 
+        // Initialize object groups;
         foreach (OBJGroup objG in objStack)
             objG.Init();
     }
@@ -330,8 +340,10 @@ public class ProgramSemanticController : SemanticController {
         }
 
         // set open position based on current index;
-        foreach (OBJGroup objG in objStack)
+        foreach (OBJGroup objG in objStack) {
             objG.openPosition = new Vector3(0f, (openPosition.y - .2f) * (float)(objStack.Count - objStack.IndexOf(objG)) / (float)objStack.Count, 0f);
+            objG.closedPosition = new Vector3(0f, -(objStack.IndexOf(objG) + 1) * 5f * Settings.globalScale, 0f);
+        }
 
         anim.lerperList.Add(Exploder);
         anim.onCompleteList.Add(ExplodeComplete);

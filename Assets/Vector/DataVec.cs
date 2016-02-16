@@ -30,8 +30,8 @@ public class DataVec : Vector {
     // INIT Functions;
     void Awake() {
         // create label;
-      //  labelText = Items.NewText("", false, 20, TextAnchor.MiddleCenter, true);
-      //  labelText.transform.SetParent(transform);
+        //  labelText = Items.NewText("", false, 20, TextAnchor.MiddleCenter, true);
+        //  labelText.transform.SetParent(transform);
         exp = false;
         //  labelText.gameObject.SetActive(false);
     }
@@ -115,7 +115,7 @@ public class DataVec : Vector {
         if (exp) {
             // put label at top of stack;
             //labelText.transform.localPosition = tritArr[tritArr.Count - 1].transform.localPosition;
-           // labelText.transform.Translate(Vector3.back * exD);
+            // labelText.transform.Translate(Vector3.back * exD);
         }
 
         // set trit val;
@@ -157,7 +157,7 @@ public class DataVec : Vector {
 
     public void UpdateLabel() {
         labelText = BinaryToDecimal(GetBinVal()).ToString();
-      //  name = "DATA:" + labelText.text.ToString();
+        //  name = "DATA:" + labelText.text.ToString();
     }
 
     public override void Show(bool passShow) {
@@ -173,8 +173,8 @@ public class DataVec : Vector {
     public override void AutoDestroy() {
         tritArr.Clear();
         dataArr.Clear();
-      //  Destroy(labelText.gameObject);
-       // labelText = null;
+        //  Destroy(labelText.gameObject);
+        // labelText = null;
         Destroy(gameObject);
     }
 
@@ -185,7 +185,7 @@ public class DataVec : Vector {
     protected override IEnumerator Expand(int passCD) {
         foreach (Trit trit in tritArr)
             trit.gameObject.SetActive(true); // all trits active on start;
-      //  labelText.gameObject.SetActive(true);
+                                             //  labelText.gameObject.SetActive(true);
 
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
@@ -210,12 +210,12 @@ public class DataVec : Vector {
         }
 
         // position label at top of stack;
-       // labelText.transform.localPosition = tritArr[tritArr.Count - 1].transform.localPosition;
-       // labelText.transform.Translate(Vector3.back * exD);
+        // labelText.transform.localPosition = tritArr[tritArr.Count - 1].transform.localPosition;
+        // labelText.transform.Translate(Vector3.back * exD);
         //    labelText.transform.Translate(Vector3.up * labelText.Height * .5f);
     }
 
-    protected override void Exploder(float lerp) {
+    public override void Exploder(float lerp) {
     }
 
     protected override IEnumerator Collapse(int passCD) {
@@ -241,8 +241,8 @@ public class DataVec : Vector {
             trit.transform.localPosition = Vector3.Lerp(trit.transform.localPosition, Vector3.zero, lerp);
             trit.transform.localScale = Vector3.Lerp(trit.transform.localScale, new Vector3(smallR, smallR * .3f, smallR), lerp);
         }
-      //  labelText.transform.localPosition = tritArr[tritArr.Count - 1].transform.localPosition;
-       // labelText.transform.Translate(Vector3.back * .5f * Settings.globalScale);
+        //  labelText.transform.localPosition = tritArr[tritArr.Count - 1].transform.localPosition;
+        // labelText.transform.Translate(Vector3.back * .5f * Settings.globalScale);
         //   labelText.transform.Translate(Vector3.up * labelText.Height * .5f);
     }
 

@@ -87,13 +87,6 @@ public class Membrane : MonoBehaviour {
         intMemLWP.myMemLink = newCLink;
     }
 
-    public bool ForRev(Waypoint wp1, Waypoint wp2) {
-        // determine if path from wp1 to wp2 goes "forward" through circleLinks or "reverse";
-        if (memCondWPs.IndexOf(wp1) > memCondWPs.IndexOf(wp2))
-            return true;
-        return false;
-    }
-
     public void LinkPrivPub() {
         // initialize private to public conduits;
         intMemLinkR = Items.NewStraightLink(intMemRWP, parentObj.pubMem.intMemRWP, transform);
@@ -122,9 +115,9 @@ public class Membrane : MonoBehaviour {
 
         // show hide mem rings / grow shrink IOs;
         foreach (Polygon mem in memRing)
-            mem.gameObject.SetActive(passExp);
+            mem.gameObject.SetActive(true);
         foreach (FunctCont fC in functCList)
-            fC.ioFunct.StartCoroutine(fC.ioFunct.FullSize(passExp, Settings.countDown));
+            fC.ioFunct.FullSize(passExp, anim);
 
         if (exp) {
             // set memR based on tallest functionC;
@@ -156,6 +149,12 @@ public class Membrane : MonoBehaviour {
             anim.onCompleteList.Add(ExplodeComplete);
         }
         else {
+
+            if (!pub && exp) {
+                parentObj.pubMem.memR = parentObj.pubMem.GetLFunctH();
+                //            parentObj.pubMem.UpdateIntMemWPs(360f * 5f * Settings.globalScale / ((parentObj.pubMem.memR - ioDrop) * 2f * Mathf.PI), 1f);
+            }
+
             Fanner(1f);
             ExplodeComplete();
         }
@@ -197,6 +196,11 @@ public class Membrane : MonoBehaviour {
             foreach (StraightLink sL in intObjLinks)
                 sL.UpdateLink(true);
         }
+
+        if (!exp)
+            foreach (Polygon mem in memRing)
+                mem.gameObject.SetActive(false);
+
 
     }
 
@@ -393,23 +397,15 @@ public class Membrane : MonoBehaviour {
         UpdateEdgeRing(currRing, chordA * edgeLength / 360f, lerp, false);
         currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[fanAngles.Length - 1] + chordA * 1.2f, 0f)), lerp);
 
-        float pad = chordA * 3f * Mathf.PI / 180f;
-        if (pub) {
-            // place intObWPs at edges of pub membrane;
-            intMemLWP.MoveTo(Vector3.Lerp(intMemLWP.transform.localPosition, new Vector3(memR * Mathf.Sin(-pad), 0f, memR * Mathf.Cos(-pad)), lerp));
-            intMemRWP.MoveTo(Vector3.Lerp(intMemRWP.transform.localPosition, new Vector3(memR * Mathf.Sin(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad), 0f, memR * Mathf.Cos(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad)), lerp));
-        }
-        else {
-            intMemLWP.MoveToPos(Vector3.Lerp(parentObj.transform.position, parentObj.pubMem.intMemLWP.transform.position, currMemR / parentObj.pubMem.currMemR));
-            intMemRWP.MoveToPos(Vector3.Lerp(parentObj.transform.position, parentObj.pubMem.intMemRWP.transform.position, currMemR / parentObj.pubMem.currMemR));
-        }
-
+        // Update intMemWPs;
         currMemR = Mathf.Lerp(currMemR, memR, lerp);
+        UpdateIntMemWPs(chordA, lerp);
+
         if (pub)
             UpdateConduitWPs(); // update conduit to conduit connections as OBJ position is changing;
 
         //      if (!modeChange)
-        //        UpdateExtWPsAndLGs(lerp);
+        UpdateExtWPsAndLGs(lerp);
     }
 
     public void UpdateExtWPsAndLGs(float lerp) {
@@ -699,7 +695,27 @@ public class Membrane : MonoBehaviour {
         }
     }
 
+    public bool ForRev(Waypoint wp1, Waypoint wp2) {
+        // determine if path from wp1 to wp2 goes "forward" through circleLinks or "reverse";
+        if (memCondWPs.IndexOf(wp1) > memCondWPs.IndexOf(wp2))
+            return true;
+        return false;
+    }
+
     // UPDATE Functions;
+    public void UpdateIntMemWPs(float chordA, float lerp) {
+        float pad = chordA * 3f * Mathf.PI / 180f;
+        if (pub) {
+            // place intObWPs at edges of pub membrane;
+            intMemLWP.MoveTo(Vector3.Lerp(intMemLWP.transform.localPosition, new Vector3(memR * Mathf.Sin(-pad), 0f, memR * Mathf.Cos(-pad)), lerp));
+            intMemRWP.MoveTo(Vector3.Lerp(intMemRWP.transform.localPosition, new Vector3(memR * Mathf.Sin(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad), 0f, memR * Mathf.Cos(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad)), lerp));
+        }
+        else {
+            intMemLWP.MoveToPos(Vector3.Lerp(parentObj.transform.position, parentObj.pubMem.intMemLWP.transform.position, currMemR / parentObj.pubMem.currMemR));
+            intMemRWP.MoveToPos(Vector3.Lerp(parentObj.transform.position, parentObj.pubMem.intMemRWP.transform.position, currMemR / parentObj.pubMem.currMemR));
+        }
+    }
+
     public void UpdateConduitWPs() {
         // center all conduit WPs between two OBJs and space at memR;
         float d;

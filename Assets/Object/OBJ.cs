@@ -28,7 +28,7 @@ public class OBJ : MonoBehaviour {
     // Animation Vars;
     public float myAlpha; // current obj rotation relative to main fan;
     public Vector3 openPosition;
-    public Vector3 closedPosition;
+    public Vector3 closedPosition = Vector3.zero;
 
     // State Vars;
     public bool exp = true;
@@ -172,6 +172,13 @@ public class OBJ : MonoBehaviour {
 
     void ExplodeComplete() {
         EnableColliders(true);
+        if (parentObjGroup.exp > 0)
+            closedPosition = openPosition;
+        else {
+            closedPosition = Vector3.zero;
+            foreach (StraightLink sL in pubMem.intObjLinks)
+                sL.Show(false, true);
+        }
     }
 
     public void Exploder(float lerp) {
