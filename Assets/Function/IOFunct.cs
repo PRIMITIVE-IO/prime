@@ -30,6 +30,7 @@ public class IOFunct : Function {
     Vector3[] rotAngs = new Vector3[2] { new Vector3(60, -60, -120), new Vector3(120, -120, -120) };
     Vector3 fullScale;
     Vector3 smallScale;
+    Vector3 fromScale;    
 
     // INIT Functions;
     void Awake() {
@@ -102,7 +103,7 @@ public class IOFunct : Function {
 
         // init fC data after setup;
         if (baseF)
-            StartCoroutine(ExpandInps(false, 0));
+            ExpandInps(false, null);
 
         GetBoundingBox();
         parentFunctCont.GetFCH();
@@ -168,6 +169,7 @@ public class IOFunct : Function {
 
     public void FullSize(bool passFull, Animation anim) {
         fullSize = passFull;
+        fromScale = backModels[0].transform.localScale;
 
         retPad = 5f * Settings.globalScale * .2f;
         returnWP.Show(passFull, false, passFull);
@@ -185,9 +187,9 @@ public class IOFunct : Function {
         else
             boundingBox.gameObject.SetActive(false);
 
+        // set position of params;
         inputWPs[0].MoveTo(new Vector3(0f, 0f, -inR - retPad));
-
-        StartCoroutine(ExpandInps(false, Settings.countDown));
+        ExpandInps(false, anim);
 
         if (anim != null) {
             anim.lerperList.Add(FullSizer);
@@ -202,9 +204,9 @@ public class IOFunct : Function {
 
     void FullSizer(float lerp) {
         if (fullSize)
-            backModels[0].transform.localScale = Vector3.Lerp(smallScale, fullScale, lerp);
+            backModels[0].transform.localScale = Vector3.Lerp(fromScale, fullScale, lerp);
         else
-            backModels[0].transform.localScale = Vector3.Lerp(fullScale, smallScale, lerp);
+            backModels[0].transform.localScale = Vector3.Lerp(fromScale, smallScale, lerp);
 
     }
 
@@ -283,7 +285,7 @@ public class IOFunct : Function {
     }
 
     // ANIMATION Functions;
-    public IEnumerator ExpandInps(bool passEx, int passCD) {
+    public void ExpandInps(bool passEx, Animation anim) {
         expa = passEx;
 
         if (expa) {
@@ -294,16 +296,17 @@ public class IOFunct : Function {
 
         }
 
-        // animate;
-        for (int ii = passCD; ii > 1; ii--) {
-            Expander((float)(passCD - ii) / passCD);
-            //  yield return new WaitForFixedUpdate();
-            yield return null;
+        if (anim != null) {
+            anim.lerperList.Add(Expander);
+            anim.onCompleteList.Add(ExpandComplete);
         }
+        else {
+            Expander(1f);
+            ExpandComplete();
+        }
+    }
 
-        // on complete;
-        Expander(1f);
-
+    void ExpandComplete() {
         if (!expa) {
             for (int ii = 1; ii < inputWPs.Count; ii++)
                 inputWPs[ii].Show(false, false, false);

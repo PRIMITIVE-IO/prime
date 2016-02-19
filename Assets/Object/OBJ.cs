@@ -26,9 +26,9 @@ public class OBJ : MonoBehaviour {
     public List<OBJ> ObjStack = new List<OBJ>(); // list of cloned objs;
 
     // Animation Vars;
-    public float myAlpha; // current obj rotation relative to main fan;
-    public Vector3 openPosition;
-    public Vector3 closedPosition = Vector3.zero;
+    public Quaternion myAlpha; // current obj rotation relative to main fan;
+    public Vector3 toPosition;
+    public Vector3 fromPosition = Vector3.zero;
 
     // State Vars;
     public bool exp = true;
@@ -111,9 +111,10 @@ public class OBJ : MonoBehaviour {
 
     // ACTION Functions;
     public void Explode(bool passExp, Animation anim) {
-        // Explode - all functions/vars are visible at range / Collapse - Public Functions are miniture and visible;
+        // Explode - all functions/vars are visible and full size / Collapse - Public Functions are miniture and visible - set from based on current position;
         exp = passExp;
         EnableColliders(false);
+        fromPosition = transform.localPosition;
 
         // Declare mode for mem reference (directed/fan) / Show hide privem;
         if (exp) {
@@ -124,17 +125,17 @@ public class OBJ : MonoBehaviour {
             if (pubMem.AllCollapsed() && privMem.AllCollapsed()) {
                 // Parent OBJ is fully collapsed and can be set to min radius relative to main;
                 parentObjGroup.SetObjR();
-                openPosition = new Vector3(parentObjGroup.minObjR * Mathf.Sin(myAlpha), 0f, parentObjGroup.minObjR * Mathf.Cos(myAlpha));
+                toPosition = new Vector3(parentObjGroup.minObjR * Mathf.Sin(myAlpha.eulerAngles.y), 0f, parentObjGroup.minObjR * Mathf.Cos(myAlpha.eulerAngles.y));
             }
             else {
                 // retract parent OBJ to distance of tallest functionC;
-                openPosition = new Vector3((pubMem.memR + parentObjGroup.defaultMinObjR) * Mathf.Sin(myAlpha), 0f, (pubMem.memR + parentObjGroup.defaultMinObjR) * Mathf.Cos(myAlpha));
+                toPosition = new Vector3((pubMem.memR + parentObjGroup.defaultMinObjR) * Mathf.Sin(myAlpha.eulerAngles.y), 0f, (pubMem.memR + parentObjGroup.defaultMinObjR) * Mathf.Cos(myAlpha.eulerAngles.y));
                 parentObjGroup.SetLargestObjR();
             }
         }
         else {
             mode = 0;
-            openPosition = new Vector3(parentObjGroup.exp * parentObjGroup.minCollapsedObjR * Mathf.Sin(myAlpha), 0f, parentObjGroup.exp * parentObjGroup.minCollapsedObjR * Mathf.Cos(myAlpha));
+            toPosition = new Vector3(parentObjGroup.exp * parentObjGroup.minCollapsedObjR * Mathf.Sin(myAlpha.eulerAngles.y), 0f, parentObjGroup.exp * parentObjGroup.minCollapsedObjR * Mathf.Cos(myAlpha.eulerAngles.y));
         }
 
         // Animate explode/collapse of membranes/nucleus;
@@ -172,17 +173,14 @@ public class OBJ : MonoBehaviour {
 
     void ExplodeComplete() {
         EnableColliders(true);
-        if (parentObjGroup.exp > 0)
-            closedPosition = openPosition;
-        else {
-            closedPosition = Vector3.zero;
+        if (parentObjGroup.exp == 0)
             foreach (StraightLink sL in pubMem.intObjLinks)
                 sL.Show(false, true);
-        }
+
     }
 
     public void Exploder(float lerp) {
-        transform.localPosition = Vector3.Lerp(closedPosition, openPosition, lerp);
+        transform.localPosition = Vector3.Lerp(fromPosition, toPosition, lerp);
         pubMem.UpdateConduitWPs();
     }
 

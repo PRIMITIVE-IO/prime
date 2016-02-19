@@ -12,13 +12,14 @@ public class Membrane : MonoBehaviour {
     // Physical Construction;
     public List<Polygon> memRing = new List<Polygon>();
     float ringTh = 3f * Settings.globalScale;
+    float smallTh = 1f * Settings.globalScale;
     float edgeLength = 3f;
 
     // External;
     public OBJ parentObj;
     public List<FunctCont> functCList = new List<FunctCont>(); // array of function containers in membrane;
     public List<CallFunct> callFuncts = new List<CallFunct>(); // list of call functions that escape to membrane;
-    public List<LinkGroup> memLGs = new List<LinkGroup>(); // link groups that pass through membrane;
+    List<LinkGroup> memLGs = new List<LinkGroup>(); // link groups that pass through membrane;
 
     // Waypoints;
     public List<Waypoint> escWPs = new List<Waypoint>(); // list of WPs used in escape routes;
@@ -39,10 +40,15 @@ public class Membrane : MonoBehaviour {
     public bool exp = true;
 
     // Animation Vars;    
-    float[] fanAngles;
-    float[] fanDeltas;
+    Quaternion[] fromFanAngles;
+    Quaternion[] toFanAngles;
+    float[] expFanDeltas;
+    Quaternion fromMemRot;
+    Quaternion evenA;
+    Quaternion directedA;
     bool changed = true;
     public float currMemR;
+    float fromMemR;
 
     // Mem Distance Vars;
     public float ioDrop = 15f * Settings.globalScale; // distance from mem to IO;
@@ -111,11 +117,13 @@ public class Membrane : MonoBehaviour {
     public void Explode(bool passExp, Animation anim) {
         // set current state vars;
         exp = passExp;
-        currMemR = memR;
+        fromMemR = memR;
+        fromMemRot = transform.localRotation;
 
-        // show hide mem rings / grow shrink IOs;
-        foreach (Polygon mem in memRing)
-            mem.gameObject.SetActive(true);
+        // show mem rings / grow shrink IOs;
+        if (parentObj.exp)
+            foreach (Polygon mem in memRing)
+                mem.gameObject.SetActive(true);
         foreach (FunctCont fC in functCList)
             fC.ioFunct.FullSize(passExp, anim);
 
@@ -139,17 +147,31 @@ public class Membrane : MonoBehaviour {
             // Find rotation angles of functions based on final position;
             if (changed)
                 SetFanDeltas();
-            SetFan1Angles();
+            SetFromToFanAngles();
         }
-        else
-            fanAngles = new float[1] { 0f };
+        else {
+            fromFanAngles = new Quaternion[1] { Quaternion.identity };
+            toFanAngles = new Quaternion[1] { Quaternion.identity };
+        }
+
+        // set directed / even angles;
+        evenA = Quaternion.AngleAxis(-180f + 360f / Mathf.Max((float)functCList.Count, 1f) * .5f, Vector3.up);
+        float biA = Quaternion.Angle(toFanAngles[0], toFanAngles[toFanAngles.Length - 1]) * .5f;
+        if (toFanAngles.Length > 2)
+            if (Quaternion.Angle(toFanAngles[0], toFanAngles[toFanAngles.Length - 1]) <= Quaternion.Angle(toFanAngles[0], toFanAngles[toFanAngles.Length - 2]))
+                biA = Quaternion.Angle(toFanAngles[0], Quaternion.Inverse(toFanAngles[toFanAngles.Length - 1])) * .5f;
+
+        directedA = Quaternion.AngleAxis(biA, Vector3.down);
+
+        // ensure that functCs are all collapsed;
+        foreach (FunctCont fC in functCList)
+            fC.Explode(false, false, false, anim);
 
         if (anim != null) {
             anim.lerperList.Add(Fanner);
             anim.onCompleteList.Add(ExplodeComplete);
         }
         else {
-
             if (!pub && exp) {
                 parentObj.pubMem.memR = parentObj.pubMem.GetLFunctH();
                 //            parentObj.pubMem.UpdateIntMemWPs(360f * 5f * Settings.globalScale / ((parentObj.pubMem.memR - ioDrop) * 2f * Mathf.PI), 1f);
@@ -192,7 +214,7 @@ public class Membrane : MonoBehaviour {
 
             // wait for parent object thread to finish retraction;
             UpdateConduitWPs();
-            SortMemCondWPs(false);
+            SortMemCondWPs(false, true);
             foreach (StraightLink sL in intObjLinks)
                 sL.UpdateLink(true);
         }
@@ -248,7 +270,7 @@ public class Membrane : MonoBehaviour {
         }
 
         AlignEscWPs(1f);
-        SortMemCondWPs(true);
+        SortMemCondWPs(false, true);
     }
 
     public void SetState(int passState, int passCD) {
@@ -352,10 +374,12 @@ public class Membrane : MonoBehaviour {
 
     // ANIMATION Functions;
     void Fanner(float lerp) {
+        currMemR = Mathf.Lerp(fromMemR, memR, lerp);
+
         // determine current minimum chordal spacing between functions based on target memR;
         float chordA = 0f;
         if (parentObj.mode == 1)
-            chordA = 360f * 5f * Settings.globalScale / ((memR - ioDrop) * 2f * Mathf.PI);
+            chordA = 360f * 5f * Settings.globalScale / ((currMemR - ioDrop) * 2f * Mathf.PI);
         else if (parentObj.mode == 0)
             chordA = 360f / Mathf.Max((float)functCList.Count, 1f);
 
@@ -366,40 +390,38 @@ public class Membrane : MonoBehaviour {
 
         // set all functCs and stack functCs to memR and fan angle;
         int count = 0;
-        float fanA;
         foreach (FunctCont functC in functCList) {
-            fanA = fanAngles[count];
-            if (count > Mathf.CeilToInt((float)functCList.Count * .5f) && functC.transform.localEulerAngles.y > 180f) {
+            if (count > Mathf.CeilToInt((float)functCList.Count * .5f)) {
                 // rotate long direction for upper half of functions;
-                fanA -= 360f;
-                functC.transform.localEulerAngles = new Vector3(0f, Mathf.Lerp(functC.transform.localEulerAngles.y, fanA, lerp), 0f);
+                //Quaternion longRot = Quaternion.Inverse(Quaternion.Euler(new Vector3(0f, fromFanAngles[count], 0f)) * Quaternion.Inverse(Quaternion.Euler(new Vector3(0f, toFanAngles[count], 0f))));
+                Quaternion longRot = Quaternion.Inverse(toFanAngles[count]);
+                functC.transform.localRotation = Quaternion.Lerp(fromFanAngles[count], longRot, lerp);
             }
             else
-                functC.transform.localRotation = Quaternion.Lerp(functC.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanA, 0f)), lerp);
+                functC.transform.localRotation = Quaternion.Lerp(fromFanAngles[count], toFanAngles[count], lerp);
 
             count++;
             if (count < functCList.Count) {
                 // update ring in between;
                 currRing = memRing[count];
-                UpdateEdgeRing(currRing, (fanA - 2.3f * chordA - fanAngles[count - 1]) / 360f, lerp, true);
-                currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[count - 1] + chordA * 1.2f, 0f)), lerp);
+                UpdateEdgeRing(currRing, (Quaternion.Angle(functC.transform.localRotation, toFanAngles[count - 1]) - 2.3f * chordA) / 360f, lerp, true);
+                currRing.transform.localRotation = toFanAngles[count - 1] * Quaternion.AngleAxis(chordA * 1.2f, transform.up);
             }
         }
 
-        float a = -180f + chordA * .5f; ;
+        // center membrane;
         if (parentObj.mode == 1)
-            a = -fanAngles[fanAngles.Length - 1] * .5f;
-
-        transform.localRotation = Quaternion.Lerp(transform.localRotation, Quaternion.Euler(0f, a, 0f), lerp);
+            transform.localRotation = Quaternion.Lerp(fromMemRot, directedA, lerp);
+        else
+            transform.localRotation = Quaternion.Lerp(fromMemRot, evenA, lerp);
 
         // set far right ring;
         currRing = memRing[memRing.Count - 1];
         UpdateEdgeRing(currRing, chordA * edgeLength / 360f, lerp, false);
-        currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, fanAngles[fanAngles.Length - 1] + chordA * 1.2f, 0f)), lerp);
+        currRing.transform.localRotation = toFanAngles[toFanAngles.Length - 1] * Quaternion.AngleAxis(chordA * 1.2f, transform.up);
 
         // Update intMemWPs;
-        currMemR = Mathf.Lerp(currMemR, memR, lerp);
-        UpdateIntMemWPs(chordA, lerp);
+        UpdateIntMemWPs(chordA);
 
         if (pub)
             UpdateConduitWPs(); // update conduit to conduit connections as OBJ position is changing;
@@ -419,7 +441,10 @@ public class Membrane : MonoBehaviour {
                 lG.UpdateRouteEnd();
 
             AlignEscWPs(lerp);
-            SortMemCondWPs(true);
+            if (lerp >= 1f)
+                SortMemCondWPs(false, true);
+            else
+                SortMemCondWPs(false, false);
         }
     }
 
@@ -488,7 +513,7 @@ public class Membrane : MonoBehaviour {
     public void SetFanDeltas() {
         // not optimized yet - need to determine optimal spacing based on memR;
         // Set expanded fan angles for animation reference;        
-        fanDeltas = new float[functCList.Count - 1];
+        expFanDeltas = new float[functCList.Count - 1];
 
         // probably should fully explode...duh;
         foreach (FunctCont fC in functCList)
@@ -521,7 +546,7 @@ public class Membrane : MonoBehaviour {
                     break; // infinite loop protection;
             }
             fC2.transform.Rotate(Vector3.up * 5f);
-            fanDeltas.SetValue((2f * Mathf.PI * memR) * (fC2.transform.localEulerAngles.y - fC1.transform.localEulerAngles.y) / 360f, ii);
+            expFanDeltas[ii] = Quaternion.Angle(fC2.transform.localRotation, fC1.transform.localRotation);
 
         }
         changed = false;
@@ -536,30 +561,38 @@ public class Membrane : MonoBehaviour {
 
     }
 
-    void SetFan1Angles() {
+    void SetFromToFanAngles() {
+        // set current rotation values;
+        fromFanAngles = new Quaternion[functCList.Count];
+        int count = 0;
+        foreach (FunctCont fC in functCList) {
+            fromFanAngles[count] = fC.transform.localRotation;
+            count++;
+        }
+
         // init new list;
-        fanAngles = new float[fanDeltas.Length + 1];
-        fanAngles[0] = 0f;
+        toFanAngles = new Quaternion[expFanDeltas.Length + 1];
+        toFanAngles[0] = Quaternion.identity;
 
         // check parent obj mode -> set minimum angular distance between functions;
         float minAlpha = 0f;
         if (parentObj.mode == 1)
             minAlpha = Mathf.Atan2(minExpSpace, memR) * 180f / Mathf.PI; // directed;
         else if (parentObj.mode == 0)
-            minAlpha = 360f / (float)(fanDeltas.Length + 1); // fan;
+            minAlpha = 360f / (float)(expFanDeltas.Length + 1); // fan;
 
         // set final fan angles for animation reference;
         float sum = 0f;
-        for (int ii = 1; ii < fanAngles.Length; ii++) {
+        for (int ii = 1; ii < toFanAngles.Length; ii++) {
             if (!functCList[ii].exp && !functCList[ii - 1].exp) {
                 // fully collapsed neighbor functions;
-                fanAngles[ii] = minAlpha + sum;
+                toFanAngles[ii] = Quaternion.AngleAxis(minAlpha + sum, transform.up);
                 sum += minAlpha;
             }
             else if (functCList[ii].exp && functCList[ii - 1].exp) {
                 // fully exploded neighbor functions;
-                sum += (fanDeltas[ii - 1] / (2f * Mathf.PI * memR)) * 360f;
-                fanAngles[ii] = sum;
+                sum += (expFanDeltas[ii - 1] / (2f * Mathf.PI * memR)) * 360f;
+                toFanAngles[ii] = Quaternion.AngleAxis(sum, transform.up);
             }
             else {
                 // set to max of minAlpha and left/right side of neighbor function;
@@ -568,7 +601,7 @@ public class Membrane : MonoBehaviour {
                 else if (!functCList[ii].exp && functCList[ii - 1].exp)
                     sum += Mathf.Max(minAlpha, Mathf.Atan2(Mathf.Abs(functCList[ii - 1].posW) + 10f * Settings.globalScale, memR) * 180f / Mathf.PI);
 
-                fanAngles[ii] = sum;
+                toFanAngles[ii] = Quaternion.AngleAxis(sum, transform.up);
             }
         }
 
@@ -637,11 +670,15 @@ public class Membrane : MonoBehaviour {
 
     }
 
-    void SortMemCondWPs(bool doLGSwaps) {
+    void SortMemCondWPs(bool doLGSwaps, bool doReRoute) {
         Waypoint wp1;
         Waypoint wp2;
         float a1;
         float a2;
+
+        if (doReRoute)
+            foreach (LinkGroup lG in memLGs)
+                lG.ClearLG();
 
         for (int ii = 0; ii < memCondWPs.Count - 1; ii++) {
             wp1 = memCondWPs[ii];
@@ -693,6 +730,11 @@ public class Membrane : MonoBehaviour {
                 }
             }
         }
+
+        if (doReRoute)
+            foreach (LinkGroup lG in memLGs)
+                lG.LinkCallToIO(lG.caller, lG.receiverIO);
+
     }
 
     public bool ForRev(Waypoint wp1, Waypoint wp2) {
@@ -703,12 +745,12 @@ public class Membrane : MonoBehaviour {
     }
 
     // UPDATE Functions;
-    public void UpdateIntMemWPs(float chordA, float lerp) {
+    public void UpdateIntMemWPs(float chordA) {
         float pad = chordA * 3f * Mathf.PI / 180f;
         if (pub) {
             // place intObWPs at edges of pub membrane;
-            intMemLWP.MoveTo(Vector3.Lerp(intMemLWP.transform.localPosition, new Vector3(memR * Mathf.Sin(-pad), 0f, memR * Mathf.Cos(-pad)), lerp));
-            intMemRWP.MoveTo(Vector3.Lerp(intMemRWP.transform.localPosition, new Vector3(memR * Mathf.Sin(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad), 0f, memR * Mathf.Cos(fanAngles[fanAngles.Length - 1] * Mathf.PI / 180f + pad)), lerp));
+            intMemLWP.MoveTo(new Vector3(currMemR * Mathf.Sin(-pad), 0f, currMemR * Mathf.Cos(-pad)));
+            intMemRWP.MoveTo(new Vector3(currMemR * Mathf.Sin(toFanAngles[toFanAngles.Length - 1].eulerAngles.y * Mathf.PI / 180f + pad), 0f, currMemR * Mathf.Cos(toFanAngles[toFanAngles.Length - 1].eulerAngles.y * Mathf.PI / 180f + pad)));
         }
         else {
             intMemLWP.MoveToPos(Vector3.Lerp(parentObj.transform.position, parentObj.pubMem.intMemLWP.transform.position, currMemR / parentObj.pubMem.currMemR));
@@ -746,10 +788,16 @@ public class Membrane : MonoBehaviour {
         if (!currRing.gameObject.activeInHierarchy)
             return;
 
-        if (thick)
-            currRing.DrawRing(currRing.curR + .5f * ringTh, currRing.curR - .5f * ringTh, currRing.curPrct, 0f);
+        float th = 0f;
+        if (exp)
+            th = Mathf.Lerp(smallTh, ringTh, lerp);
         else
-            currRing.DrawRing(currRing.curR + .5f * ringTh, currRing.curR - 0f * ringTh, currRing.curPrct, 0f);
+            th = Mathf.Lerp(ringTh, smallTh, lerp);
+
+        if (thick)
+            currRing.DrawRing(currRing.curR + .5f * th, currRing.curR - .5f * th, currRing.curPrct, 0f);
+        else
+            currRing.DrawRing(currRing.curR + .5f * th, currRing.curR - 0f * th, currRing.curPrct, 0f);
     }
 
 }

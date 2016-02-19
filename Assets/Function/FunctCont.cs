@@ -50,6 +50,9 @@ public class FunctCont : GraphicalController {
     public int conScore = 0;
     public bool inactive = true;
 
+    public Vector3 ioToPos;
+    public Vector3 ioFromPos;
+
     // INIT Functions;    
     void Awake() {
         urWPCont = new GameObject();
@@ -497,6 +500,8 @@ public class FunctCont : GraphicalController {
             return; // escape redundant explode call (unless it's instant - 0);
 
         exp = passExp;
+        ioFromPos = ioFunct.transform.localPosition;
+
         setFanAng = passSetFanAng;
         if (!setFanAng)
             parentObj.EnableColliders(false);
@@ -524,9 +529,12 @@ public class FunctCont : GraphicalController {
         }
 
         // check if mem needs updating and perform update on inputs / explode stack fC's
-        ioFunct.StartCoroutine(ioFunct.ExpandInps(passExp, Settings.countDown));
+        ioFunct.ExpandInps(passExp, anim);
         if (upMem && parentMem)
             parentMem.Explode(true, anim);
+
+        if (parentMem)
+            ioToPos = new Vector3(0f, 0f, parentMem.memR - parentMem.ioDrop);
 
         if (anim != null) {
             anim.lerperList.Add(Exploder);
@@ -545,7 +553,6 @@ public class FunctCont : GraphicalController {
             else
                 mon.Exploder(1f);
         }
-
 
     }
 
@@ -568,17 +575,16 @@ public class FunctCont : GraphicalController {
 
     void Exploder(float lerp) {
         int count = 0;
-        foreach (Monad funct in monadList) {
+        foreach (Monad mon in monadList) {
             if (count == 0 && parentMem) // ioFunct;                
-                funct.transform.localPosition = Vector3.Lerp(funct.transform.localPosition, new Vector3(0f, 0f, parentMem.memR - parentMem.ioDrop), lerp);
+                mon.transform.localPosition = Vector3.Lerp(ioFromPos, ioToPos, lerp);
             else {
+                // explode / collapse expressions;
+                Vector3 ioRouPos = mon.transform.parent.InverseTransformPoint(ioFunct.inputWPs[0].transform.position);
                 if (exp) // set to combed position;
-                    funct.transform.localPosition = Vector3.Lerp(funct.transform.localPosition, funct.localHomePos, lerp);
-                else {
-                    // set to collapsed position;
-                    Vector3 ioRouPos = ioFunct.inputWPs[0].transform.position;
-                    funct.transform.position = Vector3.Lerp(funct.transform.position, new Vector3(ioRouPos.x, ioRouPos.y, ioRouPos.z), lerp);
-                }
+                    mon.transform.localPosition = Vector3.Lerp(ioRouPos, mon.localHomePos, lerp);
+                else // set to collapsed position;
+                    mon.transform.localPosition = Vector3.Lerp(mon.localHomePos, ioRouPos, lerp);
             }
             count++;
         }
@@ -732,7 +738,8 @@ public class FunctCont : GraphicalController {
                 foreach (LinkGroup lG in wp1.myEscLink.myLGs)
                     lG.InsertLink(wp2.myEscLink, lG.links.IndexOf(wp1.myEscLink) + 1, true, true);
 
-                wp2.parent.GetComponent<CallFunct>().myEscLG.RemoveLink(wp1.myEscLink);
+                if (wp2.parent.GetComponent<CallFunct>().myEscLG.links.Contains(wp1.myEscLink))
+                    wp2.parent.GetComponent<CallFunct>().myEscLG.RemoveLink(wp1.myEscLink);
 
                 wp2.myEscLink.To = wp1.myEscLink.To;
                 wp1.myEscLink.To = wp2;

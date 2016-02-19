@@ -55,7 +55,7 @@ public class OBJGroup : MonoBehaviour {
         Fanner(1f);
         SetObjR();
         foreach (OBJ obj in OBJarr)
-            obj.transform.localPosition = new Vector3(minObjR * Mathf.Sin(obj.myAlpha), 0f, minObjR * Mathf.Cos(obj.myAlpha));
+            obj.transform.localPosition = new Vector3(minObjR * Mathf.Sin(obj.myAlpha.eulerAngles.y), 0f, minObjR * Mathf.Cos(obj.myAlpha.eulerAngles.y));
 
         // generate all inter-object WPs and links;
         OBJ tempObj;
@@ -146,7 +146,7 @@ public class OBJGroup : MonoBehaviour {
         int count = 0;
         foreach (OBJ obj in OBJarr) {
             alpha = (float)(count) / (float)(OBJarr.Count) * 360f;
-            obj.myAlpha = alpha * Mathf.PI / 180f;
+            obj.myAlpha = Quaternion.AngleAxis(alpha * Mathf.PI / 180f, transform.up);
             obj.transform.rotation = Quaternion.Euler(new Vector3(0f, Mathf.Lerp(obj.transform.rotation.eulerAngles.y, alpha + 180f, lerp), 0f));
             count++;
         }

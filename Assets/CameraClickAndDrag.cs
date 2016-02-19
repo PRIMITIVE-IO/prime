@@ -40,7 +40,7 @@ public class CameraClickAndDrag : MonoBehaviour {
     void Zoomer(GameObject zoomTarget, float lerp) {
         // every call checks for updated position of target;
         Vector3 zoomPos = new Vector3();
-        Quaternion zoomQ = new Quaternion();
+        Quaternion zoomQ = Quaternion.identity;
         float orthS = 100f * Settings.globalScale;
         switch (zoomTarget.tag) {
             case "FUNCTCONT":

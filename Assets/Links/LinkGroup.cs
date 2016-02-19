@@ -14,8 +14,8 @@ public class LinkGroup : GraphicalController {
     public List<Link> links = new List<Link>();
     List<LinkGroup> afterSplit = new List<LinkGroup>();
 
-    CallFunct caller;
-    IOFunct receiverIO;
+    public CallFunct caller;
+    public IOFunct receiverIO;
     public IOFunct parentIO;
     public FunctCont parentFunctC;
     OBJ parentOBJ;
@@ -230,6 +230,30 @@ public class LinkGroup : GraphicalController {
 
     }
 
+    public IEnumerator SetState(int state, int cd) {
+        foreach (Link l in Links)
+            if (l.gameObject.activeInHierarchy)
+                l.StartCoroutine(l.SetState(l.Clones[0], state, cd));
+
+        foreach (LinkGroup g in afterSplit)
+            g.StartCoroutine(g.UpdateLinks());
+
+        yield return null;
+    }
+
+    public void Show(bool passShow) {
+        shown = passShow;
+        foreach (Link l in links) {
+            if (l.GetObjOrGroupContainer(l.transform).tag == "OBJECT") {
+                if (!shown || l.GetObjOrGroupContainer(l.transform).GetComponent<OBJ>().exp)
+                    l.Show(passShow, false);
+            }
+            else
+                l.Show(passShow, false);
+        }
+    }
+
+    // GRAPHICAL Functions;
     public override IEnumerator GraphicalError() {
 #warning seems unsafe
         var a = transform.parent.GetComponent<GraphicalController>();
@@ -300,6 +324,7 @@ public class LinkGroup : GraphicalController {
 
     }
 
+    // ADD / REMOVE Functions;
     public void AddLink(Link link, bool forward, bool thin) {
         if (!links.Contains(link)) {
             links.Add(link);
@@ -364,27 +389,17 @@ public class LinkGroup : GraphicalController {
         afterSplit.Add(lg);
     }
 
-    public IEnumerator SetState(int state, int cd) {
-        foreach (Link l in Links)
-            if (l.gameObject.activeInHierarchy)
-                l.StartCoroutine(l.SetState(l.Clones[0], state, cd));
+    public void ClearLG() {
+        foreach (Link link in links)
+            link.RemoveFromLinkG(this);
 
-        foreach (LinkGroup g in afterSplit)
-            g.StartCoroutine(g.UpdateLinks());
+        caller.escLink1.myLGs.Remove(this);
+        caller.escLink2.myLGs.Remove(this);
 
-        yield return null;
-    }
+        links.Clear();
+        routeSeq.Clear();
+        forRev.Clear();
 
-    public void Show(bool passShow) {
-        shown = passShow;
-        foreach (Link l in links) {
-            if (l.GetObjOrGroupContainer(l.transform).tag == "OBJECT") {
-                if (!shown || l.GetObjOrGroupContainer(l.transform).GetComponent<OBJ>().exp)
-                    l.Show(passShow, false);
-            }
-            else
-                l.Show(passShow, false);
-        }
     }
 
     // UPDATE Functions;

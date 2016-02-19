@@ -291,19 +291,21 @@ public class ViveInput : MonoBehaviour {
                 }
                 else if (hovObj) {
                     // determine current progress of input slide of Object;
-                    float totalD = Vector3.Distance(hovObj.closedPosition, hovObj.openPosition);
-                    float curLerp = Vector3.Distance(hovObj.closedPosition, hovObj.transform.localPosition) / totalD;
+                    float totalD = Vector3.Distance(hovObj.fromPosition, hovObj.toPosition);
+                    float curLerp = Vector3.Distance(hovObj.fromPosition, hovObj.transform.localPosition) / totalD;
                     if (!hovObj.exp)
-                        curLerp = Vector3.Distance(hovObj.openPosition, hovObj.transform.localPosition) / totalD;
+                        curLerp = Vector3.Distance(hovObj.toPosition, hovObj.transform.localPosition) / totalD;
 
                     // complete Obj Explode animation;
                     if (curLerp < .1f || (!MovingForward(hovObj.exp) && curLerp < .9f)) {
                         // revert to start state;
                         currentAnim = new Animation();
+                        Vector3 saveFrom = hovObj.fromPosition;
                         hovObj.Explode(!hovObj.exp, currentAnim);
-                        curLerp = Vector3.Distance(hovObj.closedPosition, hovObj.transform.localPosition) / totalD;
+                        hovObj.fromPosition = saveFrom;
+                        curLerp = Vector3.Distance(hovObj.fromPosition, hovObj.transform.localPosition) / totalD;
                         if (!hovObj.exp)
-                            curLerp = Vector3.Distance(hovObj.openPosition, hovObj.transform.localPosition) / totalD;
+                            curLerp = Vector3.Distance(hovObj.toPosition, hovObj.transform.localPosition) / totalD;
                     }
                     StartCoroutine(currentAnim.Animate(System.Convert.ToInt32((float)Settings.countDown * curLerp), Settings.countDown));
                 }
@@ -343,12 +345,10 @@ public class ViveInput : MonoBehaviour {
             }
             else if (hovObj) {
                 // set Obj explode state to wand angle bewteen closed and open;
-
-                hovObj.Exploder(WandLerp(controllerTrans, hovObj.closedPosition, hovObj.openPosition));
-
+                currentAnim.Lerp(WandLerp(controllerTrans, hovObj.parentObjGroup.transform.TransformPoint(hovObj.fromPosition), hovObj.parentObjGroup.transform.TransformPoint(hovObj.toPosition)));
 
                 // track motion of want to determine forward or reverse motion;
-                movingAve[currPlace] = Vector3.Distance(hovObj.closedPosition, hovObj.transform.localPosition);
+                movingAve[currPlace] = Vector3.Distance(hovObj.fromPosition, hovObj.transform.localPosition);
                 currPlace++;
                 if (currPlace >= 10)
                     currPlace = 0;
@@ -405,23 +405,22 @@ public class ViveInput : MonoBehaviour {
     float WandLerp(Transform controlTrans, Vector3 origPos, Vector3 finalPos) {
         // create plane between wand, start and end pts -> measure projected angle of wand;
         Plane plane = new Plane(controlTrans.position, origPos, finalPos);
-        Vector3 projection = Vector3.ProjectOnPlane(controlTrans.position + controlTrans.forward * .3f, plane.normal);
+        Vector3 projection = Vector3.ProjectOnPlane(controlTrans.forward * .3f, plane.normal);
 
-        Vector3 PVec = projection - controlTrans.position;
         Vector3 AVec = origPos - controlTrans.position;
         Vector3 BVec = finalPos - controlTrans.position;
         Vector3 CVec = BVec - AVec;
 
-        Vector3 cross1 = Vector3.Cross(AVec, PVec);
+        Vector3 cross1 = Vector3.Cross(AVec, projection);
         Vector3 Three = Vector3.Cross(AVec, cross1);
 
-        float direction = Vector3.Dot(CVec, Three) * Vector3.Dot(PVec, Three);
+        float direction = Vector3.Dot(CVec, Three) * Vector3.Dot(projection, Three);
 
-        float a1 = Vector3.Angle(PVec, AVec);
+        float a1 = Vector3.Angle(projection, AVec);
         float totalA = Vector3.Angle(AVec, BVec);
 
         if (direction > 0) {
-            if (a1 > totalA)
+            if (a1 >= totalA)
                 return 1f;
             return a1 / totalA;
         }
