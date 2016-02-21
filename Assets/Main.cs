@@ -57,8 +57,8 @@ public class Main : MonoBehaviour {
             cam.gameObject.SetActive(true);
             MM.GetComponent<Canvas>().worldCamera = cam;
         }
-        else 
-            CameraRig.SetActive(true);        
+        else
+            CameraRig.SetActive(true);
 
         if (!Settings.vrMode) {
             cam.orthographic = true;
@@ -429,7 +429,7 @@ public class Main : MonoBehaviour {
 
         // KEYBOARD............
         if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))
-            if (program.exp)
+            if (program.exp || !Settings.VIVE)
                 program.StartCoroutine(program.Executor());
             else {
                 program.Explode(true, null);

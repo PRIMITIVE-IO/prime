@@ -125,17 +125,17 @@ public class OBJ : MonoBehaviour {
             if (pubMem.AllCollapsed() && privMem.AllCollapsed()) {
                 // Parent OBJ is fully collapsed and can be set to min radius relative to main;
                 parentObjGroup.SetObjR();
-                toPosition = new Vector3(parentObjGroup.minObjR * Mathf.Sin(myAlpha.eulerAngles.y), 0f, parentObjGroup.minObjR * Mathf.Cos(myAlpha.eulerAngles.y));
+                toPosition = new Vector3(-parentObjGroup.minObjR * Mathf.Sin(myAlpha.eulerAngles.y * Mathf.PI / 180f), 0f, -parentObjGroup.minObjR * Mathf.Cos(myAlpha.eulerAngles.y * Mathf.PI / 180f));
             }
             else {
                 // retract parent OBJ to distance of tallest functionC;
-                toPosition = new Vector3((pubMem.memR + parentObjGroup.defaultMinObjR) * Mathf.Sin(myAlpha.eulerAngles.y), 0f, (pubMem.memR + parentObjGroup.defaultMinObjR) * Mathf.Cos(myAlpha.eulerAngles.y));
+                toPosition = new Vector3(-(pubMem.memR + parentObjGroup.defaultMinObjR) * Mathf.Sin(myAlpha.eulerAngles.y * Mathf.PI / 180f), 0f, -(pubMem.memR + parentObjGroup.defaultMinObjR) * Mathf.Cos(myAlpha.eulerAngles.y * Mathf.PI / 180f));
                 parentObjGroup.SetLargestObjR();
             }
         }
         else {
             mode = 0;
-            toPosition = new Vector3(parentObjGroup.exp * parentObjGroup.minCollapsedObjR * Mathf.Sin(myAlpha.eulerAngles.y), 0f, parentObjGroup.exp * parentObjGroup.minCollapsedObjR * Mathf.Cos(myAlpha.eulerAngles.y));
+            toPosition = new Vector3(-parentObjGroup.exp * parentObjGroup.minCollapsedObjR * Mathf.Sin(myAlpha.eulerAngles.y * Mathf.PI / 180f), 0f, -parentObjGroup.exp * parentObjGroup.minCollapsedObjR * Mathf.Cos(myAlpha.eulerAngles.y * Mathf.PI / 180f));
         }
 
         // Animate explode/collapse of membranes/nucleus;
@@ -143,7 +143,10 @@ public class OBJ : MonoBehaviour {
             privMem.Explode(passExp, anim);
         pubMem.Explode(passExp, anim);
         nucleus.exp = passExp;
-        anim.lerperList.Add(nucleus.Exploder);
+        if (anim != null)
+            anim.lerperList.Add(nucleus.Exploder);
+        else
+            nucleus.Exploder(1f);
 
         // Grow/shrink object label;
         float sclr = 1f * Settings.globalScale;

@@ -98,9 +98,15 @@ public class ProgramSemanticController : SemanticController {
             newAnim.Lerp(1f);
             newAnim.Complete();
         }
-        else // hide all groups except first;
+        else {
+            // make sure that all escTipWPs have been set to closed position;
+            foreach (OBJ obj in objStack[0].OBJarr) 
+                obj.Explode(true, null);            
+
+            // hide all groups except first;
             for (int ii = 1; ii < objStack.Count; ii++)
                 objStack[ii].gameObject.SetActive(false);
+        }
     }
 
     void SysIOFromAST(bool baseF) {
@@ -474,4 +480,3 @@ public class ProgramSemanticController : SemanticController {
     }
 
 }
-

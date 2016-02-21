@@ -20,6 +20,7 @@ public class OBJGroup : MonoBehaviour {
     // State Vars;
     public int exp = 0;
 
+    // Animation Vars;
     public Vector3 openPosition;
     public Vector3 closedPosition = Vector3.zero;
 
@@ -52,10 +53,18 @@ public class OBJGroup : MonoBehaviour {
         }
 
         // Clean up layout;
-        Fanner(1f);
+        // Space OBJs evenly in circle;
+        float alpha;
+        int count = 0;
+        foreach (OBJ obj in OBJarr) {
+            alpha = (float)(count) / (float)(OBJarr.Count) * 360f;
+            obj.myAlpha = Quaternion.AngleAxis(alpha + 180f, transform.up);
+            obj.transform.localRotation = obj.myAlpha;
+            count++;
+        }
         SetObjR();
         foreach (OBJ obj in OBJarr)
-            obj.transform.localPosition = new Vector3(minObjR * Mathf.Sin(obj.myAlpha.eulerAngles.y), 0f, minObjR * Mathf.Cos(obj.myAlpha.eulerAngles.y));
+            obj.transform.localPosition = new Vector3(-minObjR * Mathf.Sin(obj.myAlpha.eulerAngles.y * Mathf.PI / 180f), 0f, -minObjR * Mathf.Cos(obj.myAlpha.eulerAngles.y * Mathf.PI / 180f));
 
         // generate all inter-object WPs and links;
         OBJ tempObj;
@@ -88,16 +97,9 @@ public class OBJGroup : MonoBehaviour {
 
         // determine spacing of objects and initial position of camera;
         SetLargestObjR();
-
-        // make sure that all escTipWPs have been set to closed position;
-        foreach (OBJ obj in OBJarr) {
-            foreach (FunctCont fC in obj.privMem.functCList)
-                fC.Explode(false, false, false, null);
-            foreach (FunctCont fC in obj.pubMem.functCList)
-                fC.Explode(false, false, false, null);
-        }
-
     }
+
+
 
     // ANIMATION Functions;
     public void AllExplode(int passExp, Animation anim) {
@@ -138,19 +140,6 @@ public class OBJGroup : MonoBehaviour {
                     fC.Explode(!collapse, true, false, anim);
             }
         }
-    }
-
-    void Fanner(float lerp) {
-        // Space OBJs evenly in circle;
-        float alpha;
-        int count = 0;
-        foreach (OBJ obj in OBJarr) {
-            alpha = (float)(count) / (float)(OBJarr.Count) * 360f;
-            obj.myAlpha = Quaternion.AngleAxis(alpha * Mathf.PI / 180f, transform.up);
-            obj.transform.rotation = Quaternion.Euler(new Vector3(0f, Mathf.Lerp(obj.transform.rotation.eulerAngles.y, alpha + 180f, lerp), 0f));
-            count++;
-        }
-
     }
 
     // REFERENCE Functions;

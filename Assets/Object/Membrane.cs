@@ -12,7 +12,6 @@ public class Membrane : MonoBehaviour {
     // Physical Construction;
     public List<Polygon> memRing = new List<Polygon>();
     float ringTh = 3f * Settings.globalScale;
-    float smallTh = 1f * Settings.globalScale;
     float edgeLength = 3f;
 
     // External;
@@ -38,23 +37,28 @@ public class Membrane : MonoBehaviour {
     // State Vars;
     public bool pub = false;
     public bool exp = true;
+    bool changed = true;
 
     // Animation Vars;    
     Quaternion[] fromFanAngles;
     Quaternion[] toFanAngles;
     float[] expFanDeltas;
+
     Quaternion fromMemRot;
     Quaternion evenA;
     Quaternion directedA;
-    bool changed = true;
-    public float currMemR;
-    float fromMemR;
 
-    // Mem Distance Vars;
-    public float ioDrop = 15f * Settings.globalScale; // distance from mem to IO;
-    public float memR = 50f * Settings.globalScale; // current absolute radius of membrane;
+    // Mem Distance Vars; 
+    public float currMemR = 0f;
+    float fromMemR;
+    public float currIoDrop = 0f;
+    float fromIODrop;
+    float currChordA = 0f;
+    float fromChordA;
 
     // Calibration - Membrane Explode;
+    public float memR = 50f * Settings.globalScale; // current absolute radius of membrane - Changes;
+    public float ioDrop = 15f * Settings.globalScale; // distance from mem to IO;
     float minExpR = 50f * Settings.globalScale; // minimum radius from nuc center to membrane;
     float memExpPad = 45f * Settings.globalScale; // pad between priv and pub membrane;   
     float minExpSpace = 30f * Settings.globalScale; // collapsed chordal distance between functions; 
@@ -119,6 +123,8 @@ public class Membrane : MonoBehaviour {
         exp = passExp;
         fromMemR = memR;
         fromMemRot = transform.localRotation;
+        fromIODrop = currIoDrop;
+        fromChordA = currChordA;
 
         // show mem rings / grow shrink IOs;
         if (parentObj.exp)
@@ -184,11 +190,11 @@ public class Membrane : MonoBehaviour {
         if (functCList.Count == 0) {
             // only update ring tips;
             Polygon currRing = memRing[0];
-            UpdateEdgeRing(currRing, .1f, 1f, false);
+            currRing.DrawRing(currMemR + .5f * ringTh, currMemR, .1f, 0f);
             currRing.transform.localEulerAngles = new Vector3(0f, -7f, 0f);
 
             currRing = memRing[memRing.Count - 1];
-            UpdateEdgeRing(currRing, .1f, 1f, false);
+            currRing.DrawRing(currMemR + .5f * ringTh, currMemR, .1f, 0f);
             currRing.transform.localEulerAngles = new Vector3(0f, 2f, 0f);
         }
     }
@@ -198,12 +204,18 @@ public class Membrane : MonoBehaviour {
         currMemR = memR;
         if (!pub) {
             if (!exp)
-                gameObject.SetActive(false);
+                gameObject.SetActive(false); // hide private mem;
         }
         else {
-            if (exp) // show ext link groups;
+            if (exp) 
                 foreach (LinkGroup lG in parentObj.extLinkGs)
-                    lG.Show(true);
+                    lG.Show(true); // show ext link groups;
+        
+            // Update WPs and do a full re-route on LGs;
+            UpdateConduitWPs();
+            SortMemCondWPs(false, true);
+            foreach (StraightLink sL in intObjLinks)
+                sL.UpdateLink(true);
 
             // ensure that intObLinks remain active;            
             foreach (StraightLink sL in intObjLinks)
@@ -211,18 +223,12 @@ public class Membrane : MonoBehaviour {
                     sL.Show(true, true);
                     sL.UpdateLink(true);
                 }
-
-            // wait for parent object thread to finish retraction;
-            UpdateConduitWPs();
-            SortMemCondWPs(false, true);
-            foreach (StraightLink sL in intObjLinks)
-                sL.UpdateLink(true);
         }
 
+        // hide mem rings;
         if (!exp)
             foreach (Polygon mem in memRing)
                 mem.gameObject.SetActive(false);
-
 
     }
 
@@ -375,23 +381,25 @@ public class Membrane : MonoBehaviour {
     // ANIMATION Functions;
     void Fanner(float lerp) {
         currMemR = Mathf.Lerp(fromMemR, memR, lerp);
+        currIoDrop = Mathf.Lerp(fromIODrop, ioDrop, lerp);
 
         // determine current minimum chordal spacing between functions based on target memR;
         float chordA = 0f;
         if (parentObj.mode == 1)
-            chordA = 360f * 5f * Settings.globalScale / ((currMemR - ioDrop) * 2f * Mathf.PI);
+            chordA = 360f * 5f * Settings.globalScale / ((currMemR - currIoDrop) * 2f * Mathf.PI);
         else if (parentObj.mode == 0)
             chordA = 360f / Mathf.Max((float)functCList.Count, 1f);
+        currChordA = Mathf.Lerp(fromChordA, chordA, lerp);
 
         // set far left ring;
         Polygon currRing = memRing[0];
-        UpdateEdgeRing(currRing, chordA * edgeLength / 360f, lerp, false);
-        currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, -chordA * 2.1f * edgeLength * .5f, 0f)), lerp);
+        currRing.DrawRing(currMemR - currIoDrop + .5f * ringTh, currMemR - currIoDrop - 0f * ringTh, currChordA * edgeLength / 360f, 0f);
+        currRing.transform.localRotation = Quaternion.Lerp(currRing.transform.localRotation, Quaternion.Euler(new Vector3(0f, -currChordA * 2.1f * edgeLength * .5f, 0f)), lerp);
 
         // set all functCs and stack functCs to memR and fan angle;
         int count = 0;
         foreach (FunctCont functC in functCList) {
-            if (count > Mathf.CeilToInt((float)functCList.Count * .5f)) {
+            if (count > Mathf.CeilToInt((float)functCList.Count * 2.5f)) {
                 // rotate long direction for upper half of functions;
                 //Quaternion longRot = Quaternion.Inverse(Quaternion.Euler(new Vector3(0f, fromFanAngles[count], 0f)) * Quaternion.Inverse(Quaternion.Euler(new Vector3(0f, toFanAngles[count], 0f))));
                 Quaternion longRot = Quaternion.Inverse(toFanAngles[count]);
@@ -404,8 +412,8 @@ public class Membrane : MonoBehaviour {
             if (count < functCList.Count) {
                 // update ring in between;
                 currRing = memRing[count];
-                UpdateEdgeRing(currRing, (Quaternion.Angle(functC.transform.localRotation, toFanAngles[count - 1]) - 2.3f * chordA) / 360f, lerp, true);
-                currRing.transform.localRotation = toFanAngles[count - 1] * Quaternion.AngleAxis(chordA * 1.2f, transform.up);
+                currRing.DrawRing(currMemR - currIoDrop + .5f * ringTh, currMemR - currIoDrop - .5f * ringTh, (Quaternion.Angle(functC.transform.localRotation, toFanAngles[count - 1]) - 2.3f * currChordA) / 360f, 0f);
+                currRing.transform.localRotation = toFanAngles[count - 1] * Quaternion.AngleAxis(currChordA * 1.2f, transform.up);
             }
         }
 
@@ -417,11 +425,11 @@ public class Membrane : MonoBehaviour {
 
         // set far right ring;
         currRing = memRing[memRing.Count - 1];
-        UpdateEdgeRing(currRing, chordA * edgeLength / 360f, lerp, false);
-        currRing.transform.localRotation = toFanAngles[toFanAngles.Length - 1] * Quaternion.AngleAxis(chordA * 1.2f, transform.up);
+        currRing.DrawRing(currMemR - currIoDrop + .5f * ringTh, currMemR - currIoDrop - 0f * ringTh, currChordA * edgeLength / 360f, 0f);
+        currRing.transform.localRotation = toFanAngles[toFanAngles.Length - 1] * Quaternion.AngleAxis(currChordA * 1.2f, transform.up);
 
         // Update intMemWPs;
-        UpdateIntMemWPs(chordA);
+        UpdateIntMemWPs();
 
         if (pub)
             UpdateConduitWPs(); // update conduit to conduit connections as OBJ position is changing;
@@ -431,20 +439,20 @@ public class Membrane : MonoBehaviour {
     }
 
     public void UpdateExtWPsAndLGs(float lerp) {
+        // Determine if private mem lGs have changed privPub route from L <-> R;
         if (!pub)
             foreach (LinkGroup lG in privPubLinkGs)
                 if (lG.gameObject.activeInHierarchy)
                     lG.UpdatePrivPubCond();
 
         if (exp) {
+            // Determine if lGs have changed entry to IOs from L <-> R;
             foreach (LinkGroup lG in memLGs)
                 lG.UpdateRouteEnd();
 
+            // Align all WPs for escape and in membrane;
             AlignEscWPs(lerp);
-            if (lerp >= 1f)
-                SortMemCondWPs(false, true);
-            else
-                SortMemCondWPs(false, false);
+            SortMemCondWPs(false, false);
         }
     }
 
@@ -745,8 +753,8 @@ public class Membrane : MonoBehaviour {
     }
 
     // UPDATE Functions;
-    public void UpdateIntMemWPs(float chordA) {
-        float pad = chordA * 3f * Mathf.PI / 180f;
+    public void UpdateIntMemWPs() {
+        float pad = currChordA * 3f * Mathf.PI / 180f;
         if (pub) {
             // place intObWPs at edges of pub membrane;
             intMemLWP.MoveTo(new Vector3(currMemR * Mathf.Sin(-pad), 0f, currMemR * Mathf.Cos(-pad)));
@@ -782,22 +790,5 @@ public class Membrane : MonoBehaviour {
 
     }
 
-    void UpdateEdgeRing(Polygon currRing, float prct, float lerp, bool thick) {
-        currRing.curPrct = Mathf.Lerp(currRing.curPrct, prct, lerp);
-        currRing.curR = Mathf.Lerp(currRing.curR, memR - ioDrop, lerp);
-        if (!currRing.gameObject.activeInHierarchy)
-            return;
-
-        float th = 0f;
-        if (exp)
-            th = Mathf.Lerp(smallTh, ringTh, lerp);
-        else
-            th = Mathf.Lerp(ringTh, smallTh, lerp);
-
-        if (thick)
-            currRing.DrawRing(currRing.curR + .5f * th, currRing.curR - .5f * th, currRing.curPrct, 0f);
-        else
-            currRing.DrawRing(currRing.curR + .5f * th, currRing.curR - 0f * th, currRing.curPrct, 0f);
-    }
 
 }

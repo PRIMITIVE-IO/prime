@@ -412,7 +412,9 @@ public class FunctCont : GraphicalController {
 
     public void ShowAllBounds(bool passShown) {
         if (ioFunct.fullSize)
-            ioFunct.boundingBox.gameObject.SetActive(passShown);
+            ioFunct.boundingBox.gameObject.SetActive(true);
+        else
+            ioFunct.boundingBox.gameObject.SetActive(false);
 
         Monad mon;
         for (int ii = 1; ii < monadList.Count; ii++) {
