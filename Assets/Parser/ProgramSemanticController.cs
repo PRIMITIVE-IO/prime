@@ -357,6 +357,7 @@ public class ProgramSemanticController : SemanticController {
     }
 
     void ExplodeComplete() {
+        // hide on collapse;
         if (!exp)
             foreach (OBJGroup objG in objStack)
                 objG.Show(false);

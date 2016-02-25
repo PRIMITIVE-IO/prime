@@ -563,11 +563,10 @@ public class FunctCont : GraphicalController {
             if (!setFanAng)
                 ShowAll(false); // hide on collapse;            
             else
-                ShowAllBounds(false);
+                ShowAllBounds(false); // bounds have been 
         }
 
         if (exp) {
-            parentObj.EnableColliders(true);
             // foreach (CallFunct callF in callList)
             //    callF.label.gameObject.SetActive(true);
 
@@ -604,8 +603,9 @@ public class FunctCont : GraphicalController {
         float zH = 0f;
         Vector3 temp;
         float w;
+        int count = 0;
         foreach (Monad f in monadList) {
-            if (f.name != "IO") {
+            if (count > 0) {
                 temp = ioFunct.transform.InverseTransformPoint(f.transform.position);
                 w = f.boundingBox.boxCol.size.x * .5f;
                 if (temp.z < zH)
@@ -615,6 +615,7 @@ public class FunctCont : GraphicalController {
                 if (temp.x - w < negW)
                     negW = temp.x - w;
             }
+            count++;
         }
 
         H = Mathf.Abs(zH) + 15f * Settings.globalScale; // add the hight of the lowestWP;

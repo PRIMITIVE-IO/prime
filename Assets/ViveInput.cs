@@ -293,19 +293,15 @@ public class ViveInput : MonoBehaviour {
                     // determine current progress of input slide of Object;
                     float totalD = Vector3.Distance(hovObj.fromPosition, hovObj.toPosition);
                     float curLerp = Vector3.Distance(hovObj.fromPosition, hovObj.transform.localPosition) / totalD;
-                    if (!hovObj.exp)
-                        curLerp = Vector3.Distance(hovObj.toPosition, hovObj.transform.localPosition) / totalD;
 
                     // complete Obj Explode animation;
-                    if (curLerp < .1f || (!MovingForward(hovObj.exp) && curLerp < .9f)) {
+                    if (curLerp < .1f || (!MovingForward(true) && curLerp < .9f)) {
                         // revert to start state;
                         currentAnim = new Animation();
-                        Vector3 saveFrom = hovObj.fromPosition;
+                        Vector3 saveFrom = hovObj.toPosition;
                         hovObj.Explode(!hovObj.exp, currentAnim);
                         hovObj.fromPosition = saveFrom;
                         curLerp = Vector3.Distance(hovObj.fromPosition, hovObj.transform.localPosition) / totalD;
-                        if (!hovObj.exp)
-                            curLerp = Vector3.Distance(hovObj.toPosition, hovObj.transform.localPosition) / totalD;
                     }
                     StartCoroutine(currentAnim.Animate(System.Convert.ToInt32((float)Settings.countDown * curLerp), Settings.countDown));
                 }
@@ -619,6 +615,13 @@ public class ViveInput : MonoBehaviour {
 
             //right red button
             if (rightInput.GetPressDown(redButton)) {
+                // toggle code editor;
+                if (hovTarget) {
+                    if (hovTarget.GetComponent<IOFunct>())
+                        main.CE.Open(hovTarget.transform.parent.GetComponent<SemanticController>());
+                }
+                else if (main.CE.gameObject.activeInHierarchy)
+                    main.CE.Close();
 
             }
 
@@ -634,6 +637,14 @@ public class ViveInput : MonoBehaviour {
 
             HandleControllerButtons();
 
+            if (main.CE.gameObject.activeInHierarchy) {
+                main.CE.transform.position = rightController.transform.position;
+                main.CE.transform.rotation = rightController.transform.rotation;
+
+                main.CE.transform.Translate(Vector3.up * 20f * Settings.globalScale);
+                main.CE.transform.Translate(Vector3.forward * 20f * Settings.globalScale);
+                main.CE.transform.Rotate(Vector3.right * 30f);
+            }
         }
 
     }

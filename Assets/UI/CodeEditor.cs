@@ -5,6 +5,7 @@ using System.Text;
 
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
 
 public class CodeEditor : MonoBehaviour {
 
@@ -47,7 +48,10 @@ public class CodeEditor : MonoBehaviour {
         codeLink.GetComponent<Renderer>().material.color = new Color(1f, 1f, 1f, .15f);
         codeLink.SetActive(false);
 
-        if (Settings.vrMode)
+        if (Settings.VIVE) {
+            GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+        }
+        else if (Settings.vrMode)
             codeBack.transform.Rotate(Vector3.right * 25f);
         else
             GetComponent<Canvas>().planeDistance = 10f;
@@ -62,16 +66,23 @@ public class CodeEditor : MonoBehaviour {
 
         gameObject.SetActive(true);
         currSemCon = f;
-        inputField.text = currSemCon.Original;
+        inputField.text = "";
+        StartCoroutine(DelayShow(currSemCon.Original));
+
         inputField.caretPosition = 0;
         inputField.ActivateInputField();
-
 
         if (Settings.vrMode) {
             updateCodeLink = true;
             codeLink.SetActive(true);
             currentWPLink = f.GetComponent<FunctCont>().ioFunct.returnWP;
         }
+    }
+
+    IEnumerator DelayShow(string passText) {
+        // delay so text gets de-highlighted;
+        yield return null;
+        inputField.text = passText;
     }
 
     public void Compile() {

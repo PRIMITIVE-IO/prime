@@ -98,9 +98,7 @@ public class OBJGroup : MonoBehaviour {
         // determine spacing of objects and initial position of camera;
         SetLargestObjR();
     }
-
-
-
+    
     // ANIMATION Functions;
     public void AllExplode(int passExp, Animation anim) {
         exp = passExp;

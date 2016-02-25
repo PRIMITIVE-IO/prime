@@ -154,14 +154,8 @@ public class OBJ : MonoBehaviour {
             sclr = ((float)label.fontSize / 400f) * Settings.globalScale;
         if (exp)
             label.transform.localScale = new Vector3(.01f * sclr, .01f * sclr, .01f * sclr);
-        else {
+        else
             label.transform.localScale = new Vector3(.005f * sclr, .005f * sclr, .005f * sclr);
-
-            // ensure that intObLinks are visible when collapsed;
-            foreach (StraightLink sL in pubMem.intObjLinks)
-                if (sL.myLGs.Count > 0)
-                    sL.Show(true, true);
-        }
 
         if (anim != null) {
             anim.lerperList.Add(Exploder);
@@ -169,16 +163,21 @@ public class OBJ : MonoBehaviour {
         }
         else {
             Exploder(1f);
-            EnableColliders(true);
+            ExplodeComplete();
         }
 
     }
 
     void ExplodeComplete() {
         EnableColliders(true);
-        if (parentObjGroup.exp == 0)
-            foreach (StraightLink sL in pubMem.intObjLinks)
+
+        // show / hide intObjLinks on explode / collapse;
+        foreach (StraightLink sL in pubMem.intObjLinks) {
+            if (parentObjGroup.exp == 0)
                 sL.Show(false, true);
+            else if (sL.myLGs.Count > 0)
+                sL.Show(true, true);
+        }
 
     }
 

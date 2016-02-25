@@ -105,7 +105,6 @@ public class IOFunct : Function {
         if (baseF)
             ExpandInps(false, null);
 
-        GetBoundingBox();
         parentFunctCont.GetFCH();
     }
 

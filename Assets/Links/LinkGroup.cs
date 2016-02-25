@@ -389,19 +389,6 @@ public class LinkGroup : GraphicalController {
         afterSplit.Add(lg);
     }
 
-    public void ClearLG() {
-        foreach (Link link in links)
-            link.RemoveFromLinkG(this);
-
-        caller.escLink1.myLGs.Remove(this);
-        caller.escLink2.myLGs.Remove(this);
-
-        links.Clear();
-        routeSeq.Clear();
-        forRev.Clear();
-
-    }
-
     // UPDATE Functions;
     public IEnumerator UpdateLinks() {
         if (update)
@@ -414,6 +401,22 @@ public class LinkGroup : GraphicalController {
                 l.UpdateLink(false);
 
         update = false;
+    }
+
+    public void UpdateRoute() {
+        // Clear;
+        foreach (Link link in links)
+            link.RemoveFromLinkG(this);
+
+        caller.escLink1.myLGs.Remove(this);
+        caller.escLink2.myLGs.Remove(this);
+
+        links.Clear();
+        routeSeq.Clear();
+        forRev.Clear();
+
+        // Relink;
+        LinkCallToIO(caller, receiverIO);
     }
 
     public void UpdateRouteEnd() {
