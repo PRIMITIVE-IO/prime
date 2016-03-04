@@ -120,7 +120,7 @@ public class Membrane : MonoBehaviour {
     }
 
     // ACTION Functions;    
-    public void Explode(bool passExp, Animation anim) {
+    public void Explode(bool passExp, bool fanOnly, Animation anim) {
         // set current state vars;
         exp = passExp;
         fromMemR = memR;
@@ -175,8 +175,9 @@ public class Membrane : MonoBehaviour {
         directedA = Quaternion.AngleAxis(biA, Vector3.down);
 
         // ensure that functCs are all collapsed;
-        foreach (FunctCont fC in functCList)
-            fC.Explode(false, false, false, anim);
+        if (!fanOnly)
+            foreach (FunctCont fC in functCList)
+                fC.Explode(false, false, false, anim);
 
         // determine current minimum chordal spacing between functions based on target memR;
         if (parentObj.mode == 1)
@@ -392,7 +393,7 @@ public class Membrane : MonoBehaviour {
         currMemR = Mathf.Lerp(fromMemR, toMemR, lerp);
         currIoDrop = Mathf.Lerp(fromIODrop, ioDrop, lerp);
         currChordA = Mathf.Lerp(fromChordA, chordA, lerp);
-        currChordA = 0f;
+       // currChordA = 0f;
 
         // set far left ring;
         Polygon currRing = memRing[0];
@@ -468,30 +469,13 @@ public class Membrane : MonoBehaviour {
         float alpha;
         float parAng;
 
-    //    float tempR = memR;
-    //    if (parentObj.mode == 0)
-    //        tempR = memR - System.Convert.ToInt16(!pub) * 1f * Settings.globalScale;
-
         foreach (Waypoint escWP in escWPs) {
             if (escWP.escUp) {
                 // find the parallel angle of the parent callF's side routingWP -> place WP directly above side routingWP;
-                /*
-                if (escWP.myParentIO.parentFunctCont.exp && escWP.rhs)
-                    // Exploding towards RHS;
-                    escWP.currChord = Mathf.Lerp(escWP.currChord, escWP.myParentIO.parentFunctCont.posW, lerp);
-                else if (escWP.myParentIO.parentFunctCont.exp && !escWP.rhs)
-                    // Exploding towards LHS;
-                    escWP.currChord = Mathf.Lerp(escWP.currChord, escWP.myParentIO.parentFunctCont.negW, lerp);
-                else if (!escWP.myParentIO.parentFunctCont.exp && escWP.rhs)
-                    // Collapsing towards RHS;
-                    escWP.currChord = Mathf.Lerp(escWP.currChord, 10f * Settings.globalScale, lerp);
+                if (escWP.rhs)
+                    parAng = Mathf.Atan2(escWP.myEscFC.currRW, currMemR) * 180f / Mathf.PI;
                 else
-                    // Collapsing towards LHS;
-                    escWP.currChord = Mathf.Lerp(escWP.currChord, -10f * Settings.globalScale, lerp);
-
-                parAng = Mathf.Atan2(escWP.currChord, currMemR) * 180f / Mathf.PI;
-*/
-                parAng = Mathf.Atan2(10f * Settings.globalScale, currMemR) * 180f / Mathf.PI;
+                    parAng = Mathf.Atan2(escWP.myEscFC.currLW, currMemR) * 180f / Mathf.PI;
 
                 if (this == escWP.myParentIO.parentFunctCont.parentMem)
                     // esc and parent are on same mem -> adjust to current angle of parentFC ->;
@@ -514,16 +498,8 @@ public class Membrane : MonoBehaviour {
             }
 
             // update links (WPs aren't necessarily moving so they won't automatically update refLinks);
-            if (escWP.myTipGroup) {
-                escWP.myTipGroup.transform.position = escWP.transform.position;
-                foreach (Transform child in escWP.myTipGroup.transform)
-                    if (child.GetComponent<Waypoint>()) {
-                        Waypoint childWP = child.GetComponent<Waypoint>();
-                        foreach (Link refL in childWP.refLinks)
-                            if (refL.gameObject.activeInHierarchy)
-                                refL.UpdateLink(true);
-                    }
-            }
+            if (escWP.myTipGroup)
+                escWP.myEscFC.UpdateTipGroup(escWP);
         }
     }
 

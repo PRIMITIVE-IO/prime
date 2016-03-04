@@ -46,6 +46,9 @@ public class FunctCont : GraphicalController {
     public float H; // height of function (z);
     public float posW = 0f; // width of function (x);
     public float negW = 0f;
+    public float collapsedW = 10f * Settings.globalScale;
+    public float currRW = 10f;
+    public float currLW = -10f;
     bool hDet = false;
     public int conScore = 0;
     public bool inactive = true;
@@ -75,6 +78,9 @@ public class FunctCont : GraphicalController {
         routingWPs[0].myTipGroup = ulWPCont;
         routingWPs[1].myTipGroup = urWPCont;
 
+        routingWPs[0].myEscFC = this;
+        routingWPs[1].myEscFC = this;
+
         // 10 - 11 bottom internal WPs;
         routingWPs[2] = Items.NewWaypoint(false, "O-LInternal", false);
         routingWPs[3] = Items.NewWaypoint(false, "O-RInternal", false);
@@ -87,6 +93,9 @@ public class FunctCont : GraphicalController {
 
         routingWPs[2].myTipGroup = llWPCont;
         routingWPs[3].myTipGroup = lrWPCont;
+
+        routingWPs[2].myEscFC = this;
+        routingWPs[3].myEscFC = this;
 
         // recursive rouWPs;
         routingWPs[4] = Items.NewWaypoint(false, "O-LRecursive", false);
@@ -499,33 +508,28 @@ public class FunctCont : GraphicalController {
     // EXPLODE Functions;
     public void Explode(bool passExp, bool upMem, bool passSetFanAng, Animation anim) {
         if (name == "SYSIO")
-            return; // escape redundant explode call (unless it's instant - 0);
+            return; // old.. escape redundant explode call (unless it's instant - 0);
 
         exp = passExp;
+        open = exp;
         ioFromPos = ioFunct.transform.localPosition;
 
         setFanAng = passSetFanAng;
         if (!setFanAng)
             parentObj.EnableColliders(false);
 
-        if (exp) {
-            open = true;
-            if (anim != null)
-                anim.lerperList.Add(Flipper);
-            else
-                Flipper(1f);
+        if (anim != null)
+            anim.lerperList.Add(Flipper);
+        else
+            Flipper(1f);
 
+        if (exp) {
             if (!setFanAng)
                 ShowAll(true); // show on explode;
             else
                 ShowAllBounds(true);
         }
         else {
-            open = false;
-            if (anim != null)
-                anim.lerperList.Add(Flipper);
-            else
-                Flipper(1f);
             //  foreach (CallFunct callF in callList)
             // callF.label.gameObject.SetActive(false);
         }
@@ -533,7 +537,7 @@ public class FunctCont : GraphicalController {
         // check if mem needs updating and perform update on inputs / explode stack fC's
         ioFunct.ExpandInps(passExp, anim);
         if (upMem && parentMem)
-            parentMem.Explode(true, anim);
+            parentMem.Explode(true, true, anim);
 
         if (parentMem)
             ioToPos = new Vector3(0f, 0f, parentMem.memR - parentMem.ioDrop);
@@ -598,6 +602,7 @@ public class FunctCont : GraphicalController {
         if (hDet)
             return H;
 
+        bool origExp = exp;
         Explode(true, false, true, null);
 
         float zH = 0f;
@@ -620,6 +625,8 @@ public class FunctCont : GraphicalController {
 
         H = Mathf.Abs(zH) + 15f * Settings.globalScale; // add the hight of the lowestWP;
         hDet = true;
+
+        Explode(origExp, false, false, null);
 
         return H;
 
@@ -671,6 +678,18 @@ public class FunctCont : GraphicalController {
     }
 
     // Side Conduit Functions;
+    public void UpdateTipGroup(Waypoint escWP) {
+        escWP.myTipGroup.transform.position = escWP.transform.position;
+        foreach (Transform child in escWP.myTipGroup.transform)
+            if (child.GetComponent<Waypoint>()) {
+                Waypoint childWP = child.GetComponent<Waypoint>();
+                foreach (Link refL in childWP.refLinks)
+                    if (refL.gameObject.activeInHierarchy)
+                        refL.UpdateLink(true);
+            }
+
+    }
+
     public Waypoint FindTipWP(IOFunct receiver, bool right) {
         if (right) {
             foreach (Waypoint wp in escTipWPsR)

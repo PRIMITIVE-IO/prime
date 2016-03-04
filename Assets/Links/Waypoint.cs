@@ -42,6 +42,7 @@ public class Waypoint : MonoBehaviour {
     public bool toNuc = false;
     public bool rhs;
     public GameObject myTipGroup;
+    public FunctCont myEscFC;
 
     // bypass vars;
     public List<Waypoint> parentList;

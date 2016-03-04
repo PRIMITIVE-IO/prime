@@ -140,8 +140,8 @@ public class OBJ : MonoBehaviour {
 
         // Animate explode/collapse of membranes/nucleus;
         if (privMem.gameObject.activeInHierarchy)
-            privMem.Explode(passExp, anim);
-        pubMem.Explode(passExp, anim);
+            privMem.Explode(passExp, false, anim);
+        pubMem.Explode(passExp, false, anim);
         nucleus.exp = passExp;
         if (anim != null)
             anim.lerperList.Add(nucleus.Exploder);

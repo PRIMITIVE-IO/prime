@@ -82,8 +82,8 @@ public class OBJGroup : MonoBehaviour {
 
         // initial fan;
         foreach (OBJ obj in OBJarr) {
-            obj.privMem.Explode(true, null);
-            obj.pubMem.Explode(true, null);
+            obj.privMem.Explode(true, false, null);
+            obj.pubMem.Explode(true, false, null);
             obj.nucleus.exp = true;
             obj.nucleus.Exploder(1f);
         }
@@ -91,14 +91,14 @@ public class OBJGroup : MonoBehaviour {
         // second fan...smth is wrong because intObjCondWPs whose rotations are negative are not going to final position;
         // this causes a problem with the memSort function and then messes up linkgroup routes;
         foreach (OBJ obj in OBJarr) {
-            obj.privMem.Explode(true, null);
-            obj.pubMem.Explode(true, null);
+            obj.privMem.Explode(true, false, null);
+            obj.pubMem.Explode(true, false, null);
         }
 
         // determine spacing of objects and initial position of camera;
         SetLargestObjR();
     }
-    
+
     // ANIMATION Functions;
     public void AllExplode(int passExp, Animation anim) {
         exp = passExp;
