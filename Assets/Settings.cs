@@ -25,7 +25,8 @@ public static class Settings {
     public static int cycleCD = 80;
 
     // Scale Vars;
-    public static float globalScale = System.Convert.ToInt16(vrMode) * .008f + System.Convert.ToInt16(!vrMode) * 1f;
+    //public static float globalScale = System.Convert.ToInt16(vrMode) * .008f + System.Convert.ToInt16(!vrMode) * 1f;
+    public static float globalScale = .008f;
     public static float varD1 = 15f * Settings.globalScale;
     public static float tritD = 1.5f * Settings.globalScale;
     public static float chestHeight = 1.2f;

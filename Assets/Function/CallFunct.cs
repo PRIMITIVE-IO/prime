@@ -176,7 +176,7 @@ public class CallFunct : Function {
         spinRot = -90f;
         spinner.transform.localRotation = Quaternion.Euler(new Vector3(0f, -180f, 0f));
         //label.alignment = TextAnchor.MiddleRight;
-       // label.transform.localPosition = new Vector3(-varD1 * .5f - .5f * Settings.globalScale, 0f, -varD1 * .5f - 1f * Settings.globalScale);
+        // label.transform.localPosition = new Vector3(-varD1 * .5f - .5f * Settings.globalScale, 0f, -varD1 * .5f - 1f * Settings.globalScale);
 
     }
 
@@ -228,42 +228,47 @@ public class CallFunct : Function {
     public override void Exploder(float lerp) {
         // override base so as not to move Routing WPs;
         foreach (Waypoint inpWP in inputWPs) {
-            if (exp)
-                inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, inpWP.homePos, lerp));
-            else
-                inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, Vector3.zero, lerp));
+            if (exp) // spread inpWPs in line;
+                inpWP.MoveTo(Vector3.Lerp(Vector3.zero, inpWP.homePos, lerp));
+            else // collapse inpWPs to zero;
+                inpWP.MoveTo(Vector3.Lerp(inpWP.homePos, Vector3.zero, lerp));
         }
+
+        // identify selfIndex to determine spacing from zero;
+        float spc = -1f * Settings.globalScale;
+        float xV = -1f;
+        float zV = 1f;
+        float selfInd;
+        if (!routingWPs[1].escUp) {
+            xV = 1f;
+            selfInd = routingWPs[1].intInd - 1;
+        }
+        else
+            selfInd = routingWPs[1].extInd;
 
         if (exp) {
-            routingWPs[0].MoveTo(routingWPs[0].homePos);
-            if (routingWPs[1].myTip)
-                routingWPs[1].MoveTo(new Vector3(transform.InverseTransformPoint(routingWPs[1].myTip.transform.position).x, 0f, -varD1 * .5f));
-
+            // move escWPs to expanded position;
+            routingWPs[0].MoveTo(Vector3.Lerp(new Vector3(spc * selfInd * xV, 0f, spc * selfInd * zV), routingWPs[0].homePos, lerp));
+            if (!routingWPs[1].escUp)
+                routingWPs[1].MoveTo(Vector3.Lerp(new Vector3(spc * selfInd * xV, 0f, spc * selfInd * zV), new Vector3(transform.InverseTransformPoint(routingWPs[1].myTip.transform.position).x, 0f, -varD1 * .5f), lerp));
+            else if (routingWPs[1].myTip)
+                routingWPs[1].MoveTo(Vector3.Lerp(new Vector3(10f * Settings.globalScale - spc * selfInd * zV, 0f, spc * selfInd * zV), new Vector3(transform.InverseTransformPoint(routingWPs[1].myTip.transform.position).x, 0f, -varD1 * .5f), lerp));
         }
         else {
-            // if (selfInd < 0)
-            //     selfInd = GetIOFunct().parentFunctCont.GetBrackCallInd(this) + 1; // only set once;
-            float spc = -1f * Settings.globalScale;
-            float xV = -1f;
-            float zV = 1f;
-            float selfInd;
-            if (!routingWPs[1].escUp) {
-                xV = 1f;
-                selfInd = routingWPs[1].intInd - 1;
-                routingWPs[1].MoveTo(Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(spc * selfInd * xV, 0f, spc * selfInd * zV), lerp));
-            }
-            else {
-                selfInd = routingWPs[1].extInd;
-                routingWPs[1].MoveTo(Vector3.Lerp(routingWPs[1].transform.localPosition, new Vector3(10f * Settings.globalScale - spc * selfInd * zV, 0f, spc * selfInd * zV), lerp));
-            }
-            routingWPs[0].MoveTo(Vector3.Lerp(routingWPs[0].transform.localPosition, new Vector3(spc * selfInd * xV, 0f, spc * selfInd * zV), lerp));
+            // move escWPs to collapsed angular position;
+            routingWPs[0].MoveTo(Vector3.Lerp(routingWPs[0].homePos, new Vector3(spc * selfInd * xV, 0f, spc * selfInd * zV), lerp));
+            if (!routingWPs[1].escUp)
+                routingWPs[1].MoveTo(Vector3.Lerp(new Vector3(transform.InverseTransformPoint(routingWPs[1].myTip.transform.position).x, 0f, -varD1 * .5f), new Vector3(spc * selfInd * xV, 0f, spc * selfInd * zV), lerp));
+            else if (routingWPs[1].myTip)
+                routingWPs[1].MoveTo(Vector3.Lerp(new Vector3(transform.InverseTransformPoint(routingWPs[1].myTip.transform.position).x, 0f, -varD1 * .5f), new Vector3(10f * Settings.globalScale - spc * selfInd * zV, 0f, spc * selfInd * zV), lerp));
+
         }
     }
 
     IEnumerator DelaySwitch(int passCD) {
         // wait;
         for (int ii = passCD; ii > 1; ii--) {
-          //  yield return new WaitForFixedUpdate();
+            //  yield return new WaitForFixedUpdate();
             yield return null;
         }
 

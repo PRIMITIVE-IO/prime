@@ -47,8 +47,8 @@ public class FunctCont : GraphicalController {
     public float posW = 0f; // width of function (x);
     public float negW = 0f;
     public float collapsedW = 10f * Settings.globalScale;
-    public float currRW = 10f;
-    public float currLW = -10f;
+    public float currRW = 10f * Settings.globalScale;
+    public float currLW = -10f * Settings.globalScale;
     bool hDet = false;
     public int conScore = 0;
     public bool inactive = true;
@@ -134,9 +134,6 @@ public class FunctCont : GraphicalController {
                     if (way.hasHandles)
                         way.Show(true, !baseFC, false);
 
-                if (funct.returnWP)
-                    if (funct.returnWP.hasHandles)
-                        funct.returnWP.Show(true, false, funct.name == "IO");
             }
 
             // hide all sub functions;
@@ -431,6 +428,8 @@ public class FunctCont : GraphicalController {
             if (mon.gameObject.activeInHierarchy && mon.boundingBox)
                 mon.boundingBox.gameObject.SetActive(passShown);
         }
+
+
     }
 
     public void Comb() {
@@ -508,7 +507,7 @@ public class FunctCont : GraphicalController {
     // EXPLODE Functions;
     public void Explode(bool passExp, bool upMem, bool passSetFanAng, Animation anim) {
         if (name == "SYSIO")
-            return; // old.. escape redundant explode call (unless it's instant - 0);
+            return;
 
         exp = passExp;
         open = exp;
@@ -540,7 +539,7 @@ public class FunctCont : GraphicalController {
             parentMem.Explode(true, true, anim);
 
         if (parentMem)
-            ioToPos = new Vector3(0f, 0f, parentMem.memR - parentMem.ioDrop);
+            ioToPos = new Vector3(0f, 0f, parentMem.toMemR - parentMem.ioDrop);
 
         if (anim != null) {
             anim.lerperList.Add(Exploder);
@@ -581,7 +580,7 @@ public class FunctCont : GraphicalController {
     void Exploder(float lerp) {
         int count = 0;
         foreach (Monad mon in monadList) {
-            if (count == 0 && parentMem) // ioFunct;                
+            if (count == 0 && parentMem)  // ioFunct;                
                 mon.transform.localPosition = Vector3.Lerp(ioFromPos, ioToPos, lerp);
             else {
                 // explode / collapse expressions;
@@ -854,6 +853,7 @@ public class FunctCont : GraphicalController {
         float drop = -2f * Settings.globalScale;
 
         if (open) {
+            // spread open tip WPs;
             foreach (Waypoint wp in escTipWPsL) {
                 if (wp.escUp)
                     wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(-count * spc, 0f, drop), lerp));
@@ -872,6 +872,7 @@ public class FunctCont : GraphicalController {
             }
         }
         else {
+            // collapse tip WPs;
             foreach (Waypoint wp in escTipWPsL)
                 if (!wp.escUp) {
                     wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(-count * spc, 0f, -drop * 2f), lerp));

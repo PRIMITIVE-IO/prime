@@ -300,6 +300,7 @@ public class ViveInput : MonoBehaviour {
                         currentAnim = new Animation();
                         Vector3 saveFrom = hovObj.toPosition;
                         hovObj.Explode(!hovObj.exp, currentAnim);
+                        hovObj.parentObjGroup.Retract(hovObj, currentAnim);
                         hovObj.fromPosition = saveFrom;
                         curLerp = Vector3.Distance(hovObj.fromPosition, hovObj.transform.localPosition) / totalD;
                     }
@@ -314,10 +315,10 @@ public class ViveInput : MonoBehaviour {
                 currentAnim = new Animation();
                 if (hovIO)
                     hovIO.sysIOPSC.Explode(!hovIO.sysIOPSC.exp, currentAnim);
-
-                else if (hovObj)
+                else if (hovObj) {
                     hovObj.Explode(!hovObj.exp, currentAnim);
-
+                    hovObj.parentObjGroup.Retract(hovObj, currentAnim);
+                }
             }
         }
 

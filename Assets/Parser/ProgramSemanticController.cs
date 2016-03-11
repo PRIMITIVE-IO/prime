@@ -56,21 +56,8 @@ public class ProgramSemanticController : SemanticController {
         foreach (OBJGroup objG in objStack)
             objG.centerLink = Items.NewStraightLink(sysIO.ioFunct.returnWP, objG.centerWP, objG.transform);
 
-        StartCoroutine(DelayAction());
-    }
-
-    IEnumerator DelayAction() {
-        yield return null;
-
         // load linkages;
         LC.LoadLinkagesFromAST(this);
-
-        yield return null;
-
-        // hide sysIO elements;
-        sysIO.ioFunct.returnWP.Show(false, false, false);
-        foreach (Renderer mod in sysIO.ioFunct.sysIOmods)
-            mod.enabled = false;
 
         // grey out unused functions;
         CallFunct caller;
@@ -99,10 +86,6 @@ public class ProgramSemanticController : SemanticController {
             newAnim.Complete();
         }
         else {
-            // make sure that all escTipWPs have been set to closed position;
-            foreach (OBJ obj in objStack[0].OBJarr) 
-                obj.Explode(true, null);            
-
             // hide all groups except first;
             for (int ii = 1; ii < objStack.Count; ii++)
                 objStack[ii].gameObject.SetActive(false);
@@ -110,6 +93,7 @@ public class ProgramSemanticController : SemanticController {
     }
 
     void SysIOFromAST(bool baseF) {
+        // Create SysIO FC;
         sysIO = Items.NewFunctCont(MainFunction.gameObject, "SYSIO", true);
         sysIO.transform.SetParent(transform, false);
         sysIO.ioFunct.transform.localPosition = Vector3.zero;
@@ -117,24 +101,27 @@ public class ProgramSemanticController : SemanticController {
         sysIO.LoadFunctFromAST(MainFunction.Expr, MainFunction.Parameters);
         sysIO.ioFunct.sysIOPSC = this;
 
-        foreach (Monad subF in sysIO.monadList) {
-            subF.localHomePos = Vector3.zero;
-            subF.transform.localPosition = Vector3.zero;
-            if (subF.tag == "FUNCT") {
-                Function subFF = (Function)subF;
-                foreach (Waypoint wp in subFF.routingWPs) {
+        // Collapse all monads to zero;
+        foreach (Monad mon in sysIO.monadList) {
+            mon.localHomePos = Vector3.zero;
+            mon.transform.localPosition = Vector3.zero;
+            if (mon.tag == "FUNCT") {
+                Function subF = (Function)mon;
+                foreach (Waypoint wp in subF.routingWPs) {
                     wp.homePos = Vector3.zero;
                     wp.MoveTo(Vector3.zero);
                 }
-                foreach (Waypoint wp in subFF.inputWPs) {
+                foreach (Waypoint wp in subF.inputWPs) {
                     wp.homePos = Vector3.zero;
                     wp.MoveTo(Vector3.zero);
                 }
             }
         }
 
+        // Hide internal links;
         sysIO.ioFunct.internalLinks[0].Show(false, false);
 
+        // Remove FC routing WPs normally used for membrane;
         foreach (Waypoint rouWP in sysIO.routingWPs)
             Destroy(rouWP.gameObject);
 
@@ -151,7 +138,7 @@ public class ProgramSemanticController : SemanticController {
 
         // Sort objects into groups;
         OBJGroup newObjG;
-        foreach (OBJ obj in allObjArr) {
+        foreach (OBJ obj in allObjArr)
             if (!obj.mounted) {
                 // create new objG;
                 newObjG = Items.NewObjGroup();
@@ -190,9 +177,8 @@ public class ProgramSemanticController : SemanticController {
                         }
                     }
                 }
-
             }
-        }
+
 
         // Initialize object groups;
         foreach (OBJGroup objG in objStack)
@@ -357,13 +343,14 @@ public class ProgramSemanticController : SemanticController {
     }
 
     void ExplodeComplete() {
-        // hide on collapse;
+        // hide objGs on collapse;
         if (!exp)
             foreach (OBJGroup objG in objStack)
                 objG.Show(false);
     }
 
     public void Exploder(float lerp) {
+        // lerp between open/closed positions;
         if (exp) {
             sysIO.transform.localPosition = Vector3.Lerp(closedPosition, openPosition, lerp);
             foreach (OBJGroup objG in objStack)
@@ -375,33 +362,23 @@ public class ProgramSemanticController : SemanticController {
                 objG.transform.localPosition = Vector3.Lerp(objG.openPosition, objG.closedPosition, lerp);
         }
 
+        // update center links;
         foreach (OBJGroup objG in objStack)
             objG.centerLink.UpdateLink(false);
 
     }
 
     public void ClearInstances(bool keepTally) {
-        // clear out all instances;
+        // clear out all FC instances in each Obj;
         OBJ tempObj;
         Function tempF;
+        List<FunctCont> objFCs;
         for (int ii = 0; ii < objStack[0].OBJarr.Count; ii++) {
             tempObj = objStack[0].OBJarr[ii];
-            foreach (FunctCont fC in tempObj.pubMem.functCList)
-                foreach (Monad mon in fC.monadList)
-                    if (mon.shown && mon.tag == "FUNCT") {
-                        tempF = mon.GetComponent<Function>();
-                        tempF.StopCycle();
-                        foreach (GameObject go in tempF.Clones)
-                            Destroy(go);
-                        tempF.Clones.Clear();
-                        tempF.StartCoroutine(tempF.SetState(1, 0));
-
-                        if (!keepTally)
-                            mon.tally = 0;
-
-                    }
-
-            foreach (FunctCont fC in tempObj.privMem.functCList)
+            objFCs = new List<FunctCont>();
+            objFCs.AddRange(tempObj.pubMem.functCList);
+            objFCs.AddRange(tempObj.privMem.functCList);
+            foreach (FunctCont fC in objFCs)
                 foreach (Monad mon in fC.monadList)
                     if (mon.shown && mon.tag == "FUNCT") {
                         tempF = mon.GetComponent<Function>();
@@ -414,7 +391,6 @@ public class ProgramSemanticController : SemanticController {
                         if (!keepTally)
                             mon.tally = 0;
                     }
-
         }
     }
 

@@ -44,6 +44,14 @@ public abstract class Link : MonoBehaviour {
         if (instance.twoWayPair)
             follower = true;
 
+        yield return StartCoroutine(Blink(instance, forwards, sendCD, follower, SendingVar));
+
+        // on complete;
+        Destroy(SendingVar.gameObject);
+        SmartDestroy(instance);
+    }
+
+    public IEnumerator Blink(Polygon instance, bool forwards, int sendCD, bool follower, DataVec SendingVar) {
         // create path waypoints;
         Vector3[] lerpPts;
         Vector3[] tempFinal = new Vector3[final.Length];
@@ -55,32 +63,31 @@ public abstract class Link : MonoBehaviour {
 
         // animate;
         for (int ii = 1; ii < sendCD; ii++) {
-            lerpPts = LerpLine(tempFinal, (float)ii / (float)sendCD, 0f);
-            if (!straightLink) {
-                instance.DrawLine(lerpPts, LW, false, 2);
-                if (follower) {
+            if (instance) { // instance can get destroyed mid-anim;
+                lerpPts = LerpLine(tempFinal, (float)ii / (float)sendCD, 0f);
+                if (!straightLink) {
+                    instance.DrawLine(lerpPts, LW, false, 2);
+                    if (follower) {
 
+                    }
                 }
-            }
-            else {
-                instance.transform.localPosition = Vector3.Lerp(lerpPts[0], lerpPts[1], .5f);
-                instance.transform.localScale = new Vector3(LW * .5f, LW * .5f, Vector3.Distance(lerpPts[0], lerpPts[1]));
-                instance.transform.LookAt(To.transform);
-                if (follower) {
-                    instance.twoWayPair.transform.localPosition = Vector3.Lerp(tempFinal[0], lerpPts[0], .5f);
-                    instance.twoWayPair.transform.localScale = new Vector3(LW * .5f, LW * .5f, Vector3.Distance(tempFinal[0], lerpPts[0]));
-                    instance.twoWayPair.transform.LookAt(To.transform);
+                else {
+                    instance.transform.localPosition = Vector3.Lerp(lerpPts[0], lerpPts[1], .5f);
+                    instance.transform.localScale = new Vector3(LW * .5f, LW * .5f, Vector3.Distance(lerpPts[0], lerpPts[1]));
+                    instance.transform.LookAt(To.transform);
+                    if (follower) {
+                        instance.twoWayPair.transform.localPosition = Vector3.Lerp(tempFinal[0], lerpPts[0], .5f);
+                        instance.twoWayPair.transform.localScale = new Vector3(LW * .5f, LW * .5f, Vector3.Distance(tempFinal[0], lerpPts[0]));
+                        instance.twoWayPair.transform.LookAt(To.transform);
+                    }
                 }
-            }
 
-            SendingVar.transform.localPosition = lerpPts[0];
-            // yield return new WaitForFixedUpdate();
+                if (SendingVar)
+                    SendingVar.transform.localPosition = lerpPts[0];
+            }
             yield return null;
         }
 
-        // on complete;
-        Destroy(SendingVar.gameObject);
-        SmartDestroy(instance);
     }
 
     protected Vector3[] Reverse(Vector3[] pass) {
@@ -92,10 +99,10 @@ public abstract class Link : MonoBehaviour {
         return ret;
     }
 
-    public IEnumerator SetState(Polygon instance, int passState, int passCD) {   
+    public IEnumerator SetState(Polygon instance, int passState, int passCD) {
         instance.StartCoroutine(instance.SetColor(colorList[passState], passCD));
         instance.state = passState;
-        
+
         yield return null;
     }
 
@@ -123,7 +130,7 @@ public abstract class Link : MonoBehaviour {
     public void SmartDestroy(Polygon instance) {
         if (Clones.Count > 1) {
             Clones.Remove(instance);
-            Destroy(instance.gameObject);            
+            Destroy(instance.gameObject);
         }
         else throw new System.Exception();
     }

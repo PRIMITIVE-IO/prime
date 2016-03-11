@@ -25,17 +25,15 @@ public class OBJ : MonoBehaviour {
     // Clones;
     public List<OBJ> ObjStack = new List<OBJ>(); // list of cloned objs;
 
-    // Animation Vars;
-    public Quaternion myAlpha; // current obj rotation relative to main fan;
-    public Vector3 toPosition;
-    public Vector3 fromPosition = Vector3.zero;
-
     // State Vars;
     public bool exp = true;
     bool collidersOn = true;
     public bool mounted = false;
     public int uniqueScore = 0;
     public int mode = 1;  // 0 - even / 1 - directed;
+
+    public Vector3 fromPosition;
+    public Vector3 toPosition;
 
     // INIT Functions;
     void Awake() {
@@ -79,14 +77,14 @@ public class OBJ : MonoBehaviour {
             newFC = Items.NewFunctCont(f.gameObject, f.ID, true);
 
             if (f.priv)
-                privMem.functCList.Add(newFC);
+                privMem.AddFunctCont(newFC);
             else
-                pubMem.functCList.Add(newFC);
+                pubMem.AddFunctCont(newFC);
 
             newFC.LoadFunctFromAST(f.Expr, f.Parameters);
             newFC.parentObj = this;
 
-            newFC.Explode(false, true, false, null);
+            //   newFC.Explode(false, true, false, null);
 
             // Clean up functionC contents;
             newFC.Comb();
@@ -113,30 +111,14 @@ public class OBJ : MonoBehaviour {
     public void Explode(bool passExp, Animation anim) {
         // Explode - all functions/vars are visible and full size / Collapse - Public Functions are miniture and visible - set from based on current position;
         exp = passExp;
-        EnableColliders(false);
-        fromPosition = transform.localPosition;
 
         // Declare mode for mem reference (directed/fan) / Show hide privem;
         if (exp) {
             mode = 1;
             privMem.gameObject.SetActive(true);
-
-            // retract parent OBJ;     
-            if (pubMem.AllCollapsed() && privMem.AllCollapsed()) {
-                // Parent OBJ is fully collapsed and can be set to min radius relative to main;
-                parentObjGroup.SetObjR();
-                toPosition = new Vector3(-parentObjGroup.minObjR * Mathf.Sin(myAlpha.eulerAngles.y * Mathf.PI / 180f), 0f, -parentObjGroup.minObjR * Mathf.Cos(myAlpha.eulerAngles.y * Mathf.PI / 180f));
-            }
-            else {
-                // retract parent OBJ to distance of tallest functionC;
-                toPosition = new Vector3(-(pubMem.memR + parentObjGroup.defaultMinObjR) * Mathf.Sin(myAlpha.eulerAngles.y * Mathf.PI / 180f), 0f, -(pubMem.memR + parentObjGroup.defaultMinObjR) * Mathf.Cos(myAlpha.eulerAngles.y * Mathf.PI / 180f));
-                parentObjGroup.SetLargestObjR();
-            }
         }
-        else {
+        else
             mode = 0;
-            toPosition = new Vector3(-parentObjGroup.exp * parentObjGroup.minCollapsedObjR * Mathf.Sin(myAlpha.eulerAngles.y * Mathf.PI / 180f), 0f, -parentObjGroup.exp * parentObjGroup.minCollapsedObjR * Mathf.Cos(myAlpha.eulerAngles.y * Mathf.PI / 180f));
-        }
 
         // Animate explode/collapse of membranes/nucleus;
         if (privMem.gameObject.activeInHierarchy)
@@ -157,33 +139,15 @@ public class OBJ : MonoBehaviour {
         else
             label.transform.localScale = new Vector3(.005f * sclr, .005f * sclr, .005f * sclr);
 
-        if (anim != null) {
-            anim.lerperList.Add(Exploder);
-            anim.onCompleteList.Add(ExplodeComplete);
-        }
-        else {
-            Exploder(1f);
-            ExplodeComplete();
-        }
-
     }
 
-    void ExplodeComplete() {
-        EnableColliders(true);
-
-        // show / hide intObjLinks on explode / collapse;
-        foreach (StraightLink sL in pubMem.intObjLinks) {
-            if (parentObjGroup.exp == 0)
-                sL.Show(false, true);
-            else if (sL.myLGs.Count > 0)
-                sL.Show(true, true);
-        }
-
-    }
-
-    public void Exploder(float lerp) {
+    public void Retractor(float lerp) {
         transform.localPosition = Vector3.Lerp(fromPosition, toPosition, lerp);
         pubMem.UpdateConduitWPs();
+    }
+
+    public void RetractComplete() {
+        EnableColliders(true);
     }
 
     public void SetState(int passState, int passCD) {

@@ -35,7 +35,7 @@ public class LinkGroup : GraphicalController {
     public bool twoWay = false;
 
     // Calibration vars;
-    float speedFactor = 50f * Settings.globalScale;
+    float speedFactor = 100f * Settings.globalScale;
 
     // GET Functions;
     public ReadOnlyCollection<Link> Links
@@ -49,6 +49,7 @@ public class LinkGroup : GraphicalController {
         caller = passCaller;
         receiverIO = passReceiverIO;
 
+        // Set up external references;
         caller.receiverIO = receiverIO;
         caller.myEscLG = this;
         parentIO = caller.GetIOFunct();
@@ -56,6 +57,29 @@ public class LinkGroup : GraphicalController {
 
         name = "LinkGroup:" + parentFunctC.name.ToString() + "->" + receiverIO.parentFunctCont.name.ToString();
 
+    }
+
+    public void LinkCallToVal(CallFunct cf, HoldFunct vd) {
+
+        // RELINK
+        //   Add(vd.returnWP);
+
+        // go to nucleus;
+        Membrane parentMem = cf.GetIOFunct().parentFunctCont.parentMem;
+        Waypoint newEsc = Items.NewWaypoint(false, "escVar", false);
+        newEsc.escUp = false;
+        newEsc.toNuc = true;
+        newEsc.transform.parent = parentMem.transform;
+        parentMem.escWPs.Add(newEsc);
+        newEsc.myEscPair = cf.returnWP;
+        //   AddCirc(newEsc, parentMem.parentObj);
+        //links[links.Count - 1].GetComponent<CircleLink>().tailOut = true;
+
+        //   Add(cf.returnWP);
+
+    }
+
+    public void Establish() {
         // add 2 existing escape links from caller;
         routeSeq.Add(caller.routingWPs[0]);
         AddLink(caller.escLink1, true, true);
@@ -210,24 +234,11 @@ public class LinkGroup : GraphicalController {
 
     }
 
-    public void LinkCallToVal(CallFunct cf, HoldFunct vd) {
-
-        // RELINK
-        //   Add(vd.returnWP);
-
-        // go to nucleus;
-        Membrane parentMem = cf.GetIOFunct().parentFunctCont.parentMem;
-        Waypoint newEsc = Items.NewWaypoint(false, "escVar", false);
-        newEsc.escUp = false;
-        newEsc.toNuc = true;
-        newEsc.transform.parent = parentMem.transform;
-        parentMem.escWPs.Add(newEsc);
-        newEsc.myEscPair = cf.returnWP;
-        //   AddCirc(newEsc, parentMem.parentObj);
-        //links[links.Count - 1].GetComponent<CircleLink>().tailOut = true;
-
-        //   Add(cf.returnWP);
-
+    public void Clear() {
+        for (int ii = 0; ii < links.Count; ii++) {
+            RemoveLink(links[ii]);
+            ii = -1;
+        }
     }
 
     public IEnumerator SetState(int state, int cd) {
@@ -250,6 +261,15 @@ public class LinkGroup : GraphicalController {
             }
             else
                 l.Show(passShow, false);
+        }
+    }
+
+    public IEnumerator Blink() {
+        // Draw each link in sequence for "blink" animation;
+        for (int ii = 0; ii < Links.Count; ii++) {
+            Links[ii].UpdateLink(true);
+            if (Links[ii].gameObject.activeInHierarchy)
+                yield return Links[ii].StartCoroutine(Links[ii].Blink(Links[ii].GetComponent<Polygon>(), forRev[ii], System.Convert.ToInt16(Links[ii].GetLength() * Settings.countDown / speedFactor), false, null));
         }
     }
 
@@ -530,13 +550,14 @@ public class LinkGroup : GraphicalController {
             retWP = parentFunctC.parentObj.pubMem.intMemRWP;
 
         // reasign the priv->pub link conduit depending on new params;
-        if (priv) {
+        if (priv && ind1 < links.Count && ind1 >= 0) {
             if (left)
                 links[ind1] = parentFunctC.parentObj.privMem.intMemLinkL;
             else
                 links[ind1] = parentFunctC.parentObj.privMem.intMemLinkR;
         }
-        routeSeq[ind1] = retWP;
+        if (ind1 >= 0 && ind1 < routeSeq.Count)
+            routeSeq[ind1] = retWP;
 
         return retWP;
     }

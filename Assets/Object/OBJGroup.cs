@@ -35,36 +35,23 @@ public class OBJGroup : MonoBehaviour {
     }
 
     public void Init() {
-        // Sort all functions - eventually;
+        // Sort all functions .. eventually;
         // Sort(program);
 
-        // Add FCs to membranes;
+        // set max memRs for priv and public membranes for objR to be determined;
         foreach (OBJ obj in OBJarr) {
-            foreach (FunctCont fC2 in obj.pubMem.functCList)
-                obj.pubMem.AddFunctCont(fC2);
-            foreach (FunctCont fC2 in obj.privMem.functCList)
-                obj.privMem.AddFunctCont(fC2);
-        }
-
-        // set max memRs for priv and public membranes;
-        foreach (OBJ obj in OBJarr) {
-            obj.privMem.memR = obj.privMem.GetLFunctH();
-            obj.pubMem.memR = obj.pubMem.GetLFunctH();
+            obj.privMem.toMemR = obj.privMem.GetLFunctH();
+            obj.pubMem.toMemR = obj.pubMem.GetLFunctH();
         }
 
         // Clean up layout;
-        // Space OBJs evenly in circle;
-        float alpha;
-        int count = 0;
-        foreach (OBJ obj in OBJarr) {
-            alpha = (float)(count) / (float)(OBJarr.Count) * 360f;
-            obj.myAlpha = Quaternion.AngleAxis(alpha + 180f, transform.up);
-            obj.transform.localRotation = obj.myAlpha;
-            count++;
-        }
+        Fan();
         SetObjR();
-        foreach (OBJ obj in OBJarr)
-            obj.transform.localPosition = new Vector3(-minObjR * Mathf.Sin(obj.myAlpha.eulerAngles.y * Mathf.PI / 180f), 0f, -minObjR * Mathf.Cos(obj.myAlpha.eulerAngles.y * Mathf.PI / 180f));
+        foreach (OBJ obj in OBJarr) {
+            obj.toPosition = new Vector3(-minObjR * Mathf.Sin(obj.transform.localEulerAngles.y * Mathf.PI / 180f), 0f, -minObjR * Mathf.Cos(obj.transform.localEulerAngles.y * Mathf.PI / 180f));
+            obj.Retractor(1f);
+
+        }
 
         // generate all inter-object WPs and links;
         OBJ tempObj;
@@ -81,25 +68,52 @@ public class OBJGroup : MonoBehaviour {
                 testObj.pubMem.AddEscWP(wp);
 
         // initial fan;
-        foreach (OBJ obj in OBJarr) {
-            obj.privMem.Explode(true, false, null);
-            obj.pubMem.Explode(true, false, null);
-            obj.nucleus.exp = true;
-            obj.nucleus.Exploder(1f);
-        }
-
-        // second fan...smth is wrong because intObjCondWPs whose rotations are negative are not going to final position;
-        // this causes a problem with the memSort function and then messes up linkgroup routes;
-        foreach (OBJ obj in OBJarr) {
-            obj.privMem.Explode(true, false, null);
-            obj.pubMem.Explode(true, false, null);
-        }
+        foreach (OBJ obj in OBJarr)
+            obj.Explode(true, null);
 
         // determine spacing of objects and initial position of camera;
         SetLargestObjR();
+
     }
 
-    // ANIMATION Functions;
+    // ACTION Functions;
+    void Fan() {
+        // Space OBJs evenly in circle;
+        for (int ii = 0; ii < OBJarr.Count; ii++)
+            OBJarr[ii].transform.localRotation = Quaternion.AngleAxis((float)(ii) / (float)(OBJarr.Count) * 360f + 180f, transform.up);
+    }
+
+    public void Retract(OBJ passObj, Animation passAnim) {
+        passObj.EnableColliders(false);
+        passObj.fromPosition = passObj.transform.localPosition;
+
+        // retract parent OBJ;     
+        if (passObj.exp) {
+            if (passObj.pubMem.AllCollapsed() && passObj.privMem.AllCollapsed()) {
+                // Parent OBJ is fully collapsed and can be set to min radius relative to main;
+                SetObjR();
+                passObj.toPosition = new Vector3(-minObjR * Mathf.Sin(passObj.transform.localEulerAngles.y * Mathf.PI / 180f), 0f, -minObjR * Mathf.Cos(passObj.transform.localEulerAngles.y * Mathf.PI / 180f));
+            }
+            else {
+                // retract parent OBJ to distance of tallest functionC;
+                passObj.toPosition = new Vector3(-(passObj.pubMem.toMemR + defaultMinObjR) * Mathf.Sin(passObj.transform.localEulerAngles.y * Mathf.PI / 180f), 0f, -(passObj.pubMem.toMemR + defaultMinObjR) * Mathf.Cos(passObj.transform.localEulerAngles.y * Mathf.PI / 180f));
+                SetLargestObjR();
+            }
+        }
+        else
+            passObj.toPosition = new Vector3(-exp * minCollapsedObjR * Mathf.Sin(passObj.transform.localEulerAngles.y * Mathf.PI / 180f), 0f, -exp * minCollapsedObjR * Mathf.Cos(passObj.transform.localEulerAngles.y * Mathf.PI / 180f));
+
+        if (passAnim != null) {
+            passAnim.lerperList.Add(passObj.Retractor);
+            passAnim.onCompleteList.Add(passObj.RetractComplete);
+        }
+        else {
+            passObj.Retractor(1f);
+            passObj.RetractComplete();
+        }
+
+    }
+
     public void AllExplode(int passExp, Animation anim) {
         exp = passExp;
         bool exp2 = false;
@@ -107,8 +121,10 @@ public class OBJGroup : MonoBehaviour {
             exp2 = true;
 
         // begin each object explode/collapse anim;
-        foreach (OBJ obj in OBJarr)
+        foreach (OBJ obj in OBJarr) {
             obj.Explode(exp2, anim);
+            Retract(obj, anim);
+        }
 
         // ensure that intObLinks remain active;
         foreach (OBJ obj in OBJarr)
@@ -158,7 +174,7 @@ public class OBJGroup : MonoBehaviour {
         float testR;
         foreach (OBJ obj in OBJarr) {
             if (obj.exp && obj.pubMem.AllCollapsed() && obj.privMem.AllCollapsed()) {
-                testR = obj.pubMem.memR + objRPad;
+                testR = obj.pubMem.toMemR + objRPad;
                 if (testR > minObjR)
                     minObjR = testR;
             }

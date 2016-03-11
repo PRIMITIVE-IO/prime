@@ -7,7 +7,6 @@ public class IOFunct : Function {
 
     // Persistent Objects;
     GameObject ioFlipL, ioFlipR;
-    public List<Renderer> sysIOmods = new List<Renderer>();
     public Link[] entryLinksL = new Link[5];
     public Link[] entryLinksR = new Link[5];
 
@@ -30,7 +29,7 @@ public class IOFunct : Function {
     Vector3[] rotAngs = new Vector3[2] { new Vector3(60, -60, -120), new Vector3(120, -120, -120) };
     Vector3 fullScale;
     Vector3 smallScale;
-    Vector3 fromScale;    
+    Vector3 fromScale;
 
     // INIT Functions;
     void Awake() {
@@ -96,10 +95,15 @@ public class IOFunct : Function {
         // rename label after parent functC has been init;
         returnWP.labelText.text = parentFunctCont.name;
         returnWP.OrientName(1);
-        foreach (Renderer ma in machineModels)
-            sysIOmods.Add(ma);
 
-        sysIOmods.Add(backModels[0]);
+        if (parentFunctCont.name == "SYSIO") {
+            // hide sysIO elements;
+            foreach (Renderer ma in machineModels)
+                ma.enabled = false;
+
+            backModels[0].enabled = false;
+            returnWP.Show(false, false, false);
+        }
 
         // init fC data after setup;
         if (baseF)

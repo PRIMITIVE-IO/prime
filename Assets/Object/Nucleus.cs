@@ -135,7 +135,6 @@ public class Nucleus : MonoBehaviour {
     IEnumerator Fan(int passCD) {
         for (int ii = passCD; ii > 1; ii--) {
             Fanner(1f / ii);
-            // yield return new WaitForFixedUpdate();
             yield return null;
         }
 

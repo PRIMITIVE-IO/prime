@@ -62,7 +62,7 @@ public class LinkController : MonoBehaviour {
                 // Link Call to ExprVar;
                 CallFunct callF = exVrSem.GetComponent<CallFunct>();
                 callF.name = "CALL:" + exVrSem.Source.name.ToString();
-             //   callF.label.text = callF.name;
+                //   callF.label.text = callF.name;
 
                 LinkGroup linkG = Items.NewLinkGroup("LinkGroup");
                 linkG.transform.SetParent(callF.GetIOFunct().parentFunctCont.transform, false);
@@ -123,10 +123,18 @@ public class LinkController : MonoBehaviour {
             reState = 1;
 
         foreach (CallFunct callF in fc.callList) {
+            // (de)highlight each callF escLG in FC;
             if (callF.myEscLG)
-                if (callF.myEscLG.gameObject.activeInHierarchy)
+                if (callF.myEscLG.gameObject.activeInHierarchy) {
+                    callF.myEscLG.Establish();
                     callF.myEscLG.StartCoroutine(callF.myEscLG.SetState(reState, Settings.countDown));
+                    if (reState > 1)
+                        callF.myEscLG.StartCoroutine(callF.myEscLG.Blink());
+                    else
+                        callF.myEscLG.Clear();
+                }
 
+            // (de)highlight recIO;
             if (callF.receiverIO) {
                 if (!callF.receiverIO.parentFunctCont.inactive)
                     callF.receiverIO.parentFunctCont.SetState(reState, Settings.countDown);
@@ -134,11 +142,8 @@ public class LinkController : MonoBehaviour {
                     callF.receiverIO.parentFunctCont.SetState(3, Settings.countDown);
                 else
                     callF.receiverIO.parentFunctCont.SetState(reState, Settings.countDown);
-
             }
         }
-
-
     }
 
     //void RecursiveToggleFunctContLinks(SemanticController prev, ExprSemanticController e, bool t) {
