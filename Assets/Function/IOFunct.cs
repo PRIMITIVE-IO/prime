@@ -172,23 +172,28 @@ public class IOFunct : Function {
 
     public void FullSize(bool passFull, Animation anim) {
         fullSize = passFull;
-        fromScale = backModels[0].transform.localScale;
 
+        // set values;
+        fromScale = backModels[0].transform.localScale;
         retPad = 5f * Settings.globalScale * .2f;
+
+        // show / hide label & wp;
         returnWP.Show(passFull, false, passFull);
         inputWPs[0].Show(passFull, false, false);
 
-        if (passFull) {
+        if (passFull) // on explode start - set spacing;
             retPad = 5f * Settings.globalScale;
-            outlineModels[0].gameObject.SetActive(true);
-
-            foreach (Renderer mach in machineModels)
-                mach.gameObject.SetActive(true);
-
-            internalLinks[0].Show(true, true);
-        }
-        else
+        else {
+            // on collapse start - deactivate BB;
             boundingBox.gameObject.SetActive(false);
+
+            // hide models;
+            outlineModels[0].gameObject.SetActive(false);
+            foreach (Renderer mach in machineModels)
+                mach.gameObject.SetActive(false);
+
+            internalLinks[0].Show(false, true);
+        }
 
         // set position of params;
         inputWPs[0].MoveTo(new Vector3(0f, 0f, -inR - retPad));
@@ -214,17 +219,17 @@ public class IOFunct : Function {
     }
 
     void SizerComplete() {
-        // on complete;
-        if (!fullSize) {
-            outlineModels[0].gameObject.SetActive(false);
-            foreach (Renderer mach in machineModels)
-                mach.gameObject.SetActive(false);
-
-            internalLinks[0].Show(false, true);
-        }
-        else
+        if (fullSize) {
+            // on explode complete - enable BB;
             boundingBox.gameObject.SetActive(true);
 
+            // show models;
+            outlineModels[0].gameObject.SetActive(true);
+            foreach (Renderer mach in machineModels)
+                mach.gameObject.SetActive(true);
+
+            internalLinks[0].Show(true, true);
+        }
     }
 
     public override void Select(bool select) {

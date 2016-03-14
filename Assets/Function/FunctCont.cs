@@ -504,6 +504,37 @@ public class FunctCont : GraphicalController {
         }
     }
 
+    public void Select(int passState) {
+        state = passState;
+        SetState(state, Settings.countDown);
+        int reState = state;
+        if (reState == 3)
+            reState = 1;
+
+        foreach (CallFunct callF in callList) {
+            // (de)highlight each callF escLG in FC;
+            if (callF.myEscLG)
+                if (callF.myEscLG.gameObject.activeInHierarchy) {
+                    callF.myEscLG.Establish();
+                    callF.myEscLG.StartCoroutine(callF.myEscLG.SetState(reState, Settings.countDown));
+                    if (reState > 1)
+                        callF.myEscLG.StartCoroutine(callF.myEscLG.Blink());
+                    else
+                        callF.myEscLG.Clear();
+                }
+
+            // (de)highlight recIO;
+            if (callF.receiverIO) {
+                if (!callF.receiverIO.parentFunctCont.inactive)
+                    callF.receiverIO.parentFunctCont.SetState(reState, Settings.countDown);
+                else if (reState == 1)
+                    callF.receiverIO.parentFunctCont.SetState(3, Settings.countDown);
+                else
+                    callF.receiverIO.parentFunctCont.SetState(reState, Settings.countDown);
+            }
+        }
+    }
+
     // EXPLODE Functions;
     public void Explode(bool passExp, bool upMem, bool passSetFanAng, Animation anim) {
         if (name == "SYSIO")
@@ -707,7 +738,6 @@ public class FunctCont : GraphicalController {
         // insert one below tip and then get sorted into place;
         tList.Insert(1, passWP);
         passWP.myEscLink.To = tList[0];
-        passLG.routeSeq[2] = tList[0];
 
         if (tList.Count > 2) {
             StraightLink nextLink = tList[2].myEscLink;
@@ -715,8 +745,8 @@ public class FunctCont : GraphicalController {
             if (nextLink.gameObject.activeInHierarchy)
                 nextLink.UpdateLink(false);
             // copy LGs up;
-            foreach (LinkGroup lG in nextLink.myLGs)
-                lG.InsertLink(passWP.myEscLink, lG.links.IndexOf(nextLink) + 1, true, true);
+            //     foreach (LinkGroup lG in nextLink.myLGs)
+            //      lG.InsertLink(passWP.myEscLink, lG.links.IndexOf(nextLink) + 1, true, true);
         }
 
         SortLinkList(tList);
@@ -780,12 +810,12 @@ public class FunctCont : GraphicalController {
     }
 
     public Waypoint NewTip(bool escUp, IOFunct receiver, bool right) {
-        // create escapeWP and add to membrane;
+        // create tip escapeWP and add to membrane / assign values;
         Waypoint newTip = Items.NewWaypoint(false, "EscapeTip_" + name.ToString(), false);
         newTip.escUp = escUp;
-
         newTip.myReceiver = receiver;
 
+        // create list of waypoints for tip and add to left or right list<list<WP>> / set selfInd of tip to current list<list<WP>> count;
         List<Waypoint> newList = new List<Waypoint>();
         if (right) {
             escTipWPsR.Add(newTip);
@@ -797,51 +827,44 @@ public class FunctCont : GraphicalController {
             escWPsL.Add(newList);
             newTip.selfInd = escWPsL.Count;
         }
-        StraightLink tipLink;
-        if (escUp) {
-            int extInd = 0;
-            if (right) {
-                tipLink = Items.NewStraightLink(newTip, routingWPs[1], urWPCont.transform);
-                newTip.transform.SetParent(urWPCont.transform, false);
-                foreach (Waypoint wp in escTipWPsR)
-                    if (wp.escUp)
-                        extInd++;
-            }
-            else {
-                tipLink = Items.NewStraightLink(newTip, routingWPs[1], ulWPCont.transform);
-                newTip.transform.SetParent(ulWPCont.transform, false);
-                foreach (Waypoint wp in escTipWPsL)
-                    if (wp.escUp)
-                        extInd++;
-            }
-            newTip.extInd = extInd;
-        }
-        else {
-            int intInd = 0;
-            if (right) {
-                tipLink = Items.NewStraightLink(newTip, routingWPs[3], lrWPCont.transform);
-                newTip.transform.SetParent(lrWPCont.transform, false);
-                foreach (Waypoint wp in escTipWPsR)
-                    if (!wp.escUp)
-                        intInd++;
-            }
-            else {
-                tipLink = Items.NewStraightLink(newTip, routingWPs[3], llWPCont.transform);
-                newTip.transform.SetParent(llWPCont.transform, false);
-                foreach (Waypoint wp in escTipWPsL)
-                    if (!wp.escUp)
-                        intInd++;
-            }
-            newTip.intInd = intInd;
-        }
-        newTip.myEscLink = tipLink;
 
+        // create link and references to escape route (up and out or down and in);
+        Transform contTrans;
+        if (escUp && right)
+            contTrans = urWPCont.transform;
+        else if (escUp && !right)
+            contTrans = ulWPCont.transform;
+        else if (!escUp && right)
+            contTrans = lrWPCont.transform;
+        else
+            contTrans = llWPCont.transform;
+
+        StraightLink tipLink = AssignTipToContainer(contTrans, newTip, escUp, right);      
+        newTip.myEscLink = tipLink;
         newList.Add(newTip);
         newTip.parentList = newList;
-
         newTip.transform.localPosition = new Vector3((float)newTip.selfInd * 1f * Settings.globalScale, 0f, 0f);
 
         return newTip;
+
+    }
+
+    StraightLink AssignTipToContainer(Transform contTrans, Waypoint newTip, bool escUp, bool right) {
+        // connect new tip WP to WP container / set external/internal index to sum of other external/internal wps;
+        StraightLink tipLink = Items.NewStraightLink(newTip, escUp ? routingWPs[1] : routingWPs[3], contTrans);
+        newTip.transform.SetParent(contTrans, false);
+
+        int ind = 0;
+        foreach (Waypoint wp in right ? escTipWPsR : escTipWPsL)
+            if ((wp.escUp && escUp) || (!wp.escUp && !escUp))
+                ind++;
+
+        if (escUp)
+            newTip.extInd = ind;
+        else
+            newTip.intInd = ind;
+
+        return tipLink;
 
     }
 

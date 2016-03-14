@@ -25,6 +25,7 @@ public class LinkGroup : GraphicalController {
     Waypoint pubCond;
     bool leftSide;
     bool recursive = false;
+    bool escUp = true;
     public Waypoint[] startWPs = new Waypoint[3];
     public Waypoint[] termWPs = new Waypoint[3];
 
@@ -54,8 +55,56 @@ public class LinkGroup : GraphicalController {
         caller.myEscLG = this;
         parentIO = caller.GetIOFunct();
         parentFunctC = parentIO.parentFunctCont;
+        caller.routingWPs[1].myReceiver = receiverIO;
 
         name = "LinkGroup:" + parentFunctC.name.ToString() + "->" + receiverIO.parentFunctCont.name.ToString();
+
+        if (parentFunctC.name != "SYSIO") {
+            // not SysIO;
+            // add linkG to Obj update list;
+            parentOBJ = parentFunctC.parentObj;
+            parentOBJ.extLinkGs.Add(this);
+
+            // set up ordination;
+            if (!(parentOBJ != receiverIO.parentFunctCont.parentObj || parentFunctC.parentMem == receiverIO.parentFunctCont.parentMem) && parentFunctC.parentMem.pub)
+                escUp = false; // drops from pub to priv;       
+
+            if (parentIO == receiverIO)
+                recursive = true;
+
+            caller.routingWPs[1].escUp = escUp;
+
+            if (!recursive) {
+                // search existing escape WPs to determine if one already exists;                
+                Waypoint result = parentFunctC.FindTipWP(receiverIO, caller.right);
+
+                if (result == null)
+                    result = parentFunctC.NewTip(escUp, receiverIO, caller.right); // create new tipWP;
+
+                caller.routingWPs[1].selfInd = result.selfInd;
+                if (escUp)
+                    caller.routingWPs[1].extInd = result.extInd;
+                else
+                    caller.routingWPs[1].intInd = result.intInd;
+                List<Waypoint> dest = result.parentList;
+                parentFunctC.AddToEscRoute(caller.routingWPs[1], this, dest);
+                tipWP = dest[0];
+            }
+            else
+                parentFunctC.AddToEscRoute(caller.routingWPs[1], this, parentFunctC.recWPsR);
+
+            caller.routingWPs[1].myTip = tipWP;
+
+
+            if (!parentFunctC.parentMem.pub && parentFunctC.parentMem != receiverIO.parentFunctCont.parentMem)
+                parentFunctC.parentMem.privPubLinkGs.Add(this);
+
+            if (escUp)
+                if (parentOBJ != receiverIO.parentFunctCont.parentObj)
+                    receiverIO.parentFunctCont.parentObj.extLinkGs.Add(this);
+        }
+        else
+            receiverIO.parentFunctCont.parentObj.extLinkGs.Add(this);
 
     }
 
@@ -84,53 +133,20 @@ public class LinkGroup : GraphicalController {
         routeSeq.Add(caller.routingWPs[0]);
         AddLink(caller.escLink1, true, true);
         AddLink(caller.escLink2, true, true);
-        caller.routingWPs[1].myReceiver = receiverIO;
         Waypoint lastWP = caller.routingWPs[1];
 
         if (parentFunctC.name != "SYSIO") {
-            // not SysIO;
-            // add linkG to Obj update list;
-            parentOBJ = parentFunctC.parentObj;
-            parentOBJ.extLinkGs.Add(this);
-
-            // set up ordination;
-            bool escUp = true; // goes out;
-            if (!(parentOBJ != receiverIO.parentFunctCont.parentObj || parentFunctC.parentMem == receiverIO.parentFunctCont.parentMem) && parentFunctC.parentMem.pub)
-                escUp = false; // drops from pub to priv;       
-
-            if (parentIO == receiverIO)
-                recursive = true;
-
-            caller.routingWPs[1].escUp = escUp;
-
             if (!recursive) {
-                // search existing escape WPs to determine if one already exists;                
-                Waypoint result = parentFunctC.FindTipWP(receiverIO, caller.right);
-
-                if (result == null)
-                    result = parentFunctC.NewTip(escUp, receiverIO, caller.right); // create new tipWP;
-
-                caller.routingWPs[1].selfInd = result.selfInd;
-                if (escUp)
-                    caller.routingWPs[1].extInd = result.extInd;
-                else
-                    caller.routingWPs[1].intInd = result.intInd;
-                List<Waypoint> dest = result.parentList;
-                parentFunctC.AddToEscRoute(caller.routingWPs[1], this, dest);
-                tipWP = dest[0];
                 AddLink(tipWP.myEscLink, true, true);
                 lastWP = tipWP.myEscLink.To;
             }
             else {
-                parentFunctC.AddToEscRoute(caller.routingWPs[1], this, parentFunctC.recWPsR);
                 tipWP = parentFunctC.routingWPs[5];
                 lastWP = parentFunctC.routingWPs[5];
             }
-            caller.routingWPs[1].myTip = tipWP;
 
             if (!parentFunctC.parentMem.pub && parentFunctC.parentMem != receiverIO.parentFunctCont.parentMem) {
                 // private to public -> link through privPub conduits;
-                parentFunctC.parentMem.privPubLinkGs.Add(this);
                 Waypoint intMemLWP = parentFunctC.parentMem.intMemLWP;
                 Waypoint intMemRWP = parentFunctC.parentMem.intMemRWP;
                 startWPs[0] = lastWP;
@@ -163,8 +179,7 @@ public class LinkGroup : GraphicalController {
             if (escUp) {
                 // Call links to IO in same mem or IO on other OBJ pub mem;   
                 if (parentOBJ != receiverIO.parentFunctCont.parentObj) {
-                    // External -> find corresponding intObjWP;                    
-                    receiverIO.parentFunctCont.parentObj.extLinkGs.Add(this);
+                    // External -> find corresponding intObjWP;                   
                     foreach (Waypoint intObWP in parentOBJ.pubMem.intObWPs)
                         if (intObWP.myObj == receiverIO.parentFunctCont.parentObj) {
                             caller.intObWP = intObWP;
@@ -193,11 +208,8 @@ public class LinkGroup : GraphicalController {
             // SYSIO;
             // find SysIO cond to obj cond and add;
             AddLink(receiverIO.parentFunctCont.parentObj.parentObjGroup.centerLink, true, true);
-
             lastWP = receiverIO.parentFunctCont.parentMem.intObWPs[0];
             AddLink(lastWP.myIntObjLink, false, false);
-            receiverIO.parentFunctCont.parentObj.extLinkGs.Add(this);
-
         }
 
         if (!recursive) {
@@ -235,10 +247,11 @@ public class LinkGroup : GraphicalController {
     }
 
     public void Clear() {
-        for (int ii = 0; ii < links.Count; ii++) {
-            RemoveLink(links[ii]);
-            ii = -1;
-        }
+        int tot = links.Count;
+        for (int ii = 0; ii < tot; ii++)
+            RemoveLink(links[0]);
+
+        routeSeq.Clear();
     }
 
     public IEnumerator SetState(int state, int cd) {

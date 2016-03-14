@@ -95,57 +95,6 @@ public class LinkController : MonoBehaviour {
         }
     }
 
-    public void Highlight(FunctCont fc, int state) {
-        fc.SetState(state, Settings.countDown);
-        /*
-        var fdc = fc.GetComponent<FunctionDeclSemanticController>();
-        foreach (var dep in fdc.Deps) {
-
-            var a = links[new KeyValuePair<SemanticController, SemanticController>(dep.Key, dep.Value)];
-            int linkState = state;
-            if (state == 3)
-                linkState = 1;
-
-            a.StartCoroutine(a.SetState(linkState, Settings.countDown));
-
-            if (dep.Value.GetComponent<FunctCont>()) {
-                if (state == 3 && !dep.Value.GetComponent<FunctCont>().inactive)
-                    dep.Value.GetComponent<FunctCont>().SetState(1, Settings.countDown);
-                else
-                    dep.Value.GetComponent<FunctCont>().SetState(state, Settings.countDown);
-            }
-        }
-
-        */
-
-        int reState = state;
-        if (reState == 3)
-            reState = 1;
-
-        foreach (CallFunct callF in fc.callList) {
-            // (de)highlight each callF escLG in FC;
-            if (callF.myEscLG)
-                if (callF.myEscLG.gameObject.activeInHierarchy) {
-                    callF.myEscLG.Establish();
-                    callF.myEscLG.StartCoroutine(callF.myEscLG.SetState(reState, Settings.countDown));
-                    if (reState > 1)
-                        callF.myEscLG.StartCoroutine(callF.myEscLG.Blink());
-                    else
-                        callF.myEscLG.Clear();
-                }
-
-            // (de)highlight recIO;
-            if (callF.receiverIO) {
-                if (!callF.receiverIO.parentFunctCont.inactive)
-                    callF.receiverIO.parentFunctCont.SetState(reState, Settings.countDown);
-                else if (reState == 1)
-                    callF.receiverIO.parentFunctCont.SetState(3, Settings.countDown);
-                else
-                    callF.receiverIO.parentFunctCont.SetState(reState, Settings.countDown);
-            }
-        }
-    }
-
     //void RecursiveToggleFunctContLinks(SemanticController prev, ExprSemanticController e, bool t) {
     //    if (e is ExprListSemanticController) {
     //        ExprListSemanticController cast = (ExprListSemanticController)e;

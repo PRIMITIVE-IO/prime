@@ -227,7 +227,7 @@ public class ViveInput : MonoBehaviour {
                         int resetState = 1;
                         if (main.hovTarget.parentFunctCont.inactive)
                             resetState = 3;
-                        main.program.LC.Highlight(main.hovTarget.parentFunctCont, resetState);
+                        main.hovTarget.parentFunctCont.Select(resetState);
                         main.hovTarget = null;
                     }
 

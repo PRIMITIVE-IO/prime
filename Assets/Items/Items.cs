@@ -95,7 +95,7 @@ public static class Items {
         wpGO.name = passName;
         Waypoint newWP = wpGO.AddComponent<Waypoint>();
         if (inpRet) {
-            newWP.DrawHandles();
+            //newWP.DrawHandles();
             if (drawName)
                 newWP.DrawName(passName);
         }

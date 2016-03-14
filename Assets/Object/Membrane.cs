@@ -215,12 +215,12 @@ public class Membrane : MonoBehaviour {
         if (!pub) {
             if (!exp)
                 gameObject.SetActive(false); // hide private mem;
-
+            SortMemCondWPs(false);
         }
         else {
             // Update WPs and do a full re-route on LGs;
             UpdateConduitWPs();
-            SortMemCondWPs(true);
+            SortMemCondWPs(false);
             foreach (StraightLink sL in intObjLinks)
                 sL.UpdateLink(true);
 
@@ -284,7 +284,7 @@ public class Membrane : MonoBehaviour {
         }
 
         AlignEscWPs();
-        SortMemCondWPs(true);
+        SortMemCondWPs(false);
     }
 
     public void SetState(int passState, int passCD) {
@@ -756,7 +756,7 @@ public class Membrane : MonoBehaviour {
         // center pass intObWP on line between centers of two OBJs and lerp to parent OBJ public mem radius;
         float d = currMemR / Vector3.Distance(parentObj.transform.position, intObWP.myObj.transform.position);
         intObWP.MoveToPos(Vector3.Lerp(parentObj.transform.position, intObWP.myObj.transform.position, d));
-
+        SortMemCondWPs(false);
     }
 
 }

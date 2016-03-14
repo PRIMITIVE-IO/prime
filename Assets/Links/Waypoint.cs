@@ -179,15 +179,10 @@ public class Waypoint : MonoBehaviour {
         nameOrient = orient;
         float pad = r + 1f * Settings.globalScale; // pad is current WP radius + 1f;
         if (labelText) {
+            // either right horiz or 45 ang;
             labelText.transform.parent.localEulerAngles = new Vector3(0f, orientations[orient], 0f);
             labelText.alignment = alignments[orient];
-            if (orient == 0)
-                // left align / 45 deg;
-                labelText.transform.localPosition = new Vector3(pad, 0f, labelText.transform.localPosition.z);
-            else
-                // right align / straight;
-                labelText.transform.localPosition = new Vector3(pad, 0f, labelText.transform.localPosition.z);
-
+            labelText.transform.localPosition = new Vector3(pad, 0f, labelText.transform.localPosition.z);
         }
     }
 
@@ -250,8 +245,10 @@ public class Waypoint : MonoBehaviour {
         float pad = r + 1f * Settings.globalScale;
 
         // redraw handles;
-        arcL.DrawRing(r + LW, r, .25f, 0f);
-        arcR.DrawRing(r + LW, r, .25f, 0f);
+        if (arcL) {
+            arcL.DrawRing(r + LW, r, .25f, 0f);
+            arcR.DrawRing(r + LW, r, .25f, 0f);
+        }
 
         if (labelText) {
             // position label at exterior of handles;
@@ -311,9 +308,10 @@ public class Waypoint : MonoBehaviour {
     void Phaser(float lerp) {
         float ang = 0f;
 
-        arcL.transform.localEulerAngles = new Vector3(0f, Mathf.LerpAngle(arcL.transform.localEulerAngles.y, angArr[phase].x - ang, lerp), 0f);
-        arcR.transform.localEulerAngles = new Vector3(0f, Mathf.LerpAngle(arcR.transform.localEulerAngles.y, angArr[phase].y - ang, lerp), 0f);
-
+        if (arcL) {
+            arcL.transform.localEulerAngles = new Vector3(0f, Mathf.LerpAngle(arcL.transform.localEulerAngles.y, angArr[phase].x - ang, lerp), 0f);
+            arcR.transform.localEulerAngles = new Vector3(0f, Mathf.LerpAngle(arcR.transform.localEulerAngles.y, angArr[phase].y - ang, lerp), 0f);
+        }
     }
 
     // UPDATE;
