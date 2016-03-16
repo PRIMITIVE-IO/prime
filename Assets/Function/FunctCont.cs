@@ -22,10 +22,11 @@ public class FunctCont : GraphicalController {
     GameObject llWPCont;
 
     // Escape channel waypoint lists;
-    public List<List<Waypoint>> escWPsR = new List<List<Waypoint>>(); // Call.routingWP[1] on RHS;
-    public List<List<Waypoint>> escWPsL = new List<List<Waypoint>>(); // Call.routingWP[1] on LHS;
-    public List<Waypoint> escTipWPsR = new List<Waypoint>(); // tip of channel before routingWP[1];
-    public List<Waypoint> escTipWPsL = new List<Waypoint>(); // tip of channel before routingWP[0];
+    List<List<Waypoint>> escWPsR = new List<List<Waypoint>>(); // Call.routingWP[1] on RHS;
+    List<List<Waypoint>> escWPsL = new List<List<Waypoint>>(); // Call.routingWP[1] on LHS;
+    List<Waypoint> escTipWPsR = new List<Waypoint>(); // tip of channel before routingWP[1];
+    List<Waypoint> escTipWPsL = new List<Waypoint>(); // tip of channel before routingWP[0];
+    List<Waypoint> allTipWP = new List<Waypoint>();
 
     // Recursive channel waypoint lists;
     public List<Waypoint> recWPsR = new List<Waypoint>(); // Call.routingWP[1] on RHS;
@@ -429,7 +430,6 @@ public class FunctCont : GraphicalController {
                 mon.boundingBox.gameObject.SetActive(passShown);
         }
 
-
     }
 
     public void Comb() {
@@ -504,7 +504,7 @@ public class FunctCont : GraphicalController {
         }
     }
 
-    public void Select(int passState) {
+    public void Highlight(int passState) {
         state = passState;
         SetState(state, Settings.countDown);
         int reState = state;
@@ -540,55 +540,45 @@ public class FunctCont : GraphicalController {
         if (name == "SYSIO")
             return;
 
+        // set initial states;
         exp = passExp;
         open = exp;
         ioFromPos = ioFunct.transform.localPosition;
-
         setFanAng = passSetFanAng;
-        if (!setFanAng)
-            parentObj.EnableColliders(false);
-
-        if (anim != null)
-            anim.lerperList.Add(Flipper);
-        else
-            Flipper(1f);
 
         if (exp) {
             if (!setFanAng)
                 ShowAll(true); // show on explode;
             else
-                ShowAllBounds(true);
+                ShowAllBounds(true); // activate all bounds to determine spacing;
         }
         else {
             //  foreach (CallFunct callF in callList)
             // callF.label.gameObject.SetActive(false);
         }
 
-        // check if mem needs updating and perform update on inputs / explode stack fC's
-        ioFunct.ExpandInps(passExp, anim);
-        if (upMem && parentMem)
-            parentMem.Explode(true, true, anim);
-
-        if (parentMem)
-            ioToPos = new Vector3(0f, 0f, parentMem.toMemR - parentMem.ioDrop);
-
         if (anim != null) {
+            anim.lerperList.Add(Flipper);
             anim.lerperList.Add(Exploder);
             anim.onCompleteList.Add(ExplodeComplete);
         }
         else {
+            Flipper(1f);
             Exploder(1f);
             ExplodeComplete();
         }
 
-        // explode all sub functions;
-        foreach (Monad mon in monadList) {
-            mon.exp = passExp;
-            if (anim != null)
-                anim.lerperList.Add(mon.Exploder);
-            else
-                mon.Exploder(1f);
+        // animate membrane;
+        if (parentMem) {
+            ioToPos = new Vector3(0f, 0f, parentMem.toMemR - parentMem.ioDrop);
+            if (upMem)
+                parentMem.Explode(true, true, anim);
         }
+
+        // explode all sub functions;
+        ioFunct.ExpandInps(passExp, anim);
+        foreach (Monad mon in monadList)
+            mon.Explode(exp, anim);
 
     }
 
@@ -611,9 +601,7 @@ public class FunctCont : GraphicalController {
     void Exploder(float lerp) {
         int count = 0;
         foreach (Monad mon in monadList) {
-            if (count == 0 && parentMem)  // ioFunct;                
-                mon.transform.localPosition = Vector3.Lerp(ioFromPos, ioToPos, lerp);
-            else {
+            if (count > 0) {
                 // explode / collapse expressions;
                 Vector3 ioRouPos = mon.transform.parent.InverseTransformPoint(ioFunct.inputWPs[0].transform.position);
                 if (exp) // set to combed position;
@@ -827,6 +815,7 @@ public class FunctCont : GraphicalController {
             escWPsL.Add(newList);
             newTip.selfInd = escWPsL.Count;
         }
+        allTipWP.Add(newTip);
 
         // create link and references to escape route (up and out or down and in);
         Transform contTrans;
@@ -839,7 +828,7 @@ public class FunctCont : GraphicalController {
         else
             contTrans = llWPCont.transform;
 
-        StraightLink tipLink = AssignTipToContainer(contTrans, newTip, escUp, right);      
+        StraightLink tipLink = AssignTipToContainer(contTrans, newTip, right);
         newTip.myEscLink = tipLink;
         newList.Add(newTip);
         newTip.parentList = newList;
@@ -849,17 +838,17 @@ public class FunctCont : GraphicalController {
 
     }
 
-    StraightLink AssignTipToContainer(Transform contTrans, Waypoint newTip, bool escUp, bool right) {
+    StraightLink AssignTipToContainer(Transform contTrans, Waypoint newTip, bool right) {
         // connect new tip WP to WP container / set external/internal index to sum of other external/internal wps;
-        StraightLink tipLink = Items.NewStraightLink(newTip, escUp ? routingWPs[1] : routingWPs[3], contTrans);
+        StraightLink tipLink = Items.NewStraightLink(newTip, newTip.escUp ? routingWPs[1] : routingWPs[3], contTrans);
         newTip.transform.SetParent(contTrans, false);
 
         int ind = 0;
         foreach (Waypoint wp in right ? escTipWPsR : escTipWPsL)
-            if ((wp.escUp && escUp) || (!wp.escUp && !escUp))
+            if ((wp.escUp && newTip.escUp) || (!wp.escUp && !newTip.escUp))
                 ind++;
 
-        if (escUp)
+        if (newTip.escUp)
             newTip.extInd = ind;
         else
             newTip.intInd = ind;
@@ -878,44 +867,26 @@ public class FunctCont : GraphicalController {
         if (open) {
             // spread open tip WPs;
             foreach (Waypoint wp in escTipWPsL) {
-                if (wp.escUp)
-                    wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(-count * spc, 0f, drop), lerp));
-                else
-                    wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(-count * spc, 0f, -drop), lerp));
+                wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(-count * spc, 0f, wp.escUp ? drop : -drop), lerp));
                 count++;
             }
 
             count = 1;
             foreach (Waypoint wp in escTipWPsR) {
-                if (wp.escUp)
-                    wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(count * spc, 0f, drop), lerp));
-                else
-                    wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(-count * spc, 0f, -drop), lerp));
+                wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, wp.escUp ? new Vector3(count * spc, 0f, drop) : new Vector3(-count * spc, 0f, -drop), lerp));
                 count++;
             }
         }
         else {
             // collapse tip WPs;
-            foreach (Waypoint wp in escTipWPsL)
-                if (!wp.escUp) {
-                    wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(-count * spc, 0f, -drop * 2f), lerp));
-                    count++;
-                }
-
-            foreach (Waypoint wp in escTipWPsR)
+            foreach (Waypoint wp in allTipWP)
                 if (!wp.escUp) {
                     wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(-count * spc, 0f, -drop * 2f), lerp));
                     count++;
                 }
 
             count = 1;
-            foreach (Waypoint wp in escTipWPsL)
-                if (wp.escUp) {
-                    wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(count * spc, 0f, drop), lerp));
-                    count++;
-                }
-
-            foreach (Waypoint wp in escTipWPsR)
+            foreach (Waypoint wp in allTipWP)
                 if (wp.escUp) {
                     wp.MoveTo(Vector3.Lerp(wp.transform.localPosition, new Vector3(count * spc, 0f, drop), lerp));
                     count++;

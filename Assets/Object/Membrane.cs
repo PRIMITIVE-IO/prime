@@ -129,21 +129,29 @@ public class Membrane : MonoBehaviour {
         if (fromChordA > 360f)
             fromChordA = 360f;
 
-        // show mem rings / grow shrink IOs;
-        if (parentObj.exp)
-            foreach (Polygon mem in memRing)
-                mem.gameObject.SetActive(true);
-        foreach (FunctCont fC in functCList)
-            fC.ioFunct.FullSize(passExp, anim);
+        if (!fanOnly) {
+            // show mem rings / grow shrink IOs;
+            if (parentObj.exp)
+                foreach (Polygon mem in memRing)
+                    mem.gameObject.SetActive(true);
+
+            foreach (FunctCont fC in functCList)
+                fC.ioFunct.FullSize(passExp, anim);
+        }
 
         if (exp) {
             // set memR based on tallest functionC;
             toMemR = GetLFunctH();
             ioDrop = 15f * Settings.globalScale;
 
+            foreach (FunctCont fC in functCList)
+                fC.Explode(fC.exp, false, false, null);
+
             if (pub)
                 foreach (LinkGroup lG in parentObj.extLinkGs)
                     lG.Show(true); // show ext link groups;
+            else
+                parentObj.pubMem.Explode(true, false, anim); // explode pub mem;
 
         }
         else {
@@ -172,11 +180,6 @@ public class Membrane : MonoBehaviour {
 
         directedA = Quaternion.AngleAxis(biA, Vector3.down);
 
-        // ensure that functCs are all collapsed;
-        if (!fanOnly)
-            foreach (FunctCont fC in functCList)
-                fC.Explode(false, false, false, anim);
-
         // determine current minimum chordal spacing between functions based on target memR;
         if (parentObj.mode == 1)
             chordA = 360f * 5f * Settings.globalScale / ((toMemR - ioDrop) * 2f * Mathf.PI);
@@ -184,13 +187,14 @@ public class Membrane : MonoBehaviour {
             chordA = 360f / Mathf.Max((float)functCList.Count, 1f);
 
         if (anim != null) {
+            parentObj.EnableColliders(false);
             anim.lerperList.Add(Fanner);
             anim.onCompleteList.Add(ExplodeComplete);
         }
         else {
             if (!pub && exp) {
                 parentObj.pubMem.toMemR = parentObj.pubMem.GetLFunctH();
-                //            parentObj.pubMem.UpdateIntMemWPs(360f * 5f * Settings.globalScale / ((parentObj.pubMem.memR - ioDrop) * 2f * Mathf.PI), 1f);
+                // parentObj.pubMem.UpdateIntMemWPs(360f * 5f * Settings.globalScale / ((parentObj.pubMem.memR - ioDrop) * 2f * Mathf.PI), 1f);
             }
 
             Fanner(1f);
@@ -401,6 +405,7 @@ public class Membrane : MonoBehaviour {
         FunctCont functC;
         for (int ii = 0; ii < functCList.Count; ii++) {
             functC = functCList[ii];
+            functC.ioFunct.transform.localPosition = new Vector3(0f, 0f, currMemR - currIoDrop);
             if (ii > Mathf.CeilToInt((float)functCList.Count * .5f)) {
                 // rotate long direction for upper half of functions;
                 //   Quaternion longRot = Quaternion.Inverse(fromFanAngles[ii] * Quaternion.Inverse(toFanAngles[ii]));

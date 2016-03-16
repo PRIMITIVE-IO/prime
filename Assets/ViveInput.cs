@@ -227,7 +227,7 @@ public class ViveInput : MonoBehaviour {
                         int resetState = 1;
                         if (main.hovTarget.parentFunctCont.inactive)
                             resetState = 3;
-                        main.hovTarget.parentFunctCont.Select(resetState);
+                        main.hovTarget.parentFunctCont.Highlight(resetState);
                         main.hovTarget = null;
                     }
 
@@ -313,8 +313,17 @@ public class ViveInput : MonoBehaviour {
 
                 // initial explode and grouping of animation delegates;      
                 currentAnim = new Animation();
-                if (hovIO)
-                    hovIO.sysIOPSC.Explode(!hovIO.sysIOPSC.exp, currentAnim);
+                if (hovIO) {
+                    if (hovIO.parentFunctCont.name == "SYSIO")
+                        hovIO.sysIOPSC.Explode(!hovIO.sysIOPSC.exp, currentAnim);
+                    else {
+                        // select Function ... change to drag select eventually;
+                        hovIO.Select(true);
+                        currentAnim = new Animation();
+                        hovIO.parentFunctCont.parentObj.parentObjGroup.Retract(hovIO.parentFunctCont.parentObj, currentAnim);
+                        StartCoroutine(currentAnim.Animate(0, Settings.countDown));
+                    }
+                }
                 else if (hovObj) {
                     hovObj.Explode(!hovObj.exp, currentAnim);
                     hovObj.parentObjGroup.Retract(hovObj, currentAnim);

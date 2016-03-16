@@ -211,10 +211,10 @@ public class IOFunct : Function {
     }
 
     void FullSizer(float lerp) {
-        if (fullSize)
-            backModels[0].transform.localScale = Vector3.Lerp(fromScale, fullScale, lerp);
-        else
-            backModels[0].transform.localScale = Vector3.Lerp(fromScale, smallScale, lerp);
+        // scale back and move all rouWPs from to zero to homePos;
+        backModels[0].transform.localScale = Vector3.Lerp(fromScale, fullSize ? fullScale : smallScale, lerp);
+        foreach (Waypoint rouWP in routingWPs)
+            rouWP.MoveTo(Vector3.Lerp(fullSize ? Vector3.zero : rouWP.homePos, fullSize ? rouWP.homePos : Vector3.zero, lerp));
 
     }
 

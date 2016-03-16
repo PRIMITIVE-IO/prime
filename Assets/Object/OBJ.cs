@@ -125,10 +125,19 @@ public class OBJ : MonoBehaviour {
             privMem.Explode(passExp, false, anim);
         pubMem.Explode(passExp, false, anim);
         nucleus.exp = passExp;
-        if (anim != null)
-            anim.lerperList.Add(nucleus.Exploder);
+        if (!exp)
+            nucleus.nucR = 2f * Settings.globalScale;
         else
+            nucleus.UpdateR();
+
+        if (anim != null) {
+            anim.lerperList.Add(nucleus.Exploder);
+            anim.onCompleteList.Add(nucleus.ExplodeComplete);
+        }
+        else {
             nucleus.Exploder(1f);
+            nucleus.ExplodeComplete();
+        }
 
         // Grow/shrink object label;
         float sclr = 1f * Settings.globalScale;

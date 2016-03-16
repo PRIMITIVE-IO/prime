@@ -136,13 +136,22 @@ public abstract class Monad : GraphicalController {
     }
 
     // EXPLODE Functions;
+    public void Explode(bool passExp, Animation anim) {
+        exp = passExp;
+        if (anim != null)
+            anim.lerperList.Add(Exploder);
+        else
+            Exploder(1f);
+
+    }
+
     public virtual void Exploder(float lerp) {
         // either move function to "home position" in overall function / or local zero;        
         foreach (Waypoint inpWP in inputWPs) {
             if (exp)
-                inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, inpWP.homePos, lerp));
+                inpWP.MoveTo(Vector3.Lerp(Vector3.zero, inpWP.homePos, lerp));
             else
-                inpWP.MoveTo(Vector3.Lerp(inpWP.transform.localPosition, Vector3.zero, lerp));
+                inpWP.MoveTo(Vector3.Lerp(inpWP.homePos, Vector3.zero, lerp));
         }
 
     }

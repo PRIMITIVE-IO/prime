@@ -45,7 +45,7 @@ public class Nucleus : MonoBehaviour {
 
     void Start() {
         // Update ring;
-        UpdateR(0);
+        UpdateR();
     }
 
     // ACTION Functions;
@@ -71,7 +71,7 @@ public class Nucleus : MonoBehaviour {
         groupList[0].Add(dv);
 
         // update;
-        UpdateR(0);
+        UpdateR();
     }
 
     void AttachHoldNuc(HoldFunct passHold) {
@@ -96,52 +96,6 @@ public class Nucleus : MonoBehaviour {
     }
 
     public void Exploder(float lerp) {
-        if (!exp) {
-            nucR = 2f * Settings.globalScale;
-            Fanner(lerp);
-        }
-
-        if (lerp == 1f && !exp) {
-            foreach (HoldFunct holdF in NucList) {
-                holdF.transform.localPosition = new Vector3(0f, 0f, nucR);
-                holdF.returnWP.transform.localPosition = Vector3.zero;
-                holdF.gameObject.SetActive(false);
-            }
-        }
-    }
-
-    // ANIMATION Functions;
-    void UpdateR(int passCD) {
-        nucR = ((float)NucList.Count * .5f * Settings.globalScale) / 2f * Mathf.PI + 3f * Settings.globalScale;
-
-        if (NucList.Count == 0) { // plain ring;
-            filler.DrawRing(nucR + .5f * Settings.globalScale, nucR, 1f, 0f);
-            Vector3 currLabPos = parentObj.label.transform.localPosition;
-            parentObj.label.transform.localPosition = new Vector3(currLabPos.x, currLabPos.y, -nucR - 4f * Settings.globalScale);
-        }
-        else
-            StartCoroutine(Fan(passCD));
-    }
-
-    public IEnumerator SetState(int passState, int passCD) {
-        state = passState;
-        filler.rend.material.color = outlineColorList[state];
-        foreach (Polygon sec in sectionList)
-            sec.rend.material.color = outlineColorList[state];
-
-        yield break;
-    }
-
-    IEnumerator Fan(int passCD) {
-        for (int ii = passCD; ii > 1; ii--) {
-            Fanner(1f / ii);
-            yield return null;
-        }
-
-        Fanner(1f);
-    }
-
-    void Fanner(float lerp) {
         // full ring divided into group sections;
         float ringTh = 1f * Settings.globalScale;
 
@@ -204,5 +158,40 @@ public class Nucleus : MonoBehaviour {
         parentObj.label.transform.localPosition = Vector3.Lerp(currLabPos, new Vector3(currLabPos.x, currLabPos.y, -nucR - 4f * Settings.globalScale), lerp);
 
     }
+
+    public void ExplodeComplete() {
+        foreach (HoldFunct holdF in NucList) {
+            if (!exp) {
+                holdF.transform.localPosition = new Vector3(0f, 0f, nucR);
+                holdF.returnWP.transform.localPosition = Vector3.zero;
+            }
+            holdF.gameObject.SetActive(exp);
+        }
+    }
+
+    // ANIMATION Functions;
+    public void UpdateR() {
+        nucR = ((float)NucList.Count * .5f * Settings.globalScale) / 2f * Mathf.PI + 3f * Settings.globalScale;
+
+        if (NucList.Count == 0) { // plain ring;
+            filler.DrawRing(nucR + .5f * Settings.globalScale, nucR, 1f, 0f);
+            Vector3 currLabPos = parentObj.label.transform.localPosition;
+            parentObj.label.transform.localPosition = new Vector3(currLabPos.x, currLabPos.y, -nucR - 4f * Settings.globalScale);
+        }
+        else {
+            Exploder(1f);
+            ExplodeComplete();
+        }
+    }
+
+    public IEnumerator SetState(int passState, int passCD) {
+        state = passState;
+        filler.rend.material.color = outlineColorList[state];
+        foreach (Polygon sec in sectionList)
+            sec.rend.material.color = outlineColorList[state];
+
+        yield break;
+    }
+
 
 }

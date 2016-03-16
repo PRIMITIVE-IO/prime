@@ -106,7 +106,7 @@ public class Main : MonoBehaviour {
                 int resetState = 1;
                 if (hovTarget.parentFunctCont.inactive)
                     resetState = 3;
-                hovTarget.parentFunctCont.Select(resetState);
+                hovTarget.parentFunctCont.Highlight(resetState);
                 hovTarget = null;
                 return HoverHighlight(target);
             }
@@ -118,9 +118,10 @@ public class Main : MonoBehaviour {
         Function tempFunct = GetFunct(target);
         if (tempFunct.name == "IO") {
             hovTarget = (IOFunct)tempFunct;
-            hovTarget.parentFunctCont.Select(2);
+            hovTarget.parentFunctCont.Highlight(2);
         }
         return hovTarget;
+
     }
 
     public void Deselect() {
@@ -359,7 +360,7 @@ public class Main : MonoBehaviour {
                 int resetState = 1;
                 if (hovTarget.parentFunctCont.inactive)
                     resetState = 3;
-                hovTarget.parentFunctCont.Select(resetState);
+                hovTarget.parentFunctCont.Highlight(resetState);
                 hovTarget = null;
             }
         }

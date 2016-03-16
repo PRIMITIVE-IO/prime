@@ -50,7 +50,6 @@ public class OBJGroup : MonoBehaviour {
         foreach (OBJ obj in OBJarr) {
             obj.toPosition = new Vector3(-minObjR * Mathf.Sin(obj.transform.localEulerAngles.y * Mathf.PI / 180f), 0f, -minObjR * Mathf.Cos(obj.transform.localEulerAngles.y * Mathf.PI / 180f));
             obj.Retractor(1f);
-
         }
 
         // generate all inter-object WPs and links;

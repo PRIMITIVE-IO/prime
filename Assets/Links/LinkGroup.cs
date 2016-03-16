@@ -279,6 +279,16 @@ public class LinkGroup : GraphicalController {
 
     public IEnumerator Blink() {
         // Draw each link in sequence for "blink" animation;
+
+        // reset all links to 0;
+        foreach (Link link in links) {
+            if (link.straightLink)
+                link.Clones[0].transform.localScale = new Vector3(link.LW * .5f, link.LW * .5f, 0f);
+            else
+                link.Clones[0].GetComponent<Polygon>().DrawLine(new Vector3[] { Vector3.zero, Vector3.zero }, link.LW, false, 2);
+        }
+
+        // animate;
         for (int ii = 0; ii < Links.Count; ii++) {
             Links[ii].UpdateLink(true);
             if (Links[ii].gameObject.activeInHierarchy)
