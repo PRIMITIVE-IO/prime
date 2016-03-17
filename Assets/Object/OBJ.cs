@@ -121,23 +121,10 @@ public class OBJ : MonoBehaviour {
             mode = 0;
 
         // Animate explode/collapse of membranes/nucleus;
-        if (privMem.gameObject.activeInHierarchy)
-            privMem.Explode(passExp, false, anim);
-        pubMem.Explode(passExp, false, anim);
-        nucleus.exp = passExp;
-        if (!exp)
-            nucleus.nucR = 2f * Settings.globalScale;
-        else
-            nucleus.UpdateR();
-
-        if (anim != null) {
-            anim.lerperList.Add(nucleus.Exploder);
-            anim.onCompleteList.Add(nucleus.ExplodeComplete);
-        }
-        else {
-            nucleus.Exploder(1f);
-            nucleus.ExplodeComplete();
-        }
+        privMem.gameObject.SetActive(true);
+        privMem.Explode(passExp, false, anim);
+        //pubMem.Explode(passExp, false, anim);
+        nucleus.Explode(passExp, anim);
 
         // Grow/shrink object label;
         float sclr = 1f * Settings.globalScale;

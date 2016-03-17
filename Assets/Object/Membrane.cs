@@ -150,15 +150,20 @@ public class Membrane : MonoBehaviour {
             if (pub)
                 foreach (LinkGroup lG in parentObj.extLinkGs)
                     lG.Show(true); // show ext link groups;
-            else
-                parentObj.pubMem.Explode(true, false, anim); // explode pub mem;
 
         }
         else {
             // set memR based on collapsed size;
             toMemR = parentObj.nucleus.nucR + minCollapseR;
             ioDrop = 0f;
+
+            foreach (FunctCont fC in functCList)
+                if (fC.exp)
+                    fC.Explode(false, false, false, anim);
         }
+
+        if (!pub)
+            parentObj.pubMem.Explode(exp, false, anim); // explode pub mem;
 
         if (functCList.Count > 0) {
             // Find rotation angles of functions based on final position;
@@ -584,7 +589,7 @@ public class Membrane : MonoBehaviour {
             if (!functCList[ii].exp && !functCList[ii - 1].exp)
                 sum += minAlpha; // fully collapsed neighbor functions;               
             else if (functCList[ii].exp && functCList[ii - 1].exp)
-                sum += (expFanDeltas[ii - 1] / (2f * Mathf.PI * toMemR)) * 360f; // fully exploded neighbor functions;
+                sum += expFanDeltas[ii - 1]; // fully exploded neighbor functions;
             else {
                 // set to max of minAlpha and left/right side of neighbor function;
                 if (functCList[ii].exp && !functCList[ii - 1].exp)

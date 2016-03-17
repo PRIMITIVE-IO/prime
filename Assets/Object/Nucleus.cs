@@ -21,6 +21,12 @@ public class Nucleus : MonoBehaviour {
     public int state;
     public bool exp = false;
     public float nucR = 3f * Settings.globalScale;
+    float ringTh = 1f * Settings.globalScale;
+    float fillerAlph = 0f;
+    float gap = .03f;
+    float biAlpha;
+    float incAlph;
+    float edgePad;
 
     public Color[] outlineColorList = new Color[5] { Settings.noColor, Settings.outOffColor, Settings.onColor, Settings.dimColor, Settings.errorColor };
 
@@ -41,11 +47,6 @@ public class Nucleus : MonoBehaviour {
         BoxCollider boxCol = Items.AddBoxCollider(gameObject);
         boxCol.size = new Vector3(nucR * 1.5f, nucR * .5f, nucR * 1.5f);
 
-    }
-
-    void Start() {
-        // Update ring;
-        UpdateR();
     }
 
     // ACTION Functions;
@@ -95,30 +96,67 @@ public class Nucleus : MonoBehaviour {
         return new List<Vector>();
     }
 
-    public void Exploder(float lerp) {
-        // full ring divided into group sections;
-        float ringTh = 1f * Settings.globalScale;
+    public void Explode(bool passExp, Animation anim) {
+        exp = passExp;
 
-        // Filler "fills in" empty space up to 8 vars;
-        float fillerAlph = 0f;
-        filler.gameObject.SetActive(false);
-        if (NucList.Count < 8) {
-            if (exp)
-                fillerAlph = (float)(8 - NucList.Count) * 360f / 8f;
-            else
-                fillerAlph = 360f;
-            filler.gameObject.SetActive(true);
-            filler.curPrct = Mathf.Lerp(filler.curPrct, fillerAlph / 360f, lerp);
-            filler.curR = Mathf.Lerp(filler.curR, nucR, lerp);
-            filler.DrawRing(filler.curR + ringTh * .5f, filler.curR, filler.curPrct, 0f);
+        Vector3 currLabPos;
+        if (NucList.Count == 0) {
+            // plain ring;
+            filler.DrawRing(nucR + ringTh * .5f, nucR, 1f, 0f);
+            currLabPos = parentObj.label.transform.localPosition;
+            parentObj.label.transform.localPosition = new Vector3(currLabPos.x, currLabPos.y, -nucR - 4f * Settings.globalScale);
+            return;
         }
 
-        float biAlpha = (360f - fillerAlph) * .5f;
-        float gap = .03f;
-        float incAlph = (360f - fillerAlph) / (float)Math.Max(NucList.Count, 1);
+        filler.gameObject.SetActive(true);
+        if (!exp) {
+            // set collapse to plain ring;
+            nucR = 3f * Settings.globalScale;
+            fillerAlph = 360f;
+        }
+        else {
+            // set explode to ring with R based on num vars;
+            UpdateR();
+            if (NucList.Count < 8)
+                fillerAlph = (float)(8 - NucList.Count) * 360f / 8f; // has filler less than 8;
+            else {
+                fillerAlph = 0f;
+                filler.gameObject.SetActive(false);
+            }
 
-        float edgePad = incAlph * .5f - 5f * Settings.globalScale;
+            // activate vars on exp;
+            foreach (HoldFunct holdF in NucList)
+                holdF.gameObject.SetActive(true);
+        }
+
+        // set values;
+        biAlpha = (360f - fillerAlph) * .5f;
+        incAlph = (360f - fillerAlph) / (float)Math.Max(NucList.Count, 1);
+        edgePad = incAlph * .5f - 5f * Settings.globalScale;
+
+        if (anim != null) {
+            // animate;
+            anim.lerperList.Add(Exploder);
+            anim.onCompleteList.Add(ExplodeComplete);
+        }
+        else {
+            // instant;
+            Exploder(1f);
+            ExplodeComplete();
+        }
+
+    }
+
+    public void Exploder(float lerp) {
+        // set nuc rotation to face forward;
         transform.localEulerAngles = new Vector3(0f, -biAlpha + edgePad + gap * 360f * .5f, 0f);
+
+        if (NucList.Count < 8) {
+            // Filler "fills in" empty space up to 8 vars;
+            filler.curPrct = Mathf.Lerp(0f, fillerAlph / 360f, lerp);
+            filler.curR = Mathf.Lerp(3f * Settings.globalScale, nucR, lerp);
+            filler.DrawRing(filler.curR + ringTh * .5f, filler.curR, filler.curPrct, 0f);
+        }
 
         // redraw group wedges;
         float prct;
@@ -128,8 +166,8 @@ public class Nucleus : MonoBehaviour {
         foreach (Polygon sec in sectionList) {
             varCount = groupList[count].Count;
             prct = (float)varCount / (float)NucList.Count * (1f - fillerAlph / 360f) - gap;
-            sec.curPrct = Mathf.Lerp(sec.curPrct, prct, lerp);
-            sec.curR = Mathf.Lerp(sec.curR, nucR, lerp);
+            sec.curPrct = Mathf.Lerp(exp ? 0f : prct, exp ? prct : 0f, lerp);
+            sec.curR = Mathf.Lerp(exp ? 3f * Settings.globalScale : nucR, exp ? nucR : 3f * Settings.globalScale, lerp);
             sec.DrawRing(sec.curR + ringTh, sec.curR, sec.curPrct, 0f);
             sec.transform.localEulerAngles = new Vector3(0f, prevVars * incAlph - edgePad, 0f);
             prevVars += varCount;
@@ -140,7 +178,8 @@ public class Nucleus : MonoBehaviour {
         // fan hold functs;
         count = 0;
         foreach (HoldFunct tempHold in NucList) {
-            tempHold.transform.localEulerAngles = new Vector3(0f, count * incAlph, 0f);
+            tempHold.transform.localEulerAngles = new Vector3(0f, Mathf.Lerp(exp ? 0f : count * incAlph, exp ? count * incAlph : 0f, lerp), 0f);
+            tempHold.transform.localPosition = Vector3.zero;
 
             // private is at r4 / public is at r7;
             float ext = 4f * Settings.globalScale;
@@ -164,24 +203,14 @@ public class Nucleus : MonoBehaviour {
             if (!exp) {
                 holdF.transform.localPosition = new Vector3(0f, 0f, nucR);
                 holdF.returnWP.transform.localPosition = Vector3.zero;
+                holdF.gameObject.SetActive(false);
             }
-            holdF.gameObject.SetActive(exp);
         }
     }
 
     // ANIMATION Functions;
     public void UpdateR() {
         nucR = ((float)NucList.Count * .5f * Settings.globalScale) / 2f * Mathf.PI + 3f * Settings.globalScale;
-
-        if (NucList.Count == 0) { // plain ring;
-            filler.DrawRing(nucR + .5f * Settings.globalScale, nucR, 1f, 0f);
-            Vector3 currLabPos = parentObj.label.transform.localPosition;
-            parentObj.label.transform.localPosition = new Vector3(currLabPos.x, currLabPos.y, -nucR - 4f * Settings.globalScale);
-        }
-        else {
-            Exploder(1f);
-            ExplodeComplete();
-        }
     }
 
     public IEnumerator SetState(int passState, int passCD) {

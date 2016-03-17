@@ -174,11 +174,15 @@ public class ViveInput : MonoBehaviour {
                             hovTarget = hit.transform;
 
                         if (oldHovTarget != hovTarget) {
-                            if (oldHovTarget) // dehighlight old hovTarget;
+                            if (oldHovTarget) {
+                                // dehighlight old hovTarget;
                                 if (oldHovTarget.GetComponent<Nucleus>()) {
                                     Nucleus nuc = oldHovTarget.GetComponent<Nucleus>();
                                     nuc.StartCoroutine(nuc.SetState(1, 0));
                                 }
+                                else if (oldHovTarget.GetComponent<IOFunct>())
+                                    oldHovTarget.GetComponent<IOFunct>().parentFunctCont.Highlight(1);
+                            }
 
                             // position/animate arrow;
                             arrow.SetActive(true);
