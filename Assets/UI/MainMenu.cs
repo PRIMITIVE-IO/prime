@@ -47,8 +47,8 @@ public class MainMenu : MonoBehaviour {
         float hPad = 25f;
         Vector3 upperLeft = new Vector2(-Screen.width * .5f + wPad, Screen.height * .5f - hPad);
 
-        if (Settings.vrMode) 
-            upperLeft = menuCenter;        
+        if (Settings.vrMode)
+            upperLeft = menuCenter;
 
         // TITLE;
         title = Items.NewText("P   R   I   M   E", false, 20, TextAnchor.MiddleLeft, false);
@@ -97,7 +97,7 @@ public class MainMenu : MonoBehaviour {
         currIPS.transform.localEulerAngles = Vector3.zero;
         currIPS.transform.localScale = new Vector3(.1f, .1f, .1f);
         currIPS.transform.localPosition = new Vector2(IPS.transform.localPosition.x + indent, IPS.transform.localPosition.y);
-        
+
         // pause / ff;
         FF = new GameObject();
         FF.name = "Fast Forward";
@@ -116,7 +116,7 @@ public class MainMenu : MonoBehaviour {
         arr1.rend.material = Settings.transMat;
         arr1.transform.Translate(Vector3.right * 7f * Settings.globalScale);
         arr1.gameObject.SetActive(false);
-        
+
         // pause;
         Pause = new GameObject();
         Pause.name = "Pause";
@@ -179,7 +179,7 @@ public class MainMenu : MonoBehaviour {
         GameObject tronTheme = NewBox("TRON", (Font)Resources.Load("Fonts/FLYNN"), new Color(0f / 255f, 68f / 255f, 165f / 255f, 1f), new Color(100f / 255f, 200f / 255f, 240f / 255f, 1f), new Color(20f / 255f, 70f / 255f, 130f / 255f, 1f));
         Themes.Add(tronTheme);
         tronTheme.transform.parent.SetParent(transform, false);
-        
+
         GameObject zionTheme = NewBox("ZION", (Font)Resources.Load("Fonts/JLSDATAGOTHICR_NC"), new Color(235f / 255f, 235f / 255f, 235f / 255f, 1f), Color.black, new Color(215f / 255f, 215f / 255f, 215f / 255f, 1f));
         Themes.Add(zionTheme);
         zionTheme.transform.parent.SetParent(transform, false);
@@ -218,7 +218,7 @@ public class MainMenu : MonoBehaviour {
                 Themes[currInd].transform.parent.gameObject.SetActive(true);
                 Themes[currInd].transform.parent.localPosition = prev.parent.localPosition;
                 while (prev.GetComponent<Renderer>().bounds.Intersects(Themes[currInd].transform.GetComponent<Renderer>().bounds))
-                    Themes[currInd].transform.parent.Translate(Vector3.forward * 1f);
+                    Themes[currInd].transform.parent.Translate(Vector3.forward * 1f * Settings.globalScale);
 
                 prev = Themes[currInd].transform;
                 currInd++;

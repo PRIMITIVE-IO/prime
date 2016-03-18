@@ -175,6 +175,7 @@ public class Main : MonoBehaviour {
                     return;
                 }
                 selectedFunction.Select(true);
+
                 StartCoroutine(ccD.ZoomTo(selectedFunction.GetIOFunct().parentFunctCont.gameObject, Settings.camCD));
                 break;
             case "OBJECT":

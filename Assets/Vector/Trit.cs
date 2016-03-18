@@ -35,7 +35,7 @@ public class Trit : MonoBehaviour {
     public void Show(bool passShown) {
         shown = passShown;
         gameObject.SetActive(shown);
-        if (reset && shown) {
+        if (reset && gameObject.activeInHierarchy) {
             SetState(state, 0);
             reset = false;
         }

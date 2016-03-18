@@ -323,9 +323,9 @@ public class ViveInput : MonoBehaviour {
                     else {
                         // select Function ... change to drag select eventually;
                         hovIO.Select(true);
-                        currentAnim = new Animation();
-                        hovIO.parentFunctCont.parentObj.parentObjGroup.Retract(hovIO.parentFunctCont.parentObj, currentAnim);
-                        StartCoroutine(currentAnim.Animate(0, Settings.countDown));
+               //         currentAnim = new Animation();
+               //         hovIO.parentFunctCont.parentObj.parentObjGroup.Retract(hovIO.parentFunctCont.parentObj, currentAnim);
+               //         StartCoroutine(currentAnim.Animate(0, Settings.countDown));
                     }
                 }
                 else if (hovObj) {

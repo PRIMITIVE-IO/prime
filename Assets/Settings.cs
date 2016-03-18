@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using UnityStandardAssets.ImageEffects;
 using UnityEngine.UI;
+using System.Collections.Generic;
 using UnityEngine.VR;
 
 public static class Settings {
@@ -86,7 +87,7 @@ public static class Settings {
 
     public static void InitMaterials(Main passMain) {
         main = passMain;
-        
+
         backMat = new Material(main.mainShader);
         mainMat = new Material(main.mainShader);
         transMat = new Material(main.transShader);
@@ -104,7 +105,7 @@ public static class Settings {
         bool oldActive = main.CE.gameObject.activeInHierarchy;
         main.CE.gameObject.SetActive(true);
 
-
+        // code box / execution timeline;
         if (Theme == "ZION" || Theme == "SKETCH") {
             main.CE.codeBack.rend.material.color = new Color(0f, 0f, 0f, .15f);
             main.CE.codeLink.GetComponent<Renderer>().material.color = new Color(0f, 0f, 0f, .05f);
@@ -122,6 +123,7 @@ public static class Settings {
 
         }
 
+        // fonts;
         GameObject[] mainText = GameObject.FindGameObjectsWithTag("MAINTEXT");
         Text tempText;
         foreach (GameObject gO in mainText) {
@@ -146,12 +148,14 @@ public static class Settings {
             tempText.fontSize = System.Convert.ToInt16((float)tempText.fontSize * multiplier2);
         }
 
+        // scale text in Code Editor;
         if (Theme == "L33T")
             main.CE.codeText.fontSize = System.Convert.ToInt16(14f * secSizeMult * 10f);
         else
             main.CE.codeText.fontSize = System.Convert.ToInt16(20f * secSizeMult * 10f);
         main.CE.gameObject.SetActive(oldActive);
 
+        // links;
         Link tempLink;
         GameObject[] allLinks = GameObject.FindGameObjectsWithTag("LINK");
         foreach (GameObject gO in allLinks) {
@@ -162,40 +166,8 @@ public static class Settings {
                 tempLink.reset = true;
         }
 
-        Function tempF;
-        DataVec tempDV;
-        GameObject[] allFunctions = GameObject.FindGameObjectsWithTag("FUNCT");
-        foreach (GameObject gO in allFunctions) {
-            tempF = gO.GetComponent<Function>();
-            tempF.outlineColorList = new Color[5] { noColor, outOffColor, onColor, dimColor, errorColor };
-            tempF.backColorList = new Color[5] { noColor, backOffColor, backOnColor, dimColor, errorColor };
-            tempF.machColorList = new Color[5] { noColor, offColor, backOnColor, dimColor, errorColor };
-            tempF.StartCoroutine(tempF.SetState(tempF.state, 0));
-            foreach (Renderer rend in tempF.machineModels)
-                rend.material.color = offColor;
 
-            foreach (Transform trans in tempF.transform) {
-                if (trans.tag == "DATA") {
-                    tempDV = trans.GetComponent<DataVec>();
-                    foreach (Trit trit in tempDV.tritArr) {
-                        trit.colorList = new Color[4] { offColor, posColor, negColor, noColor };
-                        if (!trit.gameObject.activeInHierarchy)
-                            trit.reset = true;
-                        else
-                            trit.SetState(trit.state, 0);
-                    }
-                }
-                else if (trans.tag == "LINK") {
-                    tempLink = trans.GetComponent<Link>();
-                    tempLink.colorList = new Color[5] { noColor, linkOffColor, onColor, dimColor, errorColor };
-                    if (!tempLink.gameObject.activeInHierarchy)
-                        tempLink.reset = true;
-                    else
-                        tempLink.StartCoroutine(tempLink.SetState(tempLink.Clones[0], tempLink.state, 0));
-                }
-            }
-        }
-
+        // trits;
         Trit tempTrit;
         GameObject[] allTrits = GameObject.FindGameObjectsWithTag("TRIT");
         foreach (GameObject gO in allTrits) {
@@ -206,13 +178,21 @@ public static class Settings {
                 tempTrit.reset = true;
         }
 
+        // waypoints;
         GameObject[] allWPs = GameObject.FindGameObjectsWithTag("WAYPOINT");
         foreach (GameObject gO in allWPs)
             gO.GetComponent<Waypoint>().point.GetComponent<Renderer>().material.color = offColor;
 
-        // nucleus and membrane recolor;
+        // full traversal;
+        Function tempF;
+        DataVec tempDV;
+        List<FunctCont> allFCs = new List<FunctCont>();
+        List<Link> allLink = new List<Link>();
         foreach (OBJGroup objGroup in main.program.objStack) {
             foreach (OBJ tempObj in objGroup.OBJarr) {
+                allFCs.AddRange(tempObj.pubMem.functCList);
+                allFCs.AddRange(tempObj.privMem.functCList);
+
                 foreach (Polygon memB in tempObj.pubMem.memRing)
                     memB.rend.material.color = memColor;
 
@@ -225,8 +205,75 @@ public static class Settings {
                 foreach (HoldFunct hold in tempObj.nucleus.NucList)
                     hold.leg.rend.material.color = memColor;
 
+                foreach (Waypoint wp in tempObj.pubMem.memCondWPs)
+                    allLink.Add(wp.myMemLink);
+
+                allLink.Add(tempObj.privMem.intMemLinkL);
+                allLink.Add(tempObj.privMem.intMemLinkR);
+
+                foreach (StraightLink sL in tempObj.pubMem.intObjLinks)
+                    allLink.Add(sL);
+
                 tempObj.nucleus.outlineColorList = new Color[5] { noColor, outOffColor, onColor, dimColor, errorColor };
                 tempObj.nucleus.filler.rend.material.color = memColor;
+            }
+            foreach (FunctCont fC in allFCs) {
+                foreach (Transform trans in fC.transform) {
+                    if (trans.tag == "LINK") {
+                        tempLink = trans.GetComponent<Link>();
+                        tempLink.colorList = new Color[5] { noColor, linkOffColor, onColor, dimColor, errorColor };
+                        if (!tempLink.gameObject.activeInHierarchy)
+                            tempLink.reset = true;
+                        else
+                            tempLink.StartCoroutine(tempLink.SetState(tempLink.Clones[0], tempLink.state, 0));
+                    }
+                }
+
+                foreach (Monad mon in fC.monadList) {
+                    if (mon.GetComponent<Function>()) {
+                        tempF = mon.GetComponent<Function>();
+                        tempF.outlineColorList = new Color[5] { noColor, outOffColor, onColor, dimColor, errorColor };
+                        tempF.backColorList = new Color[5] { noColor, backOffColor, backOnColor, dimColor, errorColor };
+                        tempF.machColorList = new Color[5] { noColor, offColor, backOnColor, dimColor, errorColor };
+                        if (tempF.gameObject.activeInHierarchy)
+                            tempF.StartCoroutine(tempF.SetState(tempF.state, 0));
+                        else
+                            tempF.reset = true;
+                        foreach (Renderer rend in tempF.machineModels)
+                            rend.material.color = offColor;
+
+                        foreach (Transform trans in tempF.transform) {
+                            if (trans.tag == "DATA") {
+                                tempDV = trans.GetComponent<DataVec>();
+                                foreach (Trit trit in tempDV.tritArr) {
+                                    trit.colorList = new Color[4] { offColor, posColor, negColor, noColor };
+                                    if (!trit.gameObject.activeInHierarchy)
+                                        trit.reset = true;
+                                    else
+                                        trit.SetState(trit.state, 0);
+                                }
+                            }
+
+                        }
+
+                    }
+
+                    if (mon.GetComponent<IOFunct>()) {
+                        foreach (Link l in mon.GetComponent<IOFunct>().entryLinksL)
+                            allLink.Add(l);
+                        foreach (Link l in mon.GetComponent<IOFunct>().entryLinksR)
+                            allLink.Add(l);
+                    }
+                }
+
+                foreach (Link link in allLink) {
+                    link.colorList = new Color[5] { noColor, linkOffColor, onColor, dimColor, errorColor };
+
+                    if (link.gameObject.activeInHierarchy)
+                        link.SetState(link.Clones[0], link.state, 0);
+                    else
+                        link.reset = true;
+                }
             }
         }
     }

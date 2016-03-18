@@ -239,6 +239,8 @@ public class IOFunct : Function {
             // explode if collapsed / collapse if exploded;            
             Animation newAnim = new Animation();
             parentFunctCont.Explode(!parentFunctCont.exp, true, false, newAnim);
+            parentFunctCont.parentObj.parentObjGroup.Retract(parentFunctCont.parentObj, newAnim);
+
             StartCoroutine(newAnim.Animate(0, Settings.countDown));
         }
 

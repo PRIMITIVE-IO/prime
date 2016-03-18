@@ -152,7 +152,7 @@ public abstract class Link : MonoBehaviour {
             update = false;
             ovrRide = false;
         }
-        else if (reset) {
+        else if (reset && gameObject.activeInHierarchy) {
             StartCoroutine(SetState(Clones[0], state, 0));
             reset = false;
         }

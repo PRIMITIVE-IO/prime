@@ -38,6 +38,7 @@ public abstract class Function : Monad {
     public int backType;
     protected bool cycling = false;
     public Coroutine cycler;
+    public bool reset = false;
 
     // Calibration Vars;
     protected float LW = .5f * Settings.globalScale;
@@ -129,7 +130,7 @@ public abstract class Function : Monad {
         modelClone.transform.SetParent(CloneParent.transform, false);
         float offset = 0f;
         if (!Settings.vrMode)
-            offset = 1f;
+            offset = 1f * Settings.globalScale;
         if (Clones.Count > 0)
             modelClone.transform.position = new Vector3(Clones.Peek().transform.position.x + offset, Clones.Peek().transform.position.y + stackD, Clones.Peek().transform.position.z + offset);
         else
@@ -202,6 +203,10 @@ public abstract class Function : Monad {
         foreach (LinkGroup lG in myReturnLGs)
             lG.Show(shown);
 
+        if (reset && gameObject.activeInHierarchy) {
+            StartCoroutine(SetState(state, 0));
+            reset = false;
+        }
     }
 
     protected IEnumerator Discharge(int passCD) {

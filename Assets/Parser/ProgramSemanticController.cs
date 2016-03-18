@@ -79,17 +79,16 @@ public class ProgramSemanticController : SemanticController {
             }
 
         if (Settings.VIVE) {
-            // Collapse the program;
-            Animation newAnim = new Animation();
-            Explode(false, newAnim);
-            newAnim.Lerp(1f);
-            newAnim.Complete();
+            // Collapse the program;            
+            Explode(false, null);
         }
         else {
             // hide all groups except first;
+            objStack[0].AllExplode(2, null);
             for (int ii = 1; ii < objStack.Count; ii++)
                 objStack[ii].gameObject.SetActive(false);
         }
+
     }
 
     void SysIOFromAST(bool baseF) {
@@ -337,8 +336,14 @@ public class ProgramSemanticController : SemanticController {
             objG.closedPosition = new Vector3(0f, -(objStack.IndexOf(objG) + 1) * 5f * Settings.globalScale, 0f);
         }
 
-        anim.lerperList.Add(Exploder);
-        anim.onCompleteList.Add(ExplodeComplete);
+        if (anim != null) {
+            anim.lerperList.Add(Exploder);
+            anim.onCompleteList.Add(ExplodeComplete);
+        }
+        else {
+            Exploder(1f);
+            ExplodeComplete();
+        }
 
     }
 
