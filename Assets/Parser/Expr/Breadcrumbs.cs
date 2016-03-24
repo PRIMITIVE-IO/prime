@@ -30,7 +30,7 @@ public class Breadcrumbs {
     public GameObject tickGO;
     public GameObject endTickGO;
     Color mColor;
-    Text errText;
+    TextBox errText;
 
     List<GameObject> events = new List<GameObject>();
 
@@ -73,7 +73,7 @@ public class Breadcrumbs {
         errText.transform.SetParent(endTick.transform, false);
         errText.transform.Translate(Vector3.up * 8f * Settings.globalScale);
         errText.transform.Rotate(Vector3.forward * 90f);
-        errText.color = Settings.errorColor;
+        errText.text.color = Settings.errorColor;
         errText.gameObject.SetActive(false);
 
     }
@@ -96,7 +96,7 @@ public class Breadcrumbs {
         total = 350f;
         errText.gameObject.SetActive(true);
         if (Object(Count - 1).GetComponent<Function>())
-            errText.text = errText.text.ToString() + Object(Count - 1).GetComponent<Function>().GetIOFunct().parentFunctCont.name.ToString();
+            errText.Set(errText.text.ToString() + Object(Count - 1).GetComponent<Function>().GetIOFunct().parentFunctCont.name.ToString());
         circ.curPrct = 1f - errMt;
     }
 
@@ -145,7 +145,7 @@ public class Breadcrumbs {
         mk.rend.material.color = mColor;
         mk.transform.Translate(Vector3.forward * (r - .5f * Settings.globalScale));
 
-        Text label = Items.NewText(passName, false, 20, TextAnchor.MiddleLeft, true);
+        TextBox label = Items.NewText(passName, false, 20, TextAnchor.MiddleLeft, true);
         label.transform.SetParent(newTickGO.transform, false);
         label.transform.Translate(Vector3.up * (r + 1f * Settings.globalScale));
         label.transform.Rotate(Vector3.forward * 90f);

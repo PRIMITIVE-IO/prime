@@ -141,6 +141,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
     public override SemanticController VisitScopedVarExpr([NotNull] PrimeStarParser.ScopedVarExprContext context) {
         // THIS ONE IS NOT USED;
+
         GameObject go = new GameObject();
         go.name = "varexpr1";
         var ret = go.AddComponent<ExprVarSemanticController>();
@@ -436,7 +437,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
         //CheckSymbols();
         LinkRefs(sc);
-        
+
         return sc;
     }
 

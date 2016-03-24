@@ -6,18 +6,18 @@ using System.Collections;
 
 public class MainMenu : MonoBehaviour {
 
-    Text title;
-    Text theme;
-    Text load;
-    Text IPS;
+    TextBox title;
+    TextBox theme;
+    TextBox load;
+    TextBox IPS;
 
     // pause / play;
     public GameObject FF;
     public GameObject Pause;
 
-    Text currTheme;
-    Text currFile;
-    public Text currIPS;
+    TextBox currTheme;
+    TextBox currFile;
+    public TextBox currIPS;
     GameObject selectedTheme;
 
     List<GameObject> Themes = new List<GameObject>();
@@ -52,9 +52,9 @@ public class MainMenu : MonoBehaviour {
 
         // TITLE;
         title = Items.NewText("P   R   I   M   E", false, 20, TextAnchor.MiddleLeft, false);
-        title.font = (Font)Resources.Load("Fonts/JLSDATAGOTHICR_NC");
+        title.text.font = (Font)Resources.Load("Fonts/JLSDATAGOTHICR_NC");
         title.tag = "THEMETEXT";
-        title.color = new Color(.4f, .4f, .4f, .5f);
+        title.text.color = new Color(.4f, .4f, .4f, .5f);
 
         title.transform.SetParent(transform, false);
         title.transform.localEulerAngles = Vector3.zero;
@@ -79,7 +79,7 @@ public class MainMenu : MonoBehaviour {
         load.transform.localScale = new Vector3(.1f, .1f, .1f);
         load.transform.localPosition = new Vector2(upperLeft.x, upperLeft.y - 35f * 2f - 10f);
 
-        currFile = Items.NewText(main.program.label.text, false, 20, TextAnchor.MiddleLeft, false);
+        currFile = Items.NewText(main.program.label.text.text, false, 20, TextAnchor.MiddleLeft, false);
         currFile.transform.SetParent(transform, false);
         currFile.transform.localEulerAngles = Vector3.zero;
         currFile.transform.localScale = new Vector3(.1f, .1f, .1f);
@@ -278,12 +278,12 @@ public class MainMenu : MonoBehaviour {
         themeInt.transform.Rotate(Vector3.right * 90f);
 
         currTheme = Items.NewText(passName, false, 20, TextAnchor.MiddleLeft, true);
-        currTheme.font = passFont;
+        currTheme.text.font = passFont;
         currTheme.tag = "THEMETEXT";
-        currTheme.color = c2;
+        currTheme.text.color = c2;
         if (passName == "ZION") {
-            currTheme.color = Color.white;
-            currTheme.fontSize = System.Convert.ToInt16((float)currTheme.fontSize * 1.1f);
+            currTheme.text.color = Color.white;
+            currTheme.SetFont(System.Convert.ToInt16((float)currTheme.text.fontSize * 1.1f));
             Outline oL = currTheme.gameObject.AddComponent<Outline>();
             oL.effectColor = Color.black;
             oL.effectDistance = new Vector2(3f, 3f);

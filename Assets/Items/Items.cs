@@ -183,7 +183,7 @@ public static class Items {
 
         OBJ newObj = (OBJ)newObjGO.AddComponent<OBJ>();
 
-        newObj.label.text = passName;
+        newObj.label.Set(passName);
         return newObj;
     }
 
@@ -257,55 +257,56 @@ public static class Items {
         return can;
     }
 
-    public static Text NewText(string passText, bool mainF, int fontSize, TextAnchor align, bool addCanvas) {
-        GameObject textBox = new GameObject();
+    public static TextBox NewText(string passText, bool mainF, int fontSize, TextAnchor align, bool addCanvas) {
+        GameObject textBoxGO = new GameObject();
+        TextBox textBox = textBoxGO.AddComponent<TextBox>();
+        textBox.cam = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>().cam;
 
         if (addCanvas) {
-            Canvas can = AddCanvas(textBox, RenderMode.WorldSpace);
+            Canvas can = AddCanvas(textBoxGO, RenderMode.WorldSpace);
             can.GetComponent<RectTransform>().pivot = new Vector2(0f, .5f);
             ContentSizeFitter csf = can.gameObject.AddComponent<ContentSizeFitter>();
             csf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         }
-
+        
         textBox.transform.Rotate(Vector3.right * 90f);
-        textBox.name = passText;
+        textBox.tag = "TEXTBOX";
 
-        Text text = textBox.AddComponent<Text>();
+        Text text = textBoxGO.AddComponent<Text>();
+        textBox.text = text;
         text.horizontalOverflow = HorizontalWrapMode.Overflow;
         text.verticalOverflow = VerticalWrapMode.Overflow;
         text.resizeTextMaxSize = 1000;
         text.resizeTextMinSize = 1;
-        text.name = passText;
         float fontMult;
-        if (mainF) {
-            textBox.tag = "MAINTEXT";
+        if (mainF) {            
             text.font = Settings.mainFont;
             text.material = Settings.mainFontMat;
             text.color = Settings.mainFontColor;
             fontMult = Settings.mainSizeMult;
             if (Settings.Theme == "ZION") {
-                Outline oL = textBox.AddComponent<Outline>();
+                Outline oL = textBoxGO.AddComponent<Outline>();
                 oL.effectColor = Color.black;
                 oL.effectDistance = new Vector2(8f, 8f);
             }
         }
         else {
-            textBox.tag = "SECTEXT";
+            textBox.mainFont = false;
             text.font = Settings.secFont;
             text.material = Settings.mainFontMat;
             text.color = Settings.secFontColor;
             fontMult = Settings.secSizeMult;
         }
         text.alignment = align;
-        text.text = passText;
+        textBox.Set(passText);
         text.fontSize = System.Convert.ToInt16((float)fontSize * fontMult * 10f);
         float sclr = 1f * Settings.globalScale;
         if (text.fontSize > 400)
             sclr = ((float)text.fontSize / 400f) * Settings.globalScale;
 
         textBox.transform.localScale = new Vector3(.01f * sclr, .01f * sclr, .01f * sclr);
-        return text;
+        return textBox;
     }
 
 }

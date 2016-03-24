@@ -89,7 +89,7 @@ public class CircleLink : Link {
         update = false;
     }
 
-    protected override void PerformUpdateLink(Polygon clone) {
+    public override void PerformUpdateLink(Polygon clone) {
         if (center == null) {
             if (placeHolder == null)
                 return;

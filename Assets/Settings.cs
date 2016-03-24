@@ -124,35 +124,34 @@ public static class Settings {
         }
 
         // fonts;
-        GameObject[] mainText = GameObject.FindGameObjectsWithTag("MAINTEXT");
-        Text tempText;
+        GameObject[] mainText = GameObject.FindGameObjectsWithTag("TEXTBOX");
+        TextBox tempText;
         foreach (GameObject gO in mainText) {
-            tempText = gO.GetComponent<Text>();
-            tempText.font = mainFont;
-            tempText.color = mainFontColor;
-            tempText.fontSize = System.Convert.ToInt16((float)tempText.fontSize * multiplier);
-            if (Theme == "ZION") {
-                Outline oL = tempText.gameObject.AddComponent<Outline>();
-                oL.effectColor = Color.black;
-                oL.effectDistance = new Vector2(8f, 8f);
+            tempText = gO.GetComponent<TextBox>();
+            if (tempText.mainFont) {
+                tempText.text.font = mainFont;
+                tempText.text.color = mainFontColor;
+                tempText.SetFont(System.Convert.ToInt16((float)tempText.text.fontSize * multiplier));
+                if (Theme == "ZION") {
+                    Outline oL = tempText.gameObject.AddComponent<Outline>();
+                    oL.effectColor = Color.black;
+                    oL.effectDistance = new Vector2(8f, 8f);
+                }
+                else if (gO.GetComponent<Outline>())
+                    GameObject.Destroy(gO.GetComponent<Outline>());
             }
-            else if (gO.GetComponent<Outline>())
-                GameObject.Destroy(gO.GetComponent<Outline>());
-        }
-
-        GameObject[] secText = GameObject.FindGameObjectsWithTag("SECTEXT");
-        foreach (GameObject gO in secText) {
-            tempText = gO.GetComponent<Text>();
-            tempText.font = secFont;
-            tempText.color = secFontColor;
-            tempText.fontSize = System.Convert.ToInt16((float)tempText.fontSize * multiplier2);
+            else {
+                tempText.text.font = secFont;
+                tempText.text.color = secFontColor;
+                tempText.SetFont(System.Convert.ToInt16((float)tempText.text.fontSize * multiplier2));
+            }
         }
 
         // scale text in Code Editor;
         if (Theme == "L33T")
-            main.CE.codeText.fontSize = System.Convert.ToInt16(14f * secSizeMult * 10f);
+            main.CE.codeText.SetFont(System.Convert.ToInt16(14f * secSizeMult * 10f));
         else
-            main.CE.codeText.fontSize = System.Convert.ToInt16(20f * secSizeMult * 10f);
+            main.CE.codeText.SetFont(System.Convert.ToInt16(20f * secSizeMult * 10f));
         main.CE.gameObject.SetActive(oldActive);
 
         // links;

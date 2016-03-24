@@ -70,6 +70,8 @@ public abstract class Function : Monad {
             back.DrawBackTwo(baseF);
         else if (backType == 3)
             back.DrawCompBack(baseF);
+        else if (backType == 4)
+            back.DrawCallBack(baseF);
 
         foreach (Polygon outline in back.outlines) {
             outline.transform.SetParent(baseGO.transform, false);

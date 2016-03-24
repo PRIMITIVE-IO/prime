@@ -334,6 +334,9 @@ public class Main : MonoBehaviour {
 
     // UPDATE;
     void Update() {
+        if (Input.GetKeyDown(KeyCode.BackQuote))
+            MM.ScrollTheme(true);
+
         if (Settings.VIVE)
             return;
 

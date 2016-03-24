@@ -15,7 +15,7 @@ public class OBJ : MonoBehaviour {
     public Membrane pubMem;
     public Membrane privMem;
     public Nucleus nucleus;
-    public Text label;
+    public TextBox label;
 
     // External;
     public OBJGroup parentObjGroup;
@@ -128,8 +128,8 @@ public class OBJ : MonoBehaviour {
 
         // Grow/shrink object label;
         float sclr = 1f * Settings.globalScale;
-        if (label.fontSize > 400)
-            sclr = ((float)label.fontSize / 400f) * Settings.globalScale;
+        if (label.text.fontSize > 400)
+            sclr = ((float)label.text.fontSize / 400f) * Settings.globalScale;
         if (exp)
             label.transform.localScale = new Vector3(.01f * sclr, .01f * sclr, .01f * sclr);
         else

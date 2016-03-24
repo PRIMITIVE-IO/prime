@@ -611,6 +611,11 @@ public class FunctCont : GraphicalController {
             }
             count++;
         }
+
+        currLW = Mathf.Lerp(exp ? -10f * Settings.globalScale : negW, exp ? negW : -10f * Settings.globalScale, lerp);
+        currRW = Mathf.Lerp(exp ? 10f * Settings.globalScale : posW, exp ? posW : 10f * Settings.globalScale, lerp);
+
+        //SortAllLists();
     }
 
     // REFERENCE Functions;
@@ -713,6 +718,9 @@ public class FunctCont : GraphicalController {
             foreach (Waypoint wp in escTipWPsR)
                 if (wp.myReceiver == receiver)
                     return wp;
+
+            if (receiver == recWPsR[0].myReceiver)
+                return recWPsR[0];
         }
         else
             foreach (Waypoint wp in escTipWPsL)
@@ -795,6 +803,9 @@ public class FunctCont : GraphicalController {
 
         }
 
+        if (tList.Count > 1)
+            tList[1].myEscLink.To = tList[0];
+
     }
 
     public Waypoint NewTip(bool escUp, IOFunct receiver, bool right) {
@@ -833,6 +844,7 @@ public class FunctCont : GraphicalController {
         newList.Add(newTip);
         newTip.parentList = newList;
         newTip.transform.localPosition = new Vector3((float)newTip.selfInd * 1f * Settings.globalScale, 0f, 0f);
+        tipLink.Show(false, false);
 
         return newTip;
 

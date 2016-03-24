@@ -54,12 +54,14 @@ public abstract class Link : MonoBehaviour {
     public IEnumerator Blink(Polygon instance, bool forwards, int sendCD, bool follower, DataVec SendingVar) {
         // create path waypoints;
         Vector3[] lerpPts;
+        Vector3[] followLerpPts;
         Vector3[] tempFinal = new Vector3[final.Length];
         for (int jj = 0; jj < final.Length; jj++)
             tempFinal[jj] = final[jj];
 
         if (!forwards)
             tempFinal = Reverse(tempFinal);
+        tempFinal = OffsetLine(tempFinal, Clones.IndexOf(instance));
 
         // animate;
         for (int ii = 1; ii < sendCD; ii++) {
@@ -68,17 +70,19 @@ public abstract class Link : MonoBehaviour {
                 if (!straightLink) {
                     instance.DrawLine(lerpPts, LW, false, 2);
                     if (follower) {
-
+                        followLerpPts = LerpLine(tempFinal, 0f, (float)ii / (float)sendCD);
+                        instance.twoWayPair.DrawLine(followLerpPts, LW, false, 2);
                     }
                 }
                 else {
                     instance.transform.localPosition = Vector3.Lerp(lerpPts[0], lerpPts[1], .5f);
                     instance.transform.localScale = new Vector3(LW * .5f, LW * .5f, Vector3.Distance(lerpPts[0], lerpPts[1]));
-                    instance.transform.LookAt(To.transform);
+                    instance.transform.LookAt(transform.TransformPoint(lerpPts[1]));
                     if (follower) {
                         instance.twoWayPair.transform.localPosition = Vector3.Lerp(tempFinal[0], lerpPts[0], .5f);
                         instance.twoWayPair.transform.localScale = new Vector3(LW * .5f, LW * .5f, Vector3.Distance(tempFinal[0], lerpPts[0]));
-                        instance.twoWayPair.transform.LookAt(To.transform);
+                        // instance.twoWayPair.transform.LookAt(To.transform);  // fix stack d;
+                        instance.twoWayPair.transform.LookAt(transform.TransformPoint(lerpPts[0]));
                     }
                 }
 
@@ -88,6 +92,19 @@ public abstract class Link : MonoBehaviour {
             yield return null;
         }
 
+    }
+
+    Vector3[] OffsetLine(Vector3[] passLine, int ind) {
+        Vector3[] retLine = new Vector3[passLine.Length];
+        float offD = 0f;
+        if (!Settings.VIVE)
+            offD = (float)ind * Settings.globalScale * 1f;
+        float intStackD = (float)ind * stackD;
+
+        for (int ii = 0; ii < passLine.Length; ii++)
+            retLine[ii] = new Vector3(passLine[ii].x + offD, passLine[ii].y + intStackD, passLine[ii].z + offD);
+
+        return retLine;
     }
 
     protected Vector3[] Reverse(Vector3[] pass) {
@@ -137,6 +154,7 @@ public abstract class Link : MonoBehaviour {
 
     public void Show(bool passShown, bool ovrRide) {
         if (myLGs.Count > 0 && !ovrRide) {
+            // if all ref LGs are hidden -> hide | else keep shown;
             bool noShow = true;
             foreach (LinkGroup lG in myLGs)
                 if (lG.shown) {
@@ -146,14 +164,18 @@ public abstract class Link : MonoBehaviour {
             shown = !noShow;
         }
         else
-            shown = passShown;
+            shown = passShown; // no LGs or override -> show/hide;
         gameObject.SetActive(shown);
         if (!shown) {
+            // cancel any update request;
             update = false;
             ovrRide = false;
         }
         else if (reset && gameObject.activeInHierarchy) {
-            StartCoroutine(SetState(Clones[0], state, 0));
+            // showing with a theme change;
+            foreach (Polygon clone in Clones)
+                if (clone.gameObject.activeInHierarchy)
+                    StartCoroutine(SetState(clone, clone.state, 0));
             reset = false;
         }
     }
@@ -341,7 +363,7 @@ public abstract class Link : MonoBehaviour {
         update = false;
     }
 
-    protected virtual void PerformUpdateLink(Polygon clone) {
+    public virtual void PerformUpdateLink(Polygon clone) {
         // Update Link;
         transform.position = From.transform.position;
         transform.rotation = From.transform.rotation;

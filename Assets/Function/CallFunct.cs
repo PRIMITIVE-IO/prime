@@ -23,6 +23,7 @@ public class CallFunct : Function {
     Polygon spinner;
     float spinRot = 0f;
     float spacing = 5f * Settings.globalScale;
+    TextBox labelText;
 
     public bool right = true;
 
@@ -31,7 +32,7 @@ public class CallFunct : Function {
 
     // INIT Functions;
     void Awake() {
-        backType = 0;
+        backType = 4;
         // add ret waypoint;
         AddWaypoint(Items.NewWaypoint(true, "U", false), Vector3.zero, "U"); // point for return Var;
         returnWP.SetToReceive(0);
@@ -75,10 +76,10 @@ public class CallFunct : Function {
         spinner = Items.NewPoly(false);
 
         Vector3[] verts = new Vector3[4];
-        verts[0] = new Vector3(0f, 0f, varD1 * .5f);
-        verts[1] = new Vector3(varD1 * .7f, 0f, 0f);
-        verts[2] = new Vector3(0f, 0f, -varD1 * .5f);
-        verts[3] = new Vector3(varD1 * .1f, 0f, 0f);
+        verts[0] = new Vector3(0f, 0f, .3f * varD1 * .5f);
+        verts[1] = new Vector3(.3f * varD1 * .7f, 0f, 0f);
+        verts[2] = new Vector3(0f, 0f, .3f * -varD1 * .5f);
+        verts[3] = new Vector3(.3f * -varD1 * .3f, 0f, 0f);
 
         int[] ind = new int[6] { 0, 1, 3, 2, 3, 1 };
 
@@ -184,11 +185,19 @@ public class CallFunct : Function {
         if (receiverIO) {
             if (select) {
                 receiverIO.ioFunct.StartCoroutine(receiverIO.ioFunct.SetState(2, Settings.countDown));
-                myEscLG.StartCoroutine(myEscLG.SetState(2, Settings.countDown));
+                myEscLG.Establish();
+                myEscLG.StartCoroutine(myEscLG.Blink());
+                labelText = Items.NewText(name, false, 20, TextAnchor.MiddleLeft, true);
+                labelText.transform.SetParent(transform, false);
+                labelText.transform.localPosition = new Vector3(7f * Settings.globalScale, 0f, -7f * Settings.globalScale);
+                //myEscLG.StartCoroutine(myEscLG.SetState(2, Settings.countDown));
             }
             else {
                 receiverIO.ioFunct.StartCoroutine(receiverIO.ioFunct.SetState(1, Settings.countDown));
-                myEscLG.StartCoroutine(myEscLG.SetState(1, Settings.countDown));
+                myEscLG.Clear();
+                Destroy(labelText.gameObject);
+                labelText = null;
+                //myEscLG.StartCoroutine(myEscLG.SetState(1, Settings.countDown));
             }
         }
         base.Select(select);

@@ -12,7 +12,7 @@ public class ProgramSemanticController : SemanticController {
     Main main;
     public FunctionDeclSemanticController MainFunction;
     public FunctCont sysIO;
-    public Text label;
+    public TextBox label;
 
     // Stacks;
     public List<OBJGroup> objStack = new List<OBJGroup>();
@@ -263,9 +263,9 @@ public class ProgramSemanticController : SemanticController {
                 // ramped speed;
                 Settings.realCountDown = System.Convert.ToInt32(breadcrumbs.AnimationTime(currCrumb));
                 if (Settings.realCountDown == 0)
-                    main.MM.currIPS.text = "0.0";
+                    main.MM.currIPS.Set("0.0");
                 else
-                    main.MM.currIPS.text = (Mathf.Round(1f / ((float)Settings.realCountDown * .002f)) * .1f).ToString();
+                    main.MM.currIPS.Set((Mathf.Round(1f / ((float)Settings.realCountDown * .002f)) * .1f).ToString());
 
                 if (breadcrumbs.Tag(currCrumb) == Breadcrumbs.BType.Enter) {
                     man.tally++;

@@ -89,12 +89,14 @@ public class LinkGroup : GraphicalController {
                 List<Waypoint> dest = result.parentList;
                 parentFunctC.AddToEscRoute(caller.routingWPs[1], this, dest);
                 tipWP = dest[0];
+
             }
-            else
+            else {
                 parentFunctC.AddToEscRoute(caller.routingWPs[1], this, parentFunctC.recWPsR);
-
+                tipWP = parentFunctC.recWPsR[0];
+                //caller.routingWPs[1].myTip = 
+            }
             caller.routingWPs[1].myTip = tipWP;
-
 
             if (!parentFunctC.parentMem.pub && parentFunctC.parentMem != receiverIO.parentFunctCont.parentMem)
                 parentFunctC.parentMem.privPubLinkGs.Add(this);
@@ -109,6 +111,7 @@ public class LinkGroup : GraphicalController {
     }
 
     public void LinkCallToVal(CallFunct cf, HoldFunct vd) {
+        caller = cf;
 
         // RELINK
         //   Add(vd.returnWP);
@@ -270,29 +273,34 @@ public class LinkGroup : GraphicalController {
         foreach (Link l in links) {
             if (l.GetObjOrGroupContainer(l.transform).tag == "OBJECT") {
                 if (!shown || l.GetObjOrGroupContainer(l.transform).GetComponent<OBJ>().exp)
-                    l.Show(passShow, false);
+                    l.Show(passShow, false); // show/hide if parent is Object and exp or !shown;
             }
             else
                 l.Show(passShow, false);
         }
     }
 
-    public IEnumerator Blink() {
-        // Draw each link in sequence for "blink" animation;
-
+    void ZeroOut() {
         // reset all links to 0;
         foreach (Link link in links) {
-            if (link.straightLink)
+            if (link.straightLink) {
                 link.Clones[0].transform.localScale = new Vector3(link.LW * .5f, link.LW * .5f, 0f);
+                link.Clones[0].transform.position = link.From.transform.position;
+            }
             else
                 link.Clones[0].GetComponent<Polygon>().DrawLine(new Vector3[] { Vector3.zero, Vector3.zero }, link.LW, false, 2);
         }
+    }
+
+    public IEnumerator Blink() {
+        // Draw each link in sequence for "blink" animation;
+        ZeroOut();
 
         // animate;
         for (int ii = 0; ii < Links.Count; ii++) {
             Links[ii].UpdateLink(true);
             if (Links[ii].gameObject.activeInHierarchy)
-                yield return Links[ii].StartCoroutine(Links[ii].Blink(Links[ii].GetComponent<Polygon>(), forRev[ii], System.Convert.ToInt16(Links[ii].GetLength() * Settings.countDown / speedFactor), false, null));
+                yield return Links[ii].StartCoroutine(Links[ii].Blink(Links[ii].GetComponent<Polygon>(), forRev[ii], System.Convert.ToInt16(Links[ii].GetLength() * 10 / speedFactor), false, null));
         }
     }
 
@@ -305,35 +313,42 @@ public class LinkGroup : GraphicalController {
     }
 
     public override IEnumerator GraphicalSolve(params int[] values) {
+        Establish();
+        UpdateLinks();
+        ZeroOut();
+
         // clone links for send / if two-way -> clone 2nd set for the return route;
         Polygon cloneLink;
         Polygon twoWayPair;
         List<Polygon> cloneLinks = new List<Polygon>();
         foreach (Link link in Links) {
             cloneLink = link.SmartClone(null, 1);
-            link.StartCoroutine(link.SetState(cloneLink.GetComponent<Polygon>(), 2, 0));
+            link.PerformUpdateLink(cloneLink);
+            //cloneLink.SetColor(link.colorList[2], 0);      
+            link.StartCoroutine(link.SetState(cloneLink, 2, 0));
             cloneLinks.Add(cloneLink);
             if (twoWay) {
-                // create return path and shrink to ~zero length;
+                // create return path ;
                 twoWayPair = link.SmartClone(this, 0);
                 cloneLink.twoWayPair = twoWayPair;
-                link.StartCoroutine(link.SetState(cloneLink.GetComponent<Polygon>(), 3, 0));
+                //twoWayPair.SetColor(link.colorList[3], 0);
+                link.StartCoroutine(link.SetState(twoWayPair, 3, 0));
+
+                // zero out;
                 if (link.straightLink) {
-                    twoWayPair.transform.localScale = new Vector3(twoWayPair.transform.localScale.x, twoWayPair.transform.localScale.y, .00001f);
+                    twoWayPair.transform.localScale = new Vector3(twoWayPair.transform.localScale.x, twoWayPair.transform.localScale.y, 0f);
                     twoWayPair.transform.position = link.From.transform.position;
                 }
-                else {
-
-                }
-
+                else 
+                    twoWayPair.GetComponent<Polygon>().DrawLine(new Vector3[] { Vector3.zero, Vector3.zero }, link.LW, false, 2);
+                
             }
         }
 
         // send vars along each link / if two-way -> include trailing link;
-        int count = 0;
-        foreach (Link link in Links) {
-            yield return link.StartCoroutine(link.SendAB(cloneLinks[count], forRev[count], System.Convert.ToInt16(link.GetLength() * Settings.realCountDown / speedFactor), (values != null && values.Length > 0) ? values[0] : 0));
-            count++;
+        for (int ii = 0; ii < Links.Count; ii++) {
+            if (Links[ii].gameObject.activeInHierarchy)
+                yield return Links[ii].StartCoroutine(Links[ii].SendAB(cloneLinks[ii], forRev[ii], System.Convert.ToInt16(Links[ii].GetLength() * Settings.realCountDown / speedFactor), (values != null && values.Length > 0) ? values[0] : 0));
         }
 
         // Continue the link animation to split LinkGroups;

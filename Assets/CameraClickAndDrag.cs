@@ -76,7 +76,7 @@ public class CameraClickAndDrag : MonoBehaviour {
     public void SetOverheadPos() {
         overheadPos = new Vector3(0f, Mathf.Pow(main.program.objStack[0].bigH, 1.01f) * 1.4f, main.program.objStack[0].aveZ);
     }
-    
+
     // Update;
     void Update() {
         if (Settings.paused) {
@@ -96,11 +96,11 @@ public class CameraClickAndDrag : MonoBehaviour {
 
             //zoom
             if ((Input.GetAxis("Mouse ScrollWheel") > 0)) {// in
-                transform.GetComponent<Camera>().orthographicSize -= 10f;
+                transform.GetComponent<Camera>().orthographicSize -= 10f * Settings.globalScale;
                 //  transform.position = new Vector3(transform.position.x, transform.position.y - 0.5f * zoomSpeed, transform.position.z);
             }
             if ((Input.GetAxis("Mouse ScrollWheel") < 0)) { // out
-                transform.GetComponent<Camera>().orthographicSize += 10f;
+                transform.GetComponent<Camera>().orthographicSize += 10f * Settings.globalScale;
                 //   transform.position = new Vector3(transform.position.x, transform.position.y + 0.5f * zoomSpeed, transform.position.z);
             }
             lastPaused = true;
@@ -120,5 +120,5 @@ public class CameraClickAndDrag : MonoBehaviour {
 
         }
     }
-    
+
 }

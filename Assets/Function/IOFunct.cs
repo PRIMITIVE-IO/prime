@@ -43,7 +43,7 @@ public class IOFunct : Function {
 
         // return WP (larger label);
         AddWaypoint(Items.NewWaypoint(true, "U", true), new Vector3(0f, 0f, inR + 3f * Settings.globalScale), "U");
-        returnWP.labelText.fontSize = System.Convert.ToInt16(40f * Settings.secSizeMult * 10f);
+        returnWP.labelText.SetFont(System.Convert.ToInt16(40f * Settings.secSizeMult * 10f));
         returnWP.labelText.GetComponent<RectTransform>().localPosition.Set(returnWP.labelText.transform.localPosition.x, 1f * Settings.globalScale, 0f);
         returnWP.Show(true, true, true);
 
@@ -93,7 +93,7 @@ public class IOFunct : Function {
 
     void Start() {
         // rename label after parent functC has been init;
-        returnWP.labelText.text = parentFunctCont.name;
+        returnWP.labelText.Set(parentFunctCont.name);
         returnWP.OrientName(1);
 
         if (parentFunctCont.name == "SYSIO") {

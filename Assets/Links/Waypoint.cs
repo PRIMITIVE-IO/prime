@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -15,7 +14,7 @@ public class Waypoint : MonoBehaviour {
     public Polygon point;
     Polygon arcL;
     Polygon arcR;
-    public Text labelText;
+    public TextBox labelText;
 
     // external references;
     public Monad parent;
@@ -73,7 +72,7 @@ public class Waypoint : MonoBehaviour {
     Color[] colorList = new Color[3] { Settings.noColor, Settings.offColor, Settings.onColor };
     Vector2[] angArr = new Vector2[3] { new Vector2(90f, 180f), new Vector2(-45f - 90f, 45f), new Vector2(0f, -90f) };
     float[] orientations = new float[2] { 90f + 45f, -90f }; // label orientations;
-    TextAnchor[] alignments = new TextAnchor[2] { TextAnchor.MiddleLeft, TextAnchor.MiddleRight };
+                                                             //    TextAnchor[] alignments = new TextAnchor[2] { TextAnchor.MiddleLeft, TextAnchor.MiddleRight };
 
     // INIT Functions;
     void Awake() {
@@ -105,7 +104,7 @@ public class Waypoint : MonoBehaviour {
 
     public void DrawName(string passName) {
         // - add text to WP;
-        labelText = Items.NewText(passName, false, 20, alignments[0], true);
+        labelText = Items.NewText(passName, false, 20, TextAnchor.MiddleLeft, true);
         labelText.transform.SetParent(transform);
         labelText.transform.localPosition = new Vector3(0f, 1f, 0f);
         labelText.gameObject.SetActive(labelShown);
@@ -115,7 +114,7 @@ public class Waypoint : MonoBehaviour {
     // ACTION Functions;
     public void SetName(string passName) {
         // (re)name WP and apply name to other end of link;
-        labelText.text = passName;
+        labelText.Set(passName);
     }
 
     public void MoveTo(Vector3 moveTo) {
@@ -180,8 +179,8 @@ public class Waypoint : MonoBehaviour {
         float pad = r + 1f * Settings.globalScale; // pad is current WP radius + 1f;
         if (labelText) {
             // either right horiz or 45 ang;
-            labelText.transform.parent.localEulerAngles = new Vector3(0f, orientations[orient], 0f);
-            labelText.alignment = alignments[orient];
+            transform.localEulerAngles = new Vector3(0f, orientations[orient], 0f);
+            //   labelText.SetAlign(alignments[orient]);
             labelText.transform.localPosition = new Vector3(pad, 0f, labelText.transform.localPosition.z);
         }
     }

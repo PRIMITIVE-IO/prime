@@ -211,4 +211,34 @@ public class Back {
         flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
     }
 
+    public void DrawCallBack(bool baseF) {
+        // draw circ and ring ();
+        // circ;
+        float varD1 = 7f * Settings.globalScale;
+        float x1 = varD1 * .5f * Mathf.Sqrt(2f);
+        float y1 = -varD1 * .5f * Mathf.Sqrt(2f);
+
+        // draw cube back and outline <>;
+        Vector3[] skinCube = new Vector3[3];
+        skinCube[0] = Vector3.zero;
+        skinCube[1] = new Vector3(x1, 0f, y1);
+        skinCube[2] = new Vector3(-x1, 0f, y1);
+        int[] indList = new int[3] { 0, 1, 2 };
+
+        // draw cube outline;
+        Polygon cubeOut = Items.NewPoly(false);
+        outlines.Add(cubeOut);
+        if (baseF)
+            cubeOut.DrawLine(skinCube, LW, true, 2);
+        else
+            cubeOut.DrawTube(skinCube, LW * .5f, true);
+
+        // draw cube back;        
+        Polygon cube = Items.NewPoly(false);
+        cube.Extrude(skinCube, indList, thick, false);
+        flatBases.Add(cube);
+
+
+    }
+
 }

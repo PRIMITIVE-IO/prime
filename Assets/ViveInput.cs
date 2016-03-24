@@ -192,7 +192,7 @@ public class ViveInput : MonoBehaviour {
                                     // position arrow facing up;
                                     arrow.transform.position = hovIO.transform.position;
                                     arrow.transform.rotation = hovIO.transform.rotation;
-                                    arrow.transform.Translate(Vector3.up * main.program.label.preferredWidth * main.program.label.GetComponent<RectTransform>().localScale.x);
+                                    arrow.transform.Translate(Vector3.up * main.program.label.text.preferredWidth * main.program.label.GetComponent<RectTransform>().localScale.x);
                                 }
                             }
                             else if (hit.transform.tag == "NUCLEUS") {
@@ -201,7 +201,7 @@ public class ViveInput : MonoBehaviour {
                                 arrow.transform.position = nuc.transform.position;
                                 arrow.transform.rotation = nuc.parentObj.transform.rotation;
                                 arrow.transform.Rotate(Vector3.right * -90f);
-                                arrow.transform.Translate(Vector3.up * nuc.parentObj.label.preferredWidth * nuc.parentObj.label.GetComponent<RectTransform>().localScale.x);
+                                arrow.transform.Translate(Vector3.up * nuc.parentObj.label.text.preferredWidth * nuc.parentObj.label.GetComponent<RectTransform>().localScale.x);
 
                                 nuc.StartCoroutine(nuc.SetState(2, 0));
                             }
@@ -323,9 +323,9 @@ public class ViveInput : MonoBehaviour {
                     else {
                         // select Function ... change to drag select eventually;
                         hovIO.Select(true);
-               //         currentAnim = new Animation();
-               //         hovIO.parentFunctCont.parentObj.parentObjGroup.Retract(hovIO.parentFunctCont.parentObj, currentAnim);
-               //         StartCoroutine(currentAnim.Animate(0, Settings.countDown));
+                        //         currentAnim = new Animation();
+                        //         hovIO.parentFunctCont.parentObj.parentObjGroup.Retract(hovIO.parentFunctCont.parentObj, currentAnim);
+                        //         StartCoroutine(currentAnim.Animate(0, Settings.countDown));
                     }
                 }
                 else if (hovObj) {
@@ -658,6 +658,18 @@ public class ViveInput : MonoBehaviour {
                 main.CE.transform.Translate(Vector3.up * 20f * Settings.globalScale);
                 main.CE.transform.Translate(Vector3.forward * 20f * Settings.globalScale);
                 main.CE.transform.Rotate(Vector3.right * 30f);
+            }
+
+            if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))
+                main.program.StartCoroutine(main.program.Executor());
+
+            if (main.program.ExecutionStack.Count > 0) {
+                foreach (Breadcrumbs bc in main.program.ExecutionStack) {
+                    bc.Clock.transform.position = rightController.transform.position;
+                    bc.Clock.transform.rotation = rightController.transform.rotation;
+                    bc.Clock.transform.Translate(Vector3.forward * -5f * Settings.globalScale);
+                }
+
             }
         }
 

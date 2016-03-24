@@ -9,7 +9,7 @@ using System.Collections;
 
 public class CodeEditor : MonoBehaviour {
 
-    public Text codeText;
+    public TextBox codeText;
     public InputField inputField;
     public Polygon codeBack;
     SemanticController currSemCon;
@@ -29,15 +29,15 @@ public class CodeEditor : MonoBehaviour {
         codeText = Items.NewText("", false, 20, TextAnchor.UpperLeft, false);
         codeText.GetComponent<RectTransform>().sizeDelta = new Vector2(5500f, 5000f);
         codeText.transform.localScale = new Vector3(.1f, .1f, .1f);
-        codeText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        codeText.text.horizontalOverflow = HorizontalWrapMode.Wrap;
         codeText.name = "code text";
         codeText.transform.SetParent(codeBack.transform, false);
         codeText.transform.localPosition = new Vector3(10f, 5f, -110f);
         //  codeText.transform.localEulerAngles = Vector3.zero;
-        codeText.supportRichText = false;
+        codeText.text.supportRichText = false;
 
         inputField = codeText.gameObject.AddComponent<InputField>();
-        inputField.textComponent = codeText;
+        inputField.textComponent = codeText.text;
         inputField.caretWidth = 3;
         inputField.lineType = InputField.LineType.MultiLineNewline;
 
@@ -86,7 +86,7 @@ public class CodeEditor : MonoBehaviour {
     }
 
     public void Compile() {
-        currSemCon.ReCompile(codeText.text);
+        currSemCon.ReCompile(codeText.text.text);
     }
 
     public void Close() {
