@@ -116,7 +116,7 @@ public abstract class Function : Monad {
         if (shown)
             yield return StartCoroutine(SetState(4, 0));
         else
-            yield return StartCoroutine(GetIOFunct().GraphicalError());
+            yield return GetIOFunct().StartCoroutine(GetIOFunct().GraphicalError());
     }
 
     public virtual void SmartReturn() {
@@ -170,6 +170,10 @@ public abstract class Function : Monad {
         if (select)
             newState = 2;
 
+        foreach (Vector vec in varList)
+            if (vec.GetComponent<DataVec>())
+                vec.GetComponent<DataVec>().ShowLabel(select);
+
         if (baseF)
             StartCoroutine(SetState(newState, Settings.countDown));// only highlight if base function;
 
@@ -186,9 +190,8 @@ public abstract class Function : Monad {
 
         // on complete;
         Stater(1f);
-        if (state == 0) {
-            //StopAllCoroutines();
-        }
+        if (state == 4)
+            StartCoroutine(Cycle());
     }
 
     public override void Show(bool passShow) {

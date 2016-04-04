@@ -140,6 +140,7 @@ public class FunctionDeclSemanticController : SemanticController {
                 if (!(cast.Children[i] is ExprLetSemanticController)) {
                     LinkGroup lg = Items.NewLinkGroup("linkGroupExprLetSem");
                     lg.transform.SetParent(cast.transform, false);
+                    lg.parentIO = cast.GetComponent<Monad>().GetIOFunct(); // reference for graphical error;
 
                     // RELINK
                     //   lg.Add(cast.GetComponent<Function>().inputWPs[i - 1]);

@@ -646,7 +646,7 @@ public class FunctCont : GraphicalController {
             count++;
         }
 
-        H = Mathf.Abs(zH) + 15f * Settings.globalScale; // add the hight of the lowestWP;
+        H = Mathf.Abs(zH) + 15f * Settings.globalScale; // add the height of the lowestWP;
         hDet = true;
 
         Explode(origExp, false, false, null);

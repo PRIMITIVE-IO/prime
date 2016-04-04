@@ -49,7 +49,6 @@ public class Breadcrumbs {
         circ.transform.SetParent(Clock.transform, false);
         circ.rend.material = Settings.transMat;
         circ.rend.material.color = mColor;
-        circ.curPrct = 1f;
 
         tickGO = new GameObject();
         tickGO.transform.SetParent(Clock.transform, false);

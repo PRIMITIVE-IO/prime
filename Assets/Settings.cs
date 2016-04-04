@@ -154,36 +154,10 @@ public static class Settings {
             main.CE.codeText.SetFont(System.Convert.ToInt16(20f * secSizeMult * 10f));
         main.CE.gameObject.SetActive(oldActive);
 
-        // links;
-        Link tempLink;
-        GameObject[] allLinks = GameObject.FindGameObjectsWithTag("LINK");
-        foreach (GameObject gO in allLinks) {
-            tempLink = gO.GetComponent<Link>();
-            tempLink.colorList = new Color[5] { noColor, linkOffColor, onColor, dimColor, errorColor };
-            tempLink.StartCoroutine(tempLink.SetState(tempLink.Clones[0], tempLink.state, 0));
-            if (!tempLink.gameObject.activeInHierarchy)
-                tempLink.reset = true;
-        }
-
-
-        // trits;
-        Trit tempTrit;
-        GameObject[] allTrits = GameObject.FindGameObjectsWithTag("TRIT");
-        foreach (GameObject gO in allTrits) {
-            tempTrit = gO.GetComponent<Trit>();
-            tempTrit.colorList = new Color[4] { offColor, posColor, negColor, noColor };
-            tempTrit.SetState(tempTrit.state, 0);
-            if (!gO.activeInHierarchy)
-                tempTrit.reset = true;
-        }
-
-        // waypoints;
-        GameObject[] allWPs = GameObject.FindGameObjectsWithTag("WAYPOINT");
-        foreach (GameObject gO in allWPs)
-            gO.GetComponent<Waypoint>().point.GetComponent<Renderer>().material.color = offColor;
 
         // full traversal;
         Function tempF;
+        Link tempLink;
         DataVec tempDV;
         List<FunctCont> allFCs = new List<FunctCont>();
         List<Link> allLink = new List<Link>();
@@ -215,18 +189,26 @@ public static class Settings {
 
                 tempObj.nucleus.outlineColorList = new Color[5] { noColor, outOffColor, onColor, dimColor, errorColor };
                 tempObj.nucleus.filler.rend.material.color = memColor;
+
+                foreach (List<Vector> vList in tempObj.nucleus.groupList)
+                    foreach (Vector v in vList)
+                        if (v.GetComponent<DataVec>()) {
+                            DataVec dV = v.GetComponent<DataVec>();
+                            foreach (Trit t in dV.tritArr) {
+                                t.colorList = new Color[4] { Settings.offColor, Settings.posColor, Settings.negColor, Settings.noColor };
+                                if (t.gameObject.activeInHierarchy)
+                                    t.SetState(t.state, 0);
+                                else
+                                    t.reset = true;
+                            }
+                        }
+
             }
+
             foreach (FunctCont fC in allFCs) {
-                foreach (Transform trans in fC.transform) {
-                    if (trans.tag == "LINK") {
-                        tempLink = trans.GetComponent<Link>();
-                        tempLink.colorList = new Color[5] { noColor, linkOffColor, onColor, dimColor, errorColor };
-                        if (!tempLink.gameObject.activeInHierarchy)
-                            tempLink.reset = true;
-                        else
-                            tempLink.StartCoroutine(tempLink.SetState(tempLink.Clones[0], tempLink.state, 0));
-                    }
-                }
+                foreach (Transform trans in fC.transform) 
+                    if (trans.tag == "LINK") 
+                        allLink.Add(trans.GetComponent<Link>());
 
                 foreach (Monad mon in fC.monadList) {
                     if (mon.GetComponent<Function>()) {
@@ -252,7 +234,8 @@ public static class Settings {
                                         trit.SetState(trit.state, 0);
                                 }
                             }
-
+                            else if (trans.tag == "WAYPOINT")
+                                trans.GetComponent<Waypoint>().point.GetComponent<Renderer>().material.color = offColor;
                         }
 
                     }
@@ -469,16 +452,16 @@ public static class Settings {
 
         mainFontMat = main.mainFontMat;
         cam.backgroundColor = background;
+      //  if (VIVE) 
+        //    main.CameraRig.transform.GetChild(0).GetComponent<Camera>().backgroundColor = background;
+        
     }
 
     public static void SetPause() {
-        if (!paused) {
+        paused = !paused;
+        if (paused)
             Time.timeScale = 0f;
-            paused = true;
-        }
-        else {
+        else
             Time.timeScale = 1f;
-            paused = false;
-        }
     }
 }

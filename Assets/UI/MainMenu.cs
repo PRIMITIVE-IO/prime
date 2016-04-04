@@ -101,40 +101,40 @@ public class MainMenu : MonoBehaviour {
         // pause / ff;
         FF = new GameObject();
         FF.name = "Fast Forward";
-        FF.transform.SetParent(transform, false);
+        FF.transform.SetParent(main.transform, false);
         FF.transform.Rotate(Vector3.right * 90f);
 
         Polygon arr1 = Items.NewPoly(false);
         arr1.transform.SetParent(FF.transform, false);
-        arr1.Draw3DPoly(new Vector3[3] { new Vector3(-30f, 0f, 20f), Vector3.zero, new Vector3(-30f, 0f, -20f) }, new int[3] { 0, 1, 2 });
+        arr1.Draw3DPoly(new Vector3[3] { new Vector3(-3f * Settings.globalScale, 0f, 2f * Settings.globalScale), Vector3.zero, new Vector3(-3f * Settings.globalScale, 0f, -2f * Settings.globalScale) }, new int[3] { 0, 1, 2 });
         arr1.rend.material = Settings.transMat;
         arr1.gameObject.SetActive(false);
 
         arr1 = Items.NewPoly(false);
         arr1.transform.SetParent(FF.transform, false);
-        arr1.Draw3DPoly(new Vector3[3] { new Vector3(-30f, 0f, 20f), Vector3.zero, new Vector3(-30f, 0f, -20f) }, new int[3] { 0, 1, 2 });
+        arr1.Draw3DPoly(new Vector3[3] { new Vector3(-3f * Settings.globalScale, 0f, 2f * Settings.globalScale), Vector3.zero, new Vector3(-3f * Settings.globalScale, 0f, -2f * Settings.globalScale) }, new int[3] { 0, 1, 2 });
         arr1.rend.material = Settings.transMat;
-        arr1.transform.Translate(Vector3.right * 7f * Settings.globalScale);
+        arr1.transform.Translate(Vector3.right * 3f * Settings.globalScale);
         arr1.gameObject.SetActive(false);
 
         // pause;
         Pause = new GameObject();
         Pause.name = "Pause";
-        Pause.transform.SetParent(transform, false);
+        Pause.transform.SetParent(main.transform, false);
         Pause.transform.Rotate(Vector3.right * 90f);
 
         Polygon rect1 = Items.NewPoly(false);
         rect1.transform.SetParent(Pause.transform, false);
-        rect1.DrawRect(15f, 40f, 0f);
+        rect1.DrawRect(1.5f * Settings.globalScale, 4f * Settings.globalScale, 0f);
         rect1.rend.material = Settings.transMat;
-        rect1.transform.Translate(Vector3.right * -2f * Settings.globalScale);
+        rect1.transform.Translate(Vector3.right * -1f * Settings.globalScale);
         rect1.gameObject.SetActive(false);
 
         rect1 = Items.NewPoly(false);
         rect1.transform.SetParent(Pause.transform, false);
-        rect1.DrawRect(15f, 40f, 0f);
+        rect1.DrawRect(1.5f * Settings.globalScale, 4f * Settings.globalScale, 0f);
         rect1.rend.material = Settings.transMat;
-        rect1.transform.Translate(Vector3.right * 2f * Settings.globalScale);
+        rect1.transform.Translate(Vector3.right * 1f * Settings.globalScale);
         rect1.gameObject.SetActive(false);
 
     }
@@ -356,6 +356,13 @@ public class MainMenu : MonoBehaviour {
             tempPoly.StartCoroutine(tempPoly.SetColor(startColor, 0));
             tempPoly.StartCoroutine(tempPoly.SetColor(endColor, 120));
         }
+    }
+
+    public void SetIPS() {
+        if (Settings.realCountDown == 0)
+            currIPS.Set("0.0");
+        else
+            currIPS.Set((Mathf.Round(1f / ((float)Settings.realCountDown * .002f)) * .1f).ToString());
     }
 
     void Update() {

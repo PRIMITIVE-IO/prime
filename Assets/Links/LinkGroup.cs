@@ -133,6 +133,8 @@ public class LinkGroup : GraphicalController {
 
     public void Establish() {
         // add 2 existing escape links from caller;
+        if (caller == null)
+            return;
         routeSeq.Add(caller.routingWPs[0]);
         AddLink(caller.escLink1, true, true);
         AddLink(caller.escLink2, true, true);
@@ -339,17 +341,17 @@ public class LinkGroup : GraphicalController {
                     twoWayPair.transform.localScale = new Vector3(twoWayPair.transform.localScale.x, twoWayPair.transform.localScale.y, 0f);
                     twoWayPair.transform.position = link.From.transform.position;
                 }
-                else 
+                else
                     twoWayPair.GetComponent<Polygon>().DrawLine(new Vector3[] { Vector3.zero, Vector3.zero }, link.LW, false, 2);
-                
+
             }
         }
 
         // send vars along each link / if two-way -> include trailing link;
-        for (int ii = 0; ii < Links.Count; ii++) {
+        for (int ii = 0; ii < Links.Count; ii++)
             if (Links[ii].gameObject.activeInHierarchy)
                 yield return Links[ii].StartCoroutine(Links[ii].SendAB(cloneLinks[ii], forRev[ii], System.Convert.ToInt16(Links[ii].GetLength() * Settings.realCountDown / speedFactor), (values != null && values.Length > 0) ? values[0] : 0));
-        }
+
 
         // Continue the link animation to split LinkGroups;
         for (int g = 0; g < afterSplit.Count - 1; ++g)

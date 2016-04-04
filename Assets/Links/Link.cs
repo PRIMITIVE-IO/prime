@@ -61,7 +61,7 @@ public abstract class Link : MonoBehaviour {
 
         if (!forwards)
             tempFinal = Reverse(tempFinal);
-        tempFinal = OffsetLine(tempFinal, Clones.IndexOf(instance));
+        //tempFinal = OffsetLine(tempFinal, Clones.IndexOf(instance));
 
         // animate;
         for (int ii = 1; ii < sendCD; ii++) {
@@ -70,7 +70,7 @@ public abstract class Link : MonoBehaviour {
                 if (!straightLink) {
                     instance.DrawLine(lerpPts, LW, false, 2);
                     if (follower) {
-                        followLerpPts = LerpLine(tempFinal, 0f, (float)ii / (float)sendCD);
+                        followLerpPts = LerpLine(tempFinal, 0f, (float)(sendCD - ii) / (float)sendCD);
                         instance.twoWayPair.DrawLine(followLerpPts, LW, false, 2);
                     }
                 }
@@ -81,15 +81,28 @@ public abstract class Link : MonoBehaviour {
                     if (follower) {
                         instance.twoWayPair.transform.localPosition = Vector3.Lerp(tempFinal[0], lerpPts[0], .5f);
                         instance.twoWayPair.transform.localScale = new Vector3(LW * .5f, LW * .5f, Vector3.Distance(tempFinal[0], lerpPts[0]));
-                        // instance.twoWayPair.transform.LookAt(To.transform);  // fix stack d;
                         instance.twoWayPair.transform.LookAt(transform.TransformPoint(lerpPts[0]));
                     }
                 }
 
                 if (SendingVar)
-                    SendingVar.transform.localPosition = lerpPts[0];
+                    SendingVar.transform.localPosition = lerpPts[0];                    
+                
             }
             yield return null;
+        }
+
+        if (follower) {
+            // final position for following link;
+            if (!straightLink) {
+                followLerpPts = LerpLine(tempFinal, 0f, 1f);
+                instance.twoWayPair.DrawLine(followLerpPts, LW, false, 2);
+            }
+            else {
+                instance.twoWayPair.transform.localPosition = Vector3.Lerp(tempFinal[0], tempFinal[1], .5f);
+                instance.twoWayPair.transform.localScale = new Vector3(LW * .5f, LW * .5f, Vector3.Distance(tempFinal[0], tempFinal[1]));
+                instance.twoWayPair.transform.LookAt(transform.TransformPoint(tempFinal[1]));
+            }
         }
 
     }
@@ -102,7 +115,7 @@ public abstract class Link : MonoBehaviour {
         float intStackD = (float)ind * stackD;
 
         for (int ii = 0; ii < passLine.Length; ii++)
-            retLine[ii] = new Vector3(passLine[ii].x + offD, passLine[ii].y + intStackD, passLine[ii].z + offD);
+            retLine[ii] = new Vector3(passLine[ii].x, passLine[ii].y + intStackD, passLine[ii].z);
 
         return retLine;
     }
@@ -117,6 +130,8 @@ public abstract class Link : MonoBehaviour {
     }
 
     public IEnumerator SetState(Polygon instance, int passState, int passCD) {
+        if (!instance.gameObject.activeInHierarchy)
+            instance.gameObject.SetActive(true);
         instance.StartCoroutine(instance.SetColor(colorList[passState], passCD));
         instance.state = passState;
 
@@ -131,6 +146,7 @@ public abstract class Link : MonoBehaviour {
 
         Polygon l = cloneLink.GetComponent<Polygon>();
         l.clonerLG = clonerLG;
+      //  l.ancTrans = passAncTrans;
         Clones.Add(l);
 
         return l;
@@ -171,7 +187,7 @@ public abstract class Link : MonoBehaviour {
             update = false;
             ovrRide = false;
         }
-        else if (reset && gameObject.activeInHierarchy) {
+        else if (reset) {
             // showing with a theme change;
             foreach (Polygon clone in Clones)
                 if (clone.gameObject.activeInHierarchy)

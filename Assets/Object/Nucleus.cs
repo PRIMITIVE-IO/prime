@@ -11,7 +11,7 @@ public class Nucleus : MonoBehaviour {
     // Persistent Objects;
     public List<HoldFunct> NucList = new List<HoldFunct>(); // list of Holding functions in nucleus;
     public List<Polygon> sectionList = new List<Polygon>();
-    List<List<Vector>> groupList = new List<List<Vector>>();
+    public List<List<Vector>> groupList = new List<List<Vector>>();
 
     GameObject ring;
     public Polygon filler;
@@ -66,9 +66,8 @@ public class Nucleus : MonoBehaviour {
 
         // create dataVec and insert;
         DataVec dv = Items.NewData(new GameObject(), data.value);
-        newHold.returnWP.Hold(0);
-        dv.transform.SetParent(newHold.returnWP.transform, false);
-        SetDataHold(dv, newHold.inputWPs[0]);
+        newHold.returnWP.Hold(0);        
+        AttachDataHold(dv, newHold);
         groupList[0].Add(dv);
 
         // update;
@@ -80,10 +79,12 @@ public class Nucleus : MonoBehaviour {
         passHold.transform.SetParent(transform, false);
     }
 
-    void SetDataHold(DataVec dataContScript, Waypoint holdWay) {
-        dataContScript.transform.position = holdWay.transform.position;
-        holdWay.OrientName(1);
-        holdWay.StartCoroutine(holdWay.SetState(1, 0));
+    void AttachDataHold(DataVec dV, HoldFunct hF) {
+        dV.transform.SetParent(hF.returnWP.transform, false);
+        hF.varList.Add(dV);
+        hF.inputWPs[0].OrientName(1);
+        hF.inputWPs[0].StartCoroutine(hF.inputWPs[0].SetState(1, 0));
+
     }
 
     public List<Vector> NewVarGroup() {
@@ -151,11 +152,11 @@ public class Nucleus : MonoBehaviour {
         // set nuc rotation to face forward;
         transform.localEulerAngles = new Vector3(0f, -biAlpha + edgePad + gap * 360f * .5f, 0f);
 
+        float r;
         if (NucList.Count < 8) {
             // Filler "fills in" empty space up to 8 vars;
-            filler.curPrct = Mathf.Lerp(0f, fillerAlph / 360f, lerp);
-            filler.curR = Mathf.Lerp(3f * Settings.globalScale, nucR, lerp);
-            filler.DrawRing(filler.curR + ringTh * .5f, filler.curR, filler.curPrct, 0f);
+            r = Mathf.Lerp(3f * Settings.globalScale, nucR, lerp);
+            filler.DrawRing(r + ringTh * .5f, r, Mathf.Lerp(0f, fillerAlph / 360f, lerp), 0f);
         }
 
         // redraw group wedges;
@@ -166,9 +167,8 @@ public class Nucleus : MonoBehaviour {
         foreach (Polygon sec in sectionList) {
             varCount = groupList[count].Count;
             prct = (float)varCount / (float)NucList.Count * (1f - fillerAlph / 360f) - gap;
-            sec.curPrct = Mathf.Lerp(exp ? 0f : prct, exp ? prct : 0f, lerp);
-            sec.curR = Mathf.Lerp(exp ? 3f * Settings.globalScale : nucR, exp ? nucR : 3f * Settings.globalScale, lerp);
-            sec.DrawRing(sec.curR + ringTh, sec.curR, sec.curPrct, 0f);
+            r = Mathf.Lerp(exp ? 3f * Settings.globalScale : nucR, exp ? nucR : 3f * Settings.globalScale, lerp);
+            sec.DrawRing(r + ringTh, r, Mathf.Lerp(exp ? 0f : prct, exp ? prct : 0f, lerp), 0f);
             sec.transform.localEulerAngles = new Vector3(0f, prevVars * incAlph - edgePad, 0f);
             prevVars += varCount;
             count++;

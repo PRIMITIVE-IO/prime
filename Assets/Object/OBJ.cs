@@ -83,11 +83,10 @@ public class OBJ : MonoBehaviour {
 
             newFC.LoadFunctFromAST(f.Expr, f.Parameters);
             newFC.parentObj = this;
-
-            //   newFC.Explode(false, true, false, null);
-
+            
             // Clean up functionC contents;
             newFC.Comb();
+         //   newFC.Explode(false, false, false, null);
 
             /*
             foreach(CallFunct callF in newFC.callList)
@@ -117,13 +116,21 @@ public class OBJ : MonoBehaviour {
             mode = 1;
             privMem.gameObject.SetActive(true);
         }
-        else
+        else {
             mode = 0;
 
+            // ensure that functions are collapsed;
+            foreach (FunctCont fC in privMem.functCList)
+                if (fC.exp)
+                    fC.Explode(false, false, false, null);
+
+            foreach (FunctCont fC in pubMem.functCList)
+                if (fC.exp)
+                    fC.Explode(false, false, false, null);
+        }
+
         // Animate explode/collapse of membranes/nucleus;
-        privMem.gameObject.SetActive(true);
-        privMem.Explode(passExp, false, anim);
-        //pubMem.Explode(passExp, false, anim);
+        privMem.Explode(passExp, false, anim);       
         nucleus.Explode(passExp, anim);
 
         // Grow/shrink object label;

@@ -16,9 +16,12 @@ public class Polygon : MonoBehaviour {
     // Link Vars;
     public LinkGroup clonerLG;
     public Polygon twoWayPair;
+    public Transform ancTrans;
 
     // DRAW Functions;
     public void DrawCirc(float R, float prct, float h) {
+        curPrct = prct;
+        curR = R;
         int side = Mathf.CeilToInt((R * 2f * Mathf.PI + 15f) * prct);
         Vector3[] skinList = new Vector3[side + 1];
         int[] indList = new int[side * 3];
@@ -65,7 +68,9 @@ public class Polygon : MonoBehaviour {
     }
 
     public void DrawRing(float R1, float R2, float prct, float h) {
+        curR = (R1 + R2) * .5f;
         prct = Mathf.Abs(prct);
+        curPrct = prct;
         int side = System.Convert.ToInt16(((R1 * 2f * Mathf.PI + 15f * Settings.globalScale) / Settings.globalScale) * prct);
 
         Vector3[] skinList = new Vector3[side * 2];

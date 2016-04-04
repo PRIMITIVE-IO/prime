@@ -19,6 +19,7 @@ public class ViveInput : MonoBehaviour {
     int rightState = 1;
     public float[] movingAve = new float[10] { 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f };
     int currPlace = 0;
+    float rPrct = 0f;
 
     // raycast vars;
     Ray[] rayCone = new Ray[200];
@@ -168,8 +169,11 @@ public class ViveInput : MonoBehaviour {
                     if (hit.transform.tag == "BOUNDINGBOX" || hit.transform.name == "Point" || hit.transform.tag == "NUCLEUS") {
                         // set new hovTarget;
                         Transform oldHovTarget = hovTarget;
-                        if (hit.transform.tag == "BOUNDINGBOX")
-                            hovTarget = main.HoverHighlight(hit.transform.gameObject).transform; // find function for bounding box (old target gets dehighlighted....fix this);
+                        if (hit.transform.tag == "BOUNDINGBOX") {
+                            IOFunct retIO = main.HoverHighlight(hit.transform.gameObject);
+                            if (retIO != null)
+                                hovTarget = retIO.transform; // find function for bounding box (old target gets dehighlighted....fix this);
+                        }
                         else
                             hovTarget = hit.transform;
 
@@ -475,79 +479,6 @@ public class ViveInput : MonoBehaviour {
 
     // Handlers;
     void HandleControllerButtons() {
-        //LEFT HAND;
-        if (leftContIdx >= 0 && leftTracker.isValid) {
-            var leftInput = SteamVR_Controller.Input(leftContIdx);
-
-            // left TRIGGER;
-            if (leftInput.GetPressDown(trigger)) {
-                // down;
-
-            }
-            else if (leftInput.GetPress(trigger)) {
-                // hold;
-
-            }
-            else if (leftInput.GetPressUp(trigger)) {
-                // up;
-
-
-            }
-
-            //left GRIP
-            if (leftInput.GetPressDown(grip)) {
-                // down;
-
-            }
-            else if (leftInput.GetPressUp(grip)) {
-                // up;
-
-
-            }
-
-            //left TOUCH;
-            if (leftInput.GetTouchDown(touchPress)) {
-                // touching down;
-                leftPreviousTouch = leftInput.GetAxis(touchAxis);
-                leftXTouchDist = 0;
-                leftYTouchDist = 0;
-            }
-            else if (leftInput.GetTouch(touchPress)) {
-                // SWIPE;
-                Vector2 touchPos = leftInput.GetAxis(touchAxis);
-                Vector2 dist = touchPos - leftPreviousTouch;
-                if (Mathf.Abs(dist.x) > Mathf.Abs(dist.y) * 2) {
-                    leftXTouchDist += dist.x;
-                    if (leftXTouchDist < -LEFTXTRIGGERDIST) {
-                        // swiping left;
-                        leftXTouchDist += LEFTXTRIGGERDIST;
-                        leftInput.TriggerHapticPulse();
-                    }
-                    else if (leftXTouchDist > LEFTXTRIGGERDIST) {
-                        // swiping right;
-                        leftXTouchDist -= LEFTXTRIGGERDIST;
-                        leftInput.TriggerHapticPulse();
-                    }
-                }
-                else if (Mathf.Abs(dist.y) > Mathf.Abs(dist.x) * 2) {
-                    // swiping up;
-                    leftYTouchDist += dist.y;
-                }
-
-                leftPreviousTouch = touchPos;
-            }
-
-            //left press trackpad;
-            if (leftInput.GetPressDown(touchPress)) {
-
-            }
-
-            //left red button
-            if (leftInput.GetPressDown(redButton)) {
-
-            }
-        }
-
         // RIGHT HAND;
         if (rightContIdx >= 0 && rightTracker.isValid) {
             var rightInput = SteamVR_Controller.Input(rightContIdx);
@@ -574,57 +505,34 @@ public class ViveInput : MonoBehaviour {
                 rightState = 1;
             }
 
-
             //right TOUCH;
-            if (rightInput.GetTouchDown(touchPress)) {
-                rightPreviousTouch = rightInput.GetAxis(touchAxis);
-                rightXTouchDist = 0;
-                rightYTouchDist = 0;
-            }
-            else if (rightInput.GetTouch(touchPress)) {
-                // RIGHT SWIPE;
+            if (rightInput.GetTouch(touchPress)) {
+                // RIGHT Touch;
                 Vector2 touchPos = rightInput.GetAxis(touchAxis);
-                Vector2 dist = touchPos - rightPreviousTouch;
-
-                if (Mathf.Abs(dist.x) > Mathf.Abs(dist.y) * 2) {
-                    rightXTouchDist += dist.x;
-
-                    if (rightXTouchDist > RIGHTXTRIGGERDIST) {
-                        // R:swipe left;
-                        rightXTouchDist -= RIGHTXTRIGGERDIST;
-
-                        rightInput.TriggerHapticPulse();
-                    }
-                    else if (rightXTouchDist < -RIGHTXTRIGGERDIST) {
-                        // R:swipe right;
-                        rightXTouchDist += RIGHTXTRIGGERDIST;
-
-                        rightInput.TriggerHapticPulse();
-                    }
-                }
-                else if (Mathf.Abs(dist.y) > Mathf.Abs(dist.x) * 2) {
-                    rightYTouchDist += dist.y;
-
-                    if (rightYTouchDist > RIGHTYTRIGGERDIST) {
-                        // R:swipe up;
-                        rightYTouchDist -= RIGHTYTRIGGERDIST * 0.66f;
-
-                        rightInput.TriggerHapticPulse();
-                    }
-                    else if (rightYTouchDist < -RIGHTYTRIGGERDIST) {
-                        // R:swipe down;
-                        rightYTouchDist += RIGHTYTRIGGERDIST * 0.66f;
-
-                        rightInput.TriggerHapticPulse();
-                    }
+                rPrct = 1f - (Mathf.Atan2(touchPos.y, touchPos.x) + Mathf.PI) / (2f * Mathf.PI) - .25f;
+                if (rPrct < 0)
+                    rPrct += 1f;
+            }
+            else if (rightInput.GetTouchUp(touchPress)) {
+                main.program.ClearInstances(true);
+                foreach (Breadcrumbs bC in main.program.ExecutionStack) {
+                    // Set future jump point;
+                    bC.jumpPoint = System.Convert.ToInt32(rPrct * (float)bC.Count);
+                    if (bC.jumpPoint > bC.Count - 2)
+                        bC.jumpPoint = bC.Count - 2;
                 }
 
-                rightPreviousTouch = touchPos;
             }
 
             //right touch press
             if (rightInput.GetPressDown(touchPress)) {
-
+                if (main.program.executing) {
+                    if (Settings.paused)
+                        main.MM.FadeOut(main.MM.FF);
+                    else
+                        main.MM.FadeOut(main.MM.Pause);
+                    Settings.SetPause();
+                }
             }
 
             //right red button
@@ -636,22 +544,99 @@ public class ViveInput : MonoBehaviour {
                 }
                 else if (main.CE.gameObject.activeInHierarchy)
                     main.CE.Close();
-
             }
-
         }
     }
+
+    /*
+     //LEFT HAND;
+            if (leftContIdx >= 0 && leftTracker.isValid) {
+                var leftInput = SteamVR_Controller.Input(leftContIdx);
+
+                // left TRIGGER;
+                if (leftInput.GetPressDown(trigger)) {
+                    // down;
+
+                }
+                else if (leftInput.GetPress(trigger)) {
+                    // hold;
+
+                }
+                else if (leftInput.GetPressUp(trigger)) {
+                    // up;
+
+
+                }
+
+                //left GRIP
+                if (leftInput.GetPressDown(grip)) {
+                    // down;
+
+                }
+                else if (leftInput.GetPressUp(grip)) {
+                    // up;
+
+
+                }
+
+                //left TOUCH;
+                if (leftInput.GetTouchDown(touchPress)) {
+                    // touching down;
+                    leftPreviousTouch = leftInput.GetAxis(touchAxis);
+                    leftXTouchDist = 0;
+                    leftYTouchDist = 0;
+                }
+                else if (leftInput.GetTouch(touchPress)) {
+                    // SWIPE;
+                    Vector2 touchPos = leftInput.GetAxis(touchAxis);
+                    Vector2 dist = touchPos - leftPreviousTouch;
+                    if (Mathf.Abs(dist.x) > Mathf.Abs(dist.y) * 2) {
+                        leftXTouchDist += dist.x;
+                        if (leftXTouchDist < -LEFTXTRIGGERDIST) {
+                            // swiping left;
+                            leftXTouchDist += LEFTXTRIGGERDIST;
+                            leftInput.TriggerHapticPulse();
+                        }
+                        else if (leftXTouchDist > LEFTXTRIGGERDIST) {
+                            // swiping right;
+                            leftXTouchDist -= LEFTXTRIGGERDIST;
+                            leftInput.TriggerHapticPulse();
+                        }
+                    }
+                    else if (Mathf.Abs(dist.y) > Mathf.Abs(dist.x) * 2) {
+                        // swiping up;
+                        leftYTouchDist += dist.y;
+                    }
+
+                    leftPreviousTouch = touchPos;
+                }
+
+                //left press trackpad;
+                if (leftInput.GetPressDown(touchPress)) {
+
+                }
+
+                //left red button
+                if (leftInput.GetPressDown(redButton)) {
+
+                }
+            }
+            */
 
     // Update;
     void Update() {
         //handle inputs
         if (useVive) {
+            if (Input.GetKeyDown(KeyCode.BackQuote))
+                main.MM.ScrollTheme(true);
+
             if (rightTracker.isValid)
                 RaycastAndDraw();
 
             HandleControllerButtons();
 
             if (main.CE.gameObject.activeInHierarchy) {
+                // snap CE to right controller position;
                 main.CE.transform.position = rightController.transform.position;
                 main.CE.transform.rotation = rightController.transform.rotation;
 
@@ -669,8 +654,18 @@ public class ViveInput : MonoBehaviour {
                     bc.Clock.transform.rotation = rightController.transform.rotation;
                     bc.Clock.transform.Translate(Vector3.forward * -5f * Settings.globalScale);
                 }
-
             }
+
+            // snap pause and FF objects to right controller position;
+            main.MM.Pause.transform.position = rightController.transform.position;
+            main.MM.Pause.transform.rotation = rightController.transform.rotation;
+            main.MM.Pause.transform.Translate(Vector3.up * 2f * Settings.globalScale);
+            main.MM.Pause.transform.Translate(Vector3.forward * -5f * Settings.globalScale);
+
+            main.MM.FF.transform.position = rightController.transform.position;
+            main.MM.FF.transform.rotation = rightController.transform.rotation;
+            main.MM.FF.transform.Translate(Vector3.up * 2f * Settings.globalScale);
+            main.MM.FF.transform.Translate(Vector3.forward * -5f * Settings.globalScale);
         }
 
     }

@@ -29,8 +29,6 @@ public class Main : MonoBehaviour {
     CameraClickAndDrag ccD;
     public Camera viveCam; // prefab;
 
-    Vector3 vrStartPos = new Vector3(0f, .6f, 0f);
-
     // Selection Vars;
     public OBJ selectedOBJ;
     public Function selectedFunction;
@@ -42,9 +40,6 @@ public class Main : MonoBehaviour {
 
     // input;
     int accumulator = 0;
-    int holdCount = 0;
-    int upCount = 0;
-    int downCount = 0;
 
     string parseFile = "Program_RSA.txt";
 
@@ -53,23 +48,12 @@ public class Main : MonoBehaviour {
         Settings.InitMaterials(this);
         Shapes.InitShapes();
 
-        if (!Settings.VIVE) {
-            cam.gameObject.SetActive(true);
-            MM.GetComponent<Canvas>().worldCamera = cam;
-        }
-        else
-            CameraRig.SetActive(true);
-
-        if (!Settings.vrMode) {
-            cam.orthographic = true;
-            MM.GetComponent<Canvas>().planeDistance = 10f;
-        }
-        else {
-            cam.orthographic = false;
-            cam.transform.eulerAngles = Vector3.zero;
-            cam.transform.position = vrStartPos;
-            MM.GetComponent<Canvas>().planeDistance = .5f;
-        }
+        // select 2D cam or Vive Cam depending on presence of Vive;
+        cam.gameObject.SetActive(!Settings.VIVE);
+        MM.GetComponent<Canvas>().worldCamera = cam;
+        CameraRig.SetActive(Settings.VIVE);
+        cam.orthographic = !Settings.vrMode;
+        MM.GetComponent<Canvas>().planeDistance = .5f;
 
         if (Settings.VIVE)
             cam = viveCam;
@@ -79,11 +63,7 @@ public class Main : MonoBehaviour {
         Settings.SetTheme("TRON", cam);
 
         // Parse grammar and create program -> create layout from AST;
-        Parser p;
-        if (Settings.gear)
-            p = new Parser(AndroidLoader.file, false);
-        else
-            p = new Parser(parseFile, true);
+        Parser p = new Parser(parseFile, true);
         program = p.GetProgram();
         program.transform.SetParent(transform, false);
         program.Init(parseFile);
@@ -215,7 +195,7 @@ public class Main : MonoBehaviour {
     }
 
     // INPUT Functions;     
-    void InputHandler(int passInput) {
+    public void InputHandler(int passInput) {
         // Menu toggle;
         if (passInput == 2 && !Settings.gear) {
             if (!program.executing && program.ExecutionStack.Count > 0) {
@@ -334,9 +314,6 @@ public class Main : MonoBehaviour {
 
     // UPDATE;
     void Update() {
-        if (Input.GetKeyDown(KeyCode.BackQuote))
-            MM.ScrollTheme(true);
-
         if (Settings.VIVE)
             return;
 
@@ -346,13 +323,9 @@ public class Main : MonoBehaviour {
             else
                 return;
 
-        // MOUSE / Gaze ..............
+        // MOUSE ..............
         // HIGHLIGHT: create ray from mouse point and test if it intersects with object;
-
-        if (Settings.vrMode)
-            ray = new Ray(cam.transform.position, cam.transform.TransformDirection(Vector3.forward));
-        else
-            ray = cam.ScreenPointToRay(Input.mousePosition);
+        ray = cam.ScreenPointToRay(Input.mousePosition);
 
         if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
             if (hit.transform.tag == "BOUNDINGBOX")
@@ -369,67 +342,15 @@ public class Main : MonoBehaviour {
             }
         }
 
-        if (!Settings.gear) {
-            // Input Handler Mapping;
-            if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.PageUp) || Input.GetKeyDown(KeyCode.LeftArrow))
-                InputHandler(0); // "Left Click";
-            if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.PageDown) || Input.GetKeyDown(KeyCode.RightArrow))
-                InputHandler(1); // "Right Click";
-            if (Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.Period) || Input.GetKeyDown(KeyCode.F1) || Input.GetKeyDown(KeyCode.UpArrow))
-                InputHandler(2); // "Up Arrow";
-            if (Input.GetKeyDown(KeyCode.F5) || Input.GetKeyDown(KeyCode.DownArrow))
-                InputHandler(3); // "Down Arrow";
-        }
-        else {
-            // Menu and Theme Toggle for Gear;
-            if (Input.GetMouseButtonDown(0) && !MM.shown)
-                InputHandler(0);
-
-            if (Input.GetKeyDown(KeyCode.Escape))
-                InputHandler(1);
-
-            if (Input.GetMouseButton(0))
-                holdCount++;
-            else
-                holdCount = 0;
-
-            if (holdCount > 50) {
-                if (!program.executing && program.ExecutionStack.Count > 0) {
-                    program.ClearInstances(false);
-                    foreach (Breadcrumbs bC in program.ExecutionStack)
-                        Destroy(bC.Clock);
-                    program.ExecutionStack.Clear();
-                }
-                else
-                    MM.Show(!MM.shown);
-                holdCount = 0;
-                return;
-            }
-
-            if (Input.GetAxis("Mouse Y") > 0f)
-                upCount++;
-            else
-                upCount = 0;
-
-            if (Input.GetAxis("Mouse Y") < 0f)
-                downCount++;
-            else
-                downCount = 0;
-
-            if (upCount > 5) {
-                if (MM.shown)
-                    InputHandler(1);
-                upCount = 0;
-            }
-
-            if (downCount > 5) {
-                if (MM.shown)
-                    InputHandler(0);
-                downCount = 0;
-            }
-
-        }
-
+        // Input Handler Mapping;
+        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.PageUp) || Input.GetKeyDown(KeyCode.LeftArrow))
+            InputHandler(0); // "Left Click";
+        if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.PageDown) || Input.GetKeyDown(KeyCode.RightArrow))
+            InputHandler(1); // "Right Click";
+        if (Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.Period) || Input.GetKeyDown(KeyCode.F1) || Input.GetKeyDown(KeyCode.UpArrow))
+            InputHandler(2); // "Up Arrow";
+        if (Input.GetKeyDown(KeyCode.F5) || Input.GetKeyDown(KeyCode.DownArrow))
+            InputHandler(3); // "Down Arrow";
 
         // KEYBOARD............
         if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))
