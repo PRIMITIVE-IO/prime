@@ -327,6 +327,7 @@ public class FunctCont : GraphicalController {
         SmartClone();
         yield return ioFunct.StartCoroutine(ioFunct.SetState(2, Settings.realCountDown));
 
+        //ioFunct.DullOutline();
         ioFunct.cycler = ioFunct.StartCoroutine(ioFunct.Cycle());
         //        if (Settings.ExplodeSolve)
         //          Explode(true, true, 0, false);

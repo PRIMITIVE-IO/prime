@@ -14,10 +14,10 @@ public abstract class Function : Monad {
 
     // Persistent Objects;
     // Objects that build function;
-    protected List<Renderer> outlineModels = new List<Renderer>(); // container of outline models in funct for lighting;
-    protected List<Renderer> backModels = new List<Renderer>(); // container for back models;
-    protected List<Renderer> OpList = new List<Renderer>(); // container of operation gameobjects;
-    public List<Renderer> machineModels = new List<Renderer>(); // container of machinery models;
+    protected List<Polygon> outlineModels = new List<Polygon>(); // container of outline models in funct for lighting;
+    protected List<Polygon> backModels = new List<Polygon>(); // container for back models;
+    protected List<Polygon> OpList = new List<Polygon>(); // container of operation gameobjects;
+    public List<Polygon> machineModels = new List<Polygon>(); // container of machinery models;
     public List<StraightLink> internalLinks = new List<StraightLink>();
     public List<StraightLink> shiftLinks = new List<StraightLink>();
 
@@ -75,12 +75,14 @@ public abstract class Function : Monad {
 
         foreach (Polygon outline in back.outlines) {
             outline.transform.SetParent(baseGO.transform, false);
-            outlineModels.Add(outline.rend);
+            outline.colorList = outlineColorList;
+            outlineModels.Add(outline);
         }
 
         foreach (Polygon flatBase in back.flatBases) {
             flatBase.transform.SetParent(baseGO.transform, false);
-            backModels.Add(flatBase.rend);
+            flatBase.colorList = backColorList;
+            backModels.Add(flatBase);
         }
 
         if (backType == 3) {
@@ -95,7 +97,7 @@ public abstract class Function : Monad {
 
     public virtual void DrawMachinery() {
         // init colors of machine models;
-        SetColor(machineModels, machColorList[1], 1f);
+        SetStates(machineModels, 1, 0);
 
         //  label = Items.NewText(name, false, 20, TextAnchor.MiddleLeft, true);
         //  label.transform.SetParent(transform, false);
@@ -143,10 +145,8 @@ public abstract class Function : Monad {
     }
 
     public virtual void SmartDestroy() {
-        if (Clones.Count > 0) {
-            GameObject mc = Clones.Pop();
-            Destroy(mc);
-        }
+        if (Clones.Count > 0)
+            Destroy(Clones.Pop());
     }
 
     public override void AddWaypoint(Waypoint passWay, Vector3 position, string wayType) {
@@ -182,16 +182,17 @@ public abstract class Function : Monad {
     public virtual IEnumerator SetState(int passState, int passCD) {
         state = passState;
 
-        // animate;
-        for (int ii = passCD; ii > 1; ii--) {
-            Stater(1f / ii);
-            yield return null;
-        }
+        SetStates(outlineModels, state, passCD);
+        SetStates(backModels, state, passCD);
+        SetStates(OpList, state, passCD);
 
-        // on complete;
-        Stater(1f);
         if (state == 4)
             StartCoroutine(Cycle());
+
+        // wait loop;
+        for (int ii = passCD; ii > 0; ii--)
+            yield return null;
+
     }
 
     public override void Show(bool passShow) {
@@ -214,24 +215,12 @@ public abstract class Function : Monad {
         }
     }
 
-    protected IEnumerator Discharge(int passCD) {
-        foreach (Renderer rend in machineModels) {
-            rend.material.color = Settings.onColor;
+    protected void Discharge(int passCD) {
+        foreach (Polygon poly in machineModels) {
+            poly.SetState(2, 0);
+            poly.SetState(1, passCD);
         }
 
-        // animate;
-        for (int ii = passCD; ii > 1; ii--) {
-            foreach (Renderer rend in machineModels) {
-                rend.material.color = Color.Lerp(rend.material.color, Settings.dimColor, (float)(passCD - ii) / passCD);
-            }
-            // yield return new WaitForFixedUpdate();
-            yield return null;
-        }
-
-        // on complete;
-        foreach (Renderer rend in machineModels) {
-            rend.material.color = Settings.dimColor;
-        }
     }
 
     // ANIMATION Functions;
@@ -252,49 +241,63 @@ public abstract class Function : Monad {
 
     }
 
-    void Stater(float lerp) {
-        SetColor(outlineModels, outlineColorList[state], lerp);
-        SetColor(backModels, backColorList[state], lerp);
-
-        // set all Operators to pass state;
-        if (name == "MULT" || name == "MOD") // dark;
-            SetColor(OpList, machColorList[state], lerp);
-        else // light;
-            SetColor(OpList, outlineColorList[state], lerp);
+    protected void SetStates(List<Polygon> passPolyList, int passState, int passCD) {
+        foreach (Polygon poly in passPolyList)
+            poly.SetState(passState, passCD);
     }
 
-    protected void SetColor(List<Renderer> passRendList, Color setColor, float lerp) {
-        foreach (Renderer rend in passRendList)
-            if (rend.material.HasProperty("_Color") && rend.tag != "TRIT")
-                rend.material.SetColor("_Color", Color.Lerp(rend.material.color, setColor, lerp));
+    public void ResetColors() {
+        outlineColorList = new Color[5] { Settings.noColor, Settings.outOffColor, Settings.onColor, Settings.dimColor, Settings.errorColor };
+        backColorList = new Color[5] { Settings.noColor, Settings.backOffColor, Settings.backOnColor, Settings.dimColor, Settings.errorColor };
+        machColorList = new Color[5] { Settings.noColor, Settings.offColor, Settings.backOnColor, Settings.dimColor, Settings.errorColor };
+
+        foreach (Polygon poly in outlineModels)
+            poly.colorList = outlineColorList;
+        foreach (Polygon poly in backModels)
+            poly.colorList = backColorList;
+        foreach (Polygon poly in machineModels)
+            poly.colorList = machColorList;
+        foreach (Polygon poly in OpList) {
+            poly.colorList = backColorList;
+            if (name == "MULT" || name == "MOD") {
+                poly.colorList[1] = machColorList[1];
+                poly.colorList[2] = machColorList[1];
+            }
+        }
+
+        SetStates(outlineModels, state, 0);
+        SetStates(backModels, state, 0);
+        SetStates(machineModels, state, 0);
+        SetStates(OpList, state, 0);
+    }
+
+    public void DullOutline() {
+        SetStates(outlineModels, 1, 0);
     }
 
     public IEnumerator Cycle() {
         // toggle between on color and 1/2 off color to display "waiting" state;
         cycling = true;
         int cycCD = Settings.cycleCD;
-        Color midCol = Color.Lerp(backColorList[1], backColorList[state], .5f);
+        foreach (Polygon poly in backModels)
+            poly.colorList[3] = Color.Lerp(backColorList[1], backColorList[2], .5f);
 
         // animate to mid color;
-        for (int ii = cycCD; ii > 0; ii--) {
-            SetColor(backModels, midCol, (float)(cycCD - ii) / cycCD);
-            //  yield return new WaitForFixedUpdate();
+        SetStates(backModels, 3, cycCD);
+        for (int ii = cycCD; ii > 0; ii--)
             yield return null;
-        }
 
         // animate to on color;
-        for (int jj = cycCD; jj > 0; jj--) {
-            SetColor(backModels, backColorList[1], (float)(cycCD - jj) / cycCD);
-            // yield return new WaitForFixedUpdate();
+        SetStates(backModels, 1, cycCD);
+        for (int jj = cycCD; jj > 0; jj--)
             yield return null;
-        }
-        SetColor(backModels, backColorList[1], 1f);
+
+        SetStates(backModels, 1, 0);
 
         // restart cycle;
         if (cycling)
             cycler = StartCoroutine(Cycle());
-        else
-            SetColor(backModels, backColorList[1], 0);
+
     }
 
     public void StopCycle() {
@@ -302,6 +305,7 @@ public abstract class Function : Monad {
             StopCoroutine(cycler);
             cycler = null;
             cycling = false;
+            StartCoroutine(SetState(1, 0));
         }
     }
 
@@ -323,15 +327,15 @@ public abstract class Function : Monad {
 
         // First find a center for bounds;
         Vector3 center = Vector3.zero;
-        foreach (Renderer model in outlineModels)
-            center += model.bounds.center;
+        foreach (Polygon model in outlineModels)
+            center += model.rend.bounds.center;
         center /= outlineModels.Count; //center is average center of children
 
         //calculate the bounds by creating a zero sized 'Bounds' at center; 
         Bounds bounds = new Bounds(center, Vector3.zero);
 
-        foreach (Renderer model in outlineModels)
-            bounds.Encapsulate(model.bounds);
+        foreach (Polygon model in outlineModels)
+            bounds.Encapsulate(model.rend.bounds);
 
         // reset orientation;
         transform.rotation = curr;

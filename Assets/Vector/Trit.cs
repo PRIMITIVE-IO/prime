@@ -16,7 +16,6 @@ public class Trit : MonoBehaviour {
     public string type;
 
     // Calibration Vars;
-    public Color[] colorList = new Color[4] { Settings.offColor, Settings.posColor, Settings.negColor, Settings.noColor };
 
     // ACTION Functions;
     public void SetState(int passState, int passCD) {
@@ -28,8 +27,13 @@ public class Trit : MonoBehaviour {
         else if (passState == -2)
             colInd = 3;
 
-        StartCoroutine(GetComponent<Polygon>().SetColor(colorList[colInd], passCD));
+        GetComponent<Polygon>().SetState(colInd, passCD);
 
+    }
+
+    public void ResetColors() {
+        GetComponent<Polygon>().colorList = new Color[5] { Settings.offColor, Settings.posColor, Settings.negColor, Settings.noColor, Color.white };
+        GetComponent<Polygon>().SetState(state, 0);
     }
 
     public void Show(bool passShown) {

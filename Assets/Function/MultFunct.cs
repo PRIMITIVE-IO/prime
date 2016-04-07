@@ -37,12 +37,12 @@ public class MultFunct : Function {
         mult.DrawCirc(1f * Settings.globalScale, 1f, 0f);
         mult.transform.parent = baseGO.transform;
         mult.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -Settings.varD1 * .5f);
-        OpList.Add(mult.rend);
+        OpList.Add(mult);
 
         ring = Items.NewSocket();
         ring.transform.parent = baseGO.transform;
         ring.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1);
-        machineModels.Add(ring.rend);
+        machineModels.Add(ring);
 
         base.DrawMachinery();
     }
@@ -58,7 +58,8 @@ public class MultFunct : Function {
             data1 = (DataVec)varList[0];
             data2 = (DataVec)varList[1];
 
-            OpList[0].material.color = outlineColorList[2];
+            OpList[0].colorList[2] = outlineColorList[2];
+            OpList[0].SetState(2, 0);
             ring.dat = data2;
 
             checkLevel = 0;

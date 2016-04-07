@@ -42,13 +42,13 @@ public class ModFunct : Function {
         mod.DrawCirc(modR, 1f, 0f);
         mod.transform.parent = baseGO.transform;
         mod.transform.localPosition = new Vector3(slashH - modR * .5f, .5f * Settings.globalScale, -Settings.varD1 * .5f + 1f * Settings.globalScale);
-        OpList.Add(mod.rend);
+        OpList.Add(mod);
 
         mod = Items.NewPoly(false);
         mod.DrawCirc(modR, 1f, 0f);
         mod.transform.parent = baseGO.transform;
         mod.transform.localPosition = new Vector3(-slashH + modR * .5f, .5f * Settings.globalScale, -Settings.varD1 * .5f - 1f * Settings.globalScale);
-        OpList.Add(mod.rend);
+        OpList.Add(mod);
 
         Polygon slash = Items.NewPoly(false);
         slash.transform.parent = baseGO.transform;
@@ -58,7 +58,7 @@ public class ModFunct : Function {
 
         slash.Draw3DPoly(vecArr, indList);
         slash.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -Settings.varD1 * .5f);
-        OpList.Add(slash.rend);
+        OpList.Add(slash);
 
         /*
         ring1 = Items.NewSocket();
@@ -71,13 +71,14 @@ public class ModFunct : Function {
         ring2 = Items.NewSocket();
         ring2.transform.parent = baseGO.transform;
         ring2.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1);
-        machineModels.Add(ring2.rend);
+        machineModels.Add(ring2);
 
         base.DrawMachinery();
     }
 
     public override IEnumerator GraphicalSolve(params int[] values) {
-        OpList[0].material.color = outlineColorList[2];
+        OpList[0].colorList[2] = outlineColorList[2];
+        OpList[0].SetState(2, 0);
         yield return null;
     }
 

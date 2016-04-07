@@ -41,8 +41,6 @@ public class Main : MonoBehaviour {
     // input;
     int accumulator = 0;
 
-    string parseFile = "Program_RSA.txt";
-
     // INIT Functions;
     void Awake() {
         Settings.InitMaterials(this);
@@ -62,17 +60,22 @@ public class Main : MonoBehaviour {
         Time.timeScale = 1f;
         Settings.SetTheme("TRON", cam);
 
-        // Parse grammar and create program -> create layout from AST;
-        Parser p = new Parser(parseFile, true);
-        program = p.GetProgram();
-        program.transform.SetParent(transform, false);
-        program.Init(parseFile);
+        LoadProgram("Program_RSA.txt");
 
         if (!Settings.vrMode) {
             ccD = cam.gameObject.GetComponent<CameraClickAndDrag>();
             ccD.SetOverheadPos();
             ccD.StartCoroutine(ccD.ZoomTo(gameObject, 0));
         }
+
+    }
+
+    public void LoadProgram(string passProg) {
+        // Parse grammar and create program -> create layout from AST;
+        Parser p = new Parser(passProg, true);
+        program = p.GetProgram();
+        program.transform.SetParent(transform, false);
+        program.Init(passProg);
     }
 
     // ACTION Functions;

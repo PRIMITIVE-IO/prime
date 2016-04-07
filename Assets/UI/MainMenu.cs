@@ -353,8 +353,10 @@ public class MainMenu : MonoBehaviour {
         foreach (Transform child in passGO.transform) {
             tempPoly = child.GetComponent<Polygon>();
             tempPoly.gameObject.SetActive(true);
-            tempPoly.StartCoroutine(tempPoly.SetColor(startColor, 0));
-            tempPoly.StartCoroutine(tempPoly.SetColor(endColor, 120));
+            tempPoly.colorList[0] = endColor;
+            tempPoly.colorList[1] = startColor;
+            tempPoly.SetState(1, 0);
+            tempPoly.SetState(0, 120);
         }
     }
 

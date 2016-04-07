@@ -98,10 +98,10 @@ public class IOFunct : Function {
 
         if (parentFunctCont.name == "SYSIO") {
             // hide sysIO elements;
-            foreach (Renderer ma in machineModels)
-                ma.enabled = false;
+            foreach (Polygon ma in machineModels)
+                ma.rend.enabled = false;
 
-            backModels[0].enabled = false;
+            backModels[0].rend.enabled = false;
             returnWP.Show(false, false, false);
         }
 
@@ -189,7 +189,7 @@ public class IOFunct : Function {
 
             // hide models;
             outlineModels[0].gameObject.SetActive(false);
-            foreach (Renderer mach in machineModels)
+            foreach (Polygon mach in machineModels)
                 mach.gameObject.SetActive(false);
 
             internalLinks[0].Show(false, true);
@@ -225,7 +225,7 @@ public class IOFunct : Function {
 
             // show models;
             outlineModels[0].gameObject.SetActive(true);
-            foreach (Renderer mach in machineModels)
+            foreach (Polygon mach in machineModels)
                 mach.gameObject.SetActive(true);
 
             internalLinks[0].Show(true, true);
@@ -287,7 +287,7 @@ public class IOFunct : Function {
         // send all vars into funct;
 
         if (expa)
-            StartCoroutine(Discharge(40));
+            Discharge(40);
 
         // setup IO for return route;
         varList.Clear();
@@ -401,7 +401,7 @@ public class IOFunct : Function {
         Polygon flatBase = Items.NewPoly(false);
         flatBase.Extrude(skinList, indList, machThick, false);
         flatBase.transform.parent = addTo.transform;
-        machineModels.Add(flatBase.rend);
+        machineModels.Add(flatBase);
 
         flatBase.transform.Translate(Vector3.back * .5f * Settings.globalScale);
     }

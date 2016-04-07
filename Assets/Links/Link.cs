@@ -132,8 +132,7 @@ public abstract class Link : MonoBehaviour {
     public IEnumerator SetState(Polygon instance, int passState, int passCD) {
         if (!instance.gameObject.activeInHierarchy)
             instance.gameObject.SetActive(true);
-        instance.StartCoroutine(instance.SetColor(colorList[passState], passCD));
-        instance.state = passState;
+        instance.SetState(passState, passCD);
 
         yield return null;
     }

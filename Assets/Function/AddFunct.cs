@@ -37,8 +37,8 @@ public class AddFunct : Function {
     public override void DrawMachinery() {
         adder = DrawAdder(Settings.varD1);
         adder.transform.localPosition = Vector3.zero;
-        machineModels.Add(set.ring1.rend);
-        machineModels.Add(set.arrow.rend);
+        machineModels.Add(set.ring1);
+        machineModels.Add(set.arrow);
         base.DrawMachinery();
     }
 
@@ -93,9 +93,10 @@ public class AddFunct : Function {
         Polygon plus = Items.NewPoly(false);
         plus.Draw3DPoly(skinList, indList);
         plus.transform.parent = newAdder.transform;
+        plus.colorList = new Color[5] { Settings.noColor, Settings.backOffColor, Settings.backOnColor, Settings.dimColor, Settings.errorColor };
         plus.transform.Translate(Vector3.back * varD1 * .5f);
         plus.transform.Translate(Vector3.up * .5f * Settings.globalScale);
-        OpList.Add(plus.rend);
+        OpList.Add(plus);
 
         // draw SET <=();
         GameObject setGO = new GameObject();
@@ -120,7 +121,8 @@ public class AddFunct : Function {
     public override IEnumerator GraphicalSolve(params int[] values) {
 
         if (Settings.ExplodeTrits) {
-            OpList[0].material.color = outlineColorList[2];
+            OpList[0].colorList[2] = outlineColorList[2];
+            OpList[0].SetState(2, 0);
             set.data2 = data2;
 
             adderLevel = 0;
@@ -145,7 +147,8 @@ public class AddFunct : Function {
             data2 = Items.NewData(new GameObject(), filth.a2);
 
 
-            OpList[0].material.color = outlineColorList[2];
+            OpList[0].colorList[2] = outlineColorList[2];
+            OpList[0].SetState(2, 0);
             set.data2 = data2;
 
             adderLevel = 0;
@@ -157,8 +160,7 @@ public class AddFunct : Function {
         yield return StartCoroutine(SetState(1, Settings.realCountDown));
         //yield return null;
     }
-
-
+    
     void MathlessAdder() {
 
     }

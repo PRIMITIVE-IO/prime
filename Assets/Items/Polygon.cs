@@ -4,14 +4,18 @@ using System.Collections.Generic;
 
 public class Polygon : MonoBehaviour {
 
+    // Persistent References;
     public MeshFilter meshFilter;
     public MeshCollider meshCollider;
     public Renderer rend;
 
+    // Vals;
     public float curPrct;
     public float curR;
 
+    // State;
     public int state;
+    public Color[] colorList = new Color[5] { Settings.noColor, Settings.offColor, Settings.onColor, Settings.dimColor, Settings.errorColor };
 
     // Link Vars;
     public LinkGroup clonerLG;
@@ -514,18 +518,23 @@ public class Polygon : MonoBehaviour {
     }
 
     // ACTION Functions;
-    public IEnumerator SetColor(Color passColor, int passCD) {
+    public void SetState(int passState, int passCD) {
+        state = passState;
+        if (gameObject.activeInHierarchy)
+            StartCoroutine(SetColor(colorList[state], passCD));
+    }
+
+    IEnumerator SetColor(Color passColor, int passCD) {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
             Colorer(passColor, (float)(passCD - ii) / passCD);
-            //  yield return new WaitForFixedUpdate();
             yield return null;
         }
 
         // on complete;
         Colorer(passColor, 1f);
-        if (passColor.a == 0f)
-            gameObject.SetActive(false);
+    //    if (passColor.a == 0f)
+    //        gameObject.SetActive(false);
     }
 
     void Colorer(Color passColor, float lerp) {

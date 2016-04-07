@@ -154,10 +154,8 @@ public static class Settings {
             main.CE.codeText.SetFont(System.Convert.ToInt16(20f * secSizeMult * 10f));
         main.CE.gameObject.SetActive(oldActive);
 
-
         // full traversal;
         Function tempF;
-        Link tempLink;
         DataVec tempDV;
         List<FunctCont> allFCs = new List<FunctCont>();
         List<Link> allLink = new List<Link>();
@@ -194,45 +192,28 @@ public static class Settings {
                     foreach (Vector v in vList)
                         if (v.GetComponent<DataVec>()) {
                             DataVec dV = v.GetComponent<DataVec>();
-                            foreach (Trit t in dV.tritArr) {
-                                t.colorList = new Color[4] { Settings.offColor, Settings.posColor, Settings.negColor, Settings.noColor };
-                                if (t.gameObject.activeInHierarchy)
-                                    t.SetState(t.state, 0);
-                                else
-                                    t.reset = true;
-                            }
+                            foreach (Trit t in dV.tritArr)
+                                t.ResetColors();
                         }
-
             }
 
             foreach (FunctCont fC in allFCs) {
-                foreach (Transform trans in fC.transform) 
-                    if (trans.tag == "LINK") 
+                foreach (Transform trans in fC.transform)
+                    if (trans.tag == "LINK")
                         allLink.Add(trans.GetComponent<Link>());
 
                 foreach (Monad mon in fC.monadList) {
                     if (mon.GetComponent<Function>()) {
                         tempF = mon.GetComponent<Function>();
-                        tempF.outlineColorList = new Color[5] { noColor, outOffColor, onColor, dimColor, errorColor };
-                        tempF.backColorList = new Color[5] { noColor, backOffColor, backOnColor, dimColor, errorColor };
-                        tempF.machColorList = new Color[5] { noColor, offColor, backOnColor, dimColor, errorColor };
-                        if (tempF.gameObject.activeInHierarchy)
-                            tempF.StartCoroutine(tempF.SetState(tempF.state, 0));
-                        else
+                        tempF.ResetColors();
+                        if (!tempF.gameObject.activeInHierarchy)
                             tempF.reset = true;
-                        foreach (Renderer rend in tempF.machineModels)
-                            rend.material.color = offColor;
 
                         foreach (Transform trans in tempF.transform) {
                             if (trans.tag == "DATA") {
                                 tempDV = trans.GetComponent<DataVec>();
-                                foreach (Trit trit in tempDV.tritArr) {
-                                    trit.colorList = new Color[4] { offColor, posColor, negColor, noColor };
-                                    if (!trit.gameObject.activeInHierarchy)
-                                        trit.reset = true;
-                                    else
-                                        trit.SetState(trit.state, 0);
-                                }
+                                foreach (Trit trit in tempDV.tritArr)
+                                    trit.ResetColors();
                             }
                             else if (trans.tag == "WAYPOINT")
                                 trans.GetComponent<Waypoint>().point.GetComponent<Renderer>().material.color = offColor;
@@ -452,9 +433,9 @@ public static class Settings {
 
         mainFontMat = main.mainFontMat;
         cam.backgroundColor = background;
-      //  if (VIVE) 
-        //    main.CameraRig.transform.GetChild(0).GetComponent<Camera>().backgroundColor = background;
-        
+        if (VIVE)
+            main.CameraRig.transform.GetChild(0).GetComponent<Camera>().backgroundColor = background;
+
     }
 
     public static void SetPause() {

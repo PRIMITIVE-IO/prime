@@ -152,6 +152,7 @@ public class DataVec : Vector {
         //newTrit.rend.material.SetFloat("_Outline", .02f);
         newTrit.tag = "TRIT";
         newTrit.name = tritPoly.gameObject.tag;
+        newTrit.ResetColors();
         return newTrit;
     }
 

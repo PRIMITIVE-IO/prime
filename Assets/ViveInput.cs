@@ -64,8 +64,7 @@ public class ViveInput : MonoBehaviour {
         // draw right line;
         rightLine = Items.NewPoly(false);
         rightLine.transform.SetParent(transform, false);
-        rightLine.state = 1;
-        rightLine.StartCoroutine(rightLine.SetColor(Settings.dimColor, 0));
+        rightLine.SetState(1, 0);
         rightLine.gameObject.SetActive(false);
 
         // draw direction arrow;
@@ -267,12 +266,11 @@ public class ViveInput : MonoBehaviour {
                 hovObj = hovTarget.GetComponent<Nucleus>().parentObj; // hov target is nucleus of object;
 
         if (rightLine.state != rightState) {
-            // state has changed -> redraw line and take action;
-            rightLine.state = rightState;
+            // state has changed -> redraw line and take action;            
+            rightLine.SetState(rightState, 0);
 
             if (rightLine.state == 1) {
                 // object has been released -> complete animation;
-                rightLine.StartCoroutine(rightLine.SetColor(Settings.dimColor, 0));
                 if (hovIO) {
                     if (hovIO.parentFunctCont.name == "SYSIO") {
                         // determine current progress of input slide of PSC;
@@ -317,8 +315,6 @@ public class ViveInput : MonoBehaviour {
             }
             else {
                 // object is selected -> do initial explode and start new slider animation to drive all sub objects;
-                rightLine.StartCoroutine(rightLine.SetColor(Settings.onColor, 0));
-
                 // initial explode and grouping of animation delegates;      
                 currentAnim = new Animation();
                 if (hovIO) {
@@ -508,31 +504,53 @@ public class ViveInput : MonoBehaviour {
             //right TOUCH;
             if (rightInput.GetTouch(touchPress)) {
                 // RIGHT Touch;
-                Vector2 touchPos = rightInput.GetAxis(touchAxis);
-                rPrct = 1f - (Mathf.Atan2(touchPos.y, touchPos.x) + Mathf.PI) / (2f * Mathf.PI) - .25f;
-                if (rPrct < 0)
-                    rPrct += 1f;
+                if (main.program.executing) {
+                    Vector2 touchPos = rightInput.GetAxis(touchAxis);
+                    rPrct = 1f - (Mathf.Atan2(touchPos.y, touchPos.x) + Mathf.PI) / (2f * Mathf.PI) - .25f;
+                    if (rPrct < 0)
+                        rPrct += 1f;
+
+                    foreach (Breadcrumbs bC in main.program.ExecutionStack) {
+                        // Set future jump point;
+                        bC.jumpTickGO.SetActive(true);
+                        bC.jumpTickGO.transform.localRotation = Quaternion.AngleAxis(rPrct * 360f, Vector3.up);
+                    }
+                }
             }
             else if (rightInput.GetTouchUp(touchPress)) {
-                main.program.ClearInstances(true);
-                foreach (Breadcrumbs bC in main.program.ExecutionStack) {
-                    // Set future jump point;
-                    bC.jumpPoint = System.Convert.ToInt32(rPrct * (float)bC.Count);
-                    if (bC.jumpPoint > bC.Count - 2)
-                        bC.jumpPoint = bC.Count - 2;
-                }
-
+                if (main.program.executing)
+                    foreach (Breadcrumbs bC in main.program.ExecutionStack)
+                        bC.jumpTickGO.SetActive(false);
             }
 
             //right touch press
             if (rightInput.GetPressDown(touchPress)) {
                 if (main.program.executing) {
+                    main.program.ClearInstances(true);
+                    foreach (Breadcrumbs bC in main.program.ExecutionStack) {
+                        // Set future jump point;
+                        bC.jumpPoint = System.Convert.ToInt32(rPrct * (float)bC.Count);
+                        if (bC.jumpPoint > bC.Count - 2)
+                            bC.jumpPoint = bC.Count - 2;
+                    }
+
+                    /*
                     if (Settings.paused)
                         main.MM.FadeOut(main.MM.FF);
                     else
                         main.MM.FadeOut(main.MM.Pause);
                     Settings.SetPause();
+                    */
+
                 }
+                else if (hovTarget)
+                    if (hovTarget.GetComponent<IOFunct>()) {
+                        IOFunct hovIO = hovTarget.GetComponent<IOFunct>();
+                        if (hovIO.parentFunctCont.name == "SYSIO") {
+                            main.program.StartCoroutine(main.program.Executor());
+                            rightLine.gameObject.SetActive(false);
+                        }
+                    }
             }
 
             //right red button
@@ -627,10 +645,17 @@ public class ViveInput : MonoBehaviour {
     void Update() {
         //handle inputs
         if (useVive) {
+            if (Input.GetKeyDown(KeyCode.Escape)) {
+                Destroy(main.program.gameObject);
+                main.program = null;
+                main.LoadProgram("Program_RSA.txt");
+            }
+
+
             if (Input.GetKeyDown(KeyCode.BackQuote))
                 main.MM.ScrollTheme(true);
 
-            if (rightTracker.isValid)
+            if (rightTracker.isValid && !main.program.executing)
                 RaycastAndDraw();
 
             HandleControllerButtons();
@@ -645,8 +670,19 @@ public class ViveInput : MonoBehaviour {
                 main.CE.transform.Rotate(Vector3.right * 30f);
             }
 
-            if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))
-                main.program.StartCoroutine(main.program.Executor());
+            if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return)) {
+                if (!main.program.exp) {
+                    Animation newAnim = new Animation();
+                    main.program.Explode(true, newAnim);
+                    StartCoroutine(newAnim.Animate(0, Settings.countDown));
+                }
+                else {
+                    main.program.objStack[0].AllExplode(2, null);
+                    main.program.objStack[0].AllCollapse(true, null);
+                    main.program.StartCoroutine(main.program.Executor());
+                }
+
+            }
 
             if (main.program.ExecutionStack.Count > 0) {
                 foreach (Breadcrumbs bc in main.program.ExecutionStack) {

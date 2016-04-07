@@ -29,6 +29,7 @@ public class Breadcrumbs {
     Polygon tick;
     public GameObject tickGO;
     public GameObject endTickGO;
+    public GameObject jumpTickGO;
     Color mColor;
     TextBox errText;
 
@@ -55,16 +56,27 @@ public class Breadcrumbs {
 
         tick = Items.NewPoly(false);
         tick.transform.SetParent(tickGO.transform, false);
-        tick.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, 6f * Settings.globalScale) }, 1f * Settings.globalScale, false, 2);
+        tick.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, 6f * Settings.globalScale) }, .7f * Settings.globalScale, false, 2);
         tick.rend.material = Settings.transMat;
         tick.rend.material.color = mColor;
+
+        jumpTickGO = new GameObject();
+        jumpTickGO.transform.SetParent(Clock.transform, false);
+
+        Polygon jumpTick = Items.NewPoly(false);
+        jumpTick.transform.SetParent(jumpTickGO.transform, false);
+        jumpTick.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, 10f * Settings.globalScale) }, .5f * Settings.globalScale, false, 2);
+        jumpTick.rend.material = Settings.transMat;
+        jumpTick.rend.material.color = mColor;
+        jumpTick.transform.Translate(Vector3.forward * 10f * Settings.globalScale);
+        jumpTickGO.SetActive(false);
 
         endTickGO = new GameObject();
         endTickGO.transform.SetParent(Clock.transform, false);
 
         Polygon endTick = Items.NewPoly(false);
         endTick.transform.SetParent(endTickGO.transform, false);
-        endTick.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, 6f * Settings.globalScale) }, 1f * Settings.globalScale, false, 2);
+        endTick.DrawLine(new Vector3[2] { Vector3.zero, new Vector3(0f, 0f, 6f * Settings.globalScale) }, .7f * Settings.globalScale, false, 2);
         endTick.rend.material = Settings.transMat;
         endTick.rend.material.color = mColor;
 
@@ -82,7 +94,7 @@ public class Breadcrumbs {
         if (circ.curPrct - (1f - prct - errMt) > .001f || start) {
             // update clock every 0.1% change;
             circ.curPrct = (1f - prct - errMt);
-            circ.DrawRing(r - .5f * Settings.globalScale, r + .5f * Settings.globalScale, 1f - prct - errMt, 0f);
+            circ.DrawRing(r - .1f * Settings.globalScale, r + .1f * Settings.globalScale, 1f - prct - errMt, 0f);
             circ.transform.localEulerAngles = new Vector3(0f, -(1f - prct) * 360f, 0f);
             tickGO.transform.localEulerAngles = new Vector3(0f, (prct) * 360f, 0f);
         }

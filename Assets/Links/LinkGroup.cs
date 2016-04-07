@@ -326,14 +326,12 @@ public class LinkGroup : GraphicalController {
         foreach (Link link in Links) {
             cloneLink = link.SmartClone(null, 1);
             link.PerformUpdateLink(cloneLink);
-            //cloneLink.SetColor(link.colorList[2], 0);      
             link.StartCoroutine(link.SetState(cloneLink, 2, 0));
             cloneLinks.Add(cloneLink);
             if (twoWay) {
-                // create return path ;
+                // create return path;
                 twoWayPair = link.SmartClone(this, 0);
                 cloneLink.twoWayPair = twoWayPair;
-                //twoWayPair.SetColor(link.colorList[3], 0);
                 link.StartCoroutine(link.SetState(twoWayPair, 3, 0));
 
                 // zero out;

@@ -235,6 +235,7 @@ public class SteamVR_ExternalCamera : MonoBehaviour {
 
     void OnEnable() {
         // Move game view cameras to lower-right quadrant.
+        /*
         cameras = FindObjectsOfType<Camera>() as Camera[];
         if (cameras != null) {
             var numCameras = cameras.Length;
@@ -260,6 +261,7 @@ public class SteamVR_ExternalCamera : MonoBehaviour {
             sceneResolutionScale = SteamVR_Camera.sceneResolutionScale;
             SteamVR_Camera.sceneResolutionScale = config.sceneResolutionScale;
         }
+        */
     }
 
     void OnDisable() {

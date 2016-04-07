@@ -45,8 +45,8 @@ public class SubFunct : Function {
     public override void DrawMachinery() {
         subtractor = DrawSubtractor(Settings.varD1);
         subtractor.transform.localPosition = Vector3.zero;
-        machineModels.Add(set.ring1.rend);
-        machineModels.Add(set.arrow.rend);
+        machineModels.Add(set.ring1);
+        machineModels.Add(set.arrow);
         base.DrawMachinery();
     }
 
@@ -56,10 +56,11 @@ public class SubFunct : Function {
 
         Polygon min = Items.NewPoly(false);
         min.DrawLine(new Vector3[2] { new Vector3(0f, 0f, -2f * Settings.globalScale), new Vector3(0f, 0f, 2f * Settings.globalScale) }, .6f * Settings.globalScale, false, 2);
+        min.colorList = new Color[5] { Settings.noColor, Settings.backOffColor, Settings.backOnColor, Settings.dimColor, Settings.errorColor };
         min.transform.SetParent(newSubtractor.transform, false);
         min.transform.Translate(Vector3.back * varD1 * .5f);
         min.transform.Translate(Vector3.up * Settings.globalScale * .5f);
-        OpList.Add(min.rend);
+        OpList.Add(min);
 
         // draw SET <=();
         GameObject setGO = new GameObject();
@@ -85,7 +86,8 @@ public class SubFunct : Function {
     // ACTION Functions;
     public override IEnumerator GraphicalSolve(params int[] values) {
         if (Settings.ExplodeTrits) {
-            OpList[0].material.color = outlineColorList[2];
+            OpList[0].colorList[2] = outlineColorList[2];
+            OpList[0].SetState(2, 0);
             //   set.data2 = data2;
 
             // adderLevel = 0;
@@ -108,7 +110,8 @@ public class SubFunct : Function {
             //  data1 = Items.NewData(new GameObject(), filth.a1);
             //  data2 = Items.NewData(new GameObject(), filth.a2);
 
-            OpList[0].material.color = outlineColorList[2];
+            OpList[0].colorList[2] = outlineColorList[2];
+            OpList[0].SetState(2, 0);
             //  set.data2 = data2;
 
             // adderLevel = 0;

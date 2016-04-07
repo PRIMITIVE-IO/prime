@@ -102,12 +102,12 @@ public class CompFunct : Function {
         comparer.DrawComparer(routingWPs[0].transform.localPosition.x, inputWPs[0].transform.localPosition.x, machThick);
         comparer.transform.localPosition = new Vector3(inputWPs[0].transform.localPosition.x, 0f, inputWPs[0].transform.localPosition.z);
 
-        OpList.Add(comparer.topEq.rend);
-        OpList.Add(comparer.botEq.rend);
+        OpList.Add(comparer.topEq);
+        OpList.Add(comparer.botEq);
 
-        machineModels.Add(comparer.ring1.rend);
-        machineModels.Add(comparer.ring2.rend);
-        machineModels.Add(comparer.eqBack.rend);
+        machineModels.Add(comparer.ring1);
+        machineModels.Add(comparer.ring2);
+        machineModels.Add(comparer.eqBack);
 
         base.DrawMachinery();
     }

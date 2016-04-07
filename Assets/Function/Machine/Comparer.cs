@@ -49,6 +49,7 @@ public class Comparer : MonoBehaviour {
         topEq = Items.NewPoly(false);
         Vector3[] pts = new Vector3[2] { new Vector3(-equalR, 0f, equalS), new Vector3(equalR, 0f, equalS) };
         topEq.DrawLine(pts, LW, false, 2);
+        topEq.colorList = new Color[5] { Settings.noColor, Settings.backOffColor, Settings.backOnColor, Settings.dimColor, Settings.errorColor };
         topEq.transform.parent = transform;
         topEq.transform.Translate(Vector3.left * x2);
         topEq.transform.Translate(Vector3.up * .5f * Settings.globalScale);
@@ -56,6 +57,7 @@ public class Comparer : MonoBehaviour {
         botEq = Items.NewPoly(false);
         pts = new Vector3[2] { new Vector3(-equalR, 0f, -equalS), new Vector3(equalR, 0f, -equalS) };
         botEq.DrawLine(pts, LW, false, 2);
+        botEq.colorList = new Color[5] { Settings.noColor, Settings.backOffColor, Settings.backOnColor, Settings.dimColor, Settings.errorColor };
         botEq.transform.parent = transform;
         botEq.transform.Translate(Vector3.left * x2);
         botEq.transform.Translate(Vector3.up * .5f * Settings.globalScale);
@@ -111,7 +113,6 @@ public class Comparer : MonoBehaviour {
 
         for (int ii = passCD; ii > 0; ii++) {
             Discharger(rend, (float)(passCD - ii) / passCD);
-            //yield return new WaitForFixedUpdate();
             yield return null;
         }
 

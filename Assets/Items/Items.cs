@@ -27,7 +27,8 @@ public static class Items {
         firstLinkGO.transform.localScale = new Vector3(newLink.LW * .5f, newLink.LW * .5f, newLink.LW * .5f);
         firstLink.name = "BaseLink";
         newLink.Clones.Add(firstLink);
-        firstLink.GetComponent<Polygon>().rend.material.color = Settings.linkOffColor;
+        firstLink.colorList = newLink.colorList;
+        firstLink.SetState(1, 0);
         firstLink.transform.SetParent(linkGO.transform, false);
 
         return newLink;
@@ -61,7 +62,8 @@ public static class Items {
         AddMesh(firstLinkGO, firstLink, false);
 
         firstLink.rend = firstLink.GetComponent<Renderer>();
-        firstLink.rend.material.color = Settings.linkOffColor;
+        firstLink.colorList = newLink.colorList;
+        firstLink.SetState(1, 0);
 
         return newLink;
     }
@@ -269,7 +271,7 @@ public static class Items {
             csf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         }
-        
+
         textBox.transform.Rotate(Vector3.right * 90f);
         textBox.tag = "TEXTBOX";
 
@@ -280,7 +282,7 @@ public static class Items {
         text.resizeTextMaxSize = 1000;
         text.resizeTextMinSize = 1;
         float fontMult;
-        if (mainF) {            
+        if (mainF) {
             text.font = Settings.mainFont;
             text.material = Settings.mainFontMat;
             text.color = Settings.mainFontColor;

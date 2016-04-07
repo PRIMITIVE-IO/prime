@@ -87,7 +87,7 @@ public class CallFunct : Function {
         spinner.transform.parent = baseGO.transform;
         spinner.transform.localPosition = new Vector3(0f, 0f, -varD1 * .5f);
 
-        machineModels.Add(spinner.rend);
+        machineModels.Add(spinner);
 
         base.DrawMachinery();
         /*
@@ -201,11 +201,6 @@ public class CallFunct : Function {
             }
         }
         base.Select(select);
-    }
-
-    public override IEnumerator SetState(int passState, int passCD) {
-        base.StartCoroutine(base.SetState(passState, passCD));
-        yield break;
     }
 
     public override void AutoDestroy() {

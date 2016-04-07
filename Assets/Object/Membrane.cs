@@ -146,7 +146,7 @@ public class Membrane : MonoBehaviour {
             // set memR based on tallest functionC;
             toMemR = GetLFunctH();
             ioDrop = 15f * Settings.globalScale;
-            padOffset = Mathf.Atan2(7f * Settings.globalScale, toMemR) * 180f / Mathf.PI;
+            padOffset = Mathf.Atan2(3f * Settings.globalScale, toMemR) * 180f / Mathf.PI;
 
             if (pub)
                 foreach (LinkGroup lG in parentObj.extLinkGs)
@@ -157,7 +157,7 @@ public class Membrane : MonoBehaviour {
             // set memR based on collapsed size;
             toMemR = parentObj.nucleus.nucR + minCollapseR;
             ioDrop = 0f;
-            padOffset = Mathf.Atan2(1f * Settings.globalScale, toMemR) * 180f / Mathf.PI;
+            padOffset = Mathf.Atan2(.1f * Settings.globalScale, toMemR) * 180f / Mathf.PI;
 
             foreach (FunctCont fC in functCList)
                 if (fC.exp)
@@ -400,8 +400,8 @@ public class Membrane : MonoBehaviour {
 
         // set far left ring;
         Polygon currRing = memRing[0];
-        currRing.DrawRing(currMemR - currIoDrop + .5f * ringTh, currMemR - currIoDrop - 0f * ringTh, currPadOffset * 3f / 360f, 0f);
-        currRing.transform.localRotation = Quaternion.AngleAxis(-currPadOffset * 4f, transform.up);
+        currRing.DrawRing(currMemR - currIoDrop + .5f * ringTh, currMemR - currIoDrop - 0f * ringTh, currPadOffset * 6f / 360f, 0f);
+        currRing.transform.localRotation = Quaternion.AngleAxis(-currPadOffset * 7f, transform.up);
 
         // set all functCs and stack functCs to memR and fan angle;
         FunctCont functC;
@@ -427,7 +427,7 @@ public class Membrane : MonoBehaviour {
 
         // set far right ring;
         currRing = memRing[memRing.Count - 1];
-        currRing.DrawRing(currMemR - currIoDrop + .5f * ringTh, currMemR - currIoDrop - 0f * ringTh, currPadOffset * 3f / 360f, 0f);
+        currRing.DrawRing(currMemR - currIoDrop + .5f * ringTh, currMemR - currIoDrop - 0f * ringTh, currPadOffset * 6f / 360f, 0f);
         currRing.transform.localRotation = functCList[functCList.Count - 1].transform.localRotation * Quaternion.AngleAxis(currPadOffset, transform.up);
 
         // Update links and WPs;
