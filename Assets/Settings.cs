@@ -229,14 +229,9 @@ public static class Settings {
                     }
                 }
 
-                foreach (Link link in allLink) {
-                    link.colorList = new Color[5] { noColor, linkOffColor, onColor, dimColor, errorColor };
+                foreach (Link link in allLink)
+                    link.ResetColors();
 
-                    if (link.gameObject.activeInHierarchy)
-                        link.SetState(link.Clones[0], link.state, 0);
-                    else
-                        link.reset = true;
-                }
             }
         }
     }

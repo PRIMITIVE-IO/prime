@@ -212,6 +212,10 @@ public abstract class Function : Monad {
         if (reset && gameObject.activeInHierarchy) {
             StartCoroutine(SetState(state, 0));
             reset = false;
+            foreach (Waypoint inpWP in inputWPs) {
+                if (inpWP.childFunct)
+                    inpWP.childFunct.Show(true);
+            }
         }
     }
 

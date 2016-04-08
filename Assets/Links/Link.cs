@@ -19,7 +19,6 @@ public abstract class Link : MonoBehaviour {
     public Waypoint To;
 
     protected bool update = false;
-    public bool reset = false;
 
     protected Vector3[] final;
 
@@ -86,8 +85,8 @@ public abstract class Link : MonoBehaviour {
                 }
 
                 if (SendingVar)
-                    SendingVar.transform.localPosition = lerpPts[0];                    
-                
+                    SendingVar.transform.localPosition = lerpPts[0];
+
             }
             yield return null;
         }
@@ -145,7 +144,7 @@ public abstract class Link : MonoBehaviour {
 
         Polygon l = cloneLink.GetComponent<Polygon>();
         l.clonerLG = clonerLG;
-      //  l.ancTrans = passAncTrans;
+        //  l.ancTrans = passAncTrans;
         Clones.Add(l);
 
         return l;
@@ -186,13 +185,6 @@ public abstract class Link : MonoBehaviour {
             update = false;
             ovrRide = false;
         }
-        else if (reset) {
-            // showing with a theme change;
-            foreach (Polygon clone in Clones)
-                if (clone.gameObject.activeInHierarchy)
-                    StartCoroutine(SetState(clone, clone.state, 0));
-            reset = false;
-        }
     }
 
     public void AddToLinkG(LinkGroup passLG, bool thin) {
@@ -212,6 +204,17 @@ public abstract class Link : MonoBehaviour {
             LW = .5f * Settings.globalScale;
             UpdateLink(true);
         }
+    }
+
+    public void ResetColors() {
+        colorList = new Color[5] { Settings.noColor, Settings.linkOffColor, Settings.onColor, Settings.dimColor, Settings.errorColor };
+
+        foreach (Polygon poly in Clones) {
+            poly.colorList = colorList;
+            poly.SetState(poly.state, 0);
+
+        }
+
     }
 
     // Memsort Functions;
