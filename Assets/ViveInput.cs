@@ -169,7 +169,7 @@ public class ViveInput : MonoBehaviour {
                         // set new hovTarget;
                         Transform oldHovTarget = hovTarget;
                         if (hit.transform.tag == "BOUNDINGBOX") {
-                            IOFunct retIO = main.HoverHighlight(hit.transform.gameObject);
+                            IOGC retIO = main.HoverHighlight(hit.transform.gameObject);
                             if (retIO != null)
                                 hovTarget = retIO.transform; // find function for bounding box (old target gets dehighlighted....fix this);
                         }
@@ -183,19 +183,19 @@ public class ViveInput : MonoBehaviour {
                                     Nucleus nuc = oldHovTarget.GetComponent<Nucleus>();
                                     nuc.StartCoroutine(nuc.SetState(1, 0));
                                 }
-                                else if (oldHovTarget.GetComponent<IOFunct>())
-                                    oldHovTarget.GetComponent<IOFunct>().parentFunctCont.Highlight(1);
+                                else if (oldHovTarget.GetComponent<IOGC>())
+                                    oldHovTarget.GetComponent<IOGC>().parentFDGC.Highlight(1);
                             }
 
                             // position/animate arrow;
                             arrow.SetActive(true);
-                            if (hovTarget.GetComponent<IOFunct>()) {
-                                IOFunct hovIO = hovTarget.GetComponent<IOFunct>();
-                                if (hovIO.parentFunctCont.name == "SYSIO") {
+                            if (hovTarget.GetComponent<IOGC>()) {
+                                IOGC hovIO = hovTarget.GetComponent<IOGC>();
+                                if (hovIO.parentFDGC.name == "SYSIO") {
                                     // position arrow facing up;
                                     arrow.transform.position = hovIO.transform.position;
                                     arrow.transform.rotation = hovIO.transform.rotation;
-                                    arrow.transform.Translate(Vector3.up * main.program.label.text.preferredWidth * main.program.label.GetComponent<RectTransform>().localScale.x);
+                                    arrow.transform.Translate(Vector3.up * main.program.pgc.label.text.preferredWidth * main.program.pgc.label.GetComponent<RectTransform>().localScale.x);
                                 }
                             }
                             else if (hit.transform.tag == "NUCLEUS") {
@@ -232,9 +232,9 @@ public class ViveInput : MonoBehaviour {
                     if (main.hovTarget) {
                         // ray has passed out of hov Target -> de-highlight;                            
                         int resetState = 1;
-                        if (main.hovTarget.parentFunctCont.inactive)
+                        if (main.hovTarget.parentFDGC.inactive)
                             resetState = 3;
-                        main.hovTarget.parentFunctCont.Highlight(resetState);
+                        main.hovTarget.parentFDGC.Highlight(resetState);
                         main.hovTarget = null;
                     }
 
@@ -257,11 +257,11 @@ public class ViveInput : MonoBehaviour {
 
     void ReconcileAndDraw(Transform controllerTrans, Vector3 handlePt) {
         // set state of right line and take action depending on state;
-        IOFunct hovIO = null;
-        OBJ hovObj = null;
+        IOGC hovIO = null;
+        ObjectGC hovObj = null;
         if (hovTarget)
-            if (hovTarget.GetComponent<IOFunct>())
-                hovIO = hovTarget.GetComponent<IOFunct>(); // hov target is function or SysIO;
+            if (hovTarget.GetComponent<IOGC>())
+                hovIO = hovTarget.GetComponent<IOGC>(); // hov target is function or SysIO;
             else if (hovTarget.tag == "NUCLEUS")
                 hovObj = hovTarget.GetComponent<Nucleus>().parentObj; // hov target is nucleus of object;
 
@@ -272,21 +272,21 @@ public class ViveInput : MonoBehaviour {
             if (rightLine.state == 1) {
                 // object has been released -> complete animation;
                 if (hovIO) {
-                    if (hovIO.parentFunctCont.name == "SYSIO") {
+                    if (hovIO.parentFDGC.name == "SYSIO") {
                         // determine current progress of input slide of PSC;
-                        float totalD = Vector3.Distance(hovIO.sysIOPSC.closedPosition, hovIO.sysIOPSC.openPosition);
-                        float curLerp = hovIO.sysIOPSC.sysIO.transform.localPosition.y / totalD; // exploding;
-                        if (!hovIO.sysIOPSC.exp)
-                            curLerp = (totalD - hovIO.sysIOPSC.sysIO.transform.localPosition.y) / totalD; // collapsing;
+                        float totalD = Vector3.Distance(hovIO.sysIOPSC.pgc.closedPosition, hovIO.sysIOPSC.pgc.openPosition);
+                        float curLerp = hovIO.sysIOPSC.pgc.sysIO.transform.localPosition.y / totalD; // exploding;
+                        if (!hovIO.sysIOPSC.pgc.exp)
+                            curLerp = (totalD - hovIO.sysIOPSC.pgc.sysIO.transform.localPosition.y) / totalD; // collapsing;
 
                         // complete PSC Explode animation;                      
-                        if (curLerp < .1f || (!MovingForward(hovIO.sysIOPSC.exp) && curLerp < .9f)) {
+                        if (curLerp < .1f || (!MovingForward(hovIO.sysIOPSC.pgc.exp) && curLerp < .9f)) {
                             // revert to start state;
                             currentAnim = new Animation();
-                            hovIO.sysIOPSC.Explode(!hovIO.sysIOPSC.exp, currentAnim);
-                            curLerp = hovIO.sysIOPSC.sysIO.transform.localPosition.y / totalD; // exploding;
-                            if (!hovIO.sysIOPSC.exp)
-                                curLerp = (totalD - hovIO.sysIOPSC.sysIO.transform.localPosition.y) / totalD; // collapsing;                          
+                            hovIO.sysIOPSC.pgc.Explode(!hovIO.sysIOPSC.pgc.exp, currentAnim);
+                            curLerp = hovIO.sysIOPSC.pgc.sysIO.transform.localPosition.y / totalD; // exploding;
+                            if (!hovIO.sysIOPSC.pgc.exp)
+                                curLerp = (totalD - hovIO.sysIOPSC.pgc.sysIO.transform.localPosition.y) / totalD; // collapsing;                          
                         }
                         StartCoroutine(currentAnim.Animate(System.Convert.ToInt32(curLerp * (float)Settings.countDown), Settings.countDown));
                     }
@@ -306,7 +306,7 @@ public class ViveInput : MonoBehaviour {
                         currentAnim = new Animation();
                         Vector3 saveFrom = hovObj.toPosition;
                         hovObj.Explode(!hovObj.exp, currentAnim);
-                        hovObj.parentObjGroup.Retract(hovObj, currentAnim);
+                     //   hovObj.parentObjGroup.Retract(hovObj, currentAnim);
                         hovObj.fromPosition = saveFrom;
                         curLerp = Vector3.Distance(hovObj.fromPosition, hovObj.transform.localPosition) / totalD;
                     }
@@ -318,19 +318,19 @@ public class ViveInput : MonoBehaviour {
                 // initial explode and grouping of animation delegates;      
                 currentAnim = new Animation();
                 if (hovIO) {
-                    if (hovIO.parentFunctCont.name == "SYSIO")
-                        hovIO.sysIOPSC.Explode(!hovIO.sysIOPSC.exp, currentAnim);
+                    if (hovIO.parentFDGC.name == "SYSIO")
+                        hovIO.sysIOPSC.pgc.Explode(!hovIO.sysIOPSC.pgc.exp, currentAnim);
                     else {
                         // select Function ... change to drag select eventually;
                         hovIO.Select(true);
                         //         currentAnim = new Animation();
-                        //         hovIO.parentFunctCont.parentObj.parentObjGroup.Retract(hovIO.parentFunctCont.parentObj, currentAnim);
+                        //         hovIO.parentFDGC.parentObj.parentObjGroup.Retract(hovIO.parentFDGC.parentObj, currentAnim);
                         //         StartCoroutine(currentAnim.Animate(0, Settings.countDown));
                     }
                 }
                 else if (hovObj) {
                     hovObj.Explode(!hovObj.exp, currentAnim);
-                    hovObj.parentObjGroup.Retract(hovObj, currentAnim);
+                 //   hovObj.parentObjGroup.Retract(hovObj, currentAnim);
                 }
             }
         }
@@ -338,15 +338,15 @@ public class ViveInput : MonoBehaviour {
         // Wand lerp if trigger held;
         if (rightLine.state == 2) {
             if (hovIO) {
-                if (hovIO.parentFunctCont.name == "SYSIO") {
+                if (hovIO.parentFDGC.name == "SYSIO") {
                     // set PSC explode state to wand angle between open and closed / closed and open;
-                    if (hovIO.sysIOPSC.exp)
-                        currentAnim.Lerp(WandLerp(controllerTrans, hovIO.sysIOPSC.closedPosition, hovIO.sysIOPSC.openPosition));
+                    if (hovIO.sysIOPSC.pgc.exp)
+                        currentAnim.Lerp(WandLerp(controllerTrans, hovIO.sysIOPSC.pgc.closedPosition, hovIO.sysIOPSC.pgc.openPosition));
                     else
-                        currentAnim.Lerp(WandLerp(controllerTrans, hovIO.sysIOPSC.openPosition, hovIO.sysIOPSC.closedPosition));
+                        currentAnim.Lerp(WandLerp(controllerTrans, hovIO.sysIOPSC.pgc.openPosition, hovIO.sysIOPSC.pgc.closedPosition));
 
                     // track motion of wand to determine forward or reverse motion;
-                    movingAve[currPlace] = hovIO.sysIOPSC.sysIO.transform.localPosition.y;
+                    movingAve[currPlace] = hovIO.sysIOPSC.pgc.sysIO.transform.localPosition.y;
                     currPlace++;
                     if (currPlace >= 10)
                         currPlace = 0;
@@ -355,7 +355,7 @@ public class ViveInput : MonoBehaviour {
             }
             else if (hovObj) {
                 // set Obj explode state to wand angle bewteen closed and open;
-                currentAnim.Lerp(WandLerp(controllerTrans, hovObj.parentObjGroup.transform.TransformPoint(hovObj.fromPosition), hovObj.parentObjGroup.transform.TransformPoint(hovObj.toPosition)));
+        //        currentAnim.Lerp(WandLerp(controllerTrans, hovObj.parentObjGroup.transform.TransformPoint(hovObj.fromPosition), hovObj.parentObjGroup.transform.TransformPoint(hovObj.toPosition)));
 
                 // track motion of want to determine forward or reverse motion;
                 movingAve[currPlace] = Vector3.Distance(hovObj.fromPosition, hovObj.transform.localPosition);
@@ -526,7 +526,7 @@ public class ViveInput : MonoBehaviour {
             //right touch press
             if (rightInput.GetPressDown(touchPress)) {
                 if (main.program.executing) {
-                    main.program.ClearInstances(true);
+                    main.program.pgc.ClearInstances(true);
                     foreach (Breadcrumbs bC in main.program.ExecutionStack) {
                         // Set future jump point;
                         bC.jumpPoint = System.Convert.ToInt32(rPrct * (float)bC.Count);
@@ -544,9 +544,9 @@ public class ViveInput : MonoBehaviour {
 
                 }
                 else if (hovTarget)
-                    if (hovTarget.GetComponent<IOFunct>()) {
-                        IOFunct hovIO = hovTarget.GetComponent<IOFunct>();
-                        if (hovIO.parentFunctCont.name == "SYSIO") {
+                    if (hovTarget.GetComponent<IOGC>()) {
+                        IOGC hovIO = hovTarget.GetComponent<IOGC>();
+                        if (hovIO.parentFDGC.name == "SYSIO") {
                             main.program.StartCoroutine(main.program.Executor());
                             rightLine.gameObject.SetActive(false);
                         }
@@ -557,7 +557,7 @@ public class ViveInput : MonoBehaviour {
             if (rightInput.GetPressDown(redButton)) {
                 // toggle code editor;
                 if (hovTarget) {
-                    if (hovTarget.GetComponent<IOFunct>())
+                    if (hovTarget.GetComponent<IOGC>())
                         main.CE.Open(hovTarget.transform.parent.GetComponent<SemanticController>());
                 }
                 else if (main.CE.gameObject.activeInHierarchy)
@@ -671,14 +671,14 @@ public class ViveInput : MonoBehaviour {
             }
 
             if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return)) {
-                if (!main.program.exp) {
+                if (!main.program.pgc.exp) {
                     Animation newAnim = new Animation();
-                    main.program.Explode(true, newAnim);
+                    main.program.pgc.Explode(true, newAnim);
                     StartCoroutine(newAnim.Animate(0, Settings.countDown));
                 }
                 else {
-                    main.program.objStack[0].AllExplode(2, null);
-                    main.program.objStack[0].AllCollapse(true, null);
+            //        main.program.pgc.objStack[0].AllExplode(2, null);
+             //       main.program.pgc.objStack[0].AllCollapse(true, null);
                     main.program.StartCoroutine(main.program.Executor());
                 }
 

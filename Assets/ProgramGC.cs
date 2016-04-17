@@ -1,0 +1,256 @@
+﻿using UnityEngine;
+using System.Collections.Generic;
+
+/* PROGRAM Graphical Controller
+ * 
+ *
+ */
+
+
+public class ProgramGC : MonoBehaviour {
+
+    public ProgramSC psc;
+    public FunctionDeclGC sysIO;
+    public TextBox label;
+
+    public bool exp = false;
+
+    public Vector3 openPosition = new Vector3(0f, Settings.chestHeight, 0f);
+    public Vector3 closedPosition = Vector3.zero;
+
+    // INIT Functions;
+    public void InitGC() {
+        // create obj to obj references for grouping;
+        LoadObjToObjReferences();
+        SortAllObjByConnectivity();
+
+        sysIO = psc.MainFunction.fdgc;
+        sysIO.ioFunct.sysIOPSC = psc;
+    }
+
+    public void BuildProgram() {
+        sysIO.BuildFunction();
+        sysIO.ioFunct.FullSize(true, null);
+
+        // hide sysIO elements;
+        foreach (Polygon ma in sysIO.ioFunct.machineModels)
+            ma.rend.enabled = false;
+
+        // sysIO.ioFunct.backModels[0].rend.enabled = false;
+        sysIO.ioFunct.returnWP.Show(false, false, false);
+
+        // name program (remove ".txt");
+        string progName = "";
+        string temp = ".";
+        char period = temp[0];
+        foreach (char c in name)
+            if (c != period)
+                progName = progName + c.ToString();
+            else
+                break;
+
+        // position label;
+        label = Items.NewText(progName, true, 40, TextAnchor.MiddleLeft, true);
+        label.transform.SetParent(sysIO.transform, false);
+        label.transform.Rotate(Vector3.up * 90f);
+        label.transform.Translate(Vector3.right * 2f * Settings.globalScale);
+
+    }
+
+    void GreyOut() {
+        // grey out unused functions;
+        CallGC caller;
+        foreach (var dependency in psc.MainFunction.Deps) {
+            caller = dependency.Key.GetComponent<CallGC>();
+            caller.GetIOGC().parentFDGC.inactive = false;
+            caller.GetIOGC().parentFDGC.SetState(1, 0);
+            caller.receiverIO.parentFDGC.inactive = false;
+            caller.receiverIO.parentFDGC.SetState(1, 0);
+            RecursiveCheckActive(caller.receiverIO.parentFDGC);
+        }
+    }
+
+    // ACTION Functions;
+    public void Explode(bool passExp, Animation anim) {
+        exp = passExp;
+
+
+        // Create link from each objG to SysIO;
+        //     foreach (OBJGroup objG in objStack)
+        //       objG.centerLink = Items.NewStraightLink(sysIO.ioFunct.returnWP, objG.centerWP, objG.transform);
+
+        // load linkages;
+        psc.LC.LoadLinkagesFromAST(psc);
+
+
+
+        // hide all extra "varexpr2" -> need to remove from 1st input as it is redundant....
+        GameObject[] allF = GameObject.FindGameObjectsWithTag("FUNCT");
+        foreach (GameObject gO in allF)
+            if (gO.GetComponent<ExprVarSC>()) {
+                if (!gO.GetComponent<ExprVarSC>().scoped) {
+                    gO.GetComponent<Function>().varexpr2 = true;
+                    gO.SetActive(false);
+                }
+            }
+
+
+
+
+        // explode/collapse all objGroups from/to point or intermediate position;
+        /*
+        foreach (ObjectSC osc in psc.Objects) {
+            if (exp) {
+                objG.Show(true);
+                objG.AllExplode(1, anim);
+            }
+            else
+                objG.AllExplode(0, anim);
+        }
+
+        // set open position based on current index;
+        foreach (OBJGroup objG in objStack) {
+            objG.openPosition = new Vector3(0f, (openPosition.y - .2f) * (float)(objStack.Count - objStack.IndexOf(objG)) / (float)objStack.Count, 0f);
+            objG.closedPosition = new Vector3(0f, -(objStack.IndexOf(objG) + 1) * 5f * Settings.globalScale, 0f);
+        }
+
+        if (anim != null) {
+            anim.lerperList.Add(Exploder);
+            anim.onCompleteList.Add(ExplodeComplete);
+        }
+        else {
+            Exploder(1f);
+            ExplodeComplete();
+        }
+        */
+    }
+
+    void ExplodeComplete() {
+        // hide objGs on collapse;
+        //     if (!exp)
+        //       foreach (OBJGroup objG in objStack)
+        //          objG.Show(false);
+    }
+
+    public void Exploder(float lerp) {
+        // lerp between open/closed positions;
+        /*
+        if (exp) {
+            sysIO.transform.localPosition = Vector3.Lerp(closedPosition, openPosition, lerp);
+            foreach (OBJGroup objG in objStack)
+                objG.transform.localPosition = Vector3.Lerp(objG.closedPosition, objG.openPosition, lerp);
+        }
+        else {
+            sysIO.transform.localPosition = Vector3.Lerp(openPosition, closedPosition, lerp);
+            foreach (OBJGroup objG in objStack)
+                objG.transform.localPosition = Vector3.Lerp(objG.openPosition, objG.closedPosition, lerp);
+        }
+
+        // update center links;
+        foreach (OBJGroup objG in objStack)
+            objG.centerLink.UpdateLink(false);
+*/
+    }
+
+    public void ClearInstances(bool keepTally) {
+        // clear out all FC instances in each Obj;
+        ObjectGC tempObj;
+        Function tempF;
+        List<FunctionDeclGC> objFCs;
+        foreach (ObjectSC osc in psc.Objects) {
+            tempObj = osc.ogc;
+            objFCs = new List<FunctionDeclGC>();
+            objFCs.AddRange(tempObj.pubMem.functCList);
+            objFCs.AddRange(tempObj.privMem.functCList);
+            foreach (FunctionDeclGC fC in objFCs)
+                foreach (Monad mon in fC.monadList)
+                    if (mon.shown && mon.tag == "FUNCT") {
+                        tempF = mon.GetComponent<Function>();
+                        tempF.StopCycle();
+                        foreach (GameObject go in tempF.Clones)
+                            Destroy(go);
+                        tempF.Clones.Clear();
+                        if (tempF.gameObject.activeInHierarchy)
+                            tempF.StartCoroutine(tempF.SetState(1, 0));
+
+                        if (!keepTally)
+                            mon.tally = 0;
+                    }
+        }
+    }
+
+    public void SyncClock() {
+        // catch up to current state;
+        ObjectGC tempObj;
+        foreach (ObjectSC osc in psc.Objects) {
+            tempObj = osc.ogc;
+            foreach (FunctionDeclGC fC in tempObj.pubMem.functCList)
+                foreach (Monad mon in fC.monadList)
+                    if (mon.shown && mon.tag == "FUNCT")
+                        for (int jj = 0; jj < fC.tally; jj++)
+                            mon.GetComponent<Function>().SmartClone();
+
+            foreach (FunctionDeclGC fC in tempObj.privMem.functCList)
+                foreach (Monad mon in fC.monadList)
+                    if (mon.shown && mon.tag == "FUNCT")
+                        for (int jj = 0; jj < fC.tally; jj++)
+                            mon.GetComponent<Function>().SmartClone();
+
+        }
+    }
+
+    // REFERENCE Functions;
+    void LoadObjToObjReferences() {
+        // traverse program and create references for each object to object connection;
+        foreach (ObjectSC obj in psc.Objects)
+            foreach (FunctionDeclSC fsc in obj.Functions)
+                foreach (var dependency in fsc.Deps)
+                    if (dependency.Value is FunctionDeclSC) {
+                        //   if (dependency.Key.GetComponent<CallGC>().GetIOGC().parentFDGC.parentObj != dependency.Value.GetComponent<FunctionDeclGC>().parentObj)
+                        //      dependency.Key.GetComponent<CallGC>().GetIOGC().parentFDGC.parentObj.extObjs.Add(dependency.Value.GetComponent<FunctionDeclGC>().parentObj);
+                    }
+
+        // score the connectivity of each obj;
+        List<ObjectGC> accountedObjs;
+        ObjectGC obj1;
+        foreach (ObjectSC objSC in psc.Objects) {
+            accountedObjs = new List<ObjectGC>();
+            obj1 = objSC.GetComponent<ObjectGC>();
+            foreach (ObjectGC obj2 in obj1.extObjs) {
+                if (!accountedObjs.Contains(obj2)) {
+                    obj1.uniqueScore++;
+                    accountedObjs.Add(obj2);
+                }
+            }
+        }
+
+    }
+
+    void SortAllObjByConnectivity() {
+        ObjectGC obj1;
+        ObjectGC obj2;
+        for (int ii = 0; ii < psc.Objects.Count - 1; ii++) {
+            obj1 = psc.Objects[ii].ogc;
+            obj2 = psc.Objects[ii + 1].ogc;
+
+            if (obj2.uniqueScore > obj1.uniqueScore) {
+                psc.Objects[ii] = obj2.osc;
+                psc.Objects[ii + 1] = obj1.osc;
+                if (ii > 0)
+                    ii -= 2;
+            }
+
+        }
+    }
+
+    void RecursiveCheckActive(FunctionDeclGC passFC) {
+        foreach (CallGC callF in passFC.callList) {
+            if (callF.receiverIO && callF.receiverIO.parentFDGC.inactive) {
+                callF.receiverIO.parentFDGC.inactive = false;
+                callF.receiverIO.parentFDGC.SetState(1, 0);
+                RecursiveCheckActive(callF.receiverIO.parentFDGC);
+            }
+        }
+    }
+
+}

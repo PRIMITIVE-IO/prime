@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
+using System;
 
 /* FUNCTION is base class for all function types; 
  * Extends from Monad;
@@ -14,6 +15,7 @@ public abstract class Function : Monad {
 
     // Persistent Objects;
     // Objects that build function;
+    public SemanticController SC;
     protected List<Polygon> outlineModels = new List<Polygon>(); // container of outline models in funct for lighting;
     protected List<Polygon> backModels = new List<Polygon>(); // container for back models;
     protected List<Polygon> OpList = new List<Polygon>(); // container of operation gameobjects;
@@ -36,7 +38,7 @@ public abstract class Function : Monad {
     public bool Hold = true;
     public int state = 1;
     public int backType;
-    protected bool cycling = false;
+    bool cycling = false;
     public Coroutine cycler;
     public bool reset = false;
 
@@ -50,28 +52,43 @@ public abstract class Function : Monad {
     public Color[] machColorList = new Color[5] { Settings.noColor, Settings.offColor, Settings.backOnColor, Settings.dimColor, Settings.errorColor };
 
     // INIT Functions;
+    public override void Build() {
+        InitContGOs();
+        BuildWPsAndLinks();
+        DrawBase();
+        DrawMachinery();
+        StartCoroutine(SetState(1, 0));
+
+    }
+
     public void InitContGOs() {
         baseGO = new GameObject();
+        baseGO.name = "Base";
         baseGO.transform.SetParent(transform, false);
-        baseGO.transform.SetParent(transform, false);
+
+        wpsAndLinksGO = new GameObject();
+        wpsAndLinksGO.name = "WaypointsAndLinks";
+        wpsAndLinksGO.transform.SetParent(transform, false);
 
         CloneParent = new GameObject();
         CloneParent.transform.SetParent(transform, false);
         CloneParent.name = "clones";
-
     }
 
     public virtual void DrawBase() {
         // gets overridden by Hold, Comp;
-        Back back = new Back();
+        Back back = null;
+        GameObject backGO = null;
         if (backType == 0)
-            back.DrawBackCirc(baseF);
+            backGO = Instantiate(Shapes.Circ);
         else if (backType == 2)
-            back.DrawBackTwo(baseF);
+            backGO = Instantiate(Shapes.BackTwo);
         else if (backType == 3)
-            back.DrawCompBack(baseF);
+            backGO = Instantiate(Shapes.CompBack);
         else if (backType == 4)
-            back.DrawCallBack(baseF);
+            backGO = Instantiate(Shapes.CallBack);
+
+        back = backGO.GetComponent<Back>();
 
         foreach (Polygon outline in back.outlines) {
             outline.transform.SetParent(baseGO.transform, false);
@@ -93,6 +110,8 @@ public abstract class Function : Monad {
             back.flatBases[4].transform.localPosition = new Vector3(-LW, 0f, -LW * .5f);
         }
 
+        Destroy(backGO);
+
     }
 
     public virtual void DrawMachinery() {
@@ -109,8 +128,7 @@ public abstract class Function : Monad {
             foreach (Link l in internalLinks)
                 l.Show(false, false);
 
-        // determine function bounding box as last init step;
-        GetBoundingBox();
+
     }
 
     // ACTION Functions;
@@ -118,11 +136,11 @@ public abstract class Function : Monad {
         if (shown)
             yield return StartCoroutine(SetState(4, 0));
         else
-            yield return GetIOFunct().StartCoroutine(GetIOFunct().GraphicalError());
+            yield return GetIOGC().StartCoroutine(GetIOGC().GraphicalError());
     }
 
     public virtual void SmartReturn() {
-        //  ExprSemanticController esc = GetComponent<ExprSemanticController>();
+        //  ExprSC esc = GetComponent<ExprSC>();
 
         // base return function ensures that final var0 gets moved to parent function;
         StartCoroutine(SetState(0, Settings.realCountDown));
@@ -309,58 +327,25 @@ public abstract class Function : Monad {
             StopCoroutine(cycler);
             cycler = null;
             cycling = false;
-            StartCoroutine(SetState(1, 0));
         }
+
     }
-
-    // BOUNDS Computation;
-    public override void GetBoundingBox() {
-        // get bounding box of function AFTER all sub GOs have been initialized;
-        boundingBox = Items.NewBoundingBox();
-        Bounds bounds = GetBounds();
-        boundingBox.SetSize(bounds.center, new Vector3(bounds.size.x, 2f * Settings.globalScale, bounds.size.z));
-        boundingBox.transform.SetParent(transform);
-        boundingBox.transform.localEulerAngles = Vector3.zero;
-    }
-
-    Bounds GetBounds() {
-        // only get bounds once at Awake();
-        // save orientation values;
-        Quaternion curr = transform.rotation;
-        transform.eulerAngles = Vector3.zero;
-
-        // First find a center for bounds;
-        Vector3 center = Vector3.zero;
-        foreach (Polygon model in outlineModels)
-            center += model.rend.bounds.center;
-        center /= outlineModels.Count; //center is average center of children
-
-        //calculate the bounds by creating a zero sized 'Bounds' at center; 
-        Bounds bounds = new Bounds(center, Vector3.zero);
-
-        foreach (Polygon model in outlineModels)
-            bounds.Encapsulate(model.rend.bounds);
-
-        // reset orientation;
-        transform.rotation = curr;
-        return bounds;
-    }
-
+    
     // REFERENCE Functions;
-    public override IOFunct GetIOFunct() {
+    public override IOGC GetIOGC() {
         if (ioFunct)
             return ioFunct;  // if IO funct has been set -> return;
 
         // Recurse until top ioFunct is hit;
         if (name == "IO") {
-            ioFunct = (IOFunct)this;
+            ioFunct = (IOGC)this;
             return ioFunct;
         }
 
         if (!returnTo)
             return null;
         else {
-            ioFunct = returnTo.GetIOFunct();
+            ioFunct = returnTo.GetIOGC();
             return ioFunct;
         }
     }

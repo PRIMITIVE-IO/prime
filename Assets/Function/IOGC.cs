@@ -3,7 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-public class IOFunct : Function {
+public class IOGC : Function {
 
     // Persistent Objects;
     GameObject ioFlipL, ioFlipR;
@@ -11,9 +11,9 @@ public class IOFunct : Function {
     public Link[] entryLinksR = new Link[5];
 
     // External;
-    public FunctCont parentFunctCont;
-    public List<CallFunct> CallerList = new List<CallFunct>(); // list of call functions referencing this;
-    public ProgramSemanticController sysIOPSC;
+    public FunctionDeclGC parentFDGC;
+    public List<CallGC> CallerList = new List<CallGC>(); // list of call functions referencing this;
+    public ProgramSC sysIOPSC;
 
     // State Vars;
     bool open = true;
@@ -32,14 +32,40 @@ public class IOFunct : Function {
     Vector3 fromScale;
 
     // INIT Functions;
-    void Awake() {
+    public IOGC() {
         backType = 0;
         smallScale = new Vector3(.2f * inR, .2f * thick, .2f * inR);
         fullScale = new Vector3(1f * inR, 1f * thick, 1f * inR);
 
+        totalInp = 0;
+    }
+
+    public override void DrawBase() {
+
+        GameObject backGO = Instantiate(Shapes.Circ);
+        Back back = backGO.GetComponent<Back>();
+
+        boundingBox = back.boundingBox;
+        boundingBox.transform.SetParent(baseGO.transform, false);
+
+        foreach (Polygon outline in back.outlines) {
+            outline.transform.SetParent(baseGO.transform, false);
+            outline.colorList = outlineColorList;
+            outlineModels.Add(outline);
+        }
+
+        foreach (Polygon flatBase in back.flatBases) {
+            flatBase.transform.SetParent(baseGO.transform, false);
+            flatBase.colorList = backColorList;
+            backModels.Add(flatBase);
+        }
+
+        Destroy(backGO);
+    }
+
+    public override void BuildWPsAndLinks() {
         // drop route WP;
         AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, -inR - 5f * Settings.globalScale), "I");
-        totalInp = 0;
 
         // return WP (larger label);
         AddWaypoint(Items.NewWaypoint(true, "U", true), new Vector3(0f, 0f, inR + 3f * Settings.globalScale), "U");
@@ -47,9 +73,11 @@ public class IOFunct : Function {
         returnWP.labelText.GetComponent<RectTransform>().localPosition.Set(returnWP.labelText.transform.localPosition.x, 1f * Settings.globalScale, 0f);
         returnWP.Show(true, true, true);
 
-        StraightLink mainLink = Items.NewStraightLink(returnWP, inputWPs[0], transform);
+        StraightLink mainLink = Items.NewStraightLink(returnWP, inputWPs[0], wpsAndLinksGO.transform);
         internalLinks.Add(mainLink);
+    }
 
+    public void PrepForMemIntegration() {
         // 0 - 1 L and R entry WPs;
         AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(-inR, 0f, inR + 5f * Settings.globalScale), "O");
         AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(inR, 0f, inR + 5f * Settings.globalScale), "O");
@@ -89,27 +117,6 @@ public class IOFunct : Function {
         entryLink.Show(false, false);
         entryLinksR[2] = entryLink;
 
-    }
-
-    void Start() {
-        // rename label after parent functC has been init;
-        returnWP.labelText.Set(parentFunctCont.name);
-        returnWP.OrientName(1);
-
-        if (parentFunctCont.name == "SYSIO") {
-            // hide sysIO elements;
-            foreach (Polygon ma in machineModels)
-                ma.rend.enabled = false;
-
-            backModels[0].rend.enabled = false;
-            returnWP.Show(false, false, false);
-        }
-
-        // init fC data after setup;
-        if (baseF)
-            ExpandInps(false, null);
-
-        parentFunctCont.GetFCH();
     }
 
     public override void DrawMachinery() {
@@ -238,8 +245,8 @@ public class IOFunct : Function {
         if (select) {
             // explode if collapsed / collapse if exploded;            
             Animation newAnim = new Animation();
-            parentFunctCont.Explode(!parentFunctCont.exp, true, false, newAnim);
-            parentFunctCont.parentObj.parentObjGroup.Retract(parentFunctCont.parentObj, newAnim);
+            parentFDGC.Explode(!parentFDGC.exp, true, false, newAnim);
+            //      parentFDGC.parentObj.parentObjGroup.Retract(parentFDGC.parentObj, newAnim);
 
             StartCoroutine(newAnim.Animate(0, Settings.countDown));
         }
@@ -321,15 +328,17 @@ public class IOFunct : Function {
             for (int ii = 1; ii < inputWPs.Count; ii++)
                 inputWPs[ii].Show(false, false, false);
 
-            if (entryLinksL[0].myLGs.Count > 0) {
-                entryLinksL[0].Show(true, false);
-                if (entryLinksL[0].gameObject.activeInHierarchy)
-                    entryLinksL[0].StartCoroutine(entryLinksL[0].SetState(entryLinksL[0].Clones[0], 1, 0));
-            }
-            if (entryLinksR[0].myLGs.Count > 0) {
-                entryLinksR[0].Show(true, false);
-                if (entryLinksR[0].gameObject.activeInHierarchy)
-                    entryLinksR[0].StartCoroutine(entryLinksR[0].SetState(entryLinksR[0].Clones[0], 1, 0));
+            if (parentFDGC.parentMem) {
+                if (entryLinksL[0].myLGs.Count > 0) {
+                    entryLinksL[0].Show(true, false);
+                    if (entryLinksL[0].gameObject.activeInHierarchy)
+                        entryLinksL[0].StartCoroutine(entryLinksL[0].SetState(entryLinksL[0].Clones[0], 1, 0));
+                }
+                if (entryLinksR[0].myLGs.Count > 0) {
+                    entryLinksR[0].Show(true, false);
+                    if (entryLinksR[0].gameObject.activeInHierarchy)
+                        entryLinksR[0].StartCoroutine(entryLinksR[0].SetState(entryLinksR[0].Clones[0], 1, 0));
+                }
             }
         }
     }
@@ -361,7 +370,7 @@ public class IOFunct : Function {
 
         // move routing WPs to either expanded or home positions;
         if (expa && lerp >= 1f)
-            parentFunctCont.SortAllLists();
+            parentFDGC.SortAllLists();
 
     }
 

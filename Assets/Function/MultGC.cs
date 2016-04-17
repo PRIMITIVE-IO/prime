@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
 
-public class MultFunct : Function {
+public class MultGC : Function {
 
     Polygon mult;
     Socket ring;
@@ -15,8 +15,12 @@ public class MultFunct : Function {
     float sep = 3f * Settings.globalScale;
 
     // INIT Functions;
-    void Awake() {
+    public MultGC() {
         backType = 2;
+       
+    }
+
+    public override void Build() {
         Waypoint retWay = Items.NewWaypoint(true, "U", false);
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
         returnWP = retWay;
@@ -74,6 +78,7 @@ public class MultFunct : Function {
 
     // Animation Functions;
     void Checker(int passCD) {
+        /*
         if (checkLevel == data2.tritArr.Count - 1) {
             // last bit in Checking process -> V2 is base 2 -> merge;
             StartCoroutine(Merge(Settings.realCountDown));
@@ -86,7 +91,7 @@ public class MultFunct : Function {
             multStack = true;
 
             // creat Add and also attach to returnToWP;
-            AddFunct newAdd = (AddFunct)Items.NewFunct(new GameObject(), "ADD", false, 0);
+            AddGC newAdd = (AddGC)Items.NewFunct(new GameObject(), "ADD", false, 0);
             newAdd.Hold = false;
             newAdd.multStack = true;
             newAdd.AttachTo(returnToWP);
@@ -102,7 +107,7 @@ public class MultFunct : Function {
             localHomePos = new Vector3(0f, sep, 0f);
 
             // create second Mult;
-            MultFunct newMult = (MultFunct)Items.NewFunct(new GameObject(), "MULT", false, 0);
+            MultGC newMult = (MultGC)Items.NewFunct(new GameObject(), "MULT", false, 0);
             newMult.Hold = false;
             newMult.multStack = true;
             newMult.AttachTo(newAdd.inputWPs[1]);
@@ -131,9 +136,10 @@ public class MultFunct : Function {
 
         // raise level of Ring;
         StartCoroutine(Rise(passCD));
+        */
     }
 
-    IEnumerator Spread(int passCD, MultFunct newMult) {
+    IEnumerator Spread(int passCD, MultGC newMult) {
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
             transform.localPosition = Vector3.Lerp(transform.localPosition, localHomePos, (float)(passCD - ii) / passCD);

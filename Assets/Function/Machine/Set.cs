@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public class Set : MonoBehaviour {
 
     // Persistent Objects
-    public AddFunct parent;
+    public AddGC parent;
     public Carry carry;
     public Polygon ring1;
     public Polygon arrow;

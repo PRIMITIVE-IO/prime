@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
 
-public class ModFunct : Function {
+public class ModGC : Function {
 
     Socket ring2;
     // Socket ring1;
@@ -14,8 +14,12 @@ public class ModFunct : Function {
 
     // INIT Functions;
 
-    void Awake() {
+    public ModGC() {
         backType = 2;
+        
+    }
+
+    public override void Build() {
         Waypoint retWay = Items.NewWaypoint(true, "U", false);
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
         returnWP = retWay;

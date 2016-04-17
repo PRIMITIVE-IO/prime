@@ -2,6 +2,12 @@
 using System.Collections;
 using System.Collections.Generic;
 
+/* Link Controller
+ * Interface for mapping new links between functions to execution thread;
+ *
+ */
+
+
 public class LinkController : MonoBehaviour {
 
     // Persistent Objects;
@@ -22,53 +28,53 @@ public class LinkController : MonoBehaviour {
         emptyLG.transform.SetParent(transform, false);
     }
 
-    public void LoadLinkagesFromAST(ProgramSemanticController psc) {
+    public void LoadLinkagesFromAST(ProgramSC psc) {
         //connect function calls to functions
         foreach (var dependency in psc.MainFunction.Deps)
             LinkCallToIOorVar(dependency);
 
         // Link inter-function Calls and vars;
-        foreach (ObjectSemanticController obj in psc.Objects)
-            foreach (FunctionDeclSemanticController fsc in obj.Functions)
+        foreach (ObjectSC obj in psc.Objects)
+            foreach (FunctionDeclSC fsc in obj.Functions)
                 foreach (var dependency in fsc.Deps)
                     LinkCallToIOorVar(dependency);
 
         // Link inter-function Calls for zero arg??;
-        foreach (ObjectSemanticController obj in psc.Objects)
-            foreach (FunctionDeclSemanticController fsc in obj.Functions)
+        foreach (ObjectSC obj in psc.Objects)
+            foreach (FunctionDeclSC fsc in obj.Functions)
                 LinkInterFunction(fsc.Expr);
 
         UpdateAllLinks();
     }
 
-    void LinkInterFunction(ExprSemanticController parent) {
-        if (parent is ExprLetSemanticController) {
-            var cast = parent as ExprLetSemanticController;
+    void LinkInterFunction(ExprSC parent) {
+        if (parent is ExprLetSC) {
+            var cast = parent as ExprLetSC;
             // continue thru expressions and bindings;
             LinkInterFunction(cast.Expr);
             foreach (var binding in cast.Bindings)
                 LinkInterFunction(binding.Value);
         }
-        else if (parent is ExprListSemanticController) {
-            var cast = parent as ExprListSemanticController;
+        else if (parent is ExprListSC) {
+            var cast = parent as ExprListSC;
             for (int i = 1; i < cast.Children.Count; ++i) {
                 //continue thru parent's children
                 LinkInterFunction(cast.Children[i]);
             }
         }
-        else if (parent is ExprVarSemanticController) {
-            ExprVarSemanticController exVrSem = (ExprVarSemanticController)parent;
-            if (exVrSem.GetComponent<CallFunct>() && exVrSem.Source.GetComponent<FunctCont>()) {
+        else if (parent is ExprVarSC) {
+            ExprVarSC exVrSem = (ExprVarSC)parent;
+            if (exVrSem.GetComponent<CallGC>() && exVrSem.Source.GetComponent<FunctionDeclGC>()) {
                 // Link Call to ExprVar;
-                CallFunct callF = exVrSem.GetComponent<CallFunct>();
+                CallGC callF = exVrSem.GetComponent<CallGC>();
                 callF.name = "CALL:" + exVrSem.Source.name.ToString();
                 //   callF.label.text = callF.name;
 
                 LinkGroup linkG = Items.NewLinkGroup("LinkGroup");
-                linkG.transform.SetParent(callF.GetIOFunct().parentFunctCont.transform, false);
+                linkG.transform.SetParent(callF.GetIOGC().parentFDGC.transform, false);
                 linkG.name = "linkGroupCIO";
 
-                linkG.LinkCallToIO(callF, exVrSem.Source.GetComponent<FunctCont>().ioFunct);
+                linkG.LinkCallToIO(callF, exVrSem.Source.GetComponent<FunctionDeclGC>().ioFunct);
                 linkG.drawn = true;
                 links.Add(new KeyValuePair<SemanticController, SemanticController>(exVrSem, exVrSem.Source), linkG);
             }
@@ -78,10 +84,10 @@ public class LinkController : MonoBehaviour {
     void LinkCallToIOorVar(KeyValuePair<SemanticController, SemanticController> dependency) {
         LinkGroup linkG = Items.NewLinkGroup("LinkGroup");       
 
-        if (dependency.Value is FunctionDeclSemanticController) {
+        if (dependency.Value is FunctionDeclSC) {
             linkG.twoWay = true;
-            linkG.transform.SetParent(dependency.Key.GetComponent<CallFunct>().GetIOFunct().parentFunctCont.transform, false);
-            linkG.LinkCallToIO(dependency.Key.GetComponent<CallFunct>(), dependency.Value.GetComponent<FunctCont>().ioFunct);
+            linkG.transform.SetParent(dependency.Key.GetComponent<CallGC>().GetIOGC().parentFDGC.transform, false);
+            linkG.LinkCallToIO(dependency.Key.GetComponent<CallGC>(), dependency.Value.GetComponent<FunctionDeclGC>().ioFunct);
             linkG.drawn = true;
             links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
         }
@@ -89,30 +95,30 @@ public class LinkController : MonoBehaviour {
             linkG.transform.SetParent(dependency.Key.transform, false);
             linkG.name = "linkGroupVarDecl";
 
-            linkG.LinkCallToVal(dependency.Value.GetComponent<CallFunct>(), dependency.Key.GetComponent<HoldFunct>());
+            linkG.LinkCallToVal(dependency.Value.GetComponent<CallGC>(), dependency.Key.GetComponent<HoldFunct>());
             linkG.drawn = true;
             links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
         }
     }
 
-    //void RecursiveToggleFunctContLinks(SemanticController prev, ExprSemanticController e, bool t) {
-    //    if (e is ExprListSemanticController) {
-    //        ExprListSemanticController cast = (ExprListSemanticController)e;
+    //void RecursiveToggleFunctionDeclGCLinks(SemanticController prev, ExprSC e, bool t) {
+    //    if (e is ExprListSC) {
+    //        ExprListSC cast = (ExprListSC)e;
     //        for (int i = 1; i < cast.Children.Count; ++i) {
-    //            RecursiveToggleFunctContLinks(cast, cast.Children[i], t);
+    //            RecursiveToggleFunctionDeclGCLinks(cast, cast.Children[i], t);
     //        }
-    //    } else if (e is ExprLetSemanticController) {
-    //        ExprLetSemanticController cast = (ExprLetSemanticController)e;
+    //    } else if (e is ExprLetSC) {
+    //        ExprLetSC cast = (ExprLetSC)e;
     //        foreach (var binding in cast.Bindings) { 
-    //            RecursiveToggleFunctContLinks(binding.Value, cast.Expr, t);
+    //            RecursiveToggleFunctionDeclGCLinks(binding.Value, cast.Expr, t);
     //        }
     //    }
 
     //    Links(prev, e).enabled = t;
     //}
 
-    //public void ToggleFunctContLinks(FunctionDeclSemanticController f, bool on) {
-    //    RecursiveToggleFunctContLinks(f, f.Expr, on);
+    //public void ToggleFunctionDeclGCLinks(FunctionDeclSC f, bool on) {
+    //    RecursiveToggleFunctionDeclGCLinks(f, f.Expr, on);
     //}
 
     // UPDATE;

@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-public class GenericCallSemanticController : ExprListSemanticController {
+public class CallSC : ExprListSC {
 
-    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs, ProgramSemanticController psc) {
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs, ProgramSC psc) {
         breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
         int[] args = new int[Children.Count - 1];
 
@@ -19,8 +19,8 @@ public class GenericCallSemanticController : ExprListSemanticController {
         breadcrumbs.Add(links, Breadcrumbs.BType.Enter, args);
 
         int ret = 0;
-        if (k is FunctionDeclSemanticController) {
-            var cast = (FunctionDeclSemanticController)k;
+        if (k is FunctionDeclSC) {
+            var cast = (FunctionDeclSC)k;
             ++ParentFunction.RecursiveDepth;
             ret = cast.Evaluate(args.ToList(), breadcrumbs, psc);
             --ParentFunction.RecursiveDepth;

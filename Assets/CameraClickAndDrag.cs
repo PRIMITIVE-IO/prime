@@ -43,8 +43,8 @@ public class CameraClickAndDrag : MonoBehaviour {
         Quaternion zoomQ = Quaternion.identity;
         float orthS = 100f * Settings.globalScale;
         switch (zoomTarget.tag) {
-            case "FUNCTCONT":
-                Vector3 center = Vector3.Lerp(zoomTarget.GetComponent<FunctCont>().ioFunct.transform.position, zoomTarget.transform.position, .4f);
+            case "FUNCTDECL":
+                Vector3 center = Vector3.Lerp(zoomTarget.GetComponent<FunctionDeclGC>().ioFunct.transform.position, zoomTarget.transform.position, .4f);
                 zoomPos = new Vector3(center.x, center.y + 100f * Settings.globalScale, center.z);
                 zoomQ = Quaternion.Euler(new Vector3(90f, 0f, -zoomTarget.transform.eulerAngles.y - 90f));
                 break;
@@ -63,7 +63,7 @@ public class CameraClickAndDrag : MonoBehaviour {
             default:
                 zoomPos = overheadPos;
                 zoomQ = Quaternion.Euler(new Vector3(90f, camY, 0f));
-                orthS = main.program.objStack[0].bigH - 70f * Settings.globalScale;
+               // orthS = main.program.pgc.objStack[0].bigH - 70f * Settings.globalScale;
                 break;
         }
 
@@ -74,7 +74,7 @@ public class CameraClickAndDrag : MonoBehaviour {
     }
 
     public void SetOverheadPos() {
-        overheadPos = new Vector3(0f, Mathf.Pow(main.program.objStack[0].bigH, 1.01f) * 1.4f, main.program.objStack[0].aveZ);
+    //    overheadPos = new Vector3(0f, Mathf.Pow(main.program.pgc.objStack[0].bigH, 1.01f) * 1.4f, main.program.pgc.objStack[0].aveZ);
     }
 
     // Update;

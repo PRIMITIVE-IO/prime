@@ -4,8 +4,7 @@ using System.Linq;
 using System.Text;
 
 
-public class SymbolTable
-{
+public class SymbolTable {
     //instead just make the key the name concatenated with a dot and the scope..
     SortedDictionary<string, SemanticController> table;
     HashSet<string> library =
@@ -17,32 +16,28 @@ public class SymbolTable
             "comp"
         };
 
-    public SymbolTable()
-    {
+    public SymbolTable() {
         table = new SortedDictionary<string, SemanticController>();
     }
 
-    public void Put(string name, SemanticController value, string scope)
-    {
-        if (scope == "" && name != "main")
+    public void Put(string name, SemanticController value, string scope) {
+        if (scope == "" && name != "main" && name != "")
             throw new System.NotImplementedException();
         if (value == null)
             throw new System.NotImplementedException();
         table.Add(scope + "." + name, value);
     }
 
-    public SemanticController GetSC(string name, string scope)
-    {
+    public SemanticController GetSC(string name, string scope) {
         if (scope == "" && name != "main")
             throw new System.NotImplementedException();
-        var sc = table[scope + "." + name];
+        SemanticController sc = table[scope + "." + name];
         if (sc == null)
             throw new System.NotImplementedException();
         return sc;
     }
 
-    public bool Contains(string name, string scope)
-    {
+    public bool Contains(string name, string scope) {
         if (scope == "" && name != "main")
             throw new System.NotImplementedException();
         //if (table.ContainsKey(scope + "." + name) && table[scope. )
@@ -60,8 +55,7 @@ public class SymbolTable
             return !(library.Contains(name) || table.ContainsKey(scope + "." + name));
     }
 
-    public void Del(string name, string scope)
-    {
+    public void Del(string name, string scope) {
         if (scope == "" && name != "main")
             throw new System.NotImplementedException();
         table.Remove(scope + "." + name);

@@ -2,11 +2,11 @@
 using System.Collections;
 
 public class GearInput : MonoBehaviour {
-    ProgramSemanticController program;
+    ProgramSC program;
 
     Ray ray;
     RaycastHit hit;
-    public IOFunct hovTarget;
+    public IOGC hovTarget;
     int holdCount = 0;
     int upCount = 0;
     int downCount = 0;
@@ -29,9 +29,9 @@ public class GearInput : MonoBehaviour {
             if (hovTarget) {
                 // ray has passed out of hov Target -> de-highlight;                
                 int resetState = 1;
-                if (hovTarget.parentFunctCont.inactive)
+                if (hovTarget.parentFDGC.inactive)
                     resetState = 3;
-                hovTarget.parentFunctCont.Highlight(resetState);
+                hovTarget.parentFDGC.Highlight(resetState);
                 hovTarget = null;
             }
         }
@@ -50,7 +50,7 @@ public class GearInput : MonoBehaviour {
 
         if (holdCount > 50) {
             if (!program.executing && program.ExecutionStack.Count > 0) {
-                program.ClearInstances(false);
+                program.GetComponent<ProgramGC>().ClearInstances(false);
                 foreach (Breadcrumbs bC in program.ExecutionStack)
                     Destroy(bC.Clock);
                 program.ExecutionStack.Clear();

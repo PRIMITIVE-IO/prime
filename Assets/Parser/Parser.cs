@@ -15,16 +15,27 @@ public static class TypeMap {
     public static Dictionary<string, Type> Map =
     new Dictionary<string, Type>
     {
-            {"+", typeof(AddSemanticController) },
-            {"-", typeof(SubSemanticController) },
-            {"*", typeof(MultSemanticController) },
-            {"%", typeof(ModSemanticController) },
-            {"comp", typeof(CompSemanticController) },
+            {"+", typeof(AddSC) },
+            {"-", typeof(SubSC) },
+            {"*", typeof(MultSC) },
+            {"%", typeof(ModSC) },
+            {"comp", typeof(CompSC) },
     };
+
+    public static Dictionary<string, Type> Map2 =
+    new Dictionary<string, Type>
+    {
+            {"+", typeof(AddGC) },
+            {"-", typeof(SubGC) },
+            {"*", typeof(MultGC) },
+            {"%", typeof(ModGC) },
+            {"comp", typeof(CompGC) },
+    };
+
 }
 
 public static class PrimeStarVisited {
-    public static Dictionary<ParserRuleContext, ProgramSemanticController> Visited = new Dictionary<ParserRuleContext, ProgramSemanticController>();
+    public static Dictionary<ParserRuleContext, ProgramSC> Visited = new Dictionary<ParserRuleContext, ProgramSC>();
 }
 
 public class Highlighter : PrimeStarBaseListener {
@@ -47,24 +58,26 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
     string parentObj = "";
     SymbolTable st;
+    LinkController LC;
+    ProgramSC psc;
 
     //  Transform parentTransform;
-    FunctionDeclSemanticController parentF;
+    FunctionDeclSC parentF;
 
-    //  List<ExprVarSemanticController> encountered;
-    Stack<ExprLetSemanticController> letParents = new Stack<ExprLetSemanticController>();
+    //  List<ExprVarSC> encountered;
+    Stack<ExprLetSC> letParents = new Stack<ExprLetSC>();
 
     // expressions
     public override SemanticController VisitLetExpr([NotNull] PrimeStarParser.LetExprContext context) {
         GameObject go = new GameObject();
         go.name = "letexpr";
 
-        ExprLetSemanticController lesc = go.AddComponent<ExprLetSemanticController>();
+        ExprLetSC lesc = go.AddComponent<ExprLetSC>();
 
         foreach (var binding in context.bindings().binding())
-            lesc.Bindings.Add(binding.ID().GetText(), (ExprSemanticController)Visit(binding.expr()));
+            lesc.Bindings.Add(binding.ID().GetText(), (ExprSC)Visit(binding.expr()));
 
-        lesc.Expr = (ExprSemanticController)Visit(context.expr());
+        lesc.Expr = (ExprSC)Visit(context.expr());
         lesc.Expr.transform.parent = go.transform;
 
         lesc.Original = ExtractOriginalText(context);
@@ -73,186 +86,240 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
     }
 
     public override SemanticController VisitListExpr([NotNull] PrimeStarParser.ListExprContext context) {
-        List<ExprSemanticController> ch = new List<ExprSemanticController>();
+        List<ExprSC> ch = new List<ExprSC>();
 
         for (int i = 0; i < context.list().expr().Length; ++i) {
-            ExprSemanticController sc = (ExprSemanticController)Visit(context.list().expr(i));
+            ExprSC sc = (ExprSC)Visit(context.list().expr(i));
             ch.Add(sc);
         }
 
-        GameObject go = new GameObject();
-        go.name = "listexpr";
+        GameObject listExprGO = new GameObject();
 
         if (ch.Count > 0) {
             // a call to a function
             try {
                 //library function
-                var ret = (ExprListSemanticController)go.AddComponent(TypeMap.Map[((ExprVarSemanticController)ch[0]).ID]);
-                ret.Children = ch;
+                ExprListSC exprListSC = (ExprListSC)listExprGO.AddComponent(TypeMap.Map[((ExprVarSC)ch[0]).ID]);
+                exprListSC.Children = ch;
 
                 foreach (var c in ch)
-                    c.transform.parent = ret.transform;
+                    c.transform.SetParent(exprListSC.transform, false);
 
-                ret.Original = ExtractOriginalText(context);
-                return ret;
+                exprListSC.Original = ExtractOriginalText(context);
+                listExprGO.name = ch[0].ToString();
+
+                Function funct = (Function)listExprGO.AddComponent(TypeMap.Map2[((ExprVarSC)ch[0]).ID]);
+                parentF.fdgc.monadList.Add(funct);
+
+                return exprListSC;
             }
             catch (KeyNotFoundException k) {
                 // user-defined function
-                var are = go.AddComponent<GenericCallSemanticController>();
-                are.Children = ch;
+                CallSC genCallSC = listExprGO.AddComponent<CallSC>();
+                genCallSC.Children = ch;
+                listExprGO.name = genCallSC.scope + "." + genCallSC.symb;
 
                 foreach (var c in ch)
-                    c.transform.parent = are.transform;
+                    c.transform.SetParent(genCallSC.transform, false);
 
-                are.Original = ExtractOriginalText(context);
+                genCallSC.Original = ExtractOriginalText(context);
 
-                return are;
+                CallGC callF = listExprGO.AddComponent<CallGC>();
+                //parentF.fdgc.parentMem.callFuncts.Add(callF);
+                parentF.fdgc.callList.Add(callF);
+                parentF.fdgc.monadList.Add(callF);
+
+                return genCallSC;
             }
         }
-        else //empty list. 
-            {
-            var a = go.AddComponent<EmptyList>();
-            a.Original = ExtractOriginalText(context);
-            return a;
+        else {
+            //empty list. 
+            EmptyList emptyList = listExprGO.AddComponent<EmptyList>();
+            emptyList.Original = ExtractOriginalText(context);
+            emptyList.name = "EmptyList";
+            return emptyList;
         }
 
     }
 
     public override SemanticController VisitLitExpr([NotNull] PrimeStarParser.LitExprContext context) {
-        GameObject go = new GameObject();
-        go.name = "constexpr";
-        var ret = go.AddComponent<ExprLiteralSemanticController>();
-        ret.Value = Convert.ToInt32(context.literal().GetText());
-        ret.Original = ExtractOriginalText(context);
+        GameObject litExprGO = new GameObject();
 
-        return ret;
+        ExprLiteralSC litExprSC = litExprGO.AddComponent<ExprLiteralSC>();
+        litExprSC.Value = Convert.ToInt32(context.literal().GetText());
+        litExprSC.Original = ExtractOriginalText(context);
+        litExprGO.name = litExprSC.Value.ToString();
+
+        return litExprSC;
     }
 
     public override SemanticController VisitOpExpr([NotNull] PrimeStarParser.OpExprContext context) {
-        GameObject go = new GameObject();
-        go.name = "opexpr";
-        var ret = go.AddComponent<ExprVarSemanticController>();
-        ret.ID = context.OP().GetText();
-        ret.Scope = "op";
-        ret.Original = ExtractOriginalText(context);
+        GameObject opExprGO = new GameObject();
+        ExprVarSC exprVarSC = opExprGO.AddComponent<ExprVarSC>();
+        exprVarSC.ID = context.OP().GetText();
+        opExprGO.name = exprVarSC.ID;
+        exprVarSC.Scope = "op";
+        exprVarSC.Original = ExtractOriginalText(context);
 
-        return ret;
+        return exprVarSC;
     }
 
     public override SemanticController VisitScopedVarExpr([NotNull] PrimeStarParser.ScopedVarExprContext context) {
         // THIS ONE IS NOT USED;
+        GameObject scopedVarExprGO = new GameObject();
 
-        GameObject go = new GameObject();
-        go.name = "varexpr1";
-        var ret = go.AddComponent<ExprVarSemanticController>();
-        ret.ID = context.ID(1).GetText();
-        ret.Scope = context.ID(0).GetText();
-        ret.Original = ExtractOriginalText(context);
+        ExprVarSC exprVarSC = scopedVarExprGO.AddComponent<ExprVarSC>();
+        exprVarSC.scoped = true;
+        exprVarSC.ID = context.ID(1).GetText();
+        exprVarSC.Scope = context.ID(0).GetText();
+        exprVarSC.Original = ExtractOriginalText(context);
+        scopedVarExprGO.name = exprVarSC.ID;
 
-        return ret;
+        return exprVarSC;
     }
 
     public override SemanticController VisitVarExpr([NotNull] PrimeStarParser.VarExprContext context) {
-        GameObject go = new GameObject();
-        go.name = "varexpr2";
-        var ret = go.AddComponent<ExprVarSemanticController>();
-        ret.ID = context.ID().GetText();
-        ret.Scope = parentObj;
-        ret.Original = ExtractOriginalText(context);
+        GameObject varExprGO = new GameObject();
 
-        return ret;
+        ExprVarSC exprVarSC = varExprGO.AddComponent<ExprVarSC>();
+        exprVarSC.ID = context.ID().GetText();
+        exprVarSC.Scope = parentObj;
+        exprVarSC.Original = ExtractOriginalText(context);
+        varExprGO.name = exprVarSC.ID;
+
+        return exprVarSC;
     }
 
-    // non-expressions:
-    public override SemanticController VisitFunctionDecl([NotNull] PrimeStarParser.FunctionDeclContext context) {
-        GameObject go = new GameObject();
-        FunctionDeclSemanticController ret = go.AddComponent<FunctionDeclSemanticController>();
-
-        parentF = ret;
-
-        string name = context.ID().GetText();
-
-        List<string> paras = new List<string>();
-        if (context.@params() != null) {
-            for (int i = 0; i < context.@params().param().Length; ++i) {
-                string p = context.@params().param(i).ID().GetText();
-
-                paras.Add(p);
-            }
-        }
-        ExprSemanticController expression = (ExprSemanticController)Visit(context.expr());
-
-        ret.priv = context.privacyInd().GetText() == "private";
-        ret.ID = name;
-        ret.Parameters = paras;
-        ret.Expr = expression;
-
-        ret.Original = ExtractOriginalText(context);
-
-        ret.Expr.transform.parent = ret.transform;
-
-        st.Put(name, ret, parentObj);
-
-        parentF = null;
-        return ret;
-    }
-
-    public override SemanticController VisitObject([NotNull] PrimeStarParser.ObjectContext context) {
-        List<FunctionDeclSemanticController> funs = new List<FunctionDeclSemanticController>();
-
-        string id = context.ID().GetText();
-
-        parentObj = id;
-
-        for (int i = 0; i < context.functionDecl().Length; ++i)
-            funs.Add((FunctionDeclSemanticController)Visit(context.functionDecl(i)));
-
-        GameObject go = new GameObject();
-        ObjectSemanticController ret = go.AddComponent<ObjectSemanticController>();
-
-        ret.Functions = funs;
-        foreach (var f in ret.Functions)
-            f.transform.parent = ret.transform;
-
-        List<ValDeclSemanticController> vdc = new List<ValDeclSemanticController>();
-        for (int i = 0; i < context.valDecl().Length; ++i)
-            vdc.Add((ValDeclSemanticController)Visit(context.valDecl(i)));
-
-        ret.Vals = vdc;
-        foreach (var v in vdc)
-            v.transform.parent = ret.transform;
-
-        ret.ID = id;
-        ret.Original = ExtractOriginalText(context);
-
-        parentObj = "";
-        return ret;
-    }
-
+    // containers:
     public override SemanticController VisitProgram([NotNull] PrimeStarParser.ProgramContext context) {
+        // create program container;
+        GameObject progGO = Items.NewProg();
+        progGO.name = programName;
+
+        // assign references for tree traversal;
+        psc = progGO.GetComponent<ProgramSC>();
+        LC = progGO.GetComponent<LinkController>();
+
+        // Check for main function;
         if (context.functionDecl().Length != 1)
             throw new ParserException("You need to have exactly one main method.");
         else if (context.functionDecl(0).ID().GetText() != "main")
             throw new ParserException("There must be an objectless method named \"main\" (without quotes).");
 
-        FunctionDeclSemanticController mainFunc = (FunctionDeclSemanticController)Visit(context.functionDecl(0));
-        List<ObjectSemanticController> objs = new List<ObjectSemanticController>();
-        for (int i = 0; i < context.@object().Length; ++i)
-            objs.Add((ObjectSemanticController)Visit(context.@object(i)));
+        // Begin tree traversal and generate main and objects;
+        FunctionDeclSC mainFunc = (FunctionDeclSC)Visit(context.functionDecl(0));
+        List<ObjectSC> objs = new List<ObjectSC>();
+        ObjectSC osc;
+        for (int i = 0; i < context.@object().Length; ++i) {
+            osc = (ObjectSC)Visit(context.@object(i));
+            objs.Add(osc);
+            osc.transform.SetParent(progGO.transform, false);
+        }
 
-        GameObject go = new GameObject();
-        go.name = programName;
-        ProgramSemanticController psc = go.AddComponent<ProgramSemanticController>();
+        // Program assignments;
         psc.Objects = objs;
-
         psc.MainFunction = mainFunc;
-        psc.MainFunction.transform.parent = psc.transform;
+        psc.MainFunction.transform.SetParent(psc.transform, false);
+        st.Put("", psc, "");
 
+        LC = null;
         return psc;
+    }
+
+    public override SemanticController VisitObject([NotNull] PrimeStarParser.ObjectContext context) {
+        // Initialize Object Parameters;
+        List<FunctionDeclSC> funs = new List<FunctionDeclSC>();
+        string id = context.ID().GetText();
+        parentObj = id;
+
+        // Traverse tree and generate function declarations;
+        for (int i = 0; i < context.functionDecl().Length; ++i)
+            funs.Add((FunctionDeclSC)Visit(context.functionDecl(i)));
+
+        // Create Object container;
+        GameObject newObjGO = Items.NewObj();
+        ObjectSC objSC = newObjGO.GetComponent<ObjectSC>();
+        objSC.psc = psc;
+        newObjGO.name = id;
+
+        // Set and attach functions to objSC and public or private membrane;
+        objSC.Functions = funs;
+        foreach (FunctionDeclSC f in objSC.Functions) {
+            if (f.priv) {
+                f.transform.SetParent(objSC.ogc.privMem.transform, false);
+                objSC.ogc.privMem.functCList.Add(f.fdgc);
+                f.fdgc.parentMem = objSC.ogc.privMem;
+            }
+            else {
+                f.transform.SetParent(objSC.ogc.pubMem.transform, false);
+                objSC.ogc.pubMem.functCList.Add(f.fdgc);
+                f.fdgc.parentMem = objSC.ogc.pubMem;
+            }
+            f.fdgc.parentObj = objSC.ogc;
+            f.Scope = parentObj;
+        }
+
+        // Traverse tree and generate values;
+        List<ValDeclSemanticController> vdc = new List<ValDeclSemanticController>();
+        for (int i = 0; i < context.valDecl().Length; ++i)
+            vdc.Add((ValDeclSemanticController)Visit(context.valDecl(i)));
+
+        // Set and attach values to objSC;
+        objSC.Vals = vdc;
+        foreach (var v in vdc)
+            v.transform.SetParent(objSC.ogc.nucleus.transform, false);
+
+        // Set ID;
+        objSC.ID = id;
+        objSC.Original = ExtractOriginalText(context);
+        parentObj = "";
+        st.Put("", objSC, objSC.ID);
+
+        return objSC;
+    }
+
+    public override SemanticController VisitFunctionDecl([NotNull] PrimeStarParser.FunctionDeclContext context) {
+        // Create FD object and add SC and GC scripts;
+        GameObject fdGO = Items.NewFunctionDecl();
+        FunctionDeclSC fdsc = fdGO.GetComponent<FunctionDeclSC>();
+        fdsc.LC = LC;
+        fdGO.name = context.ID().GetText();
+
+        FunctionDeclGC fdgc = fdGO.GetComponent<FunctionDeclGC>();
+
+        // external references;
+        parentF = fdsc;
+        string name = context.ID().GetText();
+
+        // Initialize Function Parameters;
+        List<string> paras = new List<string>();
+        if (context.@params() != null)
+            for (int i = 0; i < context.@params().param().Length; ++i) {
+                string p = context.@params().param(i).ID().GetText();
+                paras.Add(p);
+            }
+
+        // Traverse tree and generate expressions;
+        ExprSC expression = (ExprSC)Visit(context.expr());
+
+        // Assign FD values;
+        fdsc.priv = context.privacyInd().GetText() == "private";
+        fdsc.ID = name;
+        fdsc.Parameters = paras;
+        fdsc.Expr = expression;
+        fdsc.Original = ExtractOriginalText(context);
+        fdsc.Expr.transform.SetParent(fdsc.transform, false);
+
+        // assign address for SC reference;
+        st.Put(name, fdsc, parentObj);
+
+        parentF = null;
+        return fdsc;
     }
 
     public override SemanticController VisitValDecl([NotNull] PrimeStarParser.ValDeclContext context) {
         GameObject go = new GameObject();
+        go.name = context.ID().GetText();
 
         ValDeclSemanticController vdsc = go.AddComponent<ValDeclSemanticController>();
         vdsc.ID = context.ID().GetText();
@@ -329,31 +396,31 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
     void UpdateSymbols(SemanticController sc) {
         // make sure every SC's symbol table is the same.
         sc.ST = st;
-        if (sc is ProgramSemanticController) {
-            var cast = (ProgramSemanticController)sc;
+        if (sc is ProgramSC) {
+            var cast = (ProgramSC)sc;
             foreach (var f in cast.Objects)
                 UpdateSymbols(f);
             UpdateSymbols(cast.MainFunction);
         }
-        else if (sc is ObjectSemanticController) {
-            var cast = (ObjectSemanticController)sc;
+        else if (sc is ObjectSC) {
+            var cast = (ObjectSC)sc;
             foreach (var f in cast.Functions)
                 UpdateSymbols(f);
         }
-        else if (sc is FunctionDeclSemanticController) {
-            var cast = (FunctionDeclSemanticController)sc;
+        else if (sc is FunctionDeclSC) {
+            var cast = (FunctionDeclSC)sc;
             parentF = cast;
             UpdateSymbols(cast.Expr);
             parentF = null;
         }
-        else if (sc is ExprListSemanticController) {
-            var cast = (ExprListSemanticController)sc;
+        else if (sc is ExprListSC) {
+            var cast = (ExprListSC)sc;
             cast.ParentFunction = parentF;
             foreach (var child in cast.Children)
                 UpdateSymbols(child);
         }
-        else if (sc is ExprLetSemanticController) {
-            var cast = (ExprLetSemanticController)sc;
+        else if (sc is ExprLetSC) {
+            var cast = (ExprLetSC)sc;
             cast.ParentFunction = parentF;
             letParents.Push(cast);
             foreach (var binding in cast.Bindings)
@@ -362,8 +429,8 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
             UpdateSymbols(cast.Expr);
             letParents.Pop();
         }
-        else if (sc is ExprVarSemanticController) {
-            var cast = sc as ExprVarSemanticController;
+        else if (sc is ExprVarSC) {
+            var cast = sc as ExprVarSC;
             if (st.IsLocal(cast.ID, cast.Scope)) {
                 if (parentF.Parameters.Contains(cast.ID)) {
                     cast.Source = parentF;
@@ -393,25 +460,25 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
     }
 
     public void LinkRefs(SemanticController sc) {
-        if (sc is ProgramSemanticController) {
-            var cast = (ProgramSemanticController)sc;
+        if (sc is ProgramSC) {
+            var cast = (ProgramSC)sc;
             foreach (var f in cast.Objects)
                 LinkRefs(f);
             LinkRefs(cast.MainFunction);
         }
-        else if (sc is ObjectSemanticController) {
-            var cast = (ObjectSemanticController)sc;
+        else if (sc is ObjectSC) {
+            var cast = (ObjectSC)sc;
             foreach (var f in cast.Functions)
                 LinkRefs(f);
         }
-        else if (sc is FunctionDeclSemanticController) {
-            var cast = (FunctionDeclSemanticController)sc;
+        else if (sc is FunctionDeclSC) {
+            var cast = (FunctionDeclSC)sc;
             LinkRefs(cast.Expr);
         }
-        else if (sc is ExprListSemanticController) {
-            var cast = (ExprListSemanticController)sc;
+        else if (sc is ExprListSC) {
+            var cast = (ExprListSC)sc;
 
-            if (cast is GenericCallSemanticController) {
+            if (cast is CallSC) {
                 try {
                     //   var cap = st.GetSC(cast.symb, cast.scope);
                 }
@@ -427,23 +494,26 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         }
     }
 
-    public ProgramSemanticController GetProgram() {
+    public ProgramSC GetProgram() {
+        // init Symbol Table;
         st = new SymbolTable();
-        //  encountered = new List<ExprVarSemanticController>();
+        //  encountered = new List<ExprVarSC>();
         //  parentTransform = t;
 
-        ProgramSemanticController sc = (ProgramSemanticController)Visit(tree); //add stuff
-        UpdateSymbols(sc);
+        // Create Program from tree traversal;
+        ProgramSC retpsc = (ProgramSC)Visit(tree);
+        psc = null;
+        UpdateSymbols(retpsc);
 
         //CheckSymbols();
-        LinkRefs(sc);
+        LinkRefs(retpsc);
 
-        return sc;
+        return retpsc;
     }
 
     public T GetGenericSC<T>(T whichType, Transform t) where T : SemanticController {
         st = new SymbolTable();
-        // encountered = new List<ExprVarSemanticController>();
+        // encountered = new List<ExprVarSC>();
         // parentTransform = t;
 
         SemanticController sc = Visit(tree);
@@ -464,20 +534,19 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
     }
 
     string ExtractOriginalText(Antlr4.Runtime.ParserRuleContext context) {
-
         string s = "";
 
         //  IToken semi = context.Start;
         // int ir = semi.TokenIndex;
         var cmtChannel = tokens.GetTokens(context.Start.TokenIndex, context.Stop.TokenIndex);
-        if (cmtChannel != null) {
+        if (cmtChannel != null)
             for (int i = 0; i < cmtChannel.Count; ++i) {
                 IToken cmt = cmtChannel[i];
-                if (cmt != null) {
+                if (cmt != null)
                     s += cmt.Text;
-                }
+
             }
-        }
+
         return s;
     }
 }

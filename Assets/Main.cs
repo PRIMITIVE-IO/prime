@@ -13,7 +13,8 @@ using UnityEngine.VR;
 
 public class Main : MonoBehaviour {
     // the AST
-    public ProgramSemanticController program;
+    public ProgramSC program;
+    public GameObject primitiveContainer;
 
     // Persistent Objects;
     public CodeEditor CE; // prefab;
@@ -30,21 +31,24 @@ public class Main : MonoBehaviour {
     public Camera viveCam; // prefab;
 
     // Selection Vars;
-    public OBJ selectedOBJ;
+    public ObjectGC selectedObjectGC;
     public Function selectedFunction;
     public Vector selectedVec;
     public Waypoint selectedWP;
     Ray ray;
     RaycastHit hit;
-    public IOFunct hovTarget;
+    public IOGC hovTarget;
 
     // input;
     int accumulator = 0;
 
     // INIT Functions;
     void Awake() {
+        primitiveContainer = new GameObject();
+        primitiveContainer.name = "Primitives";
         Settings.InitMaterials(this);
-        Shapes.InitShapes();
+        Shapes.InitShapes(this);
+        Shapes.InitBacks(this);
 
         // select 2D cam or Vive Cam depending on presence of Vive;
         cam.gameObject.SetActive(!Settings.VIVE);
@@ -61,6 +65,8 @@ public class Main : MonoBehaviour {
         Settings.SetTheme("TRON", cam);
 
         LoadProgram("Program_RSA.txt");
+        program.pgc.InitGC();
+        program.pgc.BuildProgram();
 
         if (!Settings.vrMode) {
             ccD = cam.gameObject.GetComponent<CameraClickAndDrag>();
@@ -75,11 +81,12 @@ public class Main : MonoBehaviour {
         Parser p = new Parser(passProg, true);
         program = p.GetProgram();
         program.transform.SetParent(transform, false);
-        program.Init(passProg);
+        program.main = this;
+        //program.Init(passProg);
     }
 
     // ACTION Functions;
-    public IOFunct HoverHighlight(GameObject target) {
+    public IOGC HoverHighlight(GameObject target) {
         if (program.executing)
             return null;
 
@@ -87,9 +94,9 @@ public class Main : MonoBehaviour {
             if (GetFunct(target) != hovTarget) {
                 // deselect other target;
                 int resetState = 1;
-                if (hovTarget.parentFunctCont.inactive)
+                if (hovTarget.parentFDGC.inactive)
                     resetState = 3;
-                hovTarget.parentFunctCont.Highlight(resetState);
+                hovTarget.parentFDGC.Highlight(resetState);
                 hovTarget = null;
                 return HoverHighlight(target);
             }
@@ -100,17 +107,17 @@ public class Main : MonoBehaviour {
 
         Function tempFunct = GetFunct(target);
         if (tempFunct.name == "IO") {
-            hovTarget = (IOFunct)tempFunct;
-            hovTarget.parentFunctCont.Highlight(2);
+            hovTarget = (IOGC)tempFunct;
+            hovTarget.parentFDGC.Highlight(2);
         }
         return hovTarget;
 
     }
 
     public void Deselect() {
-        if (selectedOBJ) {
-            selectedOBJ.SetState(1, 0);
-            selectedOBJ = null;
+        if (selectedObjectGC) {
+            selectedObjectGC.SetState(1, 0);
+            selectedObjectGC = null;
         }
         if (selectedFunction) {
             selectedFunction.Select(false);
@@ -146,25 +153,25 @@ public class Main : MonoBehaviour {
         switch (target.tag) {
             case "FUNCT":
                 selectedFunction = target.transform.GetComponent<Function>();
-                if (selectedFunction.GetIOFunct().parentFunctCont.name == "SYSIO") {
+                if (selectedFunction.GetIOGC().parentFDGC.name == "SYSIO") {
                     CE.Close();
-                    if (program.exp)
+                    if (program.pgc.exp)
                         program.StartCoroutine(program.Executor());
                     else {
                         Animation newAnim = new Animation();
-                        program.Explode(true, newAnim);
+                        program.pgc.Explode(true, newAnim);
                         StartCoroutine(newAnim.Animate(0, Settings.countDown));
                     }
                     return;
                 }
                 selectedFunction.Select(true);
 
-                StartCoroutine(ccD.ZoomTo(selectedFunction.GetIOFunct().parentFunctCont.gameObject, Settings.camCD));
+                StartCoroutine(ccD.ZoomTo(selectedFunction.GetIOGC().parentFDGC.gameObject, Settings.camCD));
                 break;
-            case "OBJECT":
-                selectedOBJ = target.transform.GetComponent<OBJ>();
-                selectedOBJ.SetState(2, Settings.countDown);
-                ccD.StartCoroutine(ccD.ZoomTo(selectedOBJ.gameObject, Settings.camCD));
+            case "ObjectGCECT":
+                selectedObjectGC = target.transform.GetComponent<ObjectGC>();
+                selectedObjectGC.SetState(2, Settings.countDown);
+                ccD.StartCoroutine(ccD.ZoomTo(selectedObjectGC.gameObject, Settings.camCD));
                 break;
             case "DATA":
                 selectedVec = target.transform.GetComponent<Vector>();
@@ -202,19 +209,21 @@ public class Main : MonoBehaviour {
         // Menu toggle;
         if (passInput == 2 && !Settings.gear) {
             if (!program.executing && program.ExecutionStack.Count > 0) {
-                program.ClearInstances(false);
+                program.pgc.ClearInstances(false);
                 foreach (Breadcrumbs bC in program.ExecutionStack)
                     Destroy(bC.Clock);
                 program.ExecutionStack.Clear();
             }
             else if (!Settings.VIVE)
                 MM.Show(!MM.shown);
+            /*
             else {
-                if (program.objStack[0].exp == 2)
-                    program.objStack[0].AllCollapse(false, null);
+                if (program.pgc.objStack[0].exp == 2)
+                    program.pgc.objStack[0].AllCollapse(false, null);
                 else
-                    program.objStack[0].AllExplode(2, null);
+                    program.pgc.objStack[0].AllExplode(2, null);
             }
+            */
         }
 
         // In-engine;
@@ -230,11 +239,13 @@ public class Main : MonoBehaviour {
                     }
                     else if (!Settings.vrMode)
                         StartCoroutine(ccD.ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
-                    else if (Settings.VIVE && program.exp) {
-                        OBJGroup objG = program.objStack[0];
-                        program.objStack.RemoveAt(0);
-                        program.objStack.Insert(program.objStack.Count, objG);
-                        program.Explode(true, null);
+                    else if (Settings.VIVE && program.pgc.exp) {
+                        /*
+                        OBJGroup objG = program.pgc.objStack[0];
+                        program.pgc.objStack.RemoveAt(0);
+                        program.pgc.objStack.Insert(program.pgc.objStack.Count, objG);
+                        program.pgc.Explode(true, null);
+                        */
                     }
                 }
 
@@ -245,13 +256,14 @@ public class Main : MonoBehaviour {
                     else
                         CE.Close();
 
+                /*
                 if (passInput == 3)
                     // Explode/Collapse;
-                    if (!program.objStack[0].AllCollapsed())
-                        program.objStack[0].AllCollapse(true, null);
+                    if (!program.pgc.objStack[0].AllCollapsed())
+                        program.pgc.objStack[0].AllCollapse(true, null);
                     else
-                        program.objStack[0].AllExplode(1, null);
-
+                        program.pgc.objStack[0].AllExplode(1, null);
+                        */
             }
             else {
                 // Time controls;              
@@ -268,7 +280,7 @@ public class Main : MonoBehaviour {
 
                             if (passInput == 1) {
                                 MM.FadeOut(MM.FF);
-                                program.ClearInstances(true);
+                                program.pgc.ClearInstances(true);
 
                                 // Set future jump point;
                                 bC.jumpPoint = bC.crumb + System.Convert.ToInt32(.05f * (float)bC.Count);
@@ -338,9 +350,9 @@ public class Main : MonoBehaviour {
             if (hovTarget) {
                 // ray has passed out of hov Target -> de-highlight;                
                 int resetState = 1;
-                if (hovTarget.parentFunctCont.inactive)
+                if (hovTarget.parentFDGC.inactive)
                     resetState = 3;
-                hovTarget.parentFunctCont.Highlight(resetState);
+                hovTarget.parentFDGC.Highlight(resetState);
                 hovTarget = null;
             }
         }
@@ -357,10 +369,10 @@ public class Main : MonoBehaviour {
 
         // KEYBOARD............
         if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))
-            if (program.exp || !Settings.VIVE)
+            if (program.pgc.exp || !Settings.VIVE)
                 program.StartCoroutine(program.Executor());
             else {
-                program.Explode(true, null);
+                program.pgc.Explode(true, null);
             }
 
         if (Input.GetKeyDown(KeyCode.Space))

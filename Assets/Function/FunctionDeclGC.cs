@@ -8,12 +8,14 @@ using System.Collections.Generic;
  * Cloned fC's are stacked on one another to simulate call stacks in functional or OOP;
  */
 
-public class FunctCont : GraphicalController {
+public class FunctionDeclGC : GraphicalController {
 
     // Persistent Objects;
+    public FunctionDeclSC fdsc;
+    public LinkController LC;
     public List<Monad> monadList = new List<Monad>(); // all computable monads in fC (no data);
     List<List<Monad>> bracketList = new List<List<Monad>>(); // levels of dependence;
-    public List<CallFunct> callList = new List<CallFunct>();
+    public List<CallGC> callList = new List<CallGC>();
     public List<CircleLink> bridgeLinks = new List<CircleLink>();
     public Waypoint[] routingWPs = new Waypoint[6];
     GameObject urWPCont;
@@ -33,8 +35,8 @@ public class FunctCont : GraphicalController {
     public List<Waypoint> recWPsL = new List<Waypoint>(); // Call.routingWP[1] on LHS;
 
     public Membrane parentMem; // if cloned -> base mem;
-    public OBJ parentObj;
-    public IOFunct ioFunct;
+    public ObjectGC parentObj;
+    public IOGC ioFunct;
 
     // State vars;
     int state;
@@ -58,7 +60,26 @@ public class FunctCont : GraphicalController {
     public Vector3 ioFromPos;
 
     // INIT Functions;    
-    void Awake() {
+    public void BuildFunction() {
+        ioFunct.Build();
+        ioFunct.StartCoroutine(ioFunct.Toggle(true, 0));
+        //  Dictionary<ExprSC, int> placement = new Dictionary<ExprSC, int>();
+        foreach (string p in fdsc.Parameters)
+            ioFunct.AddInput(p);
+
+        if (parentObj) {
+            PrepForMemIntegration();
+            if (fdsc.priv)
+                parentObj.privMem.IntegrateFDGCtoMem(this);
+            else
+                parentObj.pubMem.IntegrateFDGCtoMem(this);
+        }
+
+    }
+
+    public void PrepForMemIntegration() {
+        ioFunct.PrepForMemIntegration();
+
         urWPCont = new GameObject();
         ulWPCont = new GameObject();
         lrWPCont = new GameObject();
@@ -125,157 +146,54 @@ public class FunctCont : GraphicalController {
         bridgeLink.Show(false, false);
         routingWPs[1].myMemLink = bridgeLink;
 
-    }
+        // Side recursive entry links (Circle);
+        CircleLink circEntryLink = Items.NewCircleLink(routingWPs[4], ioFunct.routingWPs[2], ioFunct, ulWPCont.transform);
+        circEntryLink.Show(false, false);
+        ioFunct.entryLinksL[3] = circEntryLink;
 
-    void Start() {
-        // activate or deactivate waypoints on start;
-        if (baseFC) {
-            foreach (Monad funct in monadList) {
-                foreach (Waypoint way in funct.inputWPs)
-                    if (way.hasHandles)
-                        way.Show(true, !baseFC, false);
+        circEntryLink = Items.NewCircleLink(routingWPs[5], ioFunct.routingWPs[3], ioFunct, urWPCont.transform);
+        circEntryLink.Show(false, false);
+        ioFunct.entryLinksR[3] = circEntryLink;
 
-            }
+        // Side external bypass links (Circle) -> Left to Right;
+        circEntryLink = Items.NewCircleLink(routingWPs[0], ioFunct.routingWPs[4], ioFunct, ulWPCont.transform);
+        circEntryLink.Show(false, false);
+        ioFunct.entryLinksL[4] = circEntryLink;
 
-            // hide all sub functions;
-            if (inactive)
-                SetState(3, 0);
-            else
-                SetState(1, 0);
-            ShowAll(false);
-        }
+        circEntryLink = Items.NewCircleLink(routingWPs[1], ioFunct.routingWPs[5], ioFunct, urWPCont.transform);
+        circEntryLink.Show(false, false);
+        ioFunct.entryLinksR[4] = circEntryLink;
 
         foreach (Waypoint rouWP in routingWPs)
-            rouWP.name = rouWP.name.ToString() + ":" + name.ToString();
+            rouWP.myParentIO = ioFunct;
+
+        ioFunct.StartCoroutine(ioFunct.SetState(1, 0));
+        ioFunct.StartCoroutine(ioFunct.Toggle(true, 0));
+
+
+
+        ObjectSC osc = (ObjectSC)fdsc.ST.GetSC("", fdsc.Scope); // not sure if this works;
+        parentObj = osc.ogc;
 
     }
 
-    public void LoadFunctFromAST(ExprSemanticController esc, List<string> paras) {
-        //  Dictionary<ExprSemanticController, int> placement = new Dictionary<ExprSemanticController, int>();
+    public void LoadInFunctions() {
 
-        foreach (string p in paras)
-            ioFunct.AddInput(p);
-        LoadFunctFromASTRec(esc, 0, 0);
-    }
 
-    void LoadFunctFromASTRec(ExprSemanticController esc, int parent, int ind) {
-        //should definitely start at Expr, 0,0
-        if (esc is ExprListSemanticController) {
-            ExprListSemanticController cast = (ExprListSemanticController)esc;
-            GameObject newGO = cast.gameObject;
+        // begin recursive load function;
+        //LoadFunctFromASTRec(fdsc.Expr, 0, 0);
 
-            if (cast.Children.Count == 0)
-                return;
-            else if (cast.ST.Contains(cast.symb, cast.scope)) {
-                //ultimately need to add several
-                //AddFunct(Items.NewFunct(loadF.name, baseFC, loadF.numInp), monadList[loadF.parentInd].inputWPs[loadF.wpInd]);
-                //public void AddFunct(Function passFunct, Waypoint attachWP)
+        // Clean up functionC contents;
+        Comb();
 
-                CallFunct callF = (CallFunct)Items.NewFunct(newGO, "CALL", baseFC, cast.Children.Count - 1);
-                callList.Add(callF);
+        /*
+        foreach(CallGC callF in newFC.callList)
+            if (transform.InverseTransformPoint(callF.transform.position).x < 0f)
+                callF.Mirror();
+                */
 
-                callF.name = "CALL:" + cast.scope.ToString() + "." + cast.symb.ToString();
-                //   callF.label.text = callF.name;
-                callF.StartCoroutine(callF.SetState(1, 0));
-
-                monadList.Add(callF);
-                callF.AttachTo(monadList[parent].inputWPs[ind]);
-
-                // attach and wait for IOLink to establish connection;
-                if (parentMem)
-                    parentMem.callFuncts.Add(callF);
-            }
-            else {
-                // create new function;
-                Function newF = Items.NewFunct(newGO, cast.symb, baseFC, 0);
-
-                newF.StartCoroutine(newF.SetState(1, 0));
-
-                monadList.Add(newF);
-                newF.AttachTo(monadList[parent].inputWPs[ind]);
-
-            }
-            int indx = monadList.Count - 1;
-            if (newGO.name != "COMP") {
-                if (!cast.ST.LibContains(cast.symb)) {
-                    LoadFunctFromASTRec(cast.Children[0], indx, 0);
-                    for (int i = 1; i < cast.Children.Count; ++i)
-                        LoadFunctFromASTRec(cast.Children[i], indx, i);
-                }
-                else {
-                    for (int i = 1; i < cast.Children.Count; ++i)
-                        LoadFunctFromASTRec(cast.Children[i], indx, i - 1);
-                }
-            }
-            else {
-                // add 5 channels for Comp Function;
-                LoadFunctFromASTRec(cast.Children[1], indx, 0);
-                LoadFunctFromASTRec(cast.Children[2], indx, 1);
-                LoadFunctFromASTRec(cast.Children[3], indx, 2);
-                LoadFunctFromASTRec(cast.Children[4], indx, 4);
-                LoadFunctFromASTRec(cast.Children[5], indx, 3);
-            }
-        }
-        else if (esc is ExprVarSemanticController) {
-            ExprVarSemanticController cast = esc as ExprVarSemanticController;
-            if (cast.name == "varexpr2" && cast.Source.name != name) {
-                // if varexpr2 links to another FC -> create CallF to that FC;
-                string tempName = cast.name;
-                CallFunct callF = (CallFunct)Items.NewFunct(esc.gameObject, "CALL", baseFC, 1);
-                callF.name = tempName;
-                //   callF.label.text = tempName;
-                callList.Add(callF);
-                callF.StartCoroutine(callF.SetState(1, 0));
-
-                monadList.Add(callF);
-                callF.AttachTo(monadList[parent].inputWPs[ind]);
-
-                // attach and wait for IOLink to establish connection;
-                if (parentMem)
-                    parentMem.callFuncts.Add(callF);
-            }
-            else if (cast.name == "varexpr2" && cast.Source.name == name) {
-                // link var to param in IO thru LG;
-                foreach (Waypoint wp in ioFunct.inputWPs)
-                    if (cast.ID == wp.name) {
-                        cast.transform.SetParent(monadList[parent].inputWPs[ind].transform, false);
-                        LinkIOInputToVar(wp, monadList[parent].inputWPs[ind]);
-                    }
-            }
-
-        }
-        else if (esc is ExprLiteralSemanticController) {
-            ExprLiteralSemanticController cast = (ExprLiteralSemanticController)esc;
-
-            DataVec newDataVec = Items.NewData(cast.gameObject, cast.Value);
-
-            Waypoint attachWP = monadList[parent].inputWPs[ind];
-            if (monadList[parent].GetComponent<Function>())
-                monadList[parent].GetComponent<Function>().varList.Add(newDataVec);
-
-            if (attachWP.childFunct)
-                attachWP.childFunct.AutoDestroy();
-
-            if (newDataVec.GetComponent<ArrayVec>()) {
-                monadList.Add(newDataVec);
-                newDataVec.AttachTo(attachWP);
-                //dataContScript.localHomePos = Vector3.zero; // array is inside WP so no need to adjust pos;
-            }
-            newDataVec.transform.localPosition = attachWP.transform.localPosition;
-            newDataVec.localHomePos = attachWP.transform.localPosition;
-        }
-        else if (esc is ExprLetSemanticController) {
-            ExprLetSemanticController cast = (ExprLetSemanticController)esc;
-
-            int i = 0;
-            LoadFunctFromASTRec(cast.Expr, parent, i);
-            foreach (var binding in cast.Bindings) {
-                LoadFunctFromASTRec(binding.Value, monadList.Count - 1, i);
-                ++i;
-            }
-
-        }
-        else throw new System.Exception("I'm confused.");
+        // Link Internally;
+        fdsc.LinkIntraFunction(fdsc.Expr, fdsc.LC);
     }
 
     void LinkIOInputToVar(Waypoint inp1, Waypoint inp2) {
@@ -334,9 +252,10 @@ public class FunctCont : GraphicalController {
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
+        ioFunct.StopCycle();
         ioFunct.StartCoroutine(ioFunct.SetState(1, 0));
 
-        //DataVec toSend = Items.NewData(((FunctionDeclSemanticController)source).result);
+        //DataVec toSend = Items.NewData(((FunctionDeclSC)source).result);
 
         //if (ioFunct.returnLinks.couj)
         //{
@@ -364,40 +283,6 @@ public class FunctCont : GraphicalController {
 
         yield return null;
         //yield return ioFunct.GraphicalReturn(source);
-
-    }
-
-    public void AddIO() {
-        // 0 - create IO Function;      
-        ioFunct = (IOFunct)Items.NewFunct(new GameObject(), "IO", baseFC, 0);
-        ioFunct.parentFunctCont = this;
-        ioFunct.transform.parent = transform;
-
-        // Side recursive entry links (Circle);
-        CircleLink circEntryLink = Items.NewCircleLink(routingWPs[4], ioFunct.routingWPs[2], ioFunct, ulWPCont.transform);
-        circEntryLink.Show(false, false);
-        ioFunct.entryLinksL[3] = circEntryLink;
-
-        circEntryLink = Items.NewCircleLink(routingWPs[5], ioFunct.routingWPs[3], ioFunct, urWPCont.transform);
-        circEntryLink.Show(false, false);
-        ioFunct.entryLinksR[3] = circEntryLink;
-
-        // Side external bypass links (Circle) -> Left to Right;
-        circEntryLink = Items.NewCircleLink(routingWPs[0], ioFunct.routingWPs[4], ioFunct, ulWPCont.transform);
-        circEntryLink.Show(false, false);
-        ioFunct.entryLinksL[4] = circEntryLink;
-
-        circEntryLink = Items.NewCircleLink(routingWPs[1], ioFunct.routingWPs[5], ioFunct, urWPCont.transform);
-        circEntryLink.Show(false, false);
-        ioFunct.entryLinksR[4] = circEntryLink;
-
-        foreach (Waypoint rouWP in routingWPs)
-            rouWP.myParentIO = ioFunct;
-
-        ioFunct.StartCoroutine(ioFunct.SetState(1, 0));
-        ioFunct.StartCoroutine(ioFunct.Toggle(true, 0));
-
-        monadList.Add(ioFunct);
 
     }
 
@@ -512,7 +397,7 @@ public class FunctCont : GraphicalController {
         if (reState == 3)
             reState = 1;
 
-        foreach (CallFunct callF in callList) {
+        foreach (CallGC callF in callList) {
             // (de)highlight each callF escLG in FC;
             if (callF.myEscLG)
                 if (callF.myEscLG.gameObject.activeInHierarchy) {
@@ -526,12 +411,12 @@ public class FunctCont : GraphicalController {
 
             // (de)highlight recIO;
             if (callF.receiverIO) {
-                if (!callF.receiverIO.parentFunctCont.inactive)
-                    callF.receiverIO.parentFunctCont.SetState(reState, Settings.countDown);
+                if (!callF.receiverIO.parentFDGC.inactive)
+                    callF.receiverIO.parentFDGC.SetState(reState, Settings.countDown);
                 else if (reState == 1)
-                    callF.receiverIO.parentFunctCont.SetState(3, Settings.countDown);
+                    callF.receiverIO.parentFDGC.SetState(3, Settings.countDown);
                 else
-                    callF.receiverIO.parentFunctCont.SetState(reState, Settings.countDown);
+                    callF.receiverIO.parentFDGC.SetState(reState, Settings.countDown);
             }
         }
     }
@@ -541,6 +426,8 @@ public class FunctCont : GraphicalController {
         if (name == "SYSIO")
             return;
 
+        GetFCH();
+
         // set initial states;
         exp = passExp;
         open = exp;
@@ -548,13 +435,15 @@ public class FunctCont : GraphicalController {
         setFanAng = passSetFanAng;
 
         if (exp) {
+            LoadInFunctions();
+
             if (!setFanAng)
                 ShowAll(true); // show on explode;
             else
                 ShowAllBounds(true); // activate all bounds to determine spacing;
         }
         else {
-            //  foreach (CallFunct callF in callList)
+            //  foreach (CallGC callF in callList)
             // callF.label.gameObject.SetActive(false);
         }
 
@@ -592,7 +481,7 @@ public class FunctCont : GraphicalController {
         }
 
         if (exp) {
-            // foreach (CallFunct callF in callList)
+            // foreach (CallGC callF in callList)
             //    callF.label.gameObject.SetActive(true);
 
         }
@@ -656,35 +545,6 @@ public class FunctCont : GraphicalController {
 
     }
 
-    public int Score(ProgramSemanticController psc, bool externalOnly) {
-        int score = 0;
-        CallFunct caller;
-        FunctCont receiver;
-
-        // score with SysIO;
-        foreach (var dependency in psc.MainFunction.Deps) {
-            caller = dependency.Key.GetComponent<CallFunct>();
-            receiver = dependency.Value.GetComponent<FunctCont>();
-            if (receiver == this && caller.GetIOFunct().parentFunctCont != this)
-                score++;
-        }
-
-        // score with all objects in program;
-        foreach (ObjectSemanticController obj in psc.Objects)
-            foreach (FunctionDeclSemanticController fsc in obj.Functions)
-                foreach (var dependency in fsc.Deps) {
-                    caller = dependency.Key.GetComponent<CallFunct>();
-                    receiver = dependency.Value.GetComponent<FunctCont>();
-                    if (receiver == this && caller.GetIOFunct().parentFunctCont != this)
-                        if (!externalOnly || caller.GetIOFunct().parentFunctCont.parentObj != parentObj)
-                            score++;
-
-                }
-
-        score += callList.Count;
-        return score;
-    }
-
     bool Collision(Monad mon1, Monad mon2) {
         // checks bounds overlap;
         if (mon1.boundingBox)
@@ -714,7 +574,7 @@ public class FunctCont : GraphicalController {
 
     }
 
-    public Waypoint FindTipWP(IOFunct receiver, bool right) {
+    public Waypoint FindTipWP(IOGC receiver, bool right) {
         if (right) {
             foreach (Waypoint wp in escTipWPsR)
                 if (wp.myReceiver == receiver)
@@ -786,8 +646,8 @@ public class FunctCont : GraphicalController {
                 foreach (LinkGroup lG in wp1.myEscLink.myLGs)
                     lG.InsertLink(wp2.myEscLink, lG.links.IndexOf(wp1.myEscLink) + 1, true, true);
 
-                if (wp2.parent.GetComponent<CallFunct>().myEscLG.links.Contains(wp1.myEscLink))
-                    wp2.parent.GetComponent<CallFunct>().myEscLG.RemoveLink(wp1.myEscLink);
+                if (wp2.parent.GetComponent<CallGC>().myEscLG.links.Contains(wp1.myEscLink))
+                    wp2.parent.GetComponent<CallGC>().myEscLG.RemoveLink(wp1.myEscLink);
 
                 wp2.myEscLink.To = wp1.myEscLink.To;
                 wp1.myEscLink.To = wp2;
@@ -809,7 +669,7 @@ public class FunctCont : GraphicalController {
 
     }
 
-    public Waypoint NewTip(bool escUp, IOFunct receiver, bool right) {
+    public Waypoint NewTip(bool escUp, IOGC receiver, bool right) {
         // create tip escapeWP and add to membrane / assign values;
         Waypoint newTip = Items.NewWaypoint(false, "EscapeTip_" + name.ToString(), false);
         newTip.escUp = escUp;

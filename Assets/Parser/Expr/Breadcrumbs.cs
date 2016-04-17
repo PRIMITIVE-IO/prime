@@ -107,7 +107,7 @@ public class Breadcrumbs {
         total = 350f;
         errText.gameObject.SetActive(true);
         if (Object(Count - 1).GetComponent<Function>())
-            errText.Set(errText.text.ToString() + Object(Count - 1).GetComponent<Function>().GetIOFunct().parentFunctCont.name.ToString());
+            errText.Set(errText.text.ToString() + Object(Count - 1).GetComponent<Function>().GetIOGC().parentFDGC.name.ToString());
         circ.curPrct = 1f - errMt;
     }
 
@@ -117,12 +117,12 @@ public class Breadcrumbs {
     }
 
     public void LoadEvents(float r) {
-        FunctCont tempFC;
+        FunctionDeclGC tempFC;
         GameObject newTickGO;
         bool skip;
         for (int ii = 0; ii < Count; ++ii)
-            if (Object(ii).GetComponent<FunctCont>()) {
-                tempFC = Object(ii).GetComponent<FunctCont>();
+            if (Object(ii).GetComponent<FunctionDeclGC>()) {
+                tempFC = Object(ii).GetComponent<FunctionDeclGC>();
                 skip = false;
                 foreach (GameObject go in events)
                     if (go.name == tempFC.name) {
@@ -186,10 +186,10 @@ public class Breadcrumbs {
     }
 
     public void Add(MonoBehaviour obj, BType tag) {
-        if (obj is FunctionDeclSemanticController)
-            RecursiveDepths.Add((obj as FunctionDeclSemanticController).RecursiveDepth);
+        if (obj is FunctionDeclSC)
+            RecursiveDepths.Add((obj as FunctionDeclSC).RecursiveDepth);
         else if (obj is LinkGroup && (obj as LinkGroup).parentFunctC)
-            RecursiveDepths.Add((obj as LinkGroup).parentFunctC.GetComponent<FunctionDeclSemanticController>().RecursiveDepth);
+            RecursiveDepths.Add((obj as LinkGroup).parentFunctC.GetComponent<FunctionDeclSC>().RecursiveDepth);
         else
             RecursiveDepths.Add(0);
 
@@ -197,10 +197,10 @@ public class Breadcrumbs {
     }
 
     public void Add(MonoBehaviour obj, BType tag, params int[] vals) {
-        if (obj is FunctionDeclSemanticController)
-            RecursiveDepths.Add((obj as FunctionDeclSemanticController).RecursiveDepth);
+        if (obj is FunctionDeclSC)
+            RecursiveDepths.Add((obj as FunctionDeclSC).RecursiveDepth);
         else if (obj is LinkGroup && (obj as LinkGroup).parentFunctC)
-            RecursiveDepths.Add((obj as LinkGroup).parentFunctC.GetComponent<FunctionDeclSemanticController>().RecursiveDepth);
+            RecursiveDepths.Add((obj as LinkGroup).parentFunctC.GetComponent<FunctionDeclSC>().RecursiveDepth);
         else
             RecursiveDepths.Add(0);
 

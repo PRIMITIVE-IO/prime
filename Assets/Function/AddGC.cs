@@ -2,7 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 
-public class AddFunct : Function {
+public class AddGC : Function {
 
     // Persistent Objects;
     GameObject adder;
@@ -17,8 +17,11 @@ public class AddFunct : Function {
     int adderLevel;
 
     // INIT Functions;
-    void Awake() {
+    public AddGC() {
         backType = 2;
+    }
+
+    public override void Build() {
         Waypoint retWay = Items.NewWaypoint(true, "U", false);
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
         returnWP = retWay;
@@ -142,7 +145,7 @@ public class AddFunct : Function {
     public override IEnumerator GraphicalReturn(params int[] values) {
 
         if (Settings.ExplodeTrits) {
-            AddSemanticController filth = GetComponent<AddSemanticController>();
+            AddSC filth = GetComponent<AddSC>();
             data1 = Items.NewData(new GameObject(), filth.a1);
             data2 = Items.NewData(new GameObject(), filth.a2);
 
@@ -156,11 +159,10 @@ public class AddFunct : Function {
             adderTrit2 = data2.tritArr[adderLevel];
         }
 
-        //Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
-        yield return StartCoroutine(SetState(1, Settings.realCountDown));
-        //yield return null;
+        //Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));        
+        yield return null;
     }
-    
+
     void MathlessAdder() {
 
     }

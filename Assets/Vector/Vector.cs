@@ -20,6 +20,23 @@ public class Vector : Monad {
     public float smallR = Settings.tritD;
     public float bigR = 2f * Settings.globalScale;
 
+    public void Build() {
+        Waypoint attachWP = null;//monadList[parent].inputWPs[ind];
+      //  if (monadList[parent].GetComponent<Function>())
+       //     monadList[parent].GetComponent<Function>().varList.Add(this);
+
+        if (attachWP.childFunct)
+            attachWP.childFunct.AutoDestroy();
+
+        if (GetComponent<ArrayVec>()) {
+     //       monadList.Add(this);
+            AttachTo(attachWP);
+            //dataContScript.localHomePos = Vector3.zero; // array is inside WP so no need to adjust pos;
+        }
+        transform.localPosition = attachWP.transform.localPosition;
+        localHomePos = attachWP.transform.localPosition;
+    }
+
     // ACTION Functions;
     public override IEnumerator GraphicalError() {
         yield return null;

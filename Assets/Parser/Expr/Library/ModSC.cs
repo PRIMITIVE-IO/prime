@@ -4,10 +4,9 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-public class MultSemanticController : ExprListSemanticController {
+public class ModSC : ExprListSC {
 
-
-    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs, ProgramSemanticController psc) {
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs, ProgramSC psc) {
         int a1;
         int a2;
 
@@ -25,12 +24,11 @@ public class MultSemanticController : ExprListSemanticController {
         a2 = Children[2].Evaluate(table, breadcrumbs, psc);
         breadcrumbs.Add(links2, Breadcrumbs.BType.Exit, a2);
 
-
-        val = a1 * a2;
+        val = a1 % a2;
 
         breadcrumbs.Add(this, Breadcrumbs.BType.Exit, a1, a2, val);
 
-        return val;
+        return a1 % a2;
     }
 
 

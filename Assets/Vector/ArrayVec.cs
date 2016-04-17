@@ -66,14 +66,14 @@ public class ArrayVec : Vector {
         return (Vector)this;
     }
 
-    public override IOFunct GetIOFunct() {
+    public override IOGC GetIOGC() {
         if (ioFunct)
             return ioFunct;  // if IO funct has been set -> return;
 
         if (!returnTo)
             return null;
         else {
-            ioFunct = returnTo.GetIOFunct();
+            ioFunct = returnTo.GetIOGC();
             return ioFunct;
         }
     }
@@ -113,14 +113,5 @@ public class ArrayVec : Vector {
         }
     }
 
-    public override void GetBoundingBox() {
-        // get bounding box of function AFTER all sub GOs have been initialized;
-        boundingBox = Items.NewBoundingBox();
-        boundingBox.transform.position = transform.position;
-        float width = Vector3.Distance(inputWPs[inputWPs.Count - 1].transform.position, inputWPs[0].transform.position);
-        boundingBox.transform.localScale = new Vector3(width, 1f, 5f);
-        boundingBox.transform.parent = transform;
-        boundingBox.transform.localRotation = Quaternion.Euler(Vector3.zero);
-    }
 
 }

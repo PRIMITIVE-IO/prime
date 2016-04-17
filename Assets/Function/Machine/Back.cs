@@ -2,14 +2,16 @@
 using System.Collections.Generic;
 using UnityEngine.UI;
 
-public class Back {
+public class Back : MonoBehaviour {
 
     public List<Polygon> outlines = new List<Polygon>();
     public List<Polygon> flatBases = new List<Polygon>();
+    public BoundingBox boundingBox;
+
     float LW = .5f * Settings.globalScale;
     float thick = .3f * Settings.globalScale;
 
-    public void DrawBackCirc(bool baseF) {
+    public void DrawBackCirc(GameObject container) {
         // draw circ and ring ();
         // circ;
         float inR = Settings.varD1 / 3f;
@@ -18,21 +20,16 @@ public class Back {
         circGO.transform.localScale = new Vector3(inR, thick, inR);
         Polygon circ = circGO.GetComponent<Polygon>();
         flatBases.Add(circ);
+        circGO.transform.SetParent(container.transform);
 
         // ring;
         Polygon ring = Items.NewPoly(false);
-        if (baseF)
-            ring.DrawRing(inR + LW, inR, 1f, thick);
-        else {
-            Vector3[] ptCirc = new Vector3[36];
-            for (int ii = 0; ii < 36; ii++)
-                ptCirc[ii] = new Vector3(inR * Mathf.Sin(2f * ii * Mathf.PI / 36), 0f, inR * Mathf.Cos(2f * ii * Mathf.PI / 36));
-            ring.DrawTube(ptCirc, LW * .5f, true);
-        }
+        ring.DrawRing(inR + LW, inR, 1f, thick);
         outlines.Add(ring);
+        ring.transform.SetParent(container.transform, true);
     }
 
-    public void DrawBackTwo(bool baseF) {
+    public void DrawBackTwo(GameObject container) {
         // skeleton vars;
         float varD1 = Settings.varD1;
         float functW = varD1 / 3f;
@@ -58,14 +55,10 @@ public class Back {
         skinList[3 + side] = new Vector3(x1, 0f, y2);
         skinList[4 + side] = new Vector3(x1, 0f, y1);
 
-
         // draw outline;
-        if (baseF)
-            outline.DrawLine(skinList, LW, true, 2);
-        else
-            outline.DrawTube(skinList, LW * .5f, true);
-
+        outline.DrawLine(skinList, LW, true, 2);
         outlines.Add(outline);
+        outline.transform.SetParent(container.transform, true);
 
         // draw back;
         skinList = new Vector3[5 + side];
@@ -83,10 +76,11 @@ public class Back {
         flatBase.Extrude(skinList, flatBase.Delauny2D(skinList), thick, false);
         flatBases.Add(flatBase);
         flatBase.transform.localScale = new Vector3((Settings.varD1 - LW) / Settings.varD1, 0f, .9792f);
+        flatBase.transform.SetParent(container.transform, true);
 
     }
 
-    public void DrawCompBack(bool baseF) {
+    public void DrawCompBack(GameObject container) {
         float varD1 = 15f * Settings.globalScale;
         float x1 = varD1 * .5f * Mathf.Sqrt(2f);
         float y1 = -varD1 * .5f * Mathf.Sqrt(2f);
@@ -108,10 +102,8 @@ public class Back {
         // draw cube outline;
         Polygon cubeOut = Items.NewPoly(false);
         outlines.Add(cubeOut);
-        if (baseF)
-            cubeOut.DrawLine(skinCube, LW, true, 2);
-        else
-            cubeOut.DrawTube(skinCube, LW * .5f, true);
+        cubeOut.DrawLine(skinCube, LW, true, 2);
+        cubeOut.transform.SetParent(container.transform, true);
 
         // draw cube back;        
         Polygon cube = Items.NewPoly(false);
@@ -119,6 +111,7 @@ public class Back {
         flatBases.Add(cube);
 
         cube.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
+        cube.transform.SetParent(container.transform, true);
 
         // draw outer ( > < ) outline and back;
         float prct = .75f;
@@ -137,16 +130,8 @@ public class Back {
         skinR[2 + side] = new Vector3(x2, 0f, y4);
 
         // draw L outline;
-        if (baseF)
-            flatBaseOutline.DrawLine(skinR, LW, true, 2);
-        else
-            flatBaseOutline.DrawTube(skinR, LW * .5f, true);
-
-        // draw L back;
-        Polygon flatBase = Items.NewPoly(false);
-        flatBases.Add(flatBase);
-        flatBase.DrawRing(varD1 * .5f, varD1 * .5f - 2.5f * Settings.globalScale, 1f, thick);
-        flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
+        flatBaseOutline.DrawLine(skinR, LW, true, 2);
+        flatBaseOutline.transform.SetParent(container.transform, true);
 
         // draw L arrow;
         prct = .25f;
@@ -160,10 +145,11 @@ public class Back {
         for (int ii = side - 1; ii >= 0; ii--)
             skinR[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * alpha, prct, -45f, x3, y1);
 
-        flatBase = Items.NewPoly(false);
+        Polygon flatBase = Items.NewPoly(false);
         flatBases.Add(flatBase);
         flatBase.Extrude(skinR, flatBase.Delauny2D(skinR), thick, false);
         flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
+        flatBase.transform.SetParent(container.transform, true);
 
         // draw R outline;
         flatBaseOutline = Items.NewPoly(false);
@@ -182,16 +168,8 @@ public class Back {
         skinL[2 + side] = new Vector3(-x2, 0f, y3);
 
         // draw R outline;
-        if (baseF)
-            flatBaseOutline.DrawLine(skinL, LW, true, 2);
-        else
-            flatBaseOutline.DrawTube(skinL, LW * .5f, true);
-
-        // draw R back;
-        flatBase = Items.NewPoly(false);
-        flatBases.Add(flatBase);
-        flatBase.DrawRing(varD1 * .5f, varD1 * .5f - 2.5f * Settings.globalScale, 1f, thick);
-        flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
+        flatBaseOutline.DrawLine(skinL, LW, true, 2);
+        flatBaseOutline.transform.SetParent(container.transform, true);
 
         // draw L arrow;
         prct = .25f;
@@ -209,9 +187,10 @@ public class Back {
         flatBases.Add(flatBase);
         flatBase.Extrude(skinL, flatBase.Delauny2D(skinL), thick, false);
         flatBase.transform.localScale = new Vector3((y2 + LW) / y2, 1f, (y2 + LW) / y2);
+        flatBase.transform.SetParent(container.transform, true);
     }
 
-    public void DrawCallBack(bool baseF) {
+    public void DrawCallBack(GameObject container) {
         // draw circ and ring ();
         // circ;
         float varD1 = 7f * Settings.globalScale;
@@ -228,17 +207,38 @@ public class Back {
         // draw cube outline;
         Polygon cubeOut = Items.NewPoly(false);
         outlines.Add(cubeOut);
-        if (baseF)
-            cubeOut.DrawLine(skinCube, LW, true, 2);
-        else
-            cubeOut.DrawTube(skinCube, LW * .5f, true);
+        cubeOut.DrawLine(skinCube, LW, true, 2);
+        cubeOut.transform.SetParent(container.transform, true);
 
         // draw cube back;        
         Polygon cube = Items.NewPoly(false);
         cube.Extrude(skinCube, indList, thick, false);
         flatBases.Add(cube);
+        cube.transform.SetParent(container.transform, true);
 
+    }
 
+    public Bounds GetBounds() {
+        // only get bounds once at Awake();
+        // save orientation values;
+        Quaternion curr = transform.rotation;
+        transform.eulerAngles = Vector3.zero;
+
+        // First find a center for bounds;
+        Vector3 center = Vector3.zero;
+        foreach (Polygon model in outlines)
+            center += model.rend.bounds.center;
+        center /= outlines.Count; //center is average center of children
+
+        //calculate the bounds by creating a zero sized 'Bounds' at center; 
+        Bounds bounds = new Bounds(center, Vector3.zero);
+
+        foreach (Polygon model in outlines)
+            bounds.Encapsulate(model.rend.bounds);
+
+        // reset orientation;
+        transform.rotation = curr;
+        return bounds;
     }
 
 }

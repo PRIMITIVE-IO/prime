@@ -5,8 +5,8 @@ using UnityEngine;
 
 public class CircleLink : Link {
 
-    public OBJ center;
-    public IOFunct placeHolder;
+    public ObjectGC center;
+    public IOGC placeHolder;
     public bool tailOut = true;
 
     protected override void Draw(Polygon on) {
@@ -79,7 +79,7 @@ public class CircleLink : Link {
                 update = false;
                 yield break;
             }
-            center = placeHolder.parentFunctCont.parentObj;
+            center = placeHolder.parentFDGC.parentObj;
         }
 
         foreach (Polygon clone in Clones)
@@ -93,7 +93,7 @@ public class CircleLink : Link {
         if (center == null) {
             if (placeHolder == null)
                 return;
-            center = placeHolder.parentFunctCont.parentObj;
+            center = placeHolder.parentFDGC.parentObj;
         }
 
         transform.position = center.transform.position;

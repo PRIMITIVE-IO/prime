@@ -30,18 +30,18 @@ public class Waypoint : MonoBehaviour {
     public List<Link> mySendLinks = new List<Link>();
 
     // external routing references;
-    public OBJ myObj; // if conduit -> reference OBJ;
+    public ObjectGC myObj; // if conduit -> reference ObjectGC;
     public Waypoint pairCond; // if conduit -> pair conduit;
     public Membrane parentMem; // if conduit/escape -> parent mem;
     public Waypoint myEscPair; // if escape -> function that is;
-    public IOFunct myReceiver;
-    public IOFunct myParentIO;
-    public OBJ centObj;
+    public IOGC myReceiver;
+    public IOGC myParentIO;
+    public ObjectGC centObj;
     public bool escUp = true;
     public bool toNuc = false;
     public bool rhs;
     public GameObject myTipGroup;
-    public FunctCont myEscFC;
+    public FunctionDeclGC myEscFC;
 
     // bypass vars;
     public List<Waypoint> parentList;

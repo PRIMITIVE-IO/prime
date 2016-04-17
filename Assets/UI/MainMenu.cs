@@ -79,7 +79,7 @@ public class MainMenu : MonoBehaviour {
         load.transform.localScale = new Vector3(.1f, .1f, .1f);
         load.transform.localPosition = new Vector2(upperLeft.x, upperLeft.y - 35f * 2f - 10f);
 
-        currFile = Items.NewText(main.program.label.text.text, false, 20, TextAnchor.MiddleLeft, false);
+        currFile = Items.NewText(main.program.name, false, 20, TextAnchor.MiddleLeft, false);
         currFile.transform.SetParent(transform, false);
         currFile.transform.localEulerAngles = Vector3.zero;
         currFile.transform.localScale = new Vector3(.1f, .1f, .1f);
@@ -101,7 +101,6 @@ public class MainMenu : MonoBehaviour {
         // pause / ff;
         FF = new GameObject();
         FF.name = "Fast Forward";
-        FF.transform.SetParent(main.transform, false);
         FF.transform.Rotate(Vector3.right * 90f);
 
         Polygon arr1 = Items.NewPoly(false);
@@ -120,7 +119,6 @@ public class MainMenu : MonoBehaviour {
         // pause;
         Pause = new GameObject();
         Pause.name = "Pause";
-        Pause.transform.SetParent(main.transform, false);
         Pause.transform.Rotate(Vector3.right * 90f);
 
         Polygon rect1 = Items.NewPoly(false);

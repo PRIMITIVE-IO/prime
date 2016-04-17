@@ -1,8 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
 
-public abstract class SemanticController : MonoBehaviour
-{
+public abstract class SemanticController : MonoBehaviour {
 
     public string Original = "";
 
@@ -11,8 +10,6 @@ public abstract class SemanticController : MonoBehaviour
         //miniParser.GetGenericSC(this, transform);
 
     }
-
-
 
     SymbolTable st;
 

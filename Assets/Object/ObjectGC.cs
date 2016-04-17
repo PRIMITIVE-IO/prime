@@ -3,27 +3,27 @@ using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
 
-/* OBJECT: Object that contains two Membranes for function interaction and a Nucleus for data storage.
- * Modeled after Eukaryotic cell (o)
+/* ObjectGCECT: Object that contains two Membranes for function interaction and a Nucleus for data storage.
+ * Modeled after Eukaryotic cell ((o))
  * Cloned Objects stack on one another to simulate base and iterations of OOP objects;
  */
 
-public class OBJ : MonoBehaviour {
+public class ObjectGC : GraphicalController {
 
     // Persistent Objects;
     // Internal;
+    public ObjectSC osc;
     public Membrane pubMem;
     public Membrane privMem;
     public Nucleus nucleus;
     public TextBox label;
 
     // External;
-    public OBJGroup parentObjGroup;
     public List<LinkGroup> extLinkGs = new List<LinkGroup>();
-    public List<OBJ> extObjs = new List<OBJ>();
+    public List<ObjectGC> extObjs = new List<ObjectGC>();
 
     // Clones;
-    public List<OBJ> ObjStack = new List<OBJ>(); // list of cloned objs;
+    public List<ObjectGC> ObjStack = new List<ObjectGC>(); // list of cloned objs;
 
     // State Vars;
     public bool exp = true;
@@ -36,74 +36,45 @@ public class OBJ : MonoBehaviour {
     public Vector3 toPosition;
 
     // INIT Functions;
-    void Awake() {
-        //create membranes;
-        GameObject outMemGO = new GameObject();
-        outMemGO.tag = "MEMBRANE";
-        outMemGO.name = "PublicMembrane";
-        outMemGO.transform.SetParent(transform, false);
-        pubMem = outMemGO.AddComponent<Membrane>();
-        pubMem.pub = true;
-        pubMem.parentObj = this;
-        pubMem.InitMemLink1();
-
-        GameObject inMemGO = new GameObject();
-        inMemGO.tag = "MEMBRANE";
-        inMemGO.name = "PrivateMembrane";
-        inMemGO.transform.SetParent(transform, false);
-        privMem = inMemGO.AddComponent<Membrane>();
-        privMem.parentObj = this;
-        privMem.InitMemLink1();
-        privMem.LinkPrivPub();
-
-        //create nucleus;
-        GameObject newNuc = new GameObject();
-        newNuc.tag = "NUCLEUS";
-        newNuc.name = newNuc.tag;
-        newNuc.transform.SetParent(transform, false);
-        nucleus = newNuc.AddComponent<Nucleus>();
-        nucleus.parentObj = this;
+    public void BuildPublicObject() {
+        // build pub mem;
+        pubMem.BuildMem();
 
         // create label;
-        label = Items.NewText(name, true, 80, TextAnchor.MiddleLeft, true);
+        label = Items.NewText(osc.ID, true, 80, TextAnchor.MiddleLeft, true);
         label.transform.SetParent(transform, false);
         label.transform.Rotate(Vector3.forward * -90f);
-    }
-
-    public void LoadFunctionsFromAST(List<FunctionDeclSemanticController> functions, LinkController LC) {
-        //ignore nucleus for now.
-        FunctCont newFC;
-        foreach (FunctionDeclSemanticController f in functions) {
-            newFC = Items.NewFunctCont(f.gameObject, f.ID, true);
-
-            if (f.priv)
-                privMem.AddFunctCont(newFC);
-            else
-                pubMem.AddFunctCont(newFC);
-
-            newFC.LoadFunctFromAST(f.Expr, f.Parameters);
-            newFC.parentObj = this;
-            
-            // Clean up functionC contents;
-            newFC.Comb();
-         //   newFC.Explode(false, false, false, null);
-
-            /*
-            foreach(CallFunct callF in newFC.callList)
-                if (transform.InverseTransformPoint(callF.transform.position).x < 0f)
-                    callF.Mirror();
-                    */
-
-            // Link Internally;
-            f.LinkIntraFunction(f.Expr, LC);
-        }
 
     }
 
-    public void LoadNucleusFromAST(List<ValDeclSemanticController> vals) {
-        foreach (ValDeclSemanticController v in vals)
-            nucleus.AddData(v);
+    public void BuildPrivateObject() {
+        // build priv mem;
+        privMem.BuildMem();
+        privMem.LinkPrivPub();
 
+        // build nucleus;
+        nucleus.Build();
+
+    }
+
+    public void DestroyObject() {
+
+    }
+
+    public void DestroyPrivateObject() {
+
+    }
+
+    public override IEnumerator GraphicalError() {
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalSolve(params int[] values) {
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalReturn(params int[] values) {
+        yield return null;
     }
 
     // ACTION Functions;
@@ -114,23 +85,24 @@ public class OBJ : MonoBehaviour {
         // Declare mode for mem reference (directed/fan) / Show hide privem;
         if (exp) {
             mode = 1;
+            BuildPrivateObject();
             privMem.gameObject.SetActive(true);
         }
         else {
             mode = 0;
 
             // ensure that functions are collapsed;
-            foreach (FunctCont fC in privMem.functCList)
+            foreach (FunctionDeclGC fC in privMem.functCList)
                 if (fC.exp)
                     fC.Explode(false, false, false, null);
 
-            foreach (FunctCont fC in pubMem.functCList)
+            foreach (FunctionDeclGC fC in pubMem.functCList)
                 if (fC.exp)
                     fC.Explode(false, false, false, null);
         }
 
         // Animate explode/collapse of membranes/nucleus;
-        privMem.Explode(passExp, false, anim);       
+        privMem.Explode(passExp, false, anim);
         nucleus.Explode(passExp, anim);
 
         // Grow/shrink object label;
@@ -159,10 +131,10 @@ public class OBJ : MonoBehaviour {
 
     public void EnableColliders(bool passEnable) {
         collidersOn = passEnable;
-        foreach (FunctCont fC in pubMem.functCList)
+        foreach (FunctionDeclGC fC in pubMem.functCList)
             fC.ShowAllBounds(passEnable);
 
-        foreach (FunctCont fC in privMem.functCList)
+        foreach (FunctionDeclGC fC in privMem.functCList)
             fC.ShowAllBounds(passEnable);
     }
 

@@ -2,7 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 
-public class CompFunct : Function {
+public class CompGC : Function {
 
     // Persistent Objects;
     Comparer comparer;
@@ -25,13 +25,18 @@ public class CompFunct : Function {
     float y2;
 
     // INIT Functions;
-    void Awake() {
+    public CompGC() {
         backType = 3;
         x1 = varD1 * .5f * Mathf.Sqrt(2f);
         y1 = -varD1 * .5f * Mathf.Sqrt(2f);
         y2 = -varD1 * Mathf.Sqrt(2f);
         x3 = x1 * 2f;
 
+
+        totalInp = 2;
+    }
+
+    public override void Build() {
         float dropD = 10f * Settings.globalScale;
 
         // add waypoints;
@@ -46,7 +51,6 @@ public class CompFunct : Function {
         AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(x1, 0f, y1 - dropD), "I"); // point for RHS input;
         AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, y2), "I"); // point for Equal input;
 
-        totalInp = 2;
 
         // 0 center -> left;
         StraightLink intLink = Items.NewStraightLink(returnWP, routingWPs[0], transform);
@@ -126,7 +130,7 @@ public class CompFunct : Function {
         if (Settings.ExplodeTrits) {
             // int passCD = System.Convert.ToInt16((float)(Settings.countDown) * .5f);
 
-            CompSemanticController compSem = GetComponent<CompSemanticController>();
+            CompSC compSem = GetComponent<CompSC>();
 
             data1 = Items.NewData(new GameObject(), compSem.c1);
             data2 = Items.NewData(new GameObject(), compSem.c2);
@@ -136,13 +140,8 @@ public class CompFunct : Function {
             compTrit2 = data2.tritArr[compLevel];
 
             Comparer(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
-
-            //#warning not working.
-            //        cycling = false;
         }
 
-
-        StartCoroutine(SetState(1, Settings.realCountDown));
         yield return null;
     }
 

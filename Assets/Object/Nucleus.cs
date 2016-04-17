@@ -15,7 +15,7 @@ public class Nucleus : MonoBehaviour {
 
     GameObject ring;
     public Polygon filler;
-    public OBJ parentObj;
+    public ObjectGC parentObj;
 
     // State Vars;
     public int state;
@@ -31,7 +31,7 @@ public class Nucleus : MonoBehaviour {
     public Color[] outlineColorList = new Color[5] { Settings.noColor, Settings.outOffColor, Settings.onColor, Settings.dimColor, Settings.errorColor };
 
     // INIT Functions;
-    void Awake() {
+    public void Build() {
         // init ring and filler;
         ring = new GameObject();
         ring.transform.SetParent(transform, false);
@@ -47,6 +47,9 @@ public class Nucleus : MonoBehaviour {
         BoxCollider boxCol = Items.AddBoxCollider(gameObject);
         boxCol.size = new Vector3(nucR * 1.5f, nucR * .5f, nucR * 1.5f);
 
+        // load data;
+        foreach (ValDeclSemanticController v in parentObj.osc.Vals)
+            AddData(v);
     }
 
     // ACTION Functions;
@@ -221,6 +224,5 @@ public class Nucleus : MonoBehaviour {
 
         yield break;
     }
-
-
+    
 }

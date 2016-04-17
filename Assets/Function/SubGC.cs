@@ -8,7 +8,7 @@ using System.Collections.Generic;
 //
 //
 
-public class SubFunct : Function {
+public class SubGC : Function {
 
     // Persistent Objects;
     GameObject subtractor;
@@ -23,8 +23,13 @@ public class SubFunct : Function {
     //   int adderLevel;
 
     // INIT Functions;
-    void Awake() {
+    public SubGC() {
         backType = 2;
+
+
+    }
+
+    public override void Build() {
         Waypoint retWay = Items.NewWaypoint(true, "U", false);
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
         returnWP = retWay;
@@ -38,7 +43,6 @@ public class SubFunct : Function {
         sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
         shiftLinks.Add(sL);
         sL.Show(false, false);
-
 
     }
 
@@ -105,7 +109,7 @@ public class SubFunct : Function {
 
     public override IEnumerator GraphicalReturn(params int[] values) {
         if (Settings.ExplodeTrits) {
-            //  AddSemanticController filth = GetComponent<AddSemanticController>();
+            //  AddSC filth = GetComponent<AddSC>();
 
             //  data1 = Items.NewData(new GameObject(), filth.a1);
             //  data2 = Items.NewData(new GameObject(), filth.a2);

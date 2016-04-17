@@ -154,86 +154,13 @@ public static class Settings {
             main.CE.codeText.SetFont(System.Convert.ToInt16(20f * secSizeMult * 10f));
         main.CE.gameObject.SetActive(oldActive);
 
-        // full traversal;
-        Function tempF;
-        DataVec tempDV;
-        List<FunctCont> allFCs = new List<FunctCont>();
-        List<Link> allLink = new List<Link>();
-        foreach (OBJGroup objGroup in main.program.objStack) {
-            foreach (OBJ tempObj in objGroup.OBJarr) {
-                allFCs.AddRange(tempObj.pubMem.functCList);
-                allFCs.AddRange(tempObj.privMem.functCList);
 
-                foreach (Polygon memB in tempObj.pubMem.memRing)
-                    memB.rend.material.color = memColor;
 
-                foreach (Polygon memB in tempObj.privMem.memRing)
-                    memB.rend.material.color = memColor;
+   //     foreach (Link link in allLink)
+     //       link.ResetColors();
 
-                foreach (Polygon nucB in tempObj.nucleus.sectionList)
-                    nucB.rend.material.color = memColor;
 
-                foreach (HoldFunct hold in tempObj.nucleus.NucList)
-                    hold.leg.rend.material.color = memColor;
 
-                foreach (Waypoint wp in tempObj.pubMem.memCondWPs)
-                    allLink.Add(wp.myMemLink);
-
-                allLink.Add(tempObj.privMem.intMemLinkL);
-                allLink.Add(tempObj.privMem.intMemLinkR);
-
-                foreach (StraightLink sL in tempObj.pubMem.intObjLinks)
-                    allLink.Add(sL);
-
-                tempObj.nucleus.outlineColorList = new Color[5] { noColor, outOffColor, onColor, dimColor, errorColor };
-                tempObj.nucleus.filler.rend.material.color = memColor;
-
-                foreach (List<Vector> vList in tempObj.nucleus.groupList)
-                    foreach (Vector v in vList)
-                        if (v.GetComponent<DataVec>()) {
-                            DataVec dV = v.GetComponent<DataVec>();
-                            foreach (Trit t in dV.tritArr)
-                                t.ResetColors();
-                        }
-            }
-
-            foreach (FunctCont fC in allFCs) {
-                foreach (Transform trans in fC.transform)
-                    if (trans.tag == "LINK")
-                        allLink.Add(trans.GetComponent<Link>());
-
-                foreach (Monad mon in fC.monadList) {
-                    if (mon.GetComponent<Function>()) {
-                        tempF = mon.GetComponent<Function>();
-                        tempF.ResetColors();
-                        if (!tempF.gameObject.activeInHierarchy)
-                            tempF.reset = true;
-
-                        foreach (Transform trans in tempF.transform) {
-                            if (trans.tag == "DATA") {
-                                tempDV = trans.GetComponent<DataVec>();
-                                foreach (Trit trit in tempDV.tritArr)
-                                    trit.ResetColors();
-                            }
-                            else if (trans.tag == "WAYPOINT")
-                                trans.GetComponent<Waypoint>().point.GetComponent<Renderer>().material.color = offColor;
-                        }
-
-                    }
-
-                    if (mon.GetComponent<IOFunct>()) {
-                        foreach (Link l in mon.GetComponent<IOFunct>().entryLinksL)
-                            allLink.Add(l);
-                        foreach (Link l in mon.GetComponent<IOFunct>().entryLinksR)
-                            allLink.Add(l);
-                    }
-                }
-
-                foreach (Link link in allLink)
-                    link.ResetColors();
-
-            }
-        }
     }
 
     public static void SetTheme(string passTheme, Camera passCam) {

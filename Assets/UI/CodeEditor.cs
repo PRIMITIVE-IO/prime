@@ -75,7 +75,7 @@ public class CodeEditor : MonoBehaviour {
         if (Settings.vrMode) {
             updateCodeLink = true;
             codeLink.SetActive(true);
-            currentWPLink = f.GetComponent<FunctCont>().ioFunct.returnWP;
+            currentWPLink = f.GetComponent<FunctionDeclGC>().ioFunct.returnWP;
         }
     }
 

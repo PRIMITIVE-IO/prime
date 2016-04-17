@@ -4,11 +4,11 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-public class CompSemanticController : ExprListSemanticController {
+public class CompSC : ExprListSC {
     public int c1;
     public int c2;
 
-    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs, ProgramSemanticController psc) {
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs, ProgramSC psc) {
         breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
 
         int indx = 5;

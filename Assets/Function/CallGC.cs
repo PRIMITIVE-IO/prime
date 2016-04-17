@@ -3,16 +3,16 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.UI;
 
-public class CallFunct : Function {
+public class CallGC : Function {
 
     // Persistent Objects;
     // External;
-    public IOFunct receiverIO; // IO;   
+    public IOGC receiverIO; // IO;   
                                // public Text label;
 
     // Waypoints;
     public Waypoint escapeWP; // WP at edge of Public membrane;
-    public Waypoint intObWP; // WP between this OBJ and other OBJ at Pub mem radius;
+    public Waypoint intObWP; // WP between this ObjectGC and other ObjectGC at Pub mem radius;
 
     // Links;
     public StraightLink escLink1;
@@ -30,9 +30,17 @@ public class CallFunct : Function {
     // calibration vars;
     float varD1 = Settings.varD1 * 2f / 3f;
 
-    // INIT Functions;
-    void Awake() {
+    public CallGC() {
         backType = 4;
+    }
+
+    // INIT Functions;
+    public override void Build() {
+        CallSC callSC = (CallSC)SC;
+        AddInpWPs(callSC.Children.Count - 1);
+
+        base.Build();
+
         // add ret waypoint;
         AddWaypoint(Items.NewWaypoint(true, "U", false), Vector3.zero, "U"); // point for return Var;
         returnWP.SetToReceive(0);
@@ -60,6 +68,13 @@ public class CallFunct : Function {
         routingWPs[0].myEscLink = escLink1;
         routingWPs[1].myEscLink = escLink2;
         routingWPs[1].selfInd = 0;
+
+        if (varexpr2) {
+            // link var to param in IO thru LG;
+            //foreach (Waypoint wp in ioFunct.inputWPs)
+                //LinkIOInputToVar(wp, monadList[parent].inputWPs[ind]);
+
+        }
     }
 
     public override void DrawBase() {
@@ -136,7 +151,7 @@ public class CallFunct : Function {
 
         cycler = StartCoroutine(Cycle());
 
-        //GenericCallSemanticController gc = (GenericCallSemanticController)source;
+        //CallSC gc = (CallSC)source;
         //List<Vector> smartVarList = new List<Vector>();
         //for (int i = 0; i < gc.Args.Count; ++i)
         //{
@@ -162,7 +177,7 @@ public class CallFunct : Function {
         //receiverIO.ioFunct.AutoDestroy();
 
         //was checking name != sysio
-        //if (GetIOFunct().parentFunctCont.parentObj)
+        //if (GetIOGC().parentFDGC.parentObj)
         //{
         //    SmartReturn();
         //}
@@ -206,7 +221,7 @@ public class CallFunct : Function {
     public override void AutoDestroy() {
         throw new System.NotSupportedException();
         /*
-        GetIOFunct().parentFunctCont.parentMem.callFuncts.Remove(this);
+        GetIOGC().parentFDGC.parentMem.callFuncts.Remove(this);
         escapeWP.AutoDestroy();
         receiverIO.ioFunct.CallerList.Remove(this);
         base.AutoDestroy();

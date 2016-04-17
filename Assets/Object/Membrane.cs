@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Collections;
 
 /* MEMBRANE is a container for Function Containers; 
- * Organizes fC's in patterned arrangement and allows for OBJ to OBJ or mem to mem communication;
+ * Organizes fC's in patterned arrangement and allows for ObjectGC to ObjectGC or mem to mem communication;
  */
 
 public class Membrane : MonoBehaviour {
@@ -14,9 +14,9 @@ public class Membrane : MonoBehaviour {
     float ringTh = 3f * Settings.globalScale;
 
     // External;
-    public OBJ parentObj;
-    public List<FunctCont> functCList = new List<FunctCont>(); // array of function containers in membrane;
-    public List<CallFunct> callFuncts = new List<CallFunct>(); // list of call functions that escape to membrane;
+    public ObjectGC parentObj;
+    public List<FunctionDeclGC> functCList = new List<FunctionDeclGC>(); // array of function containers in membrane;
+    public List<CallGC> callFuncts = new List<CallGC>(); // list of call functions that escape to membrane;
     List<LinkGroup> memLGs = new List<LinkGroup>(); // link groups that pass through membrane;
 
     // Waypoints;
@@ -71,7 +71,7 @@ public class Membrane : MonoBehaviour {
     public float minCollapseR = 2f * Settings.globalScale;
 
     // INIT Functions;
-    void Awake() {
+    public void BuildMem() {
         // create edge rings;
         AddEdgeRing(0);
         AddEdgeRing(0);
@@ -86,9 +86,14 @@ public class Membrane : MonoBehaviour {
         memCondWPs.Add(intMemRWP);
         intMemRWP.parentMem = this;
 
+        foreach (FunctionDeclGC fdgc in functCList)
+            fdgc.BuildFunction();
+
+        InitMemLink1();
+
     }
 
-    public void InitMemLink1() {
+    void InitMemLink1() {
         // draw two cirlce links as initial membrane links;
         CircleLink newCLink = Items.NewCircleLink(intMemRWP, intMemLWP, parentObj, transform);
         newCLink.Show(false, false);
@@ -138,7 +143,7 @@ public class Membrane : MonoBehaviour {
                 foreach (Polygon mem in memRing)
                     mem.gameObject.SetActive(true);
 
-            foreach (FunctCont fC in functCList)
+            foreach (FunctionDeclGC fC in functCList)
                 fC.ioFunct.FullSize(passExp, anim);
         }
 
@@ -159,7 +164,7 @@ public class Membrane : MonoBehaviour {
             ioDrop = 0f;
             padOffset = Mathf.Atan2(.1f * Settings.globalScale, toMemR) * 180f / Mathf.PI;
 
-            foreach (FunctCont fC in functCList)
+            foreach (FunctionDeclGC fC in functCList)
                 if (fC.exp)
                     fC.Explode(false, false, false, anim);
         }
@@ -245,11 +250,8 @@ public class Membrane : MonoBehaviour {
 
     }
 
-    public void AddFunctCont(FunctCont passFC) {
-        // physically add FunctCont to membrane;
-        functCList.Add(passFC);
-        passFC.transform.SetParent(transform, false);
-        passFC.parentMem = this;
+    public void IntegrateFDGCtoMem(FunctionDeclGC passFC) {
+        // add FunctionDeclGC to membrane;
         passFC.ioFunct.transform.localPosition = new Vector3(0f, 0f, toMemR);
 
         AddEdgeRing(memRing.Count - 1);
@@ -293,15 +295,17 @@ public class Membrane : MonoBehaviour {
     }
 
     public void SetState(int passState, int passCD) {
-        foreach (FunctCont functC in functCList)
+        foreach (FunctionDeclGC functC in functCList)
             functC.SetState(passState, passCD);
     }
 
+    /*
     public void AddCenterWP() {
         Waypoint newWP = AddIntObjWP("Conduit:" + parentObj.name.ToString() + "->" + "CenterPt");
         newWP.pairCond = parentObj.parentObjGroup.centerWP;
         AddIntObjLink(newWP);
     }
+    */
 
     Waypoint AddIntObjWP(string labelN) {
         Waypoint newWP = Items.NewWaypoint(false, labelN, false);
@@ -313,7 +317,7 @@ public class Membrane : MonoBehaviour {
     }
 
     StraightLink AddIntObjLink(Waypoint newWP) {
-        StraightLink newLink = Items.NewStraightLink(newWP, newWP.pairCond, parentObj.parentObjGroup.transform);
+        StraightLink newLink = Items.NewStraightLink(newWP, newWP.pairCond, parentObj.osc.psc.transform);
         intObjLinks.Add(newLink);
         newLink.Show(false, false);
         newWP.myIntObjLink = newLink;
@@ -321,15 +325,15 @@ public class Membrane : MonoBehaviour {
         return newLink;
     }
 
-    public Waypoint AddIntObjWPLink(OBJ refOBJ, bool first) {
-        // create a WP as a conduit from this OBJ to another OBJ;
-        Waypoint newWP = AddIntObjWP("Conduit:" + parentObj.name.ToString() + "->" + refOBJ.name.ToString());
+    public Waypoint AddIntObjWPLink(ObjectGC refObjectGC, bool first) {
+        // create a WP as a conduit from this ObjectGC to another ObjectGC;
+        Waypoint newWP = AddIntObjWP("Conduit:" + parentObj.name.ToString() + "->" + refObjectGC.name.ToString());
 
-        newWP.myObj = refOBJ;
+        newWP.myObj = refObjectGC;
 
         if (first) {
-            // create echo WP on other OBJ (only once);
-            newWP.pairCond = refOBJ.pubMem.AddIntObjWPLink(parentObj, false);
+            // create echo WP on other ObjectGC (only once);
+            newWP.pairCond = refObjectGC.pubMem.AddIntObjWPLink(parentObj, false);
             newWP.pairCond.pairCond = newWP;
 
             StraightLink newLink = AddIntObjLink(newWP);
@@ -386,9 +390,9 @@ public class Membrane : MonoBehaviour {
 
     }
 
-    public void Sort(ProgramSemanticController psc) {
-        foreach (FunctCont fC2 in functCList)
-            fC2.conScore += fC2.Score(psc, false);
+    public void Sort(ProgramSC psc) {
+        foreach (FunctionDeclGC fC2 in functCList)
+            fC2.conScore += fC2.fdsc.Score(psc, false);
     }
 
     // ANIMATION Functions;
@@ -404,7 +408,7 @@ public class Membrane : MonoBehaviour {
         currRing.transform.localRotation = Quaternion.AngleAxis(-currPadOffset * 7f, transform.up);
 
         // set all functCs and stack functCs to memR and fan angle;
-        FunctCont functC;
+        FunctionDeclGC functC;
         for (int ii = 0; ii < functCList.Count; ii++) {
             functC = functCList[ii];
             functC.ioFunct.transform.localPosition = new Vector3(0f, 0f, currMemR - currIoDrop);
@@ -428,11 +432,13 @@ public class Membrane : MonoBehaviour {
         // set far right ring;
         currRing = memRing[memRing.Count - 1];
         currRing.DrawRing(currMemR - currIoDrop + .5f * ringTh, currMemR - currIoDrop - 0f * ringTh, currPadOffset * 6f / 360f, 0f);
-        currRing.transform.localRotation = functCList[functCList.Count - 1].transform.localRotation * Quaternion.AngleAxis(currPadOffset, transform.up);
+        if (functCList.Count > 0)
+            currRing.transform.localRotation = functCList[functCList.Count - 1].transform.localRotation * Quaternion.AngleAxis(currPadOffset, transform.up);
+
 
         // Update links and WPs;
         if (pub)
-            UpdateConduitWPs(); // update conduit to conduit connections as OBJ position is changing;
+            UpdateConduitWPs(); // update conduit to conduit connections as ObjectGC position is changing;
         UpdateIntMemWPs();
         UpdateExtWPsAndLGs();
     }
@@ -471,13 +477,13 @@ public class Membrane : MonoBehaviour {
                 else
                     parAng = 0f;
 
-                if (this == escWP.myParentIO.parentFunctCont.parentMem)
+                if (this == escWP.myParentIO.parentFDGC.parentMem)
                     // esc and parent are on same mem -> adjust to current angle of parentFC ->;
-                    alpha = (escWP.myParentIO.parentFunctCont.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
+                    alpha = (escWP.myParentIO.parentFDGC.transform.localEulerAngles.y + parAng) * Mathf.PI / 180f;
                 else {
                     // esc is on pub and parent is on priv -> factor in angle diff between membranes;
-                    float memDiff = transform.eulerAngles.y - escWP.myParentIO.parentFunctCont.parentMem.transform.eulerAngles.y;
-                    alpha = (escWP.myParentIO.parentFunctCont.transform.localEulerAngles.y + parAng - memDiff) * Mathf.PI / 180f;
+                    float memDiff = transform.eulerAngles.y - escWP.myParentIO.parentFDGC.parentMem.transform.eulerAngles.y;
+                    alpha = (escWP.myParentIO.parentFDGC.transform.localEulerAngles.y + parAng - memDiff) * Mathf.PI / 180f;
                 }
                 escWP.MoveTo(new Vector3(currMemR * Mathf.Sin(alpha), 0f, currMemR * Mathf.Cos(alpha)));
             }
@@ -488,6 +494,7 @@ public class Membrane : MonoBehaviour {
                     lerpRat = parentObj.privMem.currMemR / Vector3.Distance(parentObj.transform.position, escWP.myParentIO.transform.position);
                 else // mem to nuc;
                     lerpRat = (parentObj.nucleus.nucR + 9f * Settings.globalScale) / Vector3.Distance(parentObj.transform.position, escWP.myParentIO.transform.position);
+
                 escWP.MoveToPos(Vector3.Lerp(parentObj.transform.position, escWP.myParentIO.transform.position, lerpRat));
             }
 
@@ -504,15 +511,15 @@ public class Membrane : MonoBehaviour {
         expFanDeltas = new float[functCList.Count - 1];
 
         // probably should fully explode...duh;
-        foreach (FunctCont fC in functCList)
+        foreach (FunctionDeclGC fC in functCList)
             fC.Explode(true, false, true, null);
         toMemR = GetLFunctH();
 
-        FunctCont fC1 = functCList[0];
+        FunctionDeclGC fC1 = functCList[0];
         fC1.transform.localEulerAngles = Vector3.zero;
         fC1.ioFunct.transform.localPosition = new Vector3(0f, 0f, toMemR - ioDrop);
 
-        FunctCont fC2;
+        FunctionDeclGC fC2;
         float minAlpha = Mathf.Atan(minExpSpace / toMemR) * 180f / Mathf.PI;
 
         for (int ii = 0; ii < functCList.Count - 1; ii++) {
@@ -541,7 +548,7 @@ public class Membrane : MonoBehaviour {
 
         // reset all rotational positions;
         int count = 0;
-        foreach (FunctCont fC in functCList) {
+        foreach (FunctionDeclGC fC in functCList) {
             fC.Explode(false, false, true, null);
             fC.transform.localEulerAngles = new Vector3(0f, minAlpha * count, 0f);
             count++;
@@ -553,7 +560,7 @@ public class Membrane : MonoBehaviour {
         // set current rotation values;
         fromFanDeltas = new float[expFanDeltas.Length];
         int count = 0;
-        foreach (FunctCont fC in functCList) {
+        foreach (FunctionDeclGC fC in functCList) {
             if (count > 0)
                 fromFanDeltas[count - 1] = Quaternion.Angle(fC.transform.localRotation, functCList[count - 1].transform.localRotation);
             count++;
@@ -594,7 +601,7 @@ public class Membrane : MonoBehaviour {
     float CenterAng() {
         if (parentObj.mode == 1) {
             float testAng = 0f;
-            foreach (FunctCont fC in functCList)
+            foreach (FunctionDeclGC fC in functCList)
                 if (fC.transform.localEulerAngles.y > testAng)
                     testAng = fC.transform.localEulerAngles.y;
 
@@ -605,13 +612,13 @@ public class Membrane : MonoBehaviour {
 
     public bool AllCollapsed() {
         // determine if all fC's in membrane are currently collapsed;
-        foreach (FunctCont fC in functCList)
+        foreach (FunctionDeclGC fC in functCList)
             if (fC.exp)
                 return false;
         return true;
     }
 
-    bool Collision(FunctCont functCont1, FunctCont functCont2) {
+    bool Collision(FunctionDeclGC functCont1, FunctionDeclGC functCont2) {
         // checks custom collision;
         if (!functCont1.exp && !functCont2.exp)
             return functCont1.ioFunct.boundingBox.Collides(functCont2.ioFunct.boundingBox);
@@ -643,7 +650,7 @@ public class Membrane : MonoBehaviour {
         float largest = minExpR + parentObj.nucleus.nucR;
 
         float test;
-        foreach (FunctCont functC in functCList)
+        foreach (FunctionDeclGC functC in functCList)
             if (functC.exp) {
                 test = functC.GetFCH() + minExpR;
                 if (test > largest)
@@ -735,24 +742,24 @@ public class Membrane : MonoBehaviour {
     }
 
     public void UpdateConduitWPs() {
-        // center all conduit WPs between two OBJs and space at memR;
+        // center all conduit WPs between two ObjectGCs and space at memR;
         float d;
         foreach (Waypoint intObWP in intObWPs) {
             if (intObWP.myObj) {
-                // OBJ to OBJ link;
+                // ObjectGC to ObjectGC link;
                 UpdateConduitWP(intObWP);
                 intObWP.pairCond.parentMem.UpdateConduitWP(intObWP.pairCond);
             }
             else {
                 // ObjGroup central point;
-                d = currMemR / Vector3.Distance(transform.position, parentObj.parentObjGroup.centerWP.transform.position);
-                intObWP.MoveToPos(Vector3.Lerp(transform.position, parentObj.parentObjGroup.centerWP.transform.position, d));
+                //          d = currMemR / Vector3.Distance(transform.position, parentObj.parentObjGroup.centerWP.transform.position);
+                //           intObWP.MoveToPos(Vector3.Lerp(transform.position, parentObj.parentObjGroup.centerWP.transform.position, d));
             }
         }
     }
 
     void UpdateConduitWP(Waypoint intObWP) {
-        // center pass intObWP on line between centers of two OBJs and lerp to parent OBJ public mem radius;
+        // center pass intObWP on line between centers of two ObjectGCs and lerp to parent ObjectGC public mem radius;
         float d = currMemR / Vector3.Distance(parentObj.transform.position, intObWP.myObj.transform.position);
         intObWP.MoveToPos(Vector3.Lerp(parentObj.transform.position, intObWP.myObj.transform.position, d));
         SortMemCondWPs(false);

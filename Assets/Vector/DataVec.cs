@@ -30,9 +30,11 @@ public class DataVec : Vector {
     public string type;
 
     // INIT Functions;
-    void Awake() {
+    public DataVec() {
         exp = false;
     }
+
+   
 
     // ACTION Functions;
     public void SetDec(int passNum) {

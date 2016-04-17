@@ -14,11 +14,11 @@ public class LinkGroup : GraphicalController {
     public List<Link> links = new List<Link>();
     List<LinkGroup> afterSplit = new List<LinkGroup>();
 
-    public CallFunct caller;
-    public IOFunct receiverIO;
-    public IOFunct parentIO;
-    public FunctCont parentFunctC;
-    OBJ parentOBJ;
+    public CallGC caller;
+    public IOGC receiverIO;
+    public IOGC parentIO;
+    public FunctionDeclGC parentFunctC;
+    ObjectGC parentObjectGC;
     Waypoint tipWP;
 
     Waypoint privCond;
@@ -45,7 +45,7 @@ public class LinkGroup : GraphicalController {
     }
 
     // ACTION Functions;
-    public void LinkCallToIO(CallFunct passCaller, IOFunct passReceiverIO) {
+    public void LinkCallToIO(CallGC passCaller, IOGC passReceiverIO) {
         // Set up caller and receiverIO;
         caller = passCaller;
         receiverIO = passReceiverIO;
@@ -53,20 +53,20 @@ public class LinkGroup : GraphicalController {
         // Set up external references;
         caller.receiverIO = receiverIO;
         caller.myEscLG = this;
-        parentIO = caller.GetIOFunct();
-        parentFunctC = parentIO.parentFunctCont;
+        parentIO = caller.GetIOGC();
+        parentFunctC = parentIO.parentFDGC;
         caller.routingWPs[1].myReceiver = receiverIO;
 
-        name = "LinkGroup:" + parentFunctC.name.ToString() + "->" + receiverIO.parentFunctCont.name.ToString();
+        name = "LinkGroup:" + parentFunctC.name.ToString() + "->" + receiverIO.parentFDGC.name.ToString();
 
         if (parentFunctC.name != "SYSIO") {
             // not SysIO;
             // add linkG to Obj update list;
-            parentOBJ = parentFunctC.parentObj;
-            parentOBJ.extLinkGs.Add(this);
+            parentObjectGC = parentFunctC.parentObj;
+            parentObjectGC.extLinkGs.Add(this);
 
             // set up ordination;
-            if (!(parentOBJ != receiverIO.parentFunctCont.parentObj || parentFunctC.parentMem == receiverIO.parentFunctCont.parentMem) && parentFunctC.parentMem.pub)
+            if (!(parentObjectGC != receiverIO.parentFDGC.parentObj || parentFunctC.parentMem == receiverIO.parentFDGC.parentMem) && parentFunctC.parentMem.pub)
                 escUp = false; // drops from pub to priv;       
 
             if (parentIO == receiverIO)
@@ -98,26 +98,26 @@ public class LinkGroup : GraphicalController {
             }
             caller.routingWPs[1].myTip = tipWP;
 
-            if (!parentFunctC.parentMem.pub && parentFunctC.parentMem != receiverIO.parentFunctCont.parentMem)
+            if (!parentFunctC.parentMem.pub && parentFunctC.parentMem != receiverIO.parentFDGC.parentMem)
                 parentFunctC.parentMem.privPubLinkGs.Add(this);
 
             if (escUp)
-                if (parentOBJ != receiverIO.parentFunctCont.parentObj)
-                    receiverIO.parentFunctCont.parentObj.extLinkGs.Add(this);
+                if (parentObjectGC != receiverIO.parentFDGC.parentObj)
+                    receiverIO.parentFDGC.parentObj.extLinkGs.Add(this);
         }
         else
-            receiverIO.parentFunctCont.parentObj.extLinkGs.Add(this);
+            receiverIO.parentFDGC.parentObj.extLinkGs.Add(this);
 
     }
 
-    public void LinkCallToVal(CallFunct cf, HoldFunct vd) {
+    public void LinkCallToVal(CallGC cf, HoldFunct vd) {
         caller = cf;
 
         // RELINK
         //   Add(vd.returnWP);
 
         // go to nucleus;
-        Membrane parentMem = cf.GetIOFunct().parentFunctCont.parentMem;
+        Membrane parentMem = cf.GetIOGC().parentFDGC.parentMem;
         Waypoint newEsc = Items.NewWaypoint(false, "escVar", false);
         newEsc.escUp = false;
         newEsc.toNuc = true;
@@ -150,7 +150,7 @@ public class LinkGroup : GraphicalController {
                 lastWP = parentFunctC.routingWPs[5];
             }
 
-            if (!parentFunctC.parentMem.pub && parentFunctC.parentMem != receiverIO.parentFunctCont.parentMem) {
+            if (!parentFunctC.parentMem.pub && parentFunctC.parentMem != receiverIO.parentFDGC.parentMem) {
                 // private to public -> link through privPub conduits;
                 Waypoint intMemLWP = parentFunctC.parentMem.intMemLWP;
                 Waypoint intMemRWP = parentFunctC.parentMem.intMemRWP;
@@ -182,11 +182,11 @@ public class LinkGroup : GraphicalController {
             }
 
             if (escUp) {
-                // Call links to IO in same mem or IO on other OBJ pub mem;   
-                if (parentOBJ != receiverIO.parentFunctCont.parentObj) {
+                // Call links to IO in same mem or IO on other ObjectGC pub mem;   
+                if (parentObjectGC != receiverIO.parentFDGC.parentObj) {
                     // External -> find corresponding intObjWP;                   
-                    foreach (Waypoint intObWP in parentOBJ.pubMem.intObWPs)
-                        if (intObWP.myObj == receiverIO.parentFunctCont.parentObj) {
+                    foreach (Waypoint intObWP in parentObjectGC.pubMem.intObWPs)
+                        if (intObWP.myObj == receiverIO.parentFDGC.parentObj) {
                             caller.intObWP = intObWP;
                             break;
                         }
@@ -194,7 +194,7 @@ public class LinkGroup : GraphicalController {
                     // Add curve to intObWP / then line to pair intObWP;
                     startWPs[1] = lastWP;
                     termWPs[1] = caller.intObWP;
-                    parentOBJ.pubMem.AddCircLinks(lastWP, caller.intObWP, this);
+                    parentObjectGC.pubMem.AddCircLinks(lastWP, caller.intObWP, this);
                     lastWP = caller.intObWP;
 
                     // determine direction of intOpWP;
@@ -212,8 +212,8 @@ public class LinkGroup : GraphicalController {
         else {
             // SYSIO;
             // find SysIO cond to obj cond and add;
-            AddLink(receiverIO.parentFunctCont.parentObj.parentObjGroup.centerLink, true, true);
-            lastWP = receiverIO.parentFunctCont.parentMem.intObWPs[0];
+     //       AddLink(receiverIO.parentFDGC.parentObj.parentObjGroup.centerLink, true, true);
+            lastWP = receiverIO.parentFDGC.parentMem.intObWPs[0];
             AddLink(lastWP.myIntObjLink, false, false);
         }
 
@@ -221,21 +221,21 @@ public class LinkGroup : GraphicalController {
             startWPs[2] = lastWP;
 
             // add final circle Links to end and route end;
-            float d1 = Vector3.Distance(startWPs[2].transform.position, receiverIO.parentFunctCont.routingWPs[0].transform.position);
-            float d2 = Vector3.Distance(startWPs[2].transform.position, receiverIO.parentFunctCont.routingWPs[1].transform.position);
+            float d1 = Vector3.Distance(startWPs[2].transform.position, receiverIO.parentFDGC.routingWPs[0].transform.position);
+            float d2 = Vector3.Distance(startWPs[2].transform.position, receiverIO.parentFDGC.routingWPs[1].transform.position);
 
             if (d1 < d2) {
                 enterLeft = true;
-                termWPs[2] = receiverIO.parentFunctCont.routingWPs[0];
-                receiverIO.parentFunctCont.parentMem.AddCircLinks(startWPs[2], termWPs[2], this);
+                termWPs[2] = receiverIO.parentFDGC.routingWPs[0];
+                receiverIO.parentFDGC.parentMem.AddCircLinks(startWPs[2], termWPs[2], this);
                 AddLink(receiverIO.entryLinksL[4], true, true);
                 AddLink(receiverIO.entryLinksL[2], true, true);
                 AddLink(receiverIO.entryLinksL[1], true, true);
                 AddLink(receiverIO.entryLinksL[0], true, true);
             }
             else {
-                termWPs[2] = receiverIO.parentFunctCont.routingWPs[1];
-                receiverIO.parentFunctCont.parentMem.AddCircLinks(startWPs[2], termWPs[2], this);
+                termWPs[2] = receiverIO.parentFDGC.routingWPs[1];
+                receiverIO.parentFDGC.parentMem.AddCircLinks(startWPs[2], termWPs[2], this);
                 AddLink(receiverIO.entryLinksR[4], true, true);
                 AddLink(receiverIO.entryLinksR[2], true, true);
                 AddLink(receiverIO.entryLinksR[1], true, true);
@@ -273,8 +273,8 @@ public class LinkGroup : GraphicalController {
     public void Show(bool passShow) {
         shown = passShow;
         foreach (Link l in links) {
-            if (l.GetObjOrGroupContainer(l.transform).tag == "OBJECT") {
-                if (!shown || l.GetObjOrGroupContainer(l.transform).GetComponent<OBJ>().exp)
+            if (l.GetObjOrGroupContainer(l.transform).tag == "ObjectGCECT") {
+                if (!shown || l.GetObjOrGroupContainer(l.transform).GetComponent<ObjectGC>().exp)
                     l.Show(passShow, false); // show/hide if parent is Object and exp or !shown;
             }
             else
@@ -483,8 +483,8 @@ public class LinkGroup : GraphicalController {
 
         // connect end of sequence with closest IO entry point;
         if (!recursive && startWPs[2] != null) {
-            float d1 = Vector3.Distance(startWPs[2].transform.position, receiverIO.parentFunctCont.routingWPs[0].transform.position);
-            float d2 = Vector3.Distance(startWPs[2].transform.position, receiverIO.parentFunctCont.routingWPs[1].transform.position);
+            float d1 = Vector3.Distance(startWPs[2].transform.position, receiverIO.parentFDGC.routingWPs[0].transform.position);
+            float d2 = Vector3.Distance(startWPs[2].transform.position, receiverIO.parentFDGC.routingWPs[1].transform.position);
 
             if ((d1 < d2 && !enterLeft) || (d1 >= d2 && enterLeft)) {
                 // swap end waypoints to link to other IO rouWP;
@@ -492,7 +492,7 @@ public class LinkGroup : GraphicalController {
 
                 if (enterLeft) {
                     // reassign termWP and memLink.To;
-                    termWPs[2] = receiverIO.parentFunctCont.routingWPs[0];
+                    termWPs[2] = receiverIO.parentFDGC.routingWPs[0];
 
 
                     // remove LG from RHS links;
@@ -520,7 +520,7 @@ public class LinkGroup : GraphicalController {
                 }
                 else {
                     // reassign termWP and memLink.To;
-                    termWPs[2] = receiverIO.parentFunctCont.routingWPs[1];
+                    termWPs[2] = receiverIO.parentFDGC.routingWPs[1];
 
 
                     // remove LG from LHS links;

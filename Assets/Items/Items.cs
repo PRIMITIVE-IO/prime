@@ -41,10 +41,10 @@ public static class Items {
 
         // add link;
         CircleLink newLink = linkGO.AddComponent<CircleLink>();
-        if (center.GetComponent<OBJ>())
-            newLink.center = center.GetComponent<OBJ>();
-        else if (center.GetComponent<IOFunct>())
-            newLink.placeHolder = center.GetComponent<IOFunct>();
+        if (center.GetComponent<ObjectGC>())
+            newLink.center = center.GetComponent<ObjectGC>();
+        else if (center.GetComponent<IOGC>())
+            newLink.placeHolder = center.GetComponent<IOGC>();
         newLink.From = from;
         newLink.To = to;
         from.refLinks.Add(newLink);
@@ -125,76 +125,81 @@ public static class Items {
         return arrayVec;
     }
 
-    public static FunctCont NewFunctCont(GameObject functContGO, string name, bool baseFC) {
-        // create Function Container;
-        functContGO.tag = "FUNCTCONT";
-        functContGO.name = name;
-        FunctCont functCont = functContGO.AddComponent<FunctCont>();
+    public static GameObject NewProg() {
+        GameObject newProgGO = new GameObject();
+        newProgGO.tag = "PROGRAM";
 
-        functCont.baseFC = baseFC;
-        functCont.AddIO();
-        return functCont;
+        ProgramSC psc = newProgGO.AddComponent<ProgramSC>();
+        ProgramGC pgc = newProgGO.AddComponent<ProgramGC>();
+
+        psc.pgc = pgc;
+        pgc.psc = psc;
+
+        // Set persistent vars;
+        psc.main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
+        psc.LC = newProgGO.AddComponent<LinkController>();
+
+        return newProgGO;
     }
 
-    public static Function NewFunct(GameObject newGO, string functName, bool baseF, int numInp) {
-        newGO.tag = "FUNCT";
-
-        if (functName == "+")
-            functName = "ADD";
-        else if (functName == "-")
-            functName = "SUB";
-        else if (functName == "*")
-            functName = "MULT";
-        else if (functName == "%")
-            functName = "MOD";
-        else if (functName == "comp")
-            functName = "COMP";
-
-        newGO.name = functName;
-        if (functName == "IO")
-            newGO.AddComponent<IOFunct>();
-        else if (functName == "ADD")
-            newGO.AddComponent<AddFunct>();
-        else if (functName == "SUB")
-            newGO.AddComponent<SubFunct>();
-        else if (functName == "MULT")
-            newGO.AddComponent<MultFunct>();
-        else if (functName == "MOD")
-            newGO.AddComponent<ModFunct>();
-        else if (functName == "COMP")
-            newGO.AddComponent<CompFunct>();
-        else if (functName == "CALL") {
-            CallFunct newCall = newGO.AddComponent<CallFunct>();
-            newCall.AddInpWPs(numInp);
-        }
-        else
-            throw new System.NotImplementedException();
-
-        Function newF = (Function)newGO.transform.GetComponent<Function>();
-        newF.baseF = baseF;
-        newF.InitContGOs();
-        newF.DrawBase();
-        newF.DrawMachinery();
-        newF.StartCoroutine(newF.SetState(1, 0));
-        return newF;
-    }
-
-    public static OBJ NewObj(GameObject newObjGO, string passName) {
-        newObjGO.name = passName;
+    public static GameObject NewObj() {
+        GameObject newObjGO = new GameObject();
         newObjGO.tag = "OBJECT";
 
-        OBJ newObj = (OBJ)newObjGO.AddComponent<OBJ>();
+        ObjectSC osc = newObjGO.AddComponent<ObjectSC>();
+        ObjectGC ogc = newObjGO.AddComponent<ObjectGC>();
 
-        newObj.label.Set(passName);
-        return newObj;
+        osc.ogc = ogc;
+        ogc.osc = osc;
+
+        //create public membrane;
+        GameObject pubMemGO = new GameObject();
+        pubMemGO.tag = "MEMBRANE";
+        pubMemGO.name = "PublicMembrane";
+        pubMemGO.transform.SetParent(newObjGO.transform, false);
+        ogc.pubMem = pubMemGO.AddComponent<Membrane>();
+        ogc.pubMem.pub = true;
+        ogc.pubMem.parentObj = ogc;
+
+        //create private membrane;
+        GameObject privMemGO = new GameObject();
+        privMemGO.tag = "MEMBRANE";
+        privMemGO.name = "PrivateMembrane";
+        privMemGO.transform.SetParent(ogc.transform, false);
+        ogc.privMem = privMemGO.AddComponent<Membrane>();
+        ogc.privMem.parentObj = ogc;
+
+        //create nucleus;
+        GameObject newNuc = new GameObject();
+        newNuc.tag = "NUCLEUS";
+        newNuc.name = "Nucleus";
+        newNuc.transform.SetParent(ogc.transform, false);
+        ogc.nucleus = newNuc.AddComponent<Nucleus>();
+        ogc.nucleus.parentObj = ogc;
+
+
+        return newObjGO;
     }
 
-    public static OBJGroup NewObjGroup() {
-        GameObject newObjGroupGO = new GameObject();
-        newObjGroupGO.tag = "OBJECTGROUP";
-        OBJGroup objGroup = newObjGroupGO.AddComponent<OBJGroup>();
+    public static GameObject NewFunctionDecl() {
+        // create Function Container;
+        GameObject fdGO = new GameObject();
+        fdGO.tag = "FUNCTDECL";
 
-        return objGroup;
+        FunctionDeclSC fdsc = fdGO.AddComponent<FunctionDeclSC>();
+        FunctionDeclGC fdgc = fdGO.AddComponent<FunctionDeclGC>();
+
+        fdsc.fdgc = fdgc;
+        fdgc.fdsc = fdsc;
+
+        GameObject IOGO = new GameObject();
+        IOGO.name = "IO";
+        IOGC newIOGC = IOGO.AddComponent<IOGC>();
+        fdgc.ioFunct = newIOGC;
+        newIOGC.parentFDGC = fdgc;
+        IOGO.transform.SetParent(fdGO.transform, false);
+
+        return fdGO;
     }
 
     public static Polygon NewPoly(bool collider) {

@@ -7,12 +7,13 @@ public abstract class Monad : GraphicalController {
     public Monad returnTo; // the destination for the return value (parent function);
     public Waypoint returnWP;
     public List<Waypoint> inputWPs = new List<Waypoint>(); // list of input waypoints (from top -> down);
+    protected GameObject wpsAndLinksGO;
 
     // Outside function;
     //public LinkContainer returnLink; // slot for return link if it is needed;
 
     public Waypoint returnToWP; // Waypoint that function is mounted to;
-    public IOFunct ioFunct; // top io function;
+    public IOGC ioFunct; // top io function;
     public List<LinkGroup> myReturnLGs = new List<LinkGroup>();
     public List<LinkGroup> mySendLGs = new List<LinkGroup>();
 
@@ -28,6 +29,16 @@ public abstract class Monad : GraphicalController {
 
     // Bounds computation;
     public BoundingBox boundingBox;
+
+    public virtual void Build() {
+        wpsAndLinksGO = new GameObject();
+        wpsAndLinksGO.name = "WaypointsAndLinks";
+        wpsAndLinksGO.transform.SetParent(transform, false);
+    }
+
+    public virtual void BuildWPsAndLinks() {
+
+    }
 
     // ACTION Functions;
     public void AttachTo(Waypoint wp) {
@@ -65,15 +76,15 @@ public abstract class Monad : GraphicalController {
         if (returnWP.myReceiveLink && name != "varexpr2") {
             // Thread Up;
             LinkGroup sendReceiveLG = Items.NewLinkGroup("LinkGroup:Internal");
-            sendReceiveLG.transform.SetParent(GetIOFunct().parentFunctCont.transform, false);
+            sendReceiveLG.transform.SetParent(GetIOGC().parentFDGC.transform, false);
             sendReceiveLG.routeSeq.Add(returnWP);
             myReturnLGs.Add(sendReceiveLG);
             ThreadUp(sendReceiveLG, returnToWP);
         }
 
-        if (GetComponent<CallFunct>()) {
-            CallFunct callF = GetComponent<CallFunct>();
-            FunctCont parentFC = GetIOFunct().parentFunctCont;
+        if (GetComponent<CallGC>()) {
+            CallGC callF = GetComponent<CallGC>();
+            FunctionDeclGC parentFC = GetIOGC().parentFDGC;
             callF.escLink1.transform.SetParent(parentFC.transform, true);
             callF.escLink2.transform.SetParent(parentFC.transform, true);
             callF.escLink1.detached = true;
@@ -96,7 +107,7 @@ public abstract class Monad : GraphicalController {
         inputWPs.Clear();
         //routingWPs.Clear();
         //varList.Clear();
-        GetIOFunct().parentFunctCont.monadList.Remove(this);
+        GetIOGC().parentFDGC.monadList.Remove(this);
         Destroy(gameObject);
     }
 
@@ -112,7 +123,7 @@ public abstract class Monad : GraphicalController {
     }
 
     public virtual void AddWaypoint(Waypoint passWay, Vector3 position, string wayType) {
-        passWay.transform.parent = transform;
+        passWay.transform.SetParent(wpsAndLinksGO.transform, false);
         passWay.transform.localPosition = position;
         passWay.transform.Translate(Vector3.up * wayH);  // raise WP up from function level to WP level;
 
@@ -157,12 +168,8 @@ public abstract class Monad : GraphicalController {
     }
 
     // REFERENCE Functions;
-    public virtual void GetBoundingBox() {
-
-    }
-
-    public virtual IOFunct GetIOFunct() {
-        return new IOFunct();
+    public virtual IOGC GetIOGC() {
+        return new IOGC();
     }
 
     public int GetLongestRoute() {
