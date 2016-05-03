@@ -6,12 +6,12 @@ using System.Text;
 public class ObjectSC : SemanticController {
 
     public List<FunctionDeclSC> Functions = new List<FunctionDeclSC>();
-    public List<ValDeclSemanticController> Vals = new List<ValDeclSemanticController>();
+    public List<ValDeclSC> Vals = new List<ValDeclSC>();
     public string ID;
     public ObjectGC ogc;
     public ProgramSC psc;
 
-    //public void AddVals(List<ValDeclSemanticController> vals)
+    //public void AddVals(List<ValDeclSC> vals)
     //{
     //    foreach (var v in vals)
     //    {

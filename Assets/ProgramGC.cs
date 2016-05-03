@@ -9,13 +9,19 @@ using System.Collections.Generic;
 
 public class ProgramGC : MonoBehaviour {
 
+    // Persistent Objects;
     public ProgramSC psc;
     public FunctionDeclGC sysIO;
     public TextBox label;
 
+    // State Vars;
     public bool exp = false;
 
-    public Vector3 openPosition = new Vector3(0f, Settings.chestHeight, 0f);
+    // Calibration Vars;
+    float helR = 20f;
+    float helD = 15f;
+
+    public Vector3 openPosition = Vector3.zero;
     public Vector3 closedPosition = Vector3.zero;
 
     // INIT Functions;
@@ -34,10 +40,11 @@ public class ProgramGC : MonoBehaviour {
 
         // hide sysIO elements;
         foreach (Polygon ma in sysIO.ioFunct.machineModels)
-            ma.rend.enabled = false;
-
-        // sysIO.ioFunct.backModels[0].rend.enabled = false;
+            ma.rend.gameObject.SetActive(false);
+        sysIO.ioFunct.backModels[0].gameObject.SetActive(false);
         sysIO.ioFunct.returnWP.Show(false, false, false);
+        sysIO.ioFunct.internalLinks[0].Show(false, false);
+        sysIO.ioFunct.inputWPs[0].transform.localPosition = Vector3.zero;
 
         // name program (remove ".txt");
         string progName = "";
@@ -57,63 +64,34 @@ public class ProgramGC : MonoBehaviour {
 
     }
 
-    void GreyOut() {
-        // grey out unused functions;
-        CallGC caller;
-        foreach (var dependency in psc.MainFunction.Deps) {
-            caller = dependency.Key.GetComponent<CallGC>();
-            caller.GetIOGC().parentFDGC.inactive = false;
-            caller.GetIOGC().parentFDGC.SetState(1, 0);
-            caller.receiverIO.parentFDGC.inactive = false;
-            caller.receiverIO.parentFDGC.SetState(1, 0);
-            RecursiveCheckActive(caller.receiverIO.parentFDGC);
-        }
-    }
-
     // ACTION Functions;
     public void Explode(bool passExp, Animation anim) {
+        // Helix explode pattern;
         exp = passExp;
 
+        int count = 1;
+        foreach (ObjectSC osc in psc.Objects) {
+            osc.ogc.fromPosition = osc.transform.localPosition;
+            if (exp) {
+                // build all objects on explode;
+                osc.ogc.BuildPublicObject();
+                osc.ogc.Explode(false, null);
+                osc.ogc.toPosition = new Vector3(-helR * Settings.globalScale * Mathf.Sin(count * 2f * Mathf.PI / 3f), -count * helD * Settings.globalScale, -helR * Settings.globalScale * Mathf.Cos(count * 2f * Mathf.PI / 3f));
+                osc.ogc.transform.localRotation = Quaternion.AngleAxis(count * 120f, transform.up);
+            }
+            else
+                osc.ogc.toPosition = new Vector3(0f, -count * 3f * Settings.globalScale, 0f);
+            count++;
+        }
 
         // Create link from each objG to SysIO;
         //     foreach (OBJGroup objG in objStack)
         //       objG.centerLink = Items.NewStraightLink(sysIO.ioFunct.returnWP, objG.centerWP, objG.transform);
 
         // load linkages;
-        psc.LC.LoadLinkagesFromAST(psc);
+        //psc.LC.LoadLinkagesFromAST(psc);
 
-
-
-        // hide all extra "varexpr2" -> need to remove from 1st input as it is redundant....
-        GameObject[] allF = GameObject.FindGameObjectsWithTag("FUNCT");
-        foreach (GameObject gO in allF)
-            if (gO.GetComponent<ExprVarSC>()) {
-                if (!gO.GetComponent<ExprVarSC>().scoped) {
-                    gO.GetComponent<Function>().varexpr2 = true;
-                    gO.SetActive(false);
-                }
-            }
-
-
-
-
-        // explode/collapse all objGroups from/to point or intermediate position;
-        /*
-        foreach (ObjectSC osc in psc.Objects) {
-            if (exp) {
-                objG.Show(true);
-                objG.AllExplode(1, anim);
-            }
-            else
-                objG.AllExplode(0, anim);
-        }
-
-        // set open position based on current index;
-        foreach (OBJGroup objG in objStack) {
-            objG.openPosition = new Vector3(0f, (openPosition.y - .2f) * (float)(objStack.Count - objStack.IndexOf(objG)) / (float)objStack.Count, 0f);
-            objG.closedPosition = new Vector3(0f, -(objStack.IndexOf(objG) + 1) * 5f * Settings.globalScale, 0f);
-        }
-
+        // explode/collapse all objGroups from/to point or intermediate position;        
         if (anim != null) {
             anim.lerperList.Add(Exploder);
             anim.onCompleteList.Add(ExplodeComplete);
@@ -122,10 +100,16 @@ public class ProgramGC : MonoBehaviour {
             Exploder(1f);
             ExplodeComplete();
         }
-        */
+
     }
 
     void ExplodeComplete() {
+        foreach (ObjectSC osc in psc.Objects)
+            if (!exp)
+                osc.ogc.DestroyObject();
+            else
+                osc.ogc.RetractComplete();
+
         // hide objGs on collapse;
         //     if (!exp)
         //       foreach (OBJGroup objG in objStack)
@@ -134,6 +118,11 @@ public class ProgramGC : MonoBehaviour {
 
     public void Exploder(float lerp) {
         // lerp between open/closed positions;
+
+        foreach (ObjectSC osc in psc.Objects)
+            osc.ogc.Retractor(lerp);
+
+
         /*
         if (exp) {
             sysIO.transform.localPosition = Vector3.Lerp(closedPosition, openPosition, lerp);
@@ -206,8 +195,8 @@ public class ProgramGC : MonoBehaviour {
             foreach (FunctionDeclSC fsc in obj.Functions)
                 foreach (var dependency in fsc.Deps)
                     if (dependency.Value is FunctionDeclSC) {
-                        //   if (dependency.Key.GetComponent<CallGC>().GetIOGC().parentFDGC.parentObj != dependency.Value.GetComponent<FunctionDeclGC>().parentObj)
-                        //      dependency.Key.GetComponent<CallGC>().GetIOGC().parentFDGC.parentObj.extObjs.Add(dependency.Value.GetComponent<FunctionDeclGC>().parentObj);
+                        //   if (dependency.Key.GetComponent<CallGC>().ioFunct.parentFDGC.parentObj != dependency.Value.GetComponent<FunctionDeclGC>().parentObj)
+                        //      dependency.Key.GetComponent<CallGC>().ioFunct.parentFDGC.parentObj.extObjs.Add(dependency.Value.GetComponent<FunctionDeclGC>().parentObj);
                     }
 
         // score the connectivity of each obj;
@@ -250,6 +239,19 @@ public class ProgramGC : MonoBehaviour {
                 callF.receiverIO.parentFDGC.SetState(1, 0);
                 RecursiveCheckActive(callF.receiverIO.parentFDGC);
             }
+        }
+    }
+
+    void GreyOutUnused() {
+        // grey out unused functions;
+        CallGC caller;
+        foreach (var dependency in psc.MainFunction.Deps) {
+            caller = dependency.Key.GetComponent<CallGC>();
+            caller.ioFunct.parentFDGC.inactive = false;
+            caller.ioFunct.parentFDGC.SetState(1, 0);
+            caller.receiverIO.parentFDGC.inactive = false;
+            caller.receiverIO.parentFDGC.SetState(1, 0);
+            RecursiveCheckActive(caller.receiverIO.parentFDGC);
         }
     }
 

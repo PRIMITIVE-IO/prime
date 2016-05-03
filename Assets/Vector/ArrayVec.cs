@@ -35,7 +35,7 @@ public class ArrayVec : Vector {
     }
 
     public Vector Remove(int index) {
-        elements[index].transform.parent = GameObject.FindGameObjectWithTag("MAIN").transform;
+        elements[index].transform.parent = GameObject.FindGameObjectWithTag("PRIMEENV").transform;
         Destroy(inputWPs[index].gameObject);
         Vector ret = elements[index];
         elements.Remove(ret);
@@ -46,7 +46,7 @@ public class ArrayVec : Vector {
     public ArrayVec Splice(int first, int length) {
         ArrayVec ret = Items.NewArray(length);
         for (int index = 0; index < length; ++index) {
-            elements[index + first].transform.parent = GameObject.FindGameObjectWithTag("MAIN").transform;
+            elements[index + first].transform.parent = GameObject.FindGameObjectWithTag("PRIMEENV").transform;
             Destroy(inputWPs[index + first].gameObject);
             Vector r = elements[index + first];
             elements.Remove(ret);
@@ -64,18 +64,6 @@ public class ArrayVec : Vector {
 
     public override Vector Clone() {
         return (Vector)this;
-    }
-
-    public override IOGC GetIOGC() {
-        if (ioFunct)
-            return ioFunct;  // if IO funct has been set -> return;
-
-        if (!returnTo)
-            return null;
-        else {
-            ioFunct = returnTo.GetIOGC();
-            return ioFunct;
-        }
     }
 
     public void AddInps(int length) {

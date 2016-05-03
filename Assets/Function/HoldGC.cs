@@ -2,13 +2,14 @@
 using System.Collections;
 using System.Collections.Generic;
 
-public class HoldFunct : Function {
+public class HoldGC : Function {
 
     public bool pub;
     public Polygon leg;
 
     // INIT Functions;
-    void Awake() {
+    public override void Build() {
+        InitContGOs();
         totalInp = 1;
         Waypoint retWay = Items.NewWaypoint(true, "VAR", true);
         AddWaypoint(retWay, Vector3.zero, "I");

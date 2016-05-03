@@ -71,7 +71,7 @@ public class LinkController : MonoBehaviour {
                 //   callF.label.text = callF.name;
 
                 LinkGroup linkG = Items.NewLinkGroup("LinkGroup");
-                linkG.transform.SetParent(callF.GetIOGC().parentFDGC.transform, false);
+                linkG.transform.SetParent(callF.ioFunct.parentFDGC.transform, false);
                 linkG.name = "linkGroupCIO";
 
                 linkG.LinkCallToIO(callF, exVrSem.Source.GetComponent<FunctionDeclGC>().ioFunct);
@@ -86,7 +86,7 @@ public class LinkController : MonoBehaviour {
 
         if (dependency.Value is FunctionDeclSC) {
             linkG.twoWay = true;
-            linkG.transform.SetParent(dependency.Key.GetComponent<CallGC>().GetIOGC().parentFDGC.transform, false);
+            linkG.transform.SetParent(dependency.Key.GetComponent<CallGC>().ioFunct.parentFDGC.transform, false);
             linkG.LinkCallToIO(dependency.Key.GetComponent<CallGC>(), dependency.Value.GetComponent<FunctionDeclGC>().ioFunct);
             linkG.drawn = true;
             links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
@@ -95,7 +95,7 @@ public class LinkController : MonoBehaviour {
             linkG.transform.SetParent(dependency.Key.transform, false);
             linkG.name = "linkGroupVarDecl";
 
-            linkG.LinkCallToVal(dependency.Value.GetComponent<CallGC>(), dependency.Key.GetComponent<HoldFunct>());
+            linkG.LinkCallToVal(dependency.Value.GetComponent<CallGC>(), dependency.Key.GetComponent<HoldGC>());
             linkG.drawn = true;
             links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
         }

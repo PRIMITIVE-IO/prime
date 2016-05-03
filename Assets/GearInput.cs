@@ -11,7 +11,7 @@ public class GearInput : MonoBehaviour {
     int upCount = 0;
     int downCount = 0;
 
-    Main main;
+    PrimeEnv primeEnv;
 
     void Awake() {
         Parser p = new Parser(AndroidLoader.file, false);
@@ -19,11 +19,11 @@ public class GearInput : MonoBehaviour {
 
     void Update() {
 
-        ray = new Ray(main.cam.transform.position, main.cam.transform.TransformDirection(Vector3.forward));
+        ray = new Ray(primeEnv.cam.transform.position, primeEnv.cam.transform.TransformDirection(Vector3.forward));
 
         if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
             if (hit.transform.tag == "BOUNDINGBOX")
-                main.HoverHighlight(hit.transform.gameObject); // highlight target;
+                primeEnv.HoverHighlight(hit.transform.gameObject); // highlight target;
         }
         else {
             if (hovTarget) {
@@ -37,11 +37,11 @@ public class GearInput : MonoBehaviour {
         }
 
         // Menu and Theme Toggle for Gear;
-        if (Input.GetMouseButtonDown(0) && !main.MM.shown)
-            main.InputHandler(0);
+        if (Input.GetMouseButtonDown(0) && !primeEnv.MM.shown)
+            primeEnv.InputHandler(0);
 
         if (Input.GetKeyDown(KeyCode.Escape))
-            main.InputHandler(1);
+            primeEnv.InputHandler(1);
 
         if (Input.GetMouseButton(0))
             holdCount++;
@@ -56,7 +56,7 @@ public class GearInput : MonoBehaviour {
                 program.ExecutionStack.Clear();
             }
             else
-                main.MM.Show(!main.MM.shown);
+                primeEnv.MM.Show(!primeEnv.MM.shown);
             holdCount = 0;
             return;
         }
@@ -72,14 +72,14 @@ public class GearInput : MonoBehaviour {
             downCount = 0;
 
         if (upCount > 5) {
-            if (main.MM.shown)
-                main.InputHandler(1);
+            if (primeEnv.MM.shown)
+                primeEnv.InputHandler(1);
             upCount = 0;
         }
 
         if (downCount > 5) {
-            if (main.MM.shown)
-                main.InputHandler(0);
+            if (primeEnv.MM.shown)
+                primeEnv.InputHandler(0);
             downCount = 0;
         }
     }

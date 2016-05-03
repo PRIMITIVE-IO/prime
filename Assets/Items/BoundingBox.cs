@@ -10,14 +10,6 @@ public class BoundingBox : MonoBehaviour {
     public float shortLeg;
     public bool wide = false;
 
-    void Awake() {
-        gameObject.GetComponent<BoxCollider>().isTrigger = true;
-        gameObject.tag = "BOUNDINGBOX";
-        //Rigidbody rb = gameObject.AddComponent<Rigidbody>();
-        //rb.isKinematic = true;
-        boxCol = GetComponent<BoxCollider>();
-    }
-
     public void SetSize(Vector3 center, Vector3 size) {
         transform.position = center;
         boxCol.size = size;

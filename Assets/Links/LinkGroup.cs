@@ -53,13 +53,13 @@ public class LinkGroup : GraphicalController {
         // Set up external references;
         caller.receiverIO = receiverIO;
         caller.myEscLG = this;
-        parentIO = caller.GetIOGC();
+        parentIO = caller.ioFunct;
         parentFunctC = parentIO.parentFDGC;
         caller.routingWPs[1].myReceiver = receiverIO;
 
         name = "LinkGroup:" + parentFunctC.name.ToString() + "->" + receiverIO.parentFDGC.name.ToString();
 
-        if (parentFunctC.name != "SYSIO") {
+        if (parentFunctC.name != "main") {
             // not SysIO;
             // add linkG to Obj update list;
             parentObjectGC = parentFunctC.parentObj;
@@ -110,14 +110,14 @@ public class LinkGroup : GraphicalController {
 
     }
 
-    public void LinkCallToVal(CallGC cf, HoldFunct vd) {
+    public void LinkCallToVal(CallGC cf, HoldGC vd) {
         caller = cf;
 
         // RELINK
         //   Add(vd.returnWP);
 
         // go to nucleus;
-        Membrane parentMem = cf.GetIOGC().parentFDGC.parentMem;
+        Membrane parentMem = cf.ioFunct.parentFDGC.parentMem;
         Waypoint newEsc = Items.NewWaypoint(false, "escVar", false);
         newEsc.escUp = false;
         newEsc.toNuc = true;
@@ -140,7 +140,7 @@ public class LinkGroup : GraphicalController {
         AddLink(caller.escLink2, true, true);
         Waypoint lastWP = caller.routingWPs[1];
 
-        if (parentFunctC.name != "SYSIO") {
+        if (parentFunctC.name != "main") {
             if (!recursive) {
                 AddLink(tipWP.myEscLink, true, true);
                 lastWP = tipWP.myEscLink.To;
@@ -212,7 +212,7 @@ public class LinkGroup : GraphicalController {
         else {
             // SYSIO;
             // find SysIO cond to obj cond and add;
-     //       AddLink(receiverIO.parentFDGC.parentObj.parentObjGroup.centerLink, true, true);
+            //       AddLink(receiverIO.parentFDGC.parentObj.parentObjGroup.centerLink, true, true);
             lastWP = receiverIO.parentFDGC.parentMem.intObWPs[0];
             AddLink(lastWP.myIntObjLink, false, false);
         }

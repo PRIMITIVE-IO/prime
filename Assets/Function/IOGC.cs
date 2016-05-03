@@ -40,29 +40,6 @@ public class IOGC : Function {
         totalInp = 0;
     }
 
-    public override void DrawBase() {
-
-        GameObject backGO = Instantiate(Shapes.Circ);
-        Back back = backGO.GetComponent<Back>();
-
-        boundingBox = back.boundingBox;
-        boundingBox.transform.SetParent(baseGO.transform, false);
-
-        foreach (Polygon outline in back.outlines) {
-            outline.transform.SetParent(baseGO.transform, false);
-            outline.colorList = outlineColorList;
-            outlineModels.Add(outline);
-        }
-
-        foreach (Polygon flatBase in back.flatBases) {
-            flatBase.transform.SetParent(baseGO.transform, false);
-            flatBase.colorList = backColorList;
-            backModels.Add(flatBase);
-        }
-
-        Destroy(backGO);
-    }
-
     public override void BuildWPsAndLinks() {
         // drop route WP;
         AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, -inR - 5f * Settings.globalScale), "I");

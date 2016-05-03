@@ -17,7 +17,7 @@ public abstract class Function : Monad {
     // Objects that build function;
     public SemanticController SC;
     protected List<Polygon> outlineModels = new List<Polygon>(); // container of outline models in funct for lighting;
-    protected List<Polygon> backModels = new List<Polygon>(); // container for back models;
+    public List<Polygon> backModels = new List<Polygon>(); // container for back models;
     protected List<Polygon> OpList = new List<Polygon>(); // container of operation gameobjects;
     public List<Polygon> machineModels = new List<Polygon>(); // container of machinery models;
     public List<StraightLink> internalLinks = new List<StraightLink>();
@@ -89,6 +89,8 @@ public abstract class Function : Monad {
             backGO = Instantiate(Shapes.CallBack);
 
         back = backGO.GetComponent<Back>();
+        boundingBox = back.boundingBox;
+        boundingBox.transform.SetParent(baseGO.transform, false);
 
         foreach (Polygon outline in back.outlines) {
             outline.transform.SetParent(baseGO.transform, false);
@@ -136,7 +138,7 @@ public abstract class Function : Monad {
         if (shown)
             yield return StartCoroutine(SetState(4, 0));
         else
-            yield return GetIOGC().StartCoroutine(GetIOGC().GraphicalError());
+            yield return ioFunct.StartCoroutine(ioFunct.GraphicalError());
     }
 
     public virtual void SmartReturn() {
@@ -330,26 +332,8 @@ public abstract class Function : Monad {
         }
 
     }
-    
+
     // REFERENCE Functions;
-    public override IOGC GetIOGC() {
-        if (ioFunct)
-            return ioFunct;  // if IO funct has been set -> return;
-
-        // Recurse until top ioFunct is hit;
-        if (name == "IO") {
-            ioFunct = (IOGC)this;
-            return ioFunct;
-        }
-
-        if (!returnTo)
-            return null;
-        else {
-            ioFunct = returnTo.GetIOGC();
-            return ioFunct;
-        }
-    }
-
     public int GetChildInd(Monad passMon) {
         foreach (Waypoint wp in inputWPs)
             if (passMon == wp.childFunct)

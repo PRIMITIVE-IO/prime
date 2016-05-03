@@ -26,7 +26,7 @@ public class CallSC : ExprListSC {
             --ParentFunction.RecursiveDepth;
         }
         else
-            ret = ((ValDeclSemanticController)k).value;
+            ret = ((ValDeclSC)k).value;
 
         breadcrumbs.Add(links, Breadcrumbs.BType.Exit, ret);
 

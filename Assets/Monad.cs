@@ -73,10 +73,10 @@ public abstract class Monad : GraphicalController {
                 transform.Translate(Vector3.up * .1f * Settings.globalScale); // drop function down from WP level;
         }
 
-        if (returnWP.myReceiveLink && name != "varexpr2") {
+        if (returnWP.myReceiveLink && varexpr2) {
             // Thread Up;
             LinkGroup sendReceiveLG = Items.NewLinkGroup("LinkGroup:Internal");
-            sendReceiveLG.transform.SetParent(GetIOGC().parentFDGC.transform, false);
+            sendReceiveLG.transform.SetParent(ioFunct.parentFDGC.transform, false);
             sendReceiveLG.routeSeq.Add(returnWP);
             myReturnLGs.Add(sendReceiveLG);
             ThreadUp(sendReceiveLG, returnToWP);
@@ -84,7 +84,7 @@ public abstract class Monad : GraphicalController {
 
         if (GetComponent<CallGC>()) {
             CallGC callF = GetComponent<CallGC>();
-            FunctionDeclGC parentFC = GetIOGC().parentFDGC;
+            FunctionDeclGC parentFC = ioFunct.parentFDGC;
             callF.escLink1.transform.SetParent(parentFC.transform, true);
             callF.escLink2.transform.SetParent(parentFC.transform, true);
             callF.escLink1.detached = true;
@@ -107,7 +107,7 @@ public abstract class Monad : GraphicalController {
         inputWPs.Clear();
         //routingWPs.Clear();
         //varList.Clear();
-        GetIOGC().parentFDGC.monadList.Remove(this);
+        ioFunct.parentFDGC.monadList.Remove(this);
         Destroy(gameObject);
     }
 
@@ -168,10 +168,6 @@ public abstract class Monad : GraphicalController {
     }
 
     // REFERENCE Functions;
-    public virtual IOGC GetIOGC() {
-        return new IOGC();
-    }
-
     public int GetLongestRoute() {
         //FUBAR;
         if (returnToWP) {

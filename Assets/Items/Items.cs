@@ -136,7 +136,7 @@ public static class Items {
         pgc.psc = psc;
 
         // Set persistent vars;
-        psc.main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
+        psc.primeEnv = GameObject.FindGameObjectWithTag("PRIMEENV").GetComponent<PrimeEnv>();
         psc.LC = newProgGO.AddComponent<LinkController>();
 
         return newProgGO;
@@ -194,6 +194,7 @@ public static class Items {
 
         GameObject IOGO = new GameObject();
         IOGO.name = "IO";
+        IOGO.tag = "FUNCT";
         IOGC newIOGC = IOGO.AddComponent<IOGC>();
         fdgc.ioFunct = newIOGC;
         newIOGC.parentFDGC = fdgc;
@@ -249,7 +250,12 @@ public static class Items {
         GameObject boundingGO = new GameObject();
         AddBoxCollider(boundingGO);
         boundingGO.name = "BoundingBox";
+        boundingGO.tag = "BOUNDINGBOX";
+
         BoundingBox bounding = boundingGO.AddComponent<BoundingBox>();
+        bounding.boxCol = boundingGO.GetComponent<BoxCollider>();
+        bounding.boxCol.isTrigger = true;
+
         return bounding;
 
     }
@@ -267,7 +273,7 @@ public static class Items {
     public static TextBox NewText(string passText, bool mainF, int fontSize, TextAnchor align, bool addCanvas) {
         GameObject textBoxGO = new GameObject();
         TextBox textBox = textBoxGO.AddComponent<TextBox>();
-        textBox.cam = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>().cam;
+        textBox.cam = GameObject.FindGameObjectWithTag("PRIMEENV").GetComponent<PrimeEnv>().cam;
 
         if (addCanvas) {
             Canvas can = AddCanvas(textBoxGO, RenderMode.WorldSpace);

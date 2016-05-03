@@ -8,17 +8,17 @@ using UnityEngine.VR;
  * Collaborative Graphical Programming;
  * (c) 2015-2016;
  * CEO/Founder: John Voorhees;
- * Contributor: Liam Fox;
+ * Software Engineer: Liam Fox;
  */
 
-public class Main : MonoBehaviour {
-    // the AST
+public class PrimeEnv : MonoBehaviour {
+    // the AST;
     public ProgramSC program;
     public GameObject primitiveContainer;
 
     // Persistent Objects;
     public CodeEditor CE; // prefab;
-    public MainMenu MM; // prefab;
+    public PrimeMenu MM; // prefab;
     public GameObject CameraRig; // prefab;
 
     // Shaders and Materials Declared in Unity;
@@ -64,9 +64,10 @@ public class Main : MonoBehaviour {
         Time.timeScale = 1f;
         Settings.SetTheme("TRON", cam);
 
-        LoadProgram("Program_RSA.txt");
+        program = LoadProgram("Program_RSA.txt");
         program.pgc.InitGC();
         program.pgc.BuildProgram();
+        program.pgc.Explode(false, null);
 
         if (!Settings.vrMode) {
             ccD = cam.gameObject.GetComponent<CameraClickAndDrag>();
@@ -76,16 +77,15 @@ public class Main : MonoBehaviour {
 
     }
 
-    public void LoadProgram(string passProg) {
-        // Parse grammar and create program -> create layout from AST;
-        Parser p = new Parser(passProg, true);
-        program = p.GetProgram();
-        program.transform.SetParent(transform, false);
-        program.main = this;
-        //program.Init(passProg);
-    }
-
     // ACTION Functions;
+    public ProgramSC LoadProgram(string passProg) {
+        // Parse grammar and create program -> create layout from AST;        
+        ProgramSC loadProg = new Parser(passProg, true).GetProgram();
+        loadProg.transform.SetParent(transform, false);
+        loadProg.primeEnv = this;
+        return loadProg;
+    }
+    
     public IOGC HoverHighlight(GameObject target) {
         if (program.executing)
             return null;
@@ -141,7 +141,7 @@ public class Main : MonoBehaviour {
                 return target.GetComponent<Function>();
             case "LINK":
                 return null;
-            case "MAIN":
+            case "PRIMEENV":
                 return null;
             default:
                 return GetFunct(target.transform.parent.gameObject); // get next object up;                
@@ -153,7 +153,7 @@ public class Main : MonoBehaviour {
         switch (target.tag) {
             case "FUNCT":
                 selectedFunction = target.transform.GetComponent<Function>();
-                if (selectedFunction.GetIOGC().parentFDGC.name == "SYSIO") {
+                if (selectedFunction.ioFunct.parentFDGC.name == "main") {
                     CE.Close();
                     if (program.pgc.exp)
                         program.StartCoroutine(program.Executor());
@@ -166,7 +166,7 @@ public class Main : MonoBehaviour {
                 }
                 selectedFunction.Select(true);
 
-                StartCoroutine(ccD.ZoomTo(selectedFunction.GetIOGC().parentFDGC.gameObject, Settings.camCD));
+                StartCoroutine(ccD.ZoomTo(selectedFunction.ioFunct.parentFDGC.gameObject, Settings.camCD));
                 break;
             case "ObjectGCECT":
                 selectedObjectGC = target.transform.GetComponent<ObjectGC>();
@@ -181,7 +181,7 @@ public class Main : MonoBehaviour {
             case "WAYPOINT":
                 selectedWP = target.GetComponent<Waypoint>();
                 break;
-            case "MAIN":
+            case "PRIMEENV":
                 return;
             default:
                 SelectUp(target.transform.parent.gameObject);
@@ -191,7 +191,7 @@ public class Main : MonoBehaviour {
 
     SemanticController FindUp(GameObject original) {
         switch (original.tag) {
-            case "MAIN":
+            case "PRIMEENV":
                 return null;
             default:
                 var a = original.GetComponent<SemanticController>();

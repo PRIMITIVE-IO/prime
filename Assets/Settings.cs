@@ -30,11 +30,10 @@ public static class Settings {
     public static float globalScale = .008f;
     public static float varD1 = 15f * Settings.globalScale;
     public static float tritD = 1.5f * Settings.globalScale;
-    public static float chestHeight = 1.2f;
 
     // Theme;
     public static string Theme;
-    public static Main main;
+    public static PrimeEnv primeEnv;
     public static Camera cam;
 
     // Theme Colors;
@@ -85,12 +84,12 @@ public static class Settings {
     public static Material backMat;
     public static Material transMat;
 
-    public static void InitMaterials(Main passMain) {
-        main = passMain;
+    public static void InitMaterials(PrimeEnv passMain) {
+        primeEnv = passMain;
 
-        backMat = new Material(main.mainShader);
-        mainMat = new Material(main.mainShader);
-        transMat = new Material(main.transShader);
+        backMat = new Material(primeEnv.mainShader);
+        mainMat = new Material(primeEnv.mainShader);
+        transMat = new Material(primeEnv.transShader);
     }
 
     public static void ResetTheme(string passTheme) {
@@ -102,23 +101,23 @@ public static class Settings {
         float multiplier = mainSizeMult / oldMult;
         float multiplier2 = secSizeMult / oldMult2;
 
-        bool oldActive = main.CE.gameObject.activeInHierarchy;
-        main.CE.gameObject.SetActive(true);
+        bool oldActive = primeEnv.CE.gameObject.activeInHierarchy;
+        primeEnv.CE.gameObject.SetActive(true);
 
         // code box / execution timeline;
         if (Theme == "ZION" || Theme == "SKETCH") {
-            main.CE.codeBack.rend.material.color = new Color(0f, 0f, 0f, .15f);
-            main.CE.codeLink.GetComponent<Renderer>().material.color = new Color(0f, 0f, 0f, .05f);
+            primeEnv.CE.codeBack.rend.material.color = new Color(0f, 0f, 0f, .15f);
+            primeEnv.CE.codeLink.GetComponent<Renderer>().material.color = new Color(0f, 0f, 0f, .05f);
 
-            foreach (Breadcrumbs bC in main.program.ExecutionStack)
+            foreach (Breadcrumbs bC in primeEnv.program.ExecutionStack)
                 bC.SetColor(new Color(0f, 0f, 0f, .4f));
 
         }
         else {
-            main.CE.codeBack.rend.material.color = new Color(1f, 1f, 1f, .15f);
-            main.CE.codeLink.GetComponent<Renderer>().material.color = new Color(1f, 1f, 1f, .15f);
+            primeEnv.CE.codeBack.rend.material.color = new Color(1f, 1f, 1f, .15f);
+            primeEnv.CE.codeLink.GetComponent<Renderer>().material.color = new Color(1f, 1f, 1f, .15f);
 
-            foreach (Breadcrumbs bC in main.program.ExecutionStack)
+            foreach (Breadcrumbs bC in primeEnv.program.ExecutionStack)
                 bC.SetColor(new Color(1f, 1f, 1f, .4f));
 
         }
@@ -149,10 +148,10 @@ public static class Settings {
 
         // scale text in Code Editor;
         if (Theme == "L33T")
-            main.CE.codeText.SetFont(System.Convert.ToInt16(14f * secSizeMult * 10f));
+            primeEnv.CE.codeText.SetFont(System.Convert.ToInt16(14f * secSizeMult * 10f));
         else
-            main.CE.codeText.SetFont(System.Convert.ToInt16(20f * secSizeMult * 10f));
-        main.CE.gameObject.SetActive(oldActive);
+            primeEnv.CE.codeText.SetFont(System.Convert.ToInt16(20f * secSizeMult * 10f));
+        primeEnv.CE.gameObject.SetActive(oldActive);
 
 
 
@@ -311,8 +310,8 @@ public static class Settings {
                 secFontColor = Color.black;
                 secSizeMult = 1f;
 
-                backMat = main.paperMat;
-                mainMat = main.shade1TMat;
+                backMat = primeEnv.paperMat;
+                mainMat = primeEnv.shade1TMat;
 
                 break;
             case "L33T":
@@ -353,10 +352,10 @@ public static class Settings {
 
         outOffColor = new Color(backOffColor.r * .9f, backOffColor.g * .9f, backOffColor.b * .9f);
 
-        mainFontMat = main.mainFontMat;
+        mainFontMat = primeEnv.mainFontMat;
         cam.backgroundColor = background;
         if (VIVE)
-            main.CameraRig.transform.GetChild(0).GetComponent<Camera>().backgroundColor = background;
+            primeEnv.CameraRig.transform.GetChild(0).GetComponent<Camera>().backgroundColor = background;
 
     }
 

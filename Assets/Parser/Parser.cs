@@ -12,6 +12,7 @@ using PrimeStar;
 using Antlr4.Runtime.Misc;
 
 public static class TypeMap {
+    // Dictionaries to link string with corresponding script;
     public static Dictionary<string, Type> Map =
     new Dictionary<string, Type>
     {
@@ -51,23 +52,24 @@ public class Highlighter : PrimeStarBaseListener {
 public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
     //private TokenStreamRewriter rewriter;
-
+    
+    // parse tree values;
     IParseTree tree;
     CommonTokenStream tokens;
     string programName;
 
-    string parentObj = "";
-    SymbolTable st;
-    LinkController LC;
+    // temp values for assignment between visits;
     ProgramSC psc;
-
-    //  Transform parentTransform;
+    LinkController LC;
+    ObjectSC parentOSC;
+    string parentObj = "";
     FunctionDeclSC parentF;
+    SymbolTable st;
 
     //  List<ExprVarSC> encountered;
     Stack<ExprLetSC> letParents = new Stack<ExprLetSC>();
 
-    // expressions
+    // expressions:
     public override SemanticController VisitLetExpr([NotNull] PrimeStarParser.LetExprContext context) {
         GameObject go = new GameObject();
         go.name = "letexpr";
@@ -110,6 +112,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
                 Function funct = (Function)listExprGO.AddComponent(TypeMap.Map2[((ExprVarSC)ch[0]).ID]);
                 parentF.fdgc.monadList.Add(funct);
+                funct.ioFunct = parentF.fdgc.ioFunct;
 
                 return exprListSC;
             }
@@ -128,6 +131,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
                 //parentF.fdgc.parentMem.callFuncts.Add(callF);
                 parentF.fdgc.callList.Add(callF);
                 parentF.fdgc.monadList.Add(callF);
+                callF.ioFunct = parentF.fdgc.ioFunct;
 
                 return genCallSC;
             }
@@ -232,15 +236,16 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         string id = context.ID().GetText();
         parentObj = id;
 
-        // Traverse tree and generate function declarations;
-        for (int i = 0; i < context.functionDecl().Length; ++i)
-            funs.Add((FunctionDeclSC)Visit(context.functionDecl(i)));
-
         // Create Object container;
         GameObject newObjGO = Items.NewObj();
         ObjectSC objSC = newObjGO.GetComponent<ObjectSC>();
+        parentOSC = objSC;
         objSC.psc = psc;
         newObjGO.name = id;
+
+        // Traverse tree and generate function declarations;
+        for (int i = 0; i < context.functionDecl().Length; ++i)
+            funs.Add((FunctionDeclSC)Visit(context.functionDecl(i)));
 
         // Set and attach functions to objSC and public or private membrane;
         objSC.Functions = funs;
@@ -260,9 +265,9 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         }
 
         // Traverse tree and generate values;
-        List<ValDeclSemanticController> vdc = new List<ValDeclSemanticController>();
+        List<ValDeclSC> vdc = new List<ValDeclSC>();
         for (int i = 0; i < context.valDecl().Length; ++i)
-            vdc.Add((ValDeclSemanticController)Visit(context.valDecl(i)));
+            vdc.Add((ValDeclSC)Visit(context.valDecl(i)));
 
         // Set and attach values to objSC;
         objSC.Vals = vdc;
@@ -273,6 +278,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         objSC.ID = id;
         objSC.Original = ExtractOriginalText(context);
         parentObj = "";
+        parentOSC = null;
         st.Put("", objSC, objSC.ID);
 
         return objSC;
@@ -289,6 +295,8 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
         // external references;
         parentF = fdsc;
+        if (parentOSC)
+            fdgc.parentObj = parentOSC.ogc;
         string name = context.ID().GetText();
 
         // Initialize Function Parameters;
@@ -321,10 +329,13 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         GameObject go = new GameObject();
         go.name = context.ID().GetText();
 
-        ValDeclSemanticController vdsc = go.AddComponent<ValDeclSemanticController>();
+        ValDeclSC vdsc = go.AddComponent<ValDeclSC>();
         vdsc.ID = context.ID().GetText();
         vdsc.value = Convert.ToInt32(context.INT().GetText());
         vdsc.Scope = parentObj;
+
+        HoldGC holdGC = go.AddComponent<HoldGC>();
+        holdGC.pub = false;
 
         st.Put(vdsc.ID, vdsc, parentObj);
         vdsc.Original = ExtractOriginalText(context);
@@ -525,7 +536,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         return (T)sc;
     }
 
-    //reference
+    // reference
     void RewriteText() {
         //if (cmt.Type == PrimeStarLexer.INT) {
         //    rewriter.InsertBefore(cmt, "<color=000080ff>");

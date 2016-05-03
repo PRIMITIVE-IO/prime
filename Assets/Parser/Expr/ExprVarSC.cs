@@ -22,9 +22,9 @@ public class ExprVarSC : ExprSC {
             return table[ID];
         }
         else {
-            if (Source is ValDeclSemanticController) {
+            if (Source is ValDeclSC) {
                 breadcrumbs.Add(l, Breadcrumbs.BType.Enter);
-                val = (Source as ValDeclSemanticController).value;
+                val = (Source as ValDeclSC).value;
                 breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
                 return val;
             }

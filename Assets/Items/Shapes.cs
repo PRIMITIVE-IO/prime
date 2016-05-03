@@ -14,58 +14,58 @@ public static class Shapes {
     public static GameObject CompBack;
     public static GameObject CallBack;
 
-    public static void InitShapes(Main main) {
+    public static void InitShapes(PrimeEnv primeEnv) {
 
         cylinder = Items.NewPoly(false);
         cylinder.DrawCirc(1f, 1f, 1f);
         cylinder.gameObject.SetActive(false);
-        cylinder.transform.SetParent(main.primitiveContainer.transform, false);
+        cylinder.transform.SetParent(primeEnv.primitiveContainer.transform, false);
 
         tri = Items.NewPoly(false);
         tri.DrawRegPoly(1f, 3, 0f, 1f);
         tri.gameObject.SetActive(false);
-        tri.transform.SetParent(main.primitiveContainer.transform, false);
+        tri.transform.SetParent(primeEnv.primitiveContainer.transform, false);
 
         quad = Items.NewPoly(false);
         quad.DrawRegPoly(1f / Mathf.Sqrt(2f), 4, Mathf.PI * .25f, 1f);
         quad.gameObject.SetActive(false);
-        quad.transform.SetParent(main.primitiveContainer.transform, false);
+        quad.transform.SetParent(primeEnv.primitiveContainer.transform, false);
 
         hex = Items.NewPoly(false);
         hex.DrawRegPoly(1f, 6, Mathf.PI / 6f, 1f);
         hex.gameObject.SetActive(false);
-        hex.transform.SetParent(main.primitiveContainer.transform, false);
+        hex.transform.SetParent(primeEnv.primitiveContainer.transform, false);
 
     }
 
-    public static void InitBacks(Main main) {
+    public static void InitBacks(PrimeEnv primeEnv) {
         Back tempBack;
 
         Circ = new GameObject();
         tempBack = Circ.AddComponent<Back>();
         tempBack.DrawBackCirc(Circ);
-        Circ.transform.SetParent(main.primitiveContainer.transform, false);
+        Circ.transform.SetParent(primeEnv.primitiveContainer.transform, false);
         AddBounds(tempBack);
         Circ.SetActive(false);
 
         BackTwo = new GameObject();
         tempBack = BackTwo.AddComponent<Back>();
         tempBack.DrawBackTwo(BackTwo);
-        BackTwo.transform.SetParent(main.primitiveContainer.transform, false);
+        BackTwo.transform.SetParent(primeEnv.primitiveContainer.transform, false);
         AddBounds(tempBack);
         BackTwo.SetActive(false);
 
         CompBack = new GameObject();
         tempBack = CompBack.AddComponent<Back>();
         tempBack.DrawCompBack(CompBack);
-        CompBack.transform.SetParent(main.primitiveContainer.transform, false);
+        CompBack.transform.SetParent(primeEnv.primitiveContainer.transform, false);
         AddBounds(tempBack);
         CompBack.SetActive(false);
 
         CallBack = new GameObject();
         tempBack = CallBack.AddComponent<Back>();
         tempBack.DrawCallBack(CallBack);
-        CallBack.transform.SetParent(main.primitiveContainer.transform, false);
+        CallBack.transform.SetParent(primeEnv.primitiveContainer.transform, false);
         AddBounds(tempBack);
         CallBack.SetActive(false);
 

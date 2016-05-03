@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Collections;
 
 
-public class MainMenu : MonoBehaviour {
+public class PrimeMenu : MonoBehaviour {
 
     TextBox title;
     TextBox theme;
@@ -36,7 +36,7 @@ public class MainMenu : MonoBehaviour {
     float indent = 105f;
 
     void Start() {
-        Main main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
+        PrimeEnv primeEnv = GameObject.FindGameObjectWithTag("PRIMEENV").GetComponent<PrimeEnv>();
         if (Settings.VIVE) {
             GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
             transform.position = new Vector3(0f, 2.2f, 1.5f);
@@ -79,7 +79,7 @@ public class MainMenu : MonoBehaviour {
         load.transform.localScale = new Vector3(.1f, .1f, .1f);
         load.transform.localPosition = new Vector2(upperLeft.x, upperLeft.y - 35f * 2f - 10f);
 
-        currFile = Items.NewText(main.program.name, false, 20, TextAnchor.MiddleLeft, false);
+        currFile = Items.NewText(primeEnv.program.name, false, 20, TextAnchor.MiddleLeft, false);
         currFile.transform.SetParent(transform, false);
         currFile.transform.localEulerAngles = Vector3.zero;
         currFile.transform.localScale = new Vector3(.1f, .1f, .1f);

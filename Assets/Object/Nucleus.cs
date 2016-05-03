@@ -9,7 +9,7 @@ using System;
 
 public class Nucleus : MonoBehaviour {
     // Persistent Objects;
-    public List<HoldFunct> NucList = new List<HoldFunct>(); // list of Holding functions in nucleus;
+    public List<HoldGC> NucList = new List<HoldGC>(); // list of Holding functions in nucleus;
     public List<Polygon> sectionList = new List<Polygon>();
     public List<List<Vector>> groupList = new List<List<Vector>>();
 
@@ -48,18 +48,18 @@ public class Nucleus : MonoBehaviour {
         boxCol.size = new Vector3(nucR * 1.5f, nucR * .5f, nucR * 1.5f);
 
         // load data;
-        foreach (ValDeclSemanticController v in parentObj.osc.Vals)
-            AddData(v);
+        foreach (ValDeclSC v in parentObj.osc.Vals)
+            BuildData(v);
     }
 
     // ACTION Functions;
-    public void AddData(ValDeclSemanticController data) {
+    void BuildData(ValDeclSC data) {
         // create hold for data to live in;
-        HoldFunct newHold = data.gameObject.AddComponent<HoldFunct>();
-        newHold.pub = false;
+        HoldGC newHold = data.GetComponent<HoldGC>();
+        newHold.Build();
+
         newHold.StartCoroutine(newHold.SetState(1, 0));
-        data.gameObject.tag = "FUNCT";
-        data.gameObject.name = "HOLD";
+
         newHold.returnWP.SetName(data.ID);
         newHold.returnWP.Show(true, false, true);
         AttachHoldNuc(newHold);
@@ -77,12 +77,12 @@ public class Nucleus : MonoBehaviour {
         UpdateR();
     }
 
-    void AttachHoldNuc(HoldFunct passHold) {
+    void AttachHoldNuc(HoldGC passHold) {
         NucList.Add(passHold);
         passHold.transform.SetParent(transform, false);
     }
 
-    void AttachDataHold(DataVec dV, HoldFunct hF) {
+    void AttachDataHold(DataVec dV, HoldGC hF) {
         dV.transform.SetParent(hF.returnWP.transform, false);
         hF.varList.Add(dV);
         hF.inputWPs[0].OrientName(1);
@@ -129,7 +129,7 @@ public class Nucleus : MonoBehaviour {
             }
 
             // activate vars on exp;
-            foreach (HoldFunct holdF in NucList)
+            foreach (HoldGC holdF in NucList)
                 holdF.gameObject.SetActive(true);
         }
 
@@ -180,7 +180,7 @@ public class Nucleus : MonoBehaviour {
 
         // fan hold functs;
         count = 0;
-        foreach (HoldFunct tempHold in NucList) {
+        foreach (HoldGC tempHold in NucList) {
             tempHold.transform.localEulerAngles = new Vector3(0f, Mathf.Lerp(exp ? 0f : count * incAlph, exp ? count * incAlph : 0f, lerp), 0f);
             tempHold.transform.localPosition = Vector3.zero;
 
@@ -202,7 +202,7 @@ public class Nucleus : MonoBehaviour {
     }
 
     public void ExplodeComplete() {
-        foreach (HoldFunct holdF in NucList) {
+        foreach (HoldGC holdF in NucList) {
             if (!exp) {
                 holdF.transform.localPosition = new Vector3(0f, 0f, nucR);
                 holdF.returnWP.transform.localPosition = Vector3.zero;

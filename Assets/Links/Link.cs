@@ -495,7 +495,7 @@ public abstract class Link : MonoBehaviour {
             parentTrans = passTrans.parent;
             return parentTrans;
         }
-        else if (passTrans.parent.name == "SYSIO") {
+        else if (passTrans.parent.name == "main") {
             parentTrans = passTrans.parent;
             return parentTrans;
         }

@@ -71,24 +71,21 @@ public class FunctionDeclGC : GraphicalController {
             PrepForMemIntegration();
             if (fdsc.priv)
                 parentObj.privMem.IntegrateFDGCtoMem(this);
-            else
+            else {
                 parentObj.pubMem.IntegrateFDGCtoMem(this);
+                LowerMemIntegration();
+            }
         }
 
     }
 
-    public void PrepForMemIntegration() {
+    void PrepForMemIntegration() {
         ioFunct.PrepForMemIntegration();
 
         urWPCont = new GameObject();
         ulWPCont = new GameObject();
-        lrWPCont = new GameObject();
-        llWPCont = new GameObject();
-
         urWPCont.transform.SetParent(transform, false);
         ulWPCont.transform.SetParent(transform, false);
-        lrWPCont.transform.SetParent(transform, false);
-        llWPCont.transform.SetParent(transform, false);
 
         // 0 - 1 Side external bypass WPs;
         routingWPs[0] = Items.NewWaypoint(false, "O-LBypass", false);
@@ -103,21 +100,8 @@ public class FunctionDeclGC : GraphicalController {
         routingWPs[0].myEscFC = this;
         routingWPs[1].myEscFC = this;
 
-        // 10 - 11 bottom internal WPs;
-        routingWPs[2] = Items.NewWaypoint(false, "O-LInternal", false);
-        routingWPs[3] = Items.NewWaypoint(false, "O-RInternal", false);
-
-        routingWPs[2].rhs = false;
-        routingWPs[3].rhs = true;
-
-        routingWPs[2].escUp = false;
-        routingWPs[3].escUp = false;
-
-        routingWPs[2].myTipGroup = llWPCont;
-        routingWPs[3].myTipGroup = lrWPCont;
-
-        routingWPs[2].myEscFC = this;
-        routingWPs[3].myEscFC = this;
+        routingWPs[0].myParentIO = ioFunct;
+        routingWPs[1].myParentIO = ioFunct;
 
         // recursive rouWPs;
         routingWPs[4] = Items.NewWaypoint(false, "O-LRecursive", false);
@@ -125,6 +109,9 @@ public class FunctionDeclGC : GraphicalController {
 
         routingWPs[4].rhs = false;
         routingWPs[5].rhs = true;
+
+        routingWPs[4].myParentIO = ioFunct;
+        routingWPs[5].myParentIO = ioFunct;
 
         routingWPs[4].transform.SetParent(ulWPCont.transform, false);
         routingWPs[5].transform.SetParent(urWPCont.transform, false);
@@ -164,16 +151,39 @@ public class FunctionDeclGC : GraphicalController {
         circEntryLink.Show(false, false);
         ioFunct.entryLinksR[4] = circEntryLink;
 
-        foreach (Waypoint rouWP in routingWPs)
-            rouWP.myParentIO = ioFunct;
-
         ioFunct.StartCoroutine(ioFunct.SetState(1, 0));
         ioFunct.StartCoroutine(ioFunct.Toggle(true, 0));
 
+    }
 
+    void LowerMemIntegration() {
+        lrWPCont = new GameObject();
+        llWPCont = new GameObject();
+        lrWPCont.transform.SetParent(transform, false);
+        llWPCont.transform.SetParent(transform, false);
 
-        ObjectSC osc = (ObjectSC)fdsc.ST.GetSC("", fdsc.Scope); // not sure if this works;
-        parentObj = osc.ogc;
+        // 10 - 11 bottom internal WPs;
+        routingWPs[2] = Items.NewWaypoint(false, "O-LInternal", false);
+        routingWPs[3] = Items.NewWaypoint(false, "O-RInternal", false);
+
+        routingWPs[2].rhs = false;
+        routingWPs[3].rhs = true;
+
+        routingWPs[2].escUp = false;
+        routingWPs[3].escUp = false;
+
+        routingWPs[2].myTipGroup = llWPCont;
+        routingWPs[3].myTipGroup = lrWPCont;
+
+        routingWPs[2].myEscFC = this;
+        routingWPs[3].myEscFC = this;
+
+        routingWPs[2].myParentIO = ioFunct;
+        routingWPs[3].myParentIO = ioFunct;
+
+        routingWPs[2].transform.SetParent(parentMem.transform, false);
+        routingWPs[3].transform.SetParent(parentMem.transform, false);
+
 
     }
 
@@ -181,7 +191,7 @@ public class FunctionDeclGC : GraphicalController {
 
 
         // begin recursive load function;
-        //LoadFunctFromASTRec(fdsc.Expr, 0, 0);
+        // LoadFunctFromASTRec(fdsc.Expr, 0, 0);
 
         // Clean up functionC contents;
         Comb();
@@ -241,7 +251,7 @@ public class FunctionDeclGC : GraphicalController {
     }
 
     public override IEnumerator GraphicalSolve(params int[] values) {
-        //if (gameObject.name != "SYSIO")
+        //if (gameObject.name != "main")
         SmartClone();
         yield return ioFunct.StartCoroutine(ioFunct.SetState(2, Settings.realCountDown));
 
@@ -422,11 +432,12 @@ public class FunctionDeclGC : GraphicalController {
     }
 
     // EXPLODE Functions;
-    public void Explode(bool passExp, bool upMem, bool passSetFanAng, Animation anim) {
-        if (name == "SYSIO")
+    public void Explode(bool passExp, bool expMem, bool passSetFanAng, Animation anim) {
+        if (name == "main")
             return;
 
-        GetFCH();
+        if (!hDet)
+            GetFCH(); // infinite loop atm..;
 
         // set initial states;
         exp = passExp;
@@ -437,10 +448,10 @@ public class FunctionDeclGC : GraphicalController {
         if (exp) {
             LoadInFunctions();
 
-            if (!setFanAng)
-                ShowAll(true); // show on explode;
+            if (setFanAng)
+                ShowAllBounds(true); // activate all bounds to determine spacing;            
             else
-                ShowAllBounds(true); // activate all bounds to determine spacing;
+                ShowAll(true); // show on explode;
         }
         else {
             //  foreach (CallGC callF in callList)
@@ -461,7 +472,7 @@ public class FunctionDeclGC : GraphicalController {
         // animate membrane;
         if (parentMem) {
             ioToPos = new Vector3(0f, 0f, parentMem.toMemR - parentMem.ioDrop);
-            if (upMem)
+            if (expMem)
                 parentMem.Explode(true, true, anim);
         }
 
@@ -514,6 +525,8 @@ public class FunctionDeclGC : GraphicalController {
         // save current exp and CD -> then fully explode;
         if (hDet)
             return H;
+        else
+            hDet = true;
 
         bool origExp = exp;
         Explode(true, false, true, null);

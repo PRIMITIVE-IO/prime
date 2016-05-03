@@ -10,7 +10,7 @@ public class ProgramSC : SemanticController {
     public List<ObjectSC> Objects = new List<ObjectSC>();
     public FunctionDeclSC MainFunction;
     public List<Breadcrumbs> ExecutionStack = new List<Breadcrumbs>();
-    public Main main;
+    public PrimeEnv primeEnv;
     public LinkController LC;
     public ProgramGC pgc;
 
@@ -75,7 +75,7 @@ public class ProgramSC : SemanticController {
 
                 // ramped speed;
                 Settings.realCountDown = System.Convert.ToInt32(breadcrumbs.AnimationTime(currCrumb));
-                main.MM.SetIPS();
+                primeEnv.MM.SetIPS();
 
                 if (breadcrumbs.Tag(currCrumb) == Breadcrumbs.BType.Enter) {
                     gC.tally++;
@@ -114,7 +114,7 @@ public class ProgramSC : SemanticController {
                 else {
                     IOGC errIO = null;
                     if (gC.GetComponent<Function>())
-                        errIO = gC.GetComponent<Function>().GetIOGC();
+                        errIO = gC.GetComponent<Function>().ioFunct;
                     else if (gC.GetComponent<LinkGroup>())
                         errIO = gC.GetComponent<LinkGroup>().parentIO;
 

@@ -17,6 +17,7 @@ public class ObjectGC : GraphicalController {
     public Membrane privMem;
     public Nucleus nucleus;
     public TextBox label;
+    Waypoint anchorWP;
 
     // External;
     public List<LinkGroup> extLinkGs = new List<LinkGroup>();
@@ -36,6 +37,12 @@ public class ObjectGC : GraphicalController {
     public Vector3 toPosition;
 
     // INIT Functions;
+    void Awake() {
+        anchorWP = Items.NewWaypoint(false, "anchorWP", false);
+        anchorWP.transform.SetParent(transform, false);
+        anchorWP.Show(true, false, false);
+    }
+
     public void BuildPublicObject() {
         // build pub mem;
         pubMem.BuildMem();
@@ -44,6 +51,8 @@ public class ObjectGC : GraphicalController {
         label = Items.NewText(osc.ID, true, 80, TextAnchor.MiddleLeft, true);
         label.transform.SetParent(transform, false);
         label.transform.Rotate(Vector3.forward * -90f);
+
+        nucleus.Build();
 
     }
 
@@ -63,18 +72,6 @@ public class ObjectGC : GraphicalController {
 
     public void DestroyPrivateObject() {
 
-    }
-
-    public override IEnumerator GraphicalError() {
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalSolve(params int[] values) {
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalReturn(params int[] values) {
-        yield return null;
     }
 
     // ACTION Functions;
@@ -102,7 +99,10 @@ public class ObjectGC : GraphicalController {
         }
 
         // Animate explode/collapse of membranes/nucleus;
-        privMem.Explode(passExp, false, anim);
+        if (exp)
+            privMem.Explode(passExp, false, anim);
+        else
+            pubMem.Explode(passExp, false, anim);
         nucleus.Explode(passExp, anim);
 
         // Grow/shrink object label;
@@ -118,6 +118,8 @@ public class ObjectGC : GraphicalController {
 
     public void Retractor(float lerp) {
         transform.localPosition = Vector3.Lerp(fromPosition, toPosition, lerp);
+        Vector3 invTr = transform.InverseTransformPoint(osc.psc.transform.position);
+        anchorWP.transform.localPosition = new Vector3(invTr.x, 0f, invTr.z);
         pubMem.UpdateConduitWPs();
     }
 
@@ -134,8 +136,9 @@ public class ObjectGC : GraphicalController {
         foreach (FunctionDeclGC fC in pubMem.functCList)
             fC.ShowAllBounds(passEnable);
 
-        foreach (FunctionDeclGC fC in privMem.functCList)
-            fC.ShowAllBounds(passEnable);
+        if (exp)
+            foreach (FunctionDeclGC fC in privMem.functCList)
+                fC.ShowAllBounds(passEnable);
     }
 
     public void UpdateAllExtLinkGs() {
@@ -143,4 +146,18 @@ public class ObjectGC : GraphicalController {
             if (linkG.gameObject.activeInHierarchy)
                 linkG.StartCoroutine(linkG.UpdateLinks());
     }
+
+    // Unused Overrides;
+    public override IEnumerator GraphicalError() {
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalSolve(params int[] values) {
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalReturn(params int[] values) {
+        yield return null;
+    }
+
 }

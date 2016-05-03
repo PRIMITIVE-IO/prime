@@ -36,6 +36,13 @@ public class CallGC : Function {
 
     // INIT Functions;
     public override void Build() {
+        if (varexpr2) {
+            // link var to param in IO thru LG;
+            //foreach (Waypoint wp in ioFunct.inputWPs)
+            //LinkIOInputToVar(wp, monadList[parent].inputWPs[ind]);
+            return;
+        }
+
         CallSC callSC = (CallSC)SC;
         AddInpWPs(callSC.Children.Count - 1);
 
@@ -69,12 +76,6 @@ public class CallGC : Function {
         routingWPs[1].myEscLink = escLink2;
         routingWPs[1].selfInd = 0;
 
-        if (varexpr2) {
-            // link var to param in IO thru LG;
-            //foreach (Waypoint wp in ioFunct.inputWPs)
-                //LinkIOInputToVar(wp, monadList[parent].inputWPs[ind]);
-
-        }
     }
 
     public override void DrawBase() {
@@ -177,7 +178,7 @@ public class CallGC : Function {
         //receiverIO.ioFunct.AutoDestroy();
 
         //was checking name != sysio
-        //if (GetIOGC().parentFDGC.parentObj)
+        //if (ioFunct.parentFDGC.parentObj)
         //{
         //    SmartReturn();
         //}
@@ -221,7 +222,7 @@ public class CallGC : Function {
     public override void AutoDestroy() {
         throw new System.NotSupportedException();
         /*
-        GetIOGC().parentFDGC.parentMem.callFuncts.Remove(this);
+        ioFunct.parentFDGC.parentMem.callFuncts.Remove(this);
         escapeWP.AutoDestroy();
         receiverIO.ioFunct.CallerList.Remove(this);
         base.AutoDestroy();

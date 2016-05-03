@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 
 
-public class ValDeclSemanticController : SemanticController
+public class ValDeclSC : SemanticController
 {
     public string Scope;
     public string ID;

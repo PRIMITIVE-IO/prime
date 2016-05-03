@@ -6,11 +6,11 @@ using System.Collections.Generic;
 public class ViveInput : MonoBehaviour {
 
     // Persistent Objects - diU;
-    public GameObject noLeftGripText, leftGripText;
-    public GameObject leftController, rightController;
-    Polygon rightLine;
+    public GameObject leftController, rightController;    
     private SteamVR_TrackedObject leftTracker, rightTracker;
-    Main main;
+    PrimeEnv primeEnv;
+
+    Polygon rightLine;
     GameObject arrow;
     Polygon[] arrQ = new Polygon[4];
 
@@ -50,7 +50,7 @@ public class ViveInput : MonoBehaviour {
     // INIT;
     void Start() {
         // Set persistent vars and escape if no VR attached;
-        main = GameObject.FindGameObjectWithTag("MAIN").GetComponent<Main>();
+        primeEnv = GameObject.FindGameObjectWithTag("PRIMEENV").GetComponent<PrimeEnv>();
         useVive = Settings.VIVE;
         if (!useVive)
             return;
@@ -169,7 +169,7 @@ public class ViveInput : MonoBehaviour {
                         // set new hovTarget;
                         Transform oldHovTarget = hovTarget;
                         if (hit.transform.tag == "BOUNDINGBOX") {
-                            IOGC retIO = main.HoverHighlight(hit.transform.gameObject);
+                            IOGC retIO = primeEnv.HoverHighlight(hit.transform.gameObject);
                             if (retIO != null)
                                 hovTarget = retIO.transform; // find function for bounding box (old target gets dehighlighted....fix this);
                         }
@@ -191,11 +191,11 @@ public class ViveInput : MonoBehaviour {
                             arrow.SetActive(true);
                             if (hovTarget.GetComponent<IOGC>()) {
                                 IOGC hovIO = hovTarget.GetComponent<IOGC>();
-                                if (hovIO.parentFDGC.name == "SYSIO") {
+                                if (hovIO.parentFDGC.name == "main") {
                                     // position arrow facing up;
                                     arrow.transform.position = hovIO.transform.position;
                                     arrow.transform.rotation = hovIO.transform.rotation;
-                                    arrow.transform.Translate(Vector3.up * main.program.pgc.label.text.preferredWidth * main.program.pgc.label.GetComponent<RectTransform>().localScale.x);
+                                    arrow.transform.Translate(Vector3.up * primeEnv.program.pgc.label.text.preferredWidth * primeEnv.program.pgc.label.GetComponent<RectTransform>().localScale.x);
                                 }
                             }
                             else if (hit.transform.tag == "NUCLEUS") {
@@ -229,13 +229,13 @@ public class ViveInput : MonoBehaviour {
                 if (outCount > 5) {
                     outCount = 0;
                     rightLine.gameObject.SetActive(false);
-                    if (main.hovTarget) {
+                    if (primeEnv.hovTarget) {
                         // ray has passed out of hov Target -> de-highlight;                            
                         int resetState = 1;
-                        if (main.hovTarget.parentFDGC.inactive)
+                        if (primeEnv.hovTarget.parentFDGC.inactive)
                             resetState = 3;
-                        main.hovTarget.parentFDGC.Highlight(resetState);
-                        main.hovTarget = null;
+                        primeEnv.hovTarget.parentFDGC.Highlight(resetState);
+                        primeEnv.hovTarget = null;
                     }
 
                     if (hovTarget) {
@@ -272,7 +272,7 @@ public class ViveInput : MonoBehaviour {
             if (rightLine.state == 1) {
                 // object has been released -> complete animation;
                 if (hovIO) {
-                    if (hovIO.parentFDGC.name == "SYSIO") {
+                    if (hovIO.parentFDGC.name == "main") {
                         // determine current progress of input slide of PSC;
                         float totalD = Vector3.Distance(hovIO.sysIOPSC.pgc.closedPosition, hovIO.sysIOPSC.pgc.openPosition);
                         float curLerp = hovIO.sysIOPSC.pgc.sysIO.transform.localPosition.y / totalD; // exploding;
@@ -306,7 +306,7 @@ public class ViveInput : MonoBehaviour {
                         currentAnim = new Animation();
                         Vector3 saveFrom = hovObj.toPosition;
                         hovObj.Explode(!hovObj.exp, currentAnim);
-                     //   hovObj.parentObjGroup.Retract(hovObj, currentAnim);
+                        //   hovObj.parentObjGroup.Retract(hovObj, currentAnim);
                         hovObj.fromPosition = saveFrom;
                         curLerp = Vector3.Distance(hovObj.fromPosition, hovObj.transform.localPosition) / totalD;
                     }
@@ -318,8 +318,13 @@ public class ViveInput : MonoBehaviour {
                 // initial explode and grouping of animation delegates;      
                 currentAnim = new Animation();
                 if (hovIO) {
-                    if (hovIO.parentFDGC.name == "SYSIO")
-                        hovIO.sysIOPSC.pgc.Explode(!hovIO.sysIOPSC.pgc.exp, currentAnim);
+                    if (hovIO.parentFDGC.name == "main") {
+                        // drop helix / collapse;
+                        Animation immediate = new Animation();
+                        hovIO.sysIOPSC.pgc.Explode(!hovIO.sysIOPSC.pgc.exp, immediate);
+                        StartCoroutine(immediate.Animate(0, 30));
+
+                    }
                     else {
                         // select Function ... change to drag select eventually;
                         hovIO.Select(true);
@@ -330,7 +335,7 @@ public class ViveInput : MonoBehaviour {
                 }
                 else if (hovObj) {
                     hovObj.Explode(!hovObj.exp, currentAnim);
-                 //   hovObj.parentObjGroup.Retract(hovObj, currentAnim);
+                    //   hovObj.parentObjGroup.Retract(hovObj, currentAnim);
                 }
             }
         }
@@ -338,7 +343,7 @@ public class ViveInput : MonoBehaviour {
         // Wand lerp if trigger held;
         if (rightLine.state == 2) {
             if (hovIO) {
-                if (hovIO.parentFDGC.name == "SYSIO") {
+                if (hovIO.parentFDGC.name == "main") {
                     // set PSC explode state to wand angle between open and closed / closed and open;
                     if (hovIO.sysIOPSC.pgc.exp)
                         currentAnim.Lerp(WandLerp(controllerTrans, hovIO.sysIOPSC.pgc.closedPosition, hovIO.sysIOPSC.pgc.openPosition));
@@ -355,7 +360,7 @@ public class ViveInput : MonoBehaviour {
             }
             else if (hovObj) {
                 // set Obj explode state to wand angle bewteen closed and open;
-        //        currentAnim.Lerp(WandLerp(controllerTrans, hovObj.parentObjGroup.transform.TransformPoint(hovObj.fromPosition), hovObj.parentObjGroup.transform.TransformPoint(hovObj.toPosition)));
+                //        currentAnim.Lerp(WandLerp(controllerTrans, hovObj.parentObjGroup.transform.TransformPoint(hovObj.fromPosition), hovObj.parentObjGroup.transform.TransformPoint(hovObj.toPosition)));
 
                 // track motion of want to determine forward or reverse motion;
                 movingAve[currPlace] = Vector3.Distance(hovObj.fromPosition, hovObj.transform.localPosition);
@@ -504,13 +509,13 @@ public class ViveInput : MonoBehaviour {
             //right TOUCH;
             if (rightInput.GetTouch(touchPress)) {
                 // RIGHT Touch;
-                if (main.program.executing) {
+                if (primeEnv.program.executing) {
                     Vector2 touchPos = rightInput.GetAxis(touchAxis);
                     rPrct = 1f - (Mathf.Atan2(touchPos.y, touchPos.x) + Mathf.PI) / (2f * Mathf.PI) - .25f;
                     if (rPrct < 0)
                         rPrct += 1f;
 
-                    foreach (Breadcrumbs bC in main.program.ExecutionStack) {
+                    foreach (Breadcrumbs bC in primeEnv.program.ExecutionStack) {
                         // Set future jump point;
                         bC.jumpTickGO.SetActive(true);
                         bC.jumpTickGO.transform.localRotation = Quaternion.AngleAxis(rPrct * 360f, Vector3.up);
@@ -518,16 +523,16 @@ public class ViveInput : MonoBehaviour {
                 }
             }
             else if (rightInput.GetTouchUp(touchPress)) {
-                if (main.program.executing)
-                    foreach (Breadcrumbs bC in main.program.ExecutionStack)
+                if (primeEnv.program.executing)
+                    foreach (Breadcrumbs bC in primeEnv.program.ExecutionStack)
                         bC.jumpTickGO.SetActive(false);
             }
 
             //right touch press
             if (rightInput.GetPressDown(touchPress)) {
-                if (main.program.executing) {
-                    main.program.pgc.ClearInstances(true);
-                    foreach (Breadcrumbs bC in main.program.ExecutionStack) {
+                if (primeEnv.program.executing) {
+                    primeEnv.program.pgc.ClearInstances(true);
+                    foreach (Breadcrumbs bC in primeEnv.program.ExecutionStack) {
                         // Set future jump point;
                         bC.jumpPoint = System.Convert.ToInt32(rPrct * (float)bC.Count);
                         if (bC.jumpPoint > bC.Count - 2)
@@ -546,8 +551,8 @@ public class ViveInput : MonoBehaviour {
                 else if (hovTarget)
                     if (hovTarget.GetComponent<IOGC>()) {
                         IOGC hovIO = hovTarget.GetComponent<IOGC>();
-                        if (hovIO.parentFDGC.name == "SYSIO") {
-                            main.program.StartCoroutine(main.program.Executor());
+                        if (hovIO.parentFDGC.name == "main") {
+                            primeEnv.program.StartCoroutine(primeEnv.program.Executor());
                             rightLine.gameObject.SetActive(false);
                         }
                     }
@@ -558,10 +563,10 @@ public class ViveInput : MonoBehaviour {
                 // toggle code editor;
                 if (hovTarget) {
                     if (hovTarget.GetComponent<IOGC>())
-                        main.CE.Open(hovTarget.transform.parent.GetComponent<SemanticController>());
+                        primeEnv.CE.Open(hovTarget.transform.parent.GetComponent<SemanticController>());
                 }
-                else if (main.CE.gameObject.activeInHierarchy)
-                    main.CE.Close();
+                else if (primeEnv.CE.gameObject.activeInHierarchy)
+                    primeEnv.CE.Close();
             }
         }
     }
@@ -646,46 +651,46 @@ public class ViveInput : MonoBehaviour {
         //handle inputs
         if (useVive) {
             if (Input.GetKeyDown(KeyCode.Escape)) {
-                Destroy(main.program.gameObject);
-                main.program = null;
-                main.LoadProgram("Program_RSA.txt");
+                Destroy(primeEnv.program.gameObject);
+                primeEnv.program = null;
+                primeEnv.LoadProgram("Program_RSA.txt");
             }
 
 
             if (Input.GetKeyDown(KeyCode.BackQuote))
-                main.MM.ScrollTheme(true);
+                primeEnv.MM.ScrollTheme(true);
 
-            if (rightTracker.isValid && !main.program.executing)
+            if (rightTracker.isValid && !primeEnv.program.executing)
                 RaycastAndDraw();
 
             HandleControllerButtons();
 
-            if (main.CE.gameObject.activeInHierarchy) {
+            if (primeEnv.CE.gameObject.activeInHierarchy) {
                 // snap CE to right controller position;
-                main.CE.transform.position = rightController.transform.position;
-                main.CE.transform.rotation = rightController.transform.rotation;
+                primeEnv.CE.transform.position = rightController.transform.position;
+                primeEnv.CE.transform.rotation = rightController.transform.rotation;
 
-                main.CE.transform.Translate(Vector3.up * 20f * Settings.globalScale);
-                main.CE.transform.Translate(Vector3.forward * 20f * Settings.globalScale);
-                main.CE.transform.Rotate(Vector3.right * 30f);
+                primeEnv.CE.transform.Translate(Vector3.up * 20f * Settings.globalScale);
+                primeEnv.CE.transform.Translate(Vector3.forward * 20f * Settings.globalScale);
+                primeEnv.CE.transform.Rotate(Vector3.right * 30f);
             }
 
             if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return)) {
-                if (!main.program.pgc.exp) {
+                if (!primeEnv.program.pgc.exp) {
                     Animation newAnim = new Animation();
-                    main.program.pgc.Explode(true, newAnim);
+                    primeEnv.program.pgc.Explode(true, newAnim);
                     StartCoroutine(newAnim.Animate(0, Settings.countDown));
                 }
                 else {
-            //        main.program.pgc.objStack[0].AllExplode(2, null);
-             //       main.program.pgc.objStack[0].AllCollapse(true, null);
-                    main.program.StartCoroutine(main.program.Executor());
+                    //        main.program.pgc.objStack[0].AllExplode(2, null);
+                    //       main.program.pgc.objStack[0].AllCollapse(true, null);
+                    primeEnv.program.StartCoroutine(primeEnv.program.Executor());
                 }
 
             }
 
-            if (main.program.ExecutionStack.Count > 0) {
-                foreach (Breadcrumbs bc in main.program.ExecutionStack) {
+            if (primeEnv.program.ExecutionStack.Count > 0) {
+                foreach (Breadcrumbs bc in primeEnv.program.ExecutionStack) {
                     bc.Clock.transform.position = rightController.transform.position;
                     bc.Clock.transform.rotation = rightController.transform.rotation;
                     bc.Clock.transform.Translate(Vector3.forward * -5f * Settings.globalScale);
@@ -693,15 +698,15 @@ public class ViveInput : MonoBehaviour {
             }
 
             // snap pause and FF objects to right controller position;
-            main.MM.Pause.transform.position = rightController.transform.position;
-            main.MM.Pause.transform.rotation = rightController.transform.rotation;
-            main.MM.Pause.transform.Translate(Vector3.up * 2f * Settings.globalScale);
-            main.MM.Pause.transform.Translate(Vector3.forward * -5f * Settings.globalScale);
+            primeEnv.MM.Pause.transform.position = rightController.transform.position;
+            primeEnv.MM.Pause.transform.rotation = rightController.transform.rotation;
+            primeEnv.MM.Pause.transform.Translate(Vector3.up * 2f * Settings.globalScale);
+            primeEnv.MM.Pause.transform.Translate(Vector3.forward * -5f * Settings.globalScale);
 
-            main.MM.FF.transform.position = rightController.transform.position;
-            main.MM.FF.transform.rotation = rightController.transform.rotation;
-            main.MM.FF.transform.Translate(Vector3.up * 2f * Settings.globalScale);
-            main.MM.FF.transform.Translate(Vector3.forward * -5f * Settings.globalScale);
+            primeEnv.MM.FF.transform.position = rightController.transform.position;
+            primeEnv.MM.FF.transform.rotation = rightController.transform.rotation;
+            primeEnv.MM.FF.transform.Translate(Vector3.up * 2f * Settings.globalScale);
+            primeEnv.MM.FF.transform.Translate(Vector3.forward * -5f * Settings.globalScale);
         }
 
     }

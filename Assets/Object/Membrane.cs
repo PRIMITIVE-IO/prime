@@ -174,8 +174,10 @@ public class Membrane : MonoBehaviour {
 
         if (functCList.Count > 0) {
             // Find rotation angles of functions based on final position;
-            if (changed)
+            if (changed && exp)
                 SetExpFanDeltas();
+            else
+                expFanDeltas = new float[functCList.Count - 1];
             SetFromToFanDeltas();
         }
         else {
@@ -276,8 +278,13 @@ public class Membrane : MonoBehaviour {
 
         passFC.routingWPs[1].transform.SetParent(transform, true);
         passFC.routingWPs[0].transform.SetParent(transform, true);
+        
+        AlignEscWPs();
+        SortMemCondWPs(false);
+    }
 
-        if (pub) {
+    void IntegratePubAndPrivMems(FunctionDeclGC passFC) {
+        if (pub && parentObj.exp) {
             // attach bottom routing wps to other priv membrane;
             parentObj.privMem.AddEscWP(passFC.routingWPs[3]);
             parentObj.privMem.AddEscWP(passFC.routingWPs[2]);
@@ -285,13 +292,7 @@ public class Membrane : MonoBehaviour {
             parentObj.privMem.escWPs.Add(passFC.routingWPs[3]);
             parentObj.privMem.escWPs.Add(passFC.routingWPs[2]);
         }
-        else {
-            passFC.routingWPs[3].transform.SetParent(passFC.transform, false);
-            passFC.routingWPs[2].transform.SetParent(passFC.transform, false);
-        }
 
-        AlignEscWPs();
-        SortMemCondWPs(false);
     }
 
     public void SetState(int passState, int passCD) {
@@ -345,7 +346,7 @@ public class Membrane : MonoBehaviour {
 
     public void AddEscWP(Waypoint passWP) {
         memCondWPs.Insert(0, passWP);
-        passWP.transform.SetParent(transform);
+        passWP.transform.SetParent(transform, true);
         passWP.parentMem = this;
 
         CircleLink newCLink = Items.NewCircleLink(passWP, memCondWPs[1], parentObj, transform);
@@ -706,7 +707,7 @@ public class Membrane : MonoBehaviour {
                     ii -= 2;
                 }
             }
-            else {
+            else if (wp1.myMemLink) {
                 wp1.myMemLink.To = wp2;
                 if (wp1.myMemLink.gameObject.activeInHierarchy)
                     wp1.myMemLink.UpdateLink(false);

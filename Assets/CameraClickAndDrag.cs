@@ -6,7 +6,7 @@ using System.IO;
 public class CameraClickAndDrag : MonoBehaviour {
 
     // persistent;
-    public Main main;
+    public PrimeEnv primeEnv;
 
     // play/pause vars;
     Vector3 originalPos;
@@ -56,7 +56,7 @@ public class CameraClickAndDrag : MonoBehaviour {
                 zoomPos = new Vector3(zoomTarget.transform.position.x, zoomTarget.transform.position.y + 50f * Settings.globalScale, zoomTarget.transform.position.z);
                 zoomQ = Quaternion.Euler(new Vector3(90f, 0f, -zoomTarget.transform.eulerAngles.y));
                 break;
-            case "SYSIO":
+            case "main":
                 zoomPos = overheadPos;
                 zoomQ = Quaternion.Euler(new Vector3(90f, 0f, 0f));
                 break;

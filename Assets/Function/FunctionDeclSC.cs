@@ -56,7 +56,7 @@ public class FunctionDeclSC : SemanticController {
         }
         else if (me is ExprVarSC) {
             var cast = (ExprVarSC)me;
-            if (cast.Source is ValDeclSemanticController)
+            if (cast.Source is ValDeclSC)
                 ret.Add(cast.Source, cast);
         }
         return ret;
@@ -142,7 +142,7 @@ public class FunctionDeclSC : SemanticController {
                 if (!(cast.Children[i] is ExprLetSC)) {
                     LinkGroup lg = Items.NewLinkGroup("linkGroupExprLetSem");
                     lg.transform.SetParent(cast.transform, false);
-                    lg.parentIO = cast.GetComponent<Monad>().GetIOGC(); // reference for graphical error;
+                    lg.parentIO = cast.GetComponent<Monad>().ioFunct; // reference for graphical error;
 
                     // RELINK
                     //   lg.Add(cast.GetComponent<Function>().inputWPs[i - 1]);
@@ -168,7 +168,7 @@ public class FunctionDeclSC : SemanticController {
         foreach (var dependency in psc.MainFunction.Deps) {
             caller = dependency.Key.GetComponent<CallGC>();
             receiver = dependency.Value.GetComponent<FunctionDeclGC>();
-            if (receiver == this && caller.GetIOGC().parentFDGC != this)
+            if (receiver == this && caller.ioFunct.parentFDGC != this)
                 score++;
         }
 
@@ -178,8 +178,8 @@ public class FunctionDeclSC : SemanticController {
                 foreach (var dependency in fsc.Deps) {
                     caller = dependency.Key.GetComponent<CallGC>();
                     receiver = dependency.Value.GetComponent<FunctionDeclGC>();
-                    if (receiver == this && caller.GetIOGC().parentFDGC != this)
-                        if (!externalOnly || caller.GetIOGC().parentFDGC.parentObj != fdgc.parentObj)
+                    if (receiver == this && caller.ioFunct.parentFDGC != this)
+                        if (!externalOnly || caller.ioFunct.parentFDGC.parentObj != fdgc.parentObj)
                             score++;
 
                 }
