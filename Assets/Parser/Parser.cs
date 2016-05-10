@@ -88,47 +88,53 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
     }
 
     public override SemanticController VisitListExpr([NotNull] PrimeStarParser.ListExprContext context) {
+        // create expression;
+        
+        // recursive traversal of all children of expression / add all to list;
         List<ExprSC> ch = new List<ExprSC>();
-
         for (int i = 0; i < context.list().expr().Length; ++i) {
             ExprSC sc = (ExprSC)Visit(context.list().expr(i));
             ch.Add(sc);
         }
 
-        GameObject listExprGO = new GameObject();
-
+        // create container for expression / if it has children -> convert to typed expression;
+        GameObject listExprGO = new GameObject();        
         if (ch.Count > 0) {
-            // a call to a function
             try {
-                //library function
+                //library expression (+,-,*,%,comp)
                 ExprListSC exprListSC = (ExprListSC)listExprGO.AddComponent(TypeMap.Map[((ExprVarSC)ch[0]).ID]);
                 exprListSC.Children = ch;
 
-                foreach (var c in ch)
+                foreach (ExprSC c in ch)
                     c.transform.SetParent(exprListSC.transform, false);
 
                 exprListSC.Original = ExtractOriginalText(context);
                 listExprGO.name = ch[0].ToString();
 
                 Function funct = (Function)listExprGO.AddComponent(TypeMap.Map2[((ExprVarSC)ch[0]).ID]);
+                funct.SC = exprListSC;
+                exprListSC.GC = funct;
                 parentF.fdgc.monadList.Add(funct);
                 funct.ioFunct = parentF.fdgc.ioFunct;
 
                 return exprListSC;
             }
             catch (KeyNotFoundException k) {
-                // user-defined function
+                // user-defined expression (Call)
                 CallSC genCallSC = listExprGO.AddComponent<CallSC>();
+                genCallSC.varexpr2 = true;
                 genCallSC.Children = ch;
                 listExprGO.name = genCallSC.scope + "." + genCallSC.symb;
 
-                foreach (var c in ch)
+                foreach (ExprSC c in ch)
                     c.transform.SetParent(genCallSC.transform, false);
 
                 genCallSC.Original = ExtractOriginalText(context);
 
                 CallGC callF = listExprGO.AddComponent<CallGC>();
                 //parentF.fdgc.parentMem.callFuncts.Add(callF);
+                callF.SC = genCallSC;
+                genCallSC.GC = callF;
                 parentF.fdgc.callList.Add(callF);
                 parentF.fdgc.monadList.Add(callF);
                 callF.ioFunct = parentF.fdgc.ioFunct;

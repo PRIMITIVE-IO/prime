@@ -354,8 +354,8 @@ public static class Settings {
 
         mainFontMat = primeEnv.mainFontMat;
         cam.backgroundColor = background;
-        if (VIVE)
-            primeEnv.CameraRig.transform.GetChild(0).GetComponent<Camera>().backgroundColor = background;
+      //  if (VIVE)
+        //    primeEnv.CameraRig.transform.GetChild(0).GetComponent<Camera>().backgroundColor = background;
 
     }
 

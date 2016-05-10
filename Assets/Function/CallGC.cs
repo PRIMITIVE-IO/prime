@@ -8,7 +8,7 @@ public class CallGC : Function {
     // Persistent Objects;
     // External;
     public IOGC receiverIO; // IO;   
-                               // public Text label;
+                            // public Text label;
 
     // Waypoints;
     public Waypoint escapeWP; // WP at edge of Public membrane;
@@ -36,18 +36,22 @@ public class CallGC : Function {
 
     // INIT Functions;
     public override void Build() {
-        if (varexpr2) {
-            // link var to param in IO thru LG;
-            //foreach (Waypoint wp in ioFunct.inputWPs)
-            //LinkIOInputToVar(wp, monadList[parent].inputWPs[ind]);
-            return;
+        if (GetComponent<ExprSC>()) {
+            if (GetComponent<ExprSC>().varexpr2) {
+                // link var to param in IO thru LG;
+                //foreach (Waypoint wp in ioFunct.inputWPs)
+                //LinkIOInputToVar(wp, monadList[parent].inputWPs[ind]);
+                return;
+            }
         }
 
         CallSC callSC = (CallSC)SC;
         AddInpWPs(callSC.Children.Count - 1);
 
         base.Build();
+    }
 
+    protected override void BuildWPsAndLinks() {
         // add ret waypoint;
         AddWaypoint(Items.NewWaypoint(true, "U", false), Vector3.zero, "U"); // point for return Var;
         returnWP.SetToReceive(0);
@@ -75,7 +79,6 @@ public class CallGC : Function {
         routingWPs[0].myEscLink = escLink1;
         routingWPs[1].myEscLink = escLink2;
         routingWPs[1].selfInd = 0;
-
     }
 
     public override void DrawBase() {

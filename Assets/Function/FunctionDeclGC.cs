@@ -188,10 +188,8 @@ public class FunctionDeclGC : GraphicalController {
     }
 
     public void LoadInFunctions() {
-
-
         // begin recursive load function;
-        // LoadFunctFromASTRec(fdsc.Expr, 0, 0);
+        BuildExprRec(fdsc.Expr, 0, 0);
 
         // Clean up functionC contents;
         Comb();
@@ -204,6 +202,117 @@ public class FunctionDeclGC : GraphicalController {
 
         // Link Internally;
         fdsc.LinkIntraFunction(fdsc.Expr, fdsc.LC);
+    }
+
+    void BuildExprRec(ExprSC esc, int parent, int ind) {
+        //should definitely start at Expr, 0,0
+        if (esc is ExprListSC) {
+            ExprListSC cast = (ExprListSC)esc;
+
+            if (cast.Children.Count == 0)
+                return;
+            else if (cast.ST.Contains(cast.symb, cast.scope)) {
+                //ultimately need to add several
+                CallGC callF = (CallGC)cast.GC;
+                callF.Build();
+                monadList.Add(callF);
+                callF.AttachTo(monadList[parent].inputWPs[ind]);
+
+                // attach and wait for IOLink to establish connection;
+                if (parentMem)
+                    parentMem.callFuncts.Add(callF);
+            }
+            else {
+                // build expression;
+                Function tempF = (Function)cast.GC;
+                tempF.Build();
+                monadList.Add(tempF);
+                Debug.Log(monadList[parent]);
+                Debug.Log(monadList[parent].inputWPs.Count);
+                tempF.AttachTo(monadList[parent].inputWPs[ind]);
+            }
+
+            int indx = monadList.Count - 1;
+            if (cast.GetComponent<CompSC>()) {
+                // add 5 channels for Comp Function;
+                BuildExprRec(cast.Children[1], indx, 0);
+                BuildExprRec(cast.Children[2], indx, 1);
+                BuildExprRec(cast.Children[3], indx, 2);
+                BuildExprRec(cast.Children[4], indx, 4);
+                BuildExprRec(cast.Children[5], indx, 3);
+            }
+            else {
+                if (!cast.ST.LibContains(cast.symb)) {
+                    // user defined expression -> recurse through all children;
+                    BuildExprRec(cast.Children[0], indx, 0);
+                    for (int i = 1; i < cast.Children.Count; ++i)
+                        BuildExprRec(cast.Children[i], indx, i);
+                }
+                else { // library function;
+                    for (int i = 1; i < cast.Children.Count; ++i)
+                        BuildExprRec(cast.Children[i], indx, i - 1);
+                }
+
+            }
+        }
+        else if (esc is ExprVarSC) {
+            ExprVarSC cast = esc as ExprVarSC;
+            if (cast.name == "varexpr2" && cast.Source.name != name) {
+                // if varexpr2 links to another FC -> create CallF to that FC;
+                string tempName = cast.name;
+                CallGC callF = (CallGC)cast.GC;
+                callF.Build();
+                monadList.Add(callF);
+                callF.AttachTo(monadList[parent].inputWPs[ind]);
+
+                // attach and wait for IOLink to establish connection;
+                if (parentMem)
+                    parentMem.callFuncts.Add(callF);
+            }
+            else if (cast.name == "varexpr2" && cast.Source.name == name) {
+                // link var to param in IO thru LG;
+                foreach (Waypoint wp in ioFunct.inputWPs)
+                    if (cast.ID == wp.name) {
+                        cast.transform.SetParent(monadList[parent].inputWPs[ind].transform, false);
+                        LinkIOInputToVar(wp, monadList[parent].inputWPs[ind]);
+                    }
+            }
+
+        }
+        else if (esc is ExprLiteralSC) {
+            ExprLiteralSC cast = (ExprLiteralSC)esc;
+
+            DataVec newDataVec = Items.NewData(cast.gameObject, cast.Value);
+
+            Waypoint attachWP = monadList[parent].inputWPs[ind];
+            if (monadList[parent].GetComponent<Function>())
+                monadList[parent].GetComponent<Function>().varList.Add(newDataVec);
+
+            if (attachWP.childFunct)
+                attachWP.childFunct.AutoDestroy();
+
+            if (newDataVec.GetComponent<ArrayVec>()) {
+                monadList.Add(newDataVec);
+                newDataVec.AttachTo(attachWP);
+                //dataContScript.localHomePos = Vector3.zero; // array is inside WP so no need to adjust pos;
+            }
+            newDataVec.transform.localPosition = attachWP.transform.localPosition;
+            newDataVec.localHomePos = attachWP.transform.localPosition;
+        }
+        else if (esc is ExprLetSC) {
+            ExprLetSC cast = (ExprLetSC)esc;
+
+            int i = 0;
+            BuildExprRec(cast.Expr, parent, i);
+            foreach (var binding in cast.Bindings) {
+                BuildExprRec(binding.Value, monadList.Count - 1, i);
+                ++i;
+            }
+
+        }
+        else throw new System.Exception("I'm confused.");
+
+
     }
 
     void LinkIOInputToVar(Waypoint inp1, Waypoint inp2) {
@@ -437,7 +546,7 @@ public class FunctionDeclGC : GraphicalController {
             return;
 
         if (!hDet)
-            GetFCH(); // infinite loop atm..;
+            GetFCH();
 
         // set initial states;
         exp = passExp;

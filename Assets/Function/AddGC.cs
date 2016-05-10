@@ -21,7 +21,7 @@ public class AddGC : Function {
         backType = 2;
     }
 
-    public override void Build() {
+    protected override void BuildWPsAndLinks() {
         Waypoint retWay = Items.NewWaypoint(true, "U", false);
         AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
         returnWP = retWay;

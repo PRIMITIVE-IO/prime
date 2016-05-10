@@ -44,6 +44,7 @@ public class PrimeEnv : MonoBehaviour {
 
     // INIT Functions;
     void Awake() {
+        // primitives;
         primitiveContainer = new GameObject();
         primitiveContainer.name = "Primitives";
         Settings.InitMaterials(this);
@@ -64,12 +65,14 @@ public class PrimeEnv : MonoBehaviour {
         Time.timeScale = 1f;
         Settings.SetTheme("TRON", cam);
 
+        // load default program;
         program = LoadProgram("Program_RSA.txt");
         program.pgc.InitGC();
         program.pgc.BuildProgram();
         program.pgc.Explode(false, null);
 
         if (!Settings.vrMode) {
+            // camera 2D mode;
             ccD = cam.gameObject.GetComponent<CameraClickAndDrag>();
             ccD.SetOverheadPos();
             ccD.StartCoroutine(ccD.ZoomTo(gameObject, 0));
@@ -85,7 +88,7 @@ public class PrimeEnv : MonoBehaviour {
         loadProg.primeEnv = this;
         return loadProg;
     }
-    
+
     public IOGC HoverHighlight(GameObject target) {
         if (program.executing)
             return null;

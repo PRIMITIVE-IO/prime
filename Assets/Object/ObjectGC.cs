@@ -36,6 +36,14 @@ public class ObjectGC : GraphicalController {
     public Vector3 fromPosition;
     public Vector3 toPosition;
 
+    // Calibration Vars;
+    public float minObjR = 60f * Settings.globalScale;
+    public float minCollapsedObjR = 30f * Settings.globalScale;
+    float objRPad = 60f * Settings.globalScale;
+    public float bigH = 0f;
+    public float aveZ;
+    public float defaultMinObjR = 100f * Settings.globalScale; // default minimum radius from program center to objects;
+
     // INIT Functions;
     void Awake() {
         anchorWP = Items.NewWaypoint(false, "anchorWP", false);
@@ -113,6 +121,38 @@ public class ObjectGC : GraphicalController {
             label.transform.localScale = new Vector3(.01f * sclr, .01f * sclr, .01f * sclr);
         else
             label.transform.localScale = new Vector3(.005f * sclr, .005f * sclr, .005f * sclr);
+
+    }
+
+    public void Retract(Animation passAnim) {
+        EnableColliders(false);
+        fromPosition = transform.localPosition;
+
+        // retract parent OBJ;     
+        if (exp) {
+            if (pubMem.AllCollapsed() && privMem.AllCollapsed()) {
+                // Parent OBJ is fully collapsed and can be set to min radius relative to main;
+                if (exp && pubMem.AllCollapsed() && privMem.AllCollapsed()) 
+                    minObjR = pubMem.toMemR + objRPad;                
+                toPosition = new Vector3(-minObjR * Mathf.Sin(transform.localEulerAngles.y * Mathf.PI / 180f), 0f, -minObjR * Mathf.Cos(transform.localEulerAngles.y * Mathf.PI / 180f));
+            }
+            else {
+                // retract parent OBJ to distance of tallest functionC;
+                toPosition = new Vector3(-(pubMem.toMemR + defaultMinObjR) * Mathf.Sin(transform.localEulerAngles.y * Mathf.PI / 180f), 0f, -(pubMem.toMemR + defaultMinObjR) * Mathf.Cos(transform.localEulerAngles.y * Mathf.PI / 180f));
+               // SetLargestObjR();
+            }
+        }
+        else
+            toPosition = new Vector3(-(exp ? 0 : 1) * minCollapsedObjR * Mathf.Sin(transform.localEulerAngles.y * Mathf.PI / 180f), 0f, -(exp ? 0 : 1) * minCollapsedObjR * Mathf.Cos(transform.localEulerAngles.y * Mathf.PI / 180f));
+
+        if (passAnim != null) {
+            passAnim.lerperList.Add(Retractor);
+            passAnim.onCompleteList.Add(RetractComplete);
+        }
+        else {
+            Retractor(1f);
+            RetractComplete();
+        }
 
     }
 

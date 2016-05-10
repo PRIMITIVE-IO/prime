@@ -22,7 +22,6 @@ public abstract class Monad : GraphicalController {
     public bool baseF;
     public bool multStack = false;
     protected float wayH = .3f * Settings.globalScale;
-    public bool varexpr2 = false;
 
     // State vars;
     public bool exp = true;
@@ -36,7 +35,7 @@ public abstract class Monad : GraphicalController {
         wpsAndLinksGO.transform.SetParent(transform, false);
     }
 
-    public virtual void BuildWPsAndLinks() {
+    protected virtual void BuildWPsAndLinks() {
 
     }
 
@@ -47,7 +46,7 @@ public abstract class Monad : GraphicalController {
         returnTo = wp.parent;
         transform.SetParent(returnTo.transform, false);
         transform.localPosition = new Vector3(returnToWP.transform.localPosition.x, 0f, returnToWP.transform.localPosition.z);
-        transform.localEulerAngles = Vector3.zero;
+        transform.localRotation = Quaternion.identity;
 
         if (returnTo.name == "ADD" || returnTo.name == "SUB" || returnTo.name == "MULT" || returnTo.name == "MOD") {
             if (GetComponent<Function>() && returnTo.inputWPs.IndexOf(wp) == 0 && !multStack) {
@@ -73,14 +72,15 @@ public abstract class Monad : GraphicalController {
                 transform.Translate(Vector3.up * .1f * Settings.globalScale); // drop function down from WP level;
         }
 
-        if (returnWP.myReceiveLink && varexpr2) {
-            // Thread Up;
-            LinkGroup sendReceiveLG = Items.NewLinkGroup("LinkGroup:Internal");
-            sendReceiveLG.transform.SetParent(ioFunct.parentFDGC.transform, false);
-            sendReceiveLG.routeSeq.Add(returnWP);
-            myReturnLGs.Add(sendReceiveLG);
-            ThreadUp(sendReceiveLG, returnToWP);
-        }
+        if (GetComponent<ExprSC>())
+            if (returnWP.myReceiveLink && GetComponent<ExprSC>().varexpr2) {
+                // Thread Up;
+                LinkGroup sendReceiveLG = Items.NewLinkGroup("LinkGroup:Internal");
+                sendReceiveLG.transform.SetParent(ioFunct.parentFDGC.transform, false);
+                sendReceiveLG.routeSeq.Add(returnWP);
+                myReturnLGs.Add(sendReceiveLG);
+                ThreadUp(sendReceiveLG, returnToWP);
+            }
 
         if (GetComponent<CallGC>()) {
             CallGC callF = GetComponent<CallGC>();
@@ -112,8 +112,9 @@ public abstract class Monad : GraphicalController {
     }
 
     public virtual void Show(bool passShow) {
-        if (varexpr2)
-            return;
+        if (GetComponent<ExprSC>())
+            if (GetComponent<ExprSC>().varexpr2)
+                return;
 
         // Show or hide all objects;
         shown = passShow;

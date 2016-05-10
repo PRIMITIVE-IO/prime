@@ -106,10 +106,10 @@ public abstract class Function : Monad {
 
         if (backType == 3) {
             back.flatBases[0].transform.Translate(Vector3.back * LW * .5f);
-            back.flatBases[1].transform.localPosition = new Vector3(inputWPs[1].transform.localPosition.x, 0f, inputWPs[1].transform.localPosition.z);
-            back.flatBases[2].transform.localPosition = new Vector3(LW, 0f, -LW * .5f);
-            back.flatBases[3].transform.localPosition = new Vector3(inputWPs[0].transform.localPosition.x, 0f, inputWPs[0].transform.localPosition.z);
-            back.flatBases[4].transform.localPosition = new Vector3(-LW, 0f, -LW * .5f);
+          //  back.flatBases[1].transform.localPosition = new Vector3(inputWPs[1].transform.localPosition.x, 0f, inputWPs[1].transform.localPosition.z);
+            back.flatBases[1].transform.localPosition = new Vector3(LW, 0f, -LW * .5f);
+           // back.flatBases[3].transform.localPosition = new Vector3(inputWPs[0].transform.localPosition.x, 0f, inputWPs[0].transform.localPosition.z);
+            back.flatBases[2].transform.localPosition = new Vector3(-LW, 0f, -LW * .5f);
         }
 
         Destroy(backGO);
@@ -120,17 +120,9 @@ public abstract class Function : Monad {
         // init colors of machine models;
         SetStates(machineModels, 1, 0);
 
-        //  label = Items.NewText(name, false, 20, TextAnchor.MiddleLeft, true);
-        //  label.transform.SetParent(transform, false);
-        //  label.gameObject.SetActive(false);
-
-        returnWP.OrientName(0);
-
         if (name != "IO")
             foreach (Link l in internalLinks)
                 l.Show(false, false);
-
-
     }
 
     // ACTION Functions;

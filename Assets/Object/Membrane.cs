@@ -174,10 +174,7 @@ public class Membrane : MonoBehaviour {
 
         if (functCList.Count > 0) {
             // Find rotation angles of functions based on final position;
-            if (changed && exp)
-                SetExpFanDeltas();
-            else
-                expFanDeltas = new float[functCList.Count - 1];
+            expFanDeltas = new float[functCList.Count - 1];
             SetFromToFanDeltas();
         }
         else {
@@ -278,7 +275,7 @@ public class Membrane : MonoBehaviour {
 
         passFC.routingWPs[1].transform.SetParent(transform, true);
         passFC.routingWPs[0].transform.SetParent(transform, true);
-        
+
         AlignEscWPs();
         SortMemCondWPs(false);
     }

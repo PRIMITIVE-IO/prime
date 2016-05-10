@@ -40,15 +40,16 @@ public class IOGC : Function {
         totalInp = 0;
     }
 
-    public override void BuildWPsAndLinks() {
+    protected override void BuildWPsAndLinks() {
         // drop route WP;
         AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, -inR - 5f * Settings.globalScale), "I");
 
         // return WP (larger label);
-        AddWaypoint(Items.NewWaypoint(true, "U", true), new Vector3(0f, 0f, inR + 3f * Settings.globalScale), "U");
+        AddWaypoint(Items.NewWaypoint(true, parentFDGC.name, true), new Vector3(0f, 0f, inR + 3f * Settings.globalScale), "U");
         returnWP.labelText.SetFont(System.Convert.ToInt16(40f * Settings.secSizeMult * 10f));
         returnWP.labelText.GetComponent<RectTransform>().localPosition.Set(returnWP.labelText.transform.localPosition.x, 1f * Settings.globalScale, 0f);
         returnWP.Show(true, true, true);
+        returnWP.OrientName(1);
 
         StraightLink mainLink = Items.NewStraightLink(returnWP, inputWPs[0], wpsAndLinksGO.transform);
         internalLinks.Add(mainLink);
@@ -100,12 +101,12 @@ public class IOGC : Function {
         // draw flippers and place in containers;
         ioFlipL = new GameObject();
         ioFlipL.name = "IOFlipL";
-        ioFlipL.transform.parent = baseGO.transform;
+        ioFlipL.transform.SetParent(baseGO.transform, false);
         NewHalf(ioFlipL);
 
         ioFlipR = new GameObject();
         ioFlipR.name = "IOFlipR";
-        ioFlipR.transform.parent = baseGO.transform;
+        ioFlipR.transform.SetParent(baseGO.transform, false);
         NewHalf(ioFlipR);
 
         base.DrawMachinery();
@@ -386,7 +387,7 @@ public class IOGC : Function {
 
         Polygon flatBase = Items.NewPoly(false);
         flatBase.Extrude(skinList, indList, machThick, false);
-        flatBase.transform.parent = addTo.transform;
+        flatBase.transform.SetParent(addTo.transform, false);
         machineModels.Add(flatBase);
 
         flatBase.transform.Translate(Vector3.back * .5f * Settings.globalScale);

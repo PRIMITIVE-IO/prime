@@ -6,7 +6,7 @@ using System.Collections.Generic;
 public class ViveInput : MonoBehaviour {
 
     // Persistent Objects - diU;
-    public GameObject leftController, rightController;    
+    public GameObject leftController, rightController;
     private SteamVR_TrackedObject leftTracker, rightTracker;
     PrimeEnv primeEnv;
 
@@ -273,22 +273,24 @@ public class ViveInput : MonoBehaviour {
                 // object has been released -> complete animation;
                 if (hovIO) {
                     if (hovIO.parentFDGC.name == "main") {
-                        // determine current progress of input slide of PSC;
-                        float totalD = Vector3.Distance(hovIO.sysIOPSC.pgc.closedPosition, hovIO.sysIOPSC.pgc.openPosition);
-                        float curLerp = hovIO.sysIOPSC.pgc.sysIO.transform.localPosition.y / totalD; // exploding;
-                        if (!hovIO.sysIOPSC.pgc.exp)
-                            curLerp = (totalD - hovIO.sysIOPSC.pgc.sysIO.transform.localPosition.y) / totalD; // collapsing;
-
-                        // complete PSC Explode animation;                      
-                        if (curLerp < .1f || (!MovingForward(hovIO.sysIOPSC.pgc.exp) && curLerp < .9f)) {
-                            // revert to start state;
-                            currentAnim = new Animation();
-                            hovIO.sysIOPSC.pgc.Explode(!hovIO.sysIOPSC.pgc.exp, currentAnim);
-                            curLerp = hovIO.sysIOPSC.pgc.sysIO.transform.localPosition.y / totalD; // exploding;
+                        /*
+                            // determine current progress of input slide of PSC;
+                            float totalD = Vector3.Distance(hovIO.sysIOPSC.pgc.closedPosition, hovIO.sysIOPSC.pgc.openPosition);
+                            float curLerp = hovIO.sysIOPSC.pgc.sysIO.transform.localPosition.y / totalD; // exploding;
                             if (!hovIO.sysIOPSC.pgc.exp)
-                                curLerp = (totalD - hovIO.sysIOPSC.pgc.sysIO.transform.localPosition.y) / totalD; // collapsing;                          
-                        }
-                        StartCoroutine(currentAnim.Animate(System.Convert.ToInt32(curLerp * (float)Settings.countDown), Settings.countDown));
+                                curLerp = (totalD - hovIO.sysIOPSC.pgc.sysIO.transform.localPosition.y) / totalD; // collapsing;
+
+                            // complete PSC Explode animation;                      
+                            if (curLerp < .1f || (!MovingForward(hovIO.sysIOPSC.pgc.exp) && curLerp < .9f)) {
+                                // revert to start state;
+                                currentAnim = new Animation();
+                                hovIO.sysIOPSC.pgc.Explode(!hovIO.sysIOPSC.pgc.exp, currentAnim);
+                                curLerp = hovIO.sysIOPSC.pgc.sysIO.transform.localPosition.y / totalD; // exploding;
+                                if (!hovIO.sysIOPSC.pgc.exp)
+                                    curLerp = (totalD - hovIO.sysIOPSC.pgc.sysIO.transform.localPosition.y) / totalD; // collapsing;                          
+                            }
+                            StartCoroutine(currentAnim.Animate(System.Convert.ToInt32(curLerp * (float)Settings.countDown), Settings.countDown));
+                            */
                     }
                     else {
                         // complete FC explode;
@@ -335,7 +337,8 @@ public class ViveInput : MonoBehaviour {
                 }
                 else if (hovObj) {
                     hovObj.Explode(!hovObj.exp, currentAnim);
-                    //   hovObj.parentObjGroup.Retract(hovObj, currentAnim);
+                 //   hovObj.Retract(currentAnim);
+
                 }
             }
         }

@@ -32,13 +32,11 @@ public class CompGC : Function {
         y2 = -varD1 * Mathf.Sqrt(2f);
         x3 = x1 * 2f;
 
-
         totalInp = 2;
     }
 
-    public override void Build() {
+    protected override void BuildWPsAndLinks() {
         float dropD = 10f * Settings.globalScale;
-
         // add waypoints;
         AddWaypoint(Items.NewWaypoint(true, "U", false), Vector3.zero, "U"); // point for return Var;
         AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(-x3, 0f, y1), "I"); // point for LHS Comp;
@@ -101,7 +99,7 @@ public class CompGC : Function {
         // COMPARER;
         GameObject comparerGO = new GameObject();
         comparerGO.name = "Comparer";
-        comparerGO.transform.parent = baseGO.transform;
+        comparerGO.transform.SetParent(baseGO.transform, false);
         comparer = comparerGO.AddComponent<Comparer>();
         comparer.DrawComparer(routingWPs[0].transform.localPosition.x, inputWPs[0].transform.localPosition.x, machThick);
         comparer.transform.localPosition = new Vector3(inputWPs[0].transform.localPosition.x, 0f, inputWPs[0].transform.localPosition.z);

@@ -4,6 +4,7 @@ using System.Collections;
 public abstract class SemanticController : MonoBehaviour {
 
     public string Original = "";
+    public GraphicalController GC;
 
     public void ReCompile(string fromText) {
         //Parser miniParser = new Parser(fromText, 0);

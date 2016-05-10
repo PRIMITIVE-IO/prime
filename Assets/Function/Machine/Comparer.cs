@@ -31,16 +31,16 @@ public class Comparer : MonoBehaviour {
 
         eqBack = Items.NewPoly(false);
         eqBack.Extrude(skinL, indList, h, false);
-        eqBack.transform.parent = transform;
+        eqBack.transform.SetParent(transform, false);
         eqBack.transform.Translate(Vector3.left * x2);
 
         // ()   ();
         ring1 = Items.NewSocket();
-        ring1.transform.parent = transform;
+        ring1.transform.SetParent(transform, false);
         ring1.transform.Translate(Vector3.left * x2 * 2f);
 
         ring2 = Items.NewSocket();
-        ring2.transform.parent = transform;
+        ring2.transform.SetParent(transform, false);
 
         // draw =;
         float equalR = 2.5f * Settings.globalScale;
@@ -50,7 +50,7 @@ public class Comparer : MonoBehaviour {
         Vector3[] pts = new Vector3[2] { new Vector3(-equalR, 0f, equalS), new Vector3(equalR, 0f, equalS) };
         topEq.DrawLine(pts, LW, false, 2);
         topEq.colorList = new Color[5] { Settings.noColor, Settings.backOffColor, Settings.backOnColor, Settings.dimColor, Settings.errorColor };
-        topEq.transform.parent = transform;
+        topEq.transform.SetParent(transform, false);
         topEq.transform.Translate(Vector3.left * x2);
         topEq.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
@@ -58,7 +58,7 @@ public class Comparer : MonoBehaviour {
         pts = new Vector3[2] { new Vector3(-equalR, 0f, -equalS), new Vector3(equalR, 0f, -equalS) };
         botEq.DrawLine(pts, LW, false, 2);
         botEq.colorList = new Color[5] { Settings.noColor, Settings.backOffColor, Settings.backOnColor, Settings.dimColor, Settings.errorColor };
-        botEq.transform.parent = transform;
+        botEq.transform.SetParent(transform, false);
         botEq.transform.Translate(Vector3.left * x2);
         botEq.transform.Translate(Vector3.up * .5f * Settings.globalScale);
 
