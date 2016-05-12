@@ -23,7 +23,7 @@ public class PrimeEnv : MonoBehaviour {
 
     // Shaders and Materials Declared in Unity;
     public Shader mainShader, transShader;
-    public Material paperMat, shade1TMat, mainFontMat;
+    public Material mainFontMat;
 
     // Camera Vars;
     public Camera cam;  // declared in Unity;

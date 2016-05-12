@@ -337,7 +337,7 @@ public class ViveInput : MonoBehaviour {
                 }
                 else if (hovObj) {
                     hovObj.Explode(!hovObj.exp, currentAnim);
-                 //   hovObj.Retract(currentAnim);
+                    hovObj.Retract(currentAnim);
 
                 }
             }
@@ -363,7 +363,7 @@ public class ViveInput : MonoBehaviour {
             }
             else if (hovObj) {
                 // set Obj explode state to wand angle bewteen closed and open;
-                //        currentAnim.Lerp(WandLerp(controllerTrans, hovObj.parentObjGroup.transform.TransformPoint(hovObj.fromPosition), hovObj.parentObjGroup.transform.TransformPoint(hovObj.toPosition)));
+                currentAnim.Lerp(WandLerp(controllerTrans, hovObj.osc.psc.transform.TransformPoint(hovObj.fromPosition), hovObj.osc.psc.transform.TransformPoint(hovObj.toPosition)));
 
                 // track motion of want to determine forward or reverse motion;
                 movingAve[currPlace] = Vector3.Distance(hovObj.fromPosition, hovObj.transform.localPosition);

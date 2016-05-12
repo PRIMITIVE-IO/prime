@@ -46,10 +46,14 @@ public class Nucleus : MonoBehaviour {
 
         BoxCollider boxCol = Items.AddBoxCollider(gameObject);
         boxCol.size = new Vector3(nucR * 1.5f, nucR * .5f, nucR * 1.5f);
+        
+    }
 
+    public void BuildNucData() {
         // load data;
         foreach (ValDeclSC v in parentObj.osc.Vals)
             BuildData(v);
+
     }
 
     // ACTION Functions;

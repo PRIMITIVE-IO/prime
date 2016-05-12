@@ -77,12 +77,12 @@ public class Membrane : MonoBehaviour {
         AddEdgeRing(0);
 
         intMemLWP = Items.NewWaypoint(false, "intMemLWP", false);
-        intMemLWP.transform.parent = transform;
+        intMemLWP.transform.SetParent(transform, false);
         memCondWPs.Add(intMemLWP);
         intMemLWP.parentMem = this;
 
         intMemRWP = Items.NewWaypoint(false, "intMemRWP", false);
-        intMemRWP.transform.parent = transform;
+        intMemRWP.transform.SetParent(transform, false);
         memCondWPs.Add(intMemRWP);
         intMemRWP.parentMem = this;
 

@@ -310,9 +310,6 @@ public static class Settings {
                 secFontColor = Color.black;
                 secSizeMult = 1f;
 
-                backMat = primeEnv.paperMat;
-                mainMat = primeEnv.shade1TMat;
-
                 break;
             case "L33T":
                 // h4ck3r;

@@ -68,9 +68,10 @@ public class ObjectGC : GraphicalController {
         // build priv mem;
         privMem.BuildMem();
         privMem.LinkPrivPub();
+        privMem.Explode(false, false, null);
 
         // build nucleus;
-        nucleus.Build();
+        nucleus.BuildNucData();
 
     }
 
@@ -132,18 +133,18 @@ public class ObjectGC : GraphicalController {
         if (exp) {
             if (pubMem.AllCollapsed() && privMem.AllCollapsed()) {
                 // Parent OBJ is fully collapsed and can be set to min radius relative to main;
-                if (exp && pubMem.AllCollapsed() && privMem.AllCollapsed()) 
-                    minObjR = pubMem.toMemR + objRPad;                
-                toPosition = new Vector3(-minObjR * Mathf.Sin(transform.localEulerAngles.y * Mathf.PI / 180f), 0f, -minObjR * Mathf.Cos(transform.localEulerAngles.y * Mathf.PI / 180f));
+                if (exp && pubMem.AllCollapsed() && privMem.AllCollapsed())
+                    minObjR = pubMem.toMemR + objRPad;
+                toPosition = new Vector3(-minObjR * Mathf.Sin(transform.localEulerAngles.y * Mathf.PI / 180f), transform.localPosition.y, -minObjR * Mathf.Cos(transform.localEulerAngles.y * Mathf.PI / 180f));
             }
             else {
                 // retract parent OBJ to distance of tallest functionC;
-                toPosition = new Vector3(-(pubMem.toMemR + defaultMinObjR) * Mathf.Sin(transform.localEulerAngles.y * Mathf.PI / 180f), 0f, -(pubMem.toMemR + defaultMinObjR) * Mathf.Cos(transform.localEulerAngles.y * Mathf.PI / 180f));
-               // SetLargestObjR();
+                toPosition = new Vector3(-(pubMem.toMemR + defaultMinObjR) * Mathf.Sin(transform.localEulerAngles.y * Mathf.PI / 180f), transform.localPosition.y, -(pubMem.toMemR + defaultMinObjR) * Mathf.Cos(transform.localEulerAngles.y * Mathf.PI / 180f));
+                // SetLargestObjR();
             }
         }
         else
-            toPosition = new Vector3(-(exp ? 0 : 1) * minCollapsedObjR * Mathf.Sin(transform.localEulerAngles.y * Mathf.PI / 180f), 0f, -(exp ? 0 : 1) * minCollapsedObjR * Mathf.Cos(transform.localEulerAngles.y * Mathf.PI / 180f));
+            toPosition = new Vector3(-(exp ? 0f : 1f) * minCollapsedObjR * Mathf.Sin(transform.localEulerAngles.y * Mathf.PI / 180f), transform.localPosition.y, -(exp ? 0f : 1f) * minCollapsedObjR * Mathf.Cos(transform.localEulerAngles.y * Mathf.PI / 180f));
 
         if (passAnim != null) {
             passAnim.lerperList.Add(Retractor);
