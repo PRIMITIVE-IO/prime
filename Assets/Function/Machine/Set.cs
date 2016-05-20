@@ -21,7 +21,7 @@ public class Set : MonoBehaviour {
         float varD1 = Settings.varD1;
         // ();
         ring1 = Items.NewSocket();
-        ring1.transform.parent = transform;
+        ring1.transform.SetParent(transform, false);
         ring1.transform.Translate(Vector3.back * varD1);
 
         // <=( ;
@@ -40,8 +40,8 @@ public class Set : MonoBehaviour {
         skinList[3 + side2] = new Vector3(-arrW, 0f, -varD1 * .7f);
         skinList[4 + side2] = new Vector3(-arrW, 0f, -arrW);
 
-        arrow.Extrude(skinList, arrow.Delauny2D(skinList), Function.machThick, false);
-        arrow.transform.parent = transform;
+        arrow.Extrude(skinList, arrow.Delauny2D(skinList), ExprListGC.machThick, false);
+        arrow.transform.SetParent(transform, false);
 
     }
 
@@ -71,7 +71,7 @@ public class Set : MonoBehaviour {
         //if(trit2.parent.tritArr.IndexOf(trit2) == trit2.parent.tritArr.Count - 1) {
         //    // last bit in anding process;
         //    if (trit2.parent.parentWay && trit2.parent.parentWay.parFunct) {
-        //        trit2.parent.parentWay.parent.GetComponent<Function>().Return();
+        //        trit2.parent.parentWay.parent.GetComponent<ExprListGC>().Return();
         //    }
         //}
 

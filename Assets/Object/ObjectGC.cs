@@ -3,7 +3,7 @@ using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
 
-/* ObjectGCECT: Object that contains two Membranes for function interaction and a Nucleus for data storage.
+/* OBJECT: Object that contains two Membranes for function interaction and a Nucleus for data storage.
  * Modeled after Eukaryotic cell ((o))
  * Cloned Objects stack on one another to simulate base and iterations of OOP objects;
  */
@@ -52,6 +52,8 @@ public class ObjectGC : GraphicalController {
     }
 
     public void BuildPublicObject() {
+        shown = true;
+
         // build pub mem;
         pubMem.BuildMem();
 

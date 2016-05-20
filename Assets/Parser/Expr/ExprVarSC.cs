@@ -8,6 +8,8 @@ public class ExprVarSC : ExprSC {
     public string ID;
     public string Scope;
     public bool scoped = false;
+    public bool zeroArg = false;
+
     //note. It is probably impossible to reference a 0 argument function without using parens. 
     // it should not be like this. fix later.
 

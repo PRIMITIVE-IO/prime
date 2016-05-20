@@ -2,7 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 
-public class AddGC : Function {
+public class AddGC : ExprListGC {
 
     // Persistent Objects;
     GameObject adder;
@@ -27,12 +27,12 @@ public class AddGC : Function {
         returnWP = retWay;
         AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
 
-        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], wpsAndLinksGO.transform);
         internalLinks.Add(sL);
         sL.Show(false, false);
         inputWPs[1].myReceiveLink = sL;
 
-        sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        sL = Items.NewStraightLink(returnWP, inputWPs[1], wpsAndLinksGO.transform);
         shiftLinks.Add(sL);
         sL.Show(false, false);
     }
@@ -95,7 +95,7 @@ public class AddGC : Function {
 
         Polygon plus = Items.NewPoly(false);
         plus.Draw3DPoly(skinList, indList);
-        plus.transform.parent = newAdder.transform;
+        plus.transform.SetParent(newAdder.transform, false);
         plus.colorList = new Color[5] { Settings.noColor, Settings.backOffColor, Settings.backOnColor, Settings.dimColor, Settings.errorColor };
         plus.transform.Translate(Vector3.back * varD1 * .5f);
         plus.transform.Translate(Vector3.up * .5f * Settings.globalScale);
@@ -105,18 +105,18 @@ public class AddGC : Function {
         GameObject setGO = new GameObject();
         setGO.name = "Set";
         set = setGO.AddComponent<Set>();
-        set.transform.parent = newAdder.transform;
+        set.transform.SetParent(newAdder.transform, false);
 
         // draw CARRIER;
         GameObject carrierGO = new GameObject();
         carrierGO.name = "Carrier";
-        carrierGO.transform.parent = newAdder.transform;
+        carrierGO.transform.SetParent(newAdder.transform, false);
         carry = carrierGO.AddComponent<Carry>();
         carry.transform.Translate(Vector3.forward * varD1 * .5f);
         set.carry = carry;
         set.parent = this;
 
-        newAdder.transform.parent = baseGO.transform;
+        newAdder.transform.SetParent(baseGO.transform, false);
         return newAdder;
     }
 

@@ -110,7 +110,7 @@ public class LinkGroup : GraphicalController {
 
     }
 
-    public void LinkCallToVal(CallGC cf, HoldGC vd) {
+    public void LinkCallToVal(CallGC cf, ValDeclGC vd) {
         caller = cf;
 
         // RELINK
@@ -121,7 +121,7 @@ public class LinkGroup : GraphicalController {
         Waypoint newEsc = Items.NewWaypoint(false, "escVar", false);
         newEsc.escUp = false;
         newEsc.toNuc = true;
-        newEsc.transform.parent = parentMem.transform;
+        newEsc.transform.SetParent(parentMem.transform, false);
         parentMem.escWPs.Add(newEsc);
         newEsc.myEscPair = cf.returnWP;
         //   AddCirc(newEsc, parentMem.parentObj);
@@ -273,7 +273,7 @@ public class LinkGroup : GraphicalController {
     public void Show(bool passShow) {
         shown = passShow;
         foreach (Link l in links) {
-            if (l.GetObjOrGroupContainer(l.transform).tag == "ObjectGCECT") {
+            if (l.GetObjOrGroupContainer(l.transform).tag == "OBJECT") {
                 if (!shown || l.GetObjOrGroupContainer(l.transform).GetComponent<ObjectGC>().exp)
                     l.Show(passShow, false); // show/hide if parent is Object and exp or !shown;
             }

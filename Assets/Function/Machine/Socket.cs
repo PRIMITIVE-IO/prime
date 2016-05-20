@@ -8,7 +8,7 @@ public class Socket : Polygon {
 
     void Start() {
         if (type == "INT")
-            DrawRing(Settings.varD1 / 3f, Settings.varD1 / 3f - 1f * Settings.globalScale, 1f, Function.machThick);
+            DrawRing(Settings.varD1 / 3f, Settings.varD1 / 3f - 1f * Settings.globalScale, 1f, ExprListGC.machThick);
         else if (type == "FLOAT") {
 
 

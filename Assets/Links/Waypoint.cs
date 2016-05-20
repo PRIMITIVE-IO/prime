@@ -93,12 +93,12 @@ public class Waypoint : MonoBehaviour {
 
         arcR = Items.NewPoly(false);
         arcR.DrawRing(r + LW, r, .25f, 0f);
-        arcR.transform.parent = transform;
+        arcR.transform.SetParent(transform, false);
         arcR.transform.localPosition = Vector3.zero;
 
         arcL = Items.NewPoly(false);
         arcL.DrawRing(r + LW, r, .25f, 0f);
-        arcL.transform.parent = transform;
+        arcL.transform.SetParent(transform, false);
         arcL.transform.localPosition = Vector3.zero;
     }
 

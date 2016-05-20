@@ -144,7 +144,7 @@ public class ProgramGC : MonoBehaviour {
     public void ClearInstances(bool keepTally) {
         // clear out all FC instances in each Obj;
         ObjectGC tempObj;
-        Function tempF;
+        ExprListGC tempF;
         List<FunctionDeclGC> objFCs;
         foreach (ObjectSC osc in psc.Objects) {
             tempObj = osc.ogc;
@@ -154,7 +154,7 @@ public class ProgramGC : MonoBehaviour {
             foreach (FunctionDeclGC fC in objFCs)
                 foreach (Monad mon in fC.monadList)
                     if (mon.shown && mon.tag == "FUNCT") {
-                        tempF = mon.GetComponent<Function>();
+                        tempF = mon.GetComponent<ExprListGC>();
                         tempF.StopCycle();
                         foreach (GameObject go in tempF.Clones)
                             Destroy(go);
@@ -177,13 +177,13 @@ public class ProgramGC : MonoBehaviour {
                 foreach (Monad mon in fC.monadList)
                     if (mon.shown && mon.tag == "FUNCT")
                         for (int jj = 0; jj < fC.tally; jj++)
-                            mon.GetComponent<Function>().SmartClone();
+                            mon.GetComponent<ExprListGC>().SmartClone();
 
             foreach (FunctionDeclGC fC in tempObj.privMem.functCList)
                 foreach (Monad mon in fC.monadList)
                     if (mon.shown && mon.tag == "FUNCT")
                         for (int jj = 0; jj < fC.tally; jj++)
-                            mon.GetComponent<Function>().SmartClone();
+                            mon.GetComponent<ExprListGC>().SmartClone();
 
         }
     }

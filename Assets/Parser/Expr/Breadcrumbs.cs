@@ -106,8 +106,8 @@ public class Breadcrumbs {
         errMt = 10f / 360f;
         total = 350f;
         errText.gameObject.SetActive(true);
-        if (Object(Count - 1).GetComponent<Function>())
-            errText.Set(errText.text.ToString() + Object(Count - 1).GetComponent<Function>().ioFunct.parentFDGC.name.ToString());
+        if (Object(Count - 1).GetComponent<ExprListGC>())
+            errText.Set(errText.text.ToString() + Object(Count - 1).GetComponent<ExprListGC>().ioFunct.parentFDGC.name.ToString());
         circ.curPrct = 1f - errMt;
     }
 

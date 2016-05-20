@@ -3,7 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-public class IOGC : Function {
+public class IOGC : ExprListGC {
 
     // Persistent Objects;
     GameObject ioFlipL, ioFlipR;
@@ -61,11 +61,11 @@ public class IOGC : Function {
         AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(inR, 0f, inR + 5f * Settings.globalScale), "O");
 
         // L and R entry links;
-        StraightLink entryLink = Items.NewStraightLink(routingWPs[0], returnWP, transform);
+        StraightLink entryLink = Items.NewStraightLink(routingWPs[0], returnWP, wpsAndLinksGO.transform);
         entryLink.Show(false, false);
         entryLinksL[0] = entryLink;
 
-        entryLink = Items.NewStraightLink(routingWPs[1], returnWP, transform);
+        entryLink = Items.NewStraightLink(routingWPs[1], returnWP, wpsAndLinksGO.transform);
         entryLink.Show(false, false);
         entryLinksR[0] = entryLink;
 
@@ -74,11 +74,11 @@ public class IOGC : Function {
         AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(inR, 0f, inR + 8f * Settings.globalScale), "O");
 
         // recursive entry links (Straight);
-        entryLink = Items.NewStraightLink(routingWPs[2], routingWPs[0], transform);
+        entryLink = Items.NewStraightLink(routingWPs[2], routingWPs[0], wpsAndLinksGO.transform);
         entryLink.Show(false, false);
         entryLinksL[1] = entryLink;
 
-        entryLink = Items.NewStraightLink(routingWPs[3], routingWPs[1], transform);
+        entryLink = Items.NewStraightLink(routingWPs[3], routingWPs[1], wpsAndLinksGO.transform);
         entryLink.Show(false, false);
         entryLinksR[1] = entryLink;
 
@@ -87,11 +87,11 @@ public class IOGC : Function {
         AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(inR, 0f, inR + 10f * Settings.globalScale), "O");
 
         // External entry links (Striaight);
-        entryLink = Items.NewStraightLink(routingWPs[4], routingWPs[2], transform);
+        entryLink = Items.NewStraightLink(routingWPs[4], routingWPs[2], wpsAndLinksGO.transform);
         entryLink.Show(false, false);
         entryLinksL[2] = entryLink;
 
-        entryLink = Items.NewStraightLink(routingWPs[5], routingWPs[3], transform);
+        entryLink = Items.NewStraightLink(routingWPs[5], routingWPs[3], wpsAndLinksGO.transform);
         entryLink.Show(false, false);
         entryLinksR[2] = entryLink;
 
@@ -145,7 +145,7 @@ public class IOGC : Function {
         StartCoroutine(SetState(1, Settings.realCountDown));
         //if (returnLinks.Count > 0)
         //{
-        //    returnWP.transform.parent = returnLinks[0].transform;
+        //    returnWP.transform.SetParent(returnLinks[0].transform;
         //    returnWP.SendVec(Settings.countDown * Settings.longDMult);
         //}
 

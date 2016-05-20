@@ -7,15 +7,15 @@ using System;
 /* FUNCTION is base class for all function types; 
  * Extends from Monad;
  * Extended by: IO, Call, Hold, Comp, Add, Mult, etc..;
- * Function has base geometry and "machine" geometry for animation purposes;
- * Function functions include solve, return, and integration functions;
+ * ExprListGC has base geometry and "machine" geometry for animation purposes;
+ * ExprListGC functions include solve, return, and integration functions;
  */
 
-public abstract class Function : Monad {
+public abstract class ExprListGC : Monad {
 
     // Persistent Objects;
     // Objects that build function;
-    public SemanticController SC;
+
     protected List<Polygon> outlineModels = new List<Polygon>(); // container of outline models in funct for lighting;
     public List<Polygon> backModels = new List<Polygon>(); // container for back models;
     protected List<Polygon> OpList = new List<Polygon>(); // container of operation gameobjects;
@@ -53,12 +53,39 @@ public abstract class Function : Monad {
 
     // INIT Functions;
     public override void Build() {
+        shown = true;
         InitContGOs();
         BuildWPsAndLinks();
         DrawBase();
         DrawMachinery();
         StartCoroutine(SetState(1, 0));
 
+    }
+
+   public virtual void Dstroy() {
+        Destroy(baseGO);
+        Destroy(wpsAndLinksGO);
+        Destroy(CloneParent);
+
+        baseGO = null;
+        wpsAndLinksGO = null;
+        CloneParent = null;
+
+        inputWPs.Clear();
+        routingWPs.Clear();
+        returnWP = null;
+
+        myReturnLGs.Clear();
+        mySendLGs.Clear();
+
+        outlineModels.Clear();
+        backModels.Clear();
+        OpList.Clear();
+        machineModels.Clear();
+        internalLinks.Clear();
+        shiftLinks.Clear();
+
+        Clones.Clear();
     }
 
     public void InitContGOs() {

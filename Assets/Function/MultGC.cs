@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
 
-public class MultGC : Function {
+public class MultGC : ExprListGC {
 
     Polygon mult;
     Socket ring;
@@ -17,7 +17,7 @@ public class MultGC : Function {
     // INIT Functions;
     public MultGC() {
         backType = 2;
-       
+
     }
 
     protected override void BuildWPsAndLinks() {
@@ -26,12 +26,12 @@ public class MultGC : Function {
         returnWP = retWay;
         AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
 
-        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], wpsAndLinksGO.transform);
         internalLinks.Add(sL);
         sL.Show(false, false);
         inputWPs[1].myReceiveLink = sL;
 
-        sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        sL = Items.NewStraightLink(returnWP, inputWPs[1], wpsAndLinksGO.transform);
         shiftLinks.Add(sL);
         sL.Show(false, false);
     }
@@ -39,12 +39,12 @@ public class MultGC : Function {
     public override void DrawMachinery() {
         mult = Items.NewPoly(false);
         mult.DrawCirc(1f * Settings.globalScale, 1f, 0f);
-        mult.transform.parent = baseGO.transform;
+        mult.transform.SetParent(baseGO.transform, false);
         mult.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -Settings.varD1 * .5f);
         OpList.Add(mult);
 
         ring = Items.NewSocket();
-        ring.transform.parent = baseGO.transform;
+        ring.transform.SetParent(baseGO.transform, false);
         ring.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1);
         machineModels.Add(ring);
 
@@ -176,7 +176,7 @@ public class MultGC : Function {
 
         for (int ii = 0; ii < data2.tritArr.Count; ii++) {
             data1.tritArr.Insert(0, data2.tritArr[ii]);
-            data2.tritArr[ii].transform.parent = data1.transform;
+            data2.tritArr[ii].transform.SetParent(data1.transform, false);
             data2.tritArr[ii].parent = data1;
             data1.dataArr.Insert(0, 0);
         }

@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.UI;
 
-public class CallGC : Function {
+public class CallGC : ExprListGC {
 
     // Persistent Objects;
     // External;
@@ -11,7 +11,7 @@ public class CallGC : Function {
                             // public Text label;
 
     // Waypoints;
-    public Waypoint escapeWP; // WP at edge of Public membrane;
+    //public Waypoint escapeWP; // WP at edge of Public membrane;
     public Waypoint intObWP; // WP between this ObjectGC and other ObjectGC at Pub mem radius;
 
     // Links;
@@ -36,19 +36,50 @@ public class CallGC : Function {
 
     // INIT Functions;
     public override void Build() {
-        if (GetComponent<ExprSC>()) {
-            if (GetComponent<ExprSC>().varexpr2) {
-                // link var to param in IO thru LG;
-                //foreach (Waypoint wp in ioFunct.inputWPs)
-                //LinkIOInputToVar(wp, monadList[parent].inputWPs[ind]);
-                return;
-            }
+        if (GetComponent<CallSC>().Children[0].GetComponent<ExprVarSC>().zeroArg) {
+            // link var to param in IO thru LG;
+            //foreach (Waypoint wp in ioFunct.inputWPs)
+            //LinkIOInputToVar(wp, monadList[parent].inputWPs[ind]);
+            return;
         }
+
+        shown = true;
+        InitContGOs();
+        BuildWPsAndLinks();
 
         CallSC callSC = (CallSC)SC;
         AddInpWPs(callSC.Children.Count - 1);
 
-        base.Build();
+        DrawBase();
+        DrawMachinery();
+        StartCoroutine(SetState(1, 0));
+    }
+
+    public override void Dstroy() {
+        Destroy(baseGO);
+        Destroy(wpsAndLinksGO);
+        Destroy(CloneParent);
+
+        baseGO = null;
+        wpsAndLinksGO = null;
+        CloneParent = null;
+
+        inputWPs.Clear();
+
+        returnWP = null;
+
+        myReturnLGs.Clear();
+        mySendLGs.Clear();
+
+        outlineModels.Clear();
+        backModels.Clear();
+        OpList.Clear();
+        machineModels.Clear();
+        internalLinks.Clear();
+        shiftLinks.Clear();
+
+        Clones.Clear();
+
     }
 
     protected override void BuildWPsAndLinks() {
@@ -69,12 +100,12 @@ public class CallGC : Function {
         AddWaypoint(Items.NewWaypoint(true, "I", false), Vector3.zero, "I");
         inputWPs[0].gameObject.SetActive(false);
 
-        StraightLink sL = Items.NewStraightLink(returnWP, routingWPs[0], transform);
+        StraightLink sL = Items.NewStraightLink(returnWP, routingWPs[0], wpsAndLinksGO.transform);
         internalLinks.Add(sL);
         routingWPs[0].myReceiveLink = sL;
 
-        escLink1 = Items.NewStraightLink(routingWPs[0], routingWPs[1], transform);
-        escLink2 = Items.NewStraightLink(routingWPs[1], routingWPs[0], transform); // second link that is temporarily linked back to [0];
+        escLink1 = Items.NewStraightLink(routingWPs[0], routingWPs[1], wpsAndLinksGO.transform);
+        escLink2 = Items.NewStraightLink(routingWPs[1], routingWPs[0], wpsAndLinksGO.transform); // second link that is temporarily linked back to [0];
 
         routingWPs[0].myEscLink = escLink1;
         routingWPs[1].myEscLink = escLink2;
@@ -103,7 +134,7 @@ public class CallGC : Function {
         int[] ind = new int[6] { 0, 1, 3, 2, 3, 1 };
 
         spinner.Extrude(verts, ind, .7f * Settings.globalScale, false);
-        spinner.transform.parent = baseGO.transform;
+        spinner.transform.SetParent(baseGO.transform, false);
         spinner.transform.localPosition = new Vector3(0f, 0f, -varD1 * .5f);
 
         machineModels.Add(spinner);

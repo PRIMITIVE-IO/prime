@@ -4,7 +4,6 @@ using System.Collections.Generic;
 
 public abstract class Monad : GraphicalController {
 
-    public Monad returnTo; // the destination for the return value (parent function);
     public Waypoint returnWP;
     public List<Waypoint> inputWPs = new List<Waypoint>(); // list of input waypoints (from top -> down);
     protected GameObject wpsAndLinksGO;
@@ -36,44 +35,47 @@ public abstract class Monad : GraphicalController {
     }
 
     protected virtual void BuildWPsAndLinks() {
-
+        // overriden;
     }
 
     // ACTION Functions;
     public void AttachTo(Waypoint wp) {
         // Attach function to return and wp;
         returnToWP = wp;
-        returnTo = wp.parent;
-        transform.SetParent(returnTo.transform, false);
         transform.localPosition = new Vector3(returnToWP.transform.localPosition.x, 0f, returnToWP.transform.localPosition.z);
-        transform.localRotation = Quaternion.identity;
+        
+        if (transform.parent.GetComponent<ExprListGC>()) {
+            if (transform.parent.GetComponent<ExprListGC>().backType == 2) {
+                if (GetComponent<ExprListGC>() && transform.parent.GetComponent<ExprListGC>().inputWPs.IndexOf(wp) == 0 && !multStack) {
+                    // parathentical shift;
+                    shifted = true;
+                    transform.Translate(Vector3.left * 15f * Settings.globalScale);
+                    transform.Translate(Vector3.back * 7.5f * Settings.globalScale);
 
-        if (returnTo.name == "ADD" || returnTo.name == "SUB" || returnTo.name == "MULT" || returnTo.name == "MOD") {
-            if (GetComponent<Function>() && returnTo.inputWPs.IndexOf(wp) == 0 && !multStack) {
-                // parathentical shift;
-                shifted = true;
-                transform.Translate(Vector3.left * 15f * Settings.globalScale);
-                transform.Translate(Vector3.back * 7.5f * Settings.globalScale);
+                    transform.parent.GetComponent<ExprListGC>().shiftLinks[0].To = returnWP;
 
-                returnTo.GetComponent<Function>().shiftLinks[0].To = returnWP;
+                    returnWP.myReceiveLink = transform.parent.GetComponent<ExprListGC>().shiftLinks[0];
+                    returnWP.mySendLinks.Add(transform.parent.GetComponent<ExprListGC>().shiftLinks[0]);
+                }
+                else
+                    transform.Translate(Vector3.up * .1f * Settings.globalScale); // drop function down from WP level;
 
-                returnWP.myReceiveLink = returnTo.GetComponent<Function>().shiftLinks[0];
-                returnWP.mySendLinks.Add(returnTo.GetComponent<Function>().shiftLinks[0]);
             }
-            else
-                transform.Translate(Vector3.up * .1f * Settings.globalScale); // drop function down from WP level;
+            else if (transform.parent.GetComponent<CompGC>()) {
+                returnWP.myReceiveLink = returnToWP.myReceiveLink;
+                returnToWP.myReceiveLink.To = returnWP;
 
-        }
-        else if (returnTo.name == "COMP") {
-            returnWP.myReceiveLink = returnToWP.myReceiveLink;
-            returnToWP.myReceiveLink.To = returnWP;
-
-            if (returnTo.inputWPs.IndexOf(returnToWP) < 2)
-                transform.Translate(Vector3.up * .1f * Settings.globalScale); // drop function down from WP level;
+                if (transform.parent.GetComponent<ExprListGC>().inputWPs.IndexOf(returnToWP) < 2)
+                    transform.Translate(Vector3.up * .1f * Settings.globalScale); // drop function down from WP level;
+            }
         }
 
-        if (GetComponent<ExprSC>())
-            if (returnWP.myReceiveLink && GetComponent<ExprSC>().varexpr2) {
+        bool doo = true;
+        if (GetComponent<CallSC>())
+            doo = !GetComponent<CallSC>().Children[0].GetComponent<ExprVarSC>().zeroArg;
+
+        if (GetComponent<ExprSC>()) {
+            if (doo && returnWP.myReceiveLink) {
                 // Thread Up;
                 LinkGroup sendReceiveLG = Items.NewLinkGroup("LinkGroup:Internal");
                 sendReceiveLG.transform.SetParent(ioFunct.parentFDGC.transform, false);
@@ -81,8 +83,9 @@ public abstract class Monad : GraphicalController {
                 myReturnLGs.Add(sendReceiveLG);
                 ThreadUp(sendReceiveLG, returnToWP);
             }
+        }
 
-        if (GetComponent<CallGC>()) {
+        if (doo && GetComponent<CallGC>()) {
             CallGC callF = GetComponent<CallGC>();
             FunctionDeclGC parentFC = ioFunct.parentFDGC;
             callF.escLink1.transform.SetParent(parentFC.transform, true);
@@ -112,8 +115,8 @@ public abstract class Monad : GraphicalController {
     }
 
     public virtual void Show(bool passShow) {
-        if (GetComponent<ExprSC>())
-            if (GetComponent<ExprSC>().varexpr2)
+        if (GetComponent<CallSC>())
+            if (GetComponent<CallSC>().Children[0].GetComponent<ExprVarSC>().zeroArg)
                 return;
 
         // Show or hide all objects;
@@ -178,18 +181,18 @@ public abstract class Monad : GraphicalController {
         else
             return 1;
 
-        if (GetComponent<Function>()) {
-            Function tempF = GetComponent<Function>();
+        if (GetComponent<ExprListGC>()) {
+            ExprListGC tempF = GetComponent<ExprListGC>();
             if (tempF.myReturnLGs.Count > 0) {
                 int[] lengthArr = new int[tempF.myReturnLGs.Count];
                 for (int ii = 0; ii < tempF.myReturnLGs.Count; ii++)
-                    lengthArr[ii] = tempF.returnTo.GetLongestRoute() + 1; // this is not correct;
+                    lengthArr[ii] = tempF.transform.parent.GetComponent<Monad>().GetLongestRoute() + 1; // this is not correct;
                 return Mathf.Max(lengthArr);
             }
         }
 
-        if (returnTo)
-            return returnTo.GetLongestRoute() + 1;
+        if (transform.parent)
+            return transform.parent.GetComponent<Monad>().GetLongestRoute() + 1;
 
         return 1;
     }

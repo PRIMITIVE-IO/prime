@@ -32,7 +32,7 @@ public class PrimeEnv : MonoBehaviour {
 
     // Selection Vars;
     public ObjectGC selectedObjectGC;
-    public Function selectedFunction;
+    public ExprListGC selectedFunction;
     public Vector selectedVec;
     public Waypoint selectedWP;
     Ray ray;
@@ -108,7 +108,7 @@ public class PrimeEnv : MonoBehaviour {
             return hovTarget;
         }
 
-        Function tempFunct = GetFunct(target);
+        ExprListGC tempFunct = GetFunct(target);
         if (tempFunct.name == "IO") {
             hovTarget = (IOGC)tempFunct;
             hovTarget.parentFDGC.Highlight(2);
@@ -138,10 +138,10 @@ public class PrimeEnv : MonoBehaviour {
     }
 
     // FIND Functions;
-    Function GetFunct(GameObject target) {
+    ExprListGC GetFunct(GameObject target) {
         switch (target.tag) {
             case "FUNCT":
-                return target.GetComponent<Function>();
+                return target.GetComponent<ExprListGC>();
             case "LINK":
                 return null;
             case "PRIMEENV":
@@ -155,7 +155,7 @@ public class PrimeEnv : MonoBehaviour {
         // find parent that is a primary type (Funct/Obj/Data etc) and select it;
         switch (target.tag) {
             case "FUNCT":
-                selectedFunction = target.transform.GetComponent<Function>();
+                selectedFunction = target.transform.GetComponent<ExprListGC>();
                 if (selectedFunction.ioFunct.parentFDGC.name == "main") {
                     CE.Close();
                     if (program.pgc.exp)
@@ -171,7 +171,7 @@ public class PrimeEnv : MonoBehaviour {
 
                 StartCoroutine(ccD.ZoomTo(selectedFunction.ioFunct.parentFDGC.gameObject, Settings.camCD));
                 break;
-            case "ObjectGCECT":
+            case "OBJECT":
                 selectedObjectGC = target.transform.GetComponent<ObjectGC>();
                 selectedObjectGC.SetState(2, Settings.countDown);
                 ccD.StartCoroutine(ccD.ZoomTo(selectedObjectGC.gameObject, Settings.camCD));

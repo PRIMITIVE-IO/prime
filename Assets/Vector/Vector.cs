@@ -22,8 +22,8 @@ public class Vector : Monad {
 
     public void Build() {
         Waypoint attachWP = null;//monadList[parent].inputWPs[ind];
-      //  if (monadList[parent].GetComponent<Function>())
-       //     monadList[parent].GetComponent<Function>().varList.Add(this);
+      //  if (monadList[parent].GetComponent<ExprListGC>())
+       //     monadList[parent].GetComponent<ExprListGC>().varList.Add(this);
 
         if (attachWP.childFunct)
             attachWP.childFunct.AutoDestroy();

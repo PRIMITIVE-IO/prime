@@ -61,6 +61,7 @@ public class FunctionDeclGC : GraphicalController {
 
     // INIT Functions;    
     public void BuildFunction() {
+        shown = true;
         ioFunct.Build();
         ioFunct.StartCoroutine(ioFunct.Toggle(true, 0));
         //  Dictionary<ExprSC, int> placement = new Dictionary<ExprSC, int>();
@@ -84,6 +85,8 @@ public class FunctionDeclGC : GraphicalController {
 
         urWPCont = new GameObject();
         ulWPCont = new GameObject();
+        urWPCont.name = "UR_wpCont";
+        ulWPCont.name = "UL_wpCont";
         urWPCont.transform.SetParent(transform, false);
         ulWPCont.transform.SetParent(transform, false);
 
@@ -159,6 +162,8 @@ public class FunctionDeclGC : GraphicalController {
     void LowerMemIntegration() {
         lrWPCont = new GameObject();
         llWPCont = new GameObject();
+        lrWPCont.name = "LR_wpCont";
+        llWPCont.name = "LL_wpCont";
         lrWPCont.transform.SetParent(transform, false);
         llWPCont.transform.SetParent(transform, false);
 
@@ -181,15 +186,15 @@ public class FunctionDeclGC : GraphicalController {
         routingWPs[2].myParentIO = ioFunct;
         routingWPs[3].myParentIO = ioFunct;
 
-        routingWPs[2].transform.SetParent(parentMem.transform, false);
-        routingWPs[3].transform.SetParent(parentMem.transform, false);
+        routingWPs[2].transform.SetParent(parentMem.wpsAndLinks.transform, false);
+        routingWPs[3].transform.SetParent(parentMem.wpsAndLinks.transform, false);
 
 
     }
 
-    public void LoadInFunctions() {
+    void LoadInFunctions() {
         // begin recursive load function;
-        BuildExprRec(fdsc.Expr, 0, 0);
+        BuildExprRec(fdsc.Expr, 0);
 
         // Clean up functionC contents;
         Comb();
@@ -204,108 +209,93 @@ public class FunctionDeclGC : GraphicalController {
         fdsc.LinkIntraFunction(fdsc.Expr, fdsc.LC);
     }
 
-    void BuildExprRec(ExprSC esc, int parent, int ind) {
+    void BuildExprRec(ExprSC esc, int ind) {
         //should definitely start at Expr, 0,0
+        Waypoint attachWP = null;
+        if (esc.transform.parent.GetComponent<Monad>())
+            attachWP = esc.transform.parent.GetComponent<Monad>().inputWPs[ind];
+        else if (esc.transform.parent.GetComponent<FunctionDeclGC>())
+            attachWP = esc.transform.parent.GetComponent<FunctionDeclGC>().ioFunct.inputWPs[0];
+
         if (esc is ExprListSC) {
             ExprListSC cast = (ExprListSC)esc;
 
+            // build and attach to parent WP;
             if (cast.Children.Count == 0)
                 return;
             else if (cast.ST.Contains(cast.symb, cast.scope)) {
                 //ultimately need to add several
+                // build user defined expression;
                 CallGC callF = (CallGC)cast.GC;
                 callF.Build();
-                monadList.Add(callF);
-                callF.AttachTo(monadList[parent].inputWPs[ind]);
+                if (attachWP)
+                    callF.AttachTo(attachWP);
 
                 // attach and wait for IOLink to establish connection;
                 if (parentMem)
                     parentMem.callFuncts.Add(callF);
             }
             else {
-                // build expression;
-                Function tempF = (Function)cast.GC;
+                // build library expression;
+                ExprListGC tempF = (ExprListGC)cast.GC;
                 tempF.Build();
-                monadList.Add(tempF);
-                Debug.Log(monadList[parent]);
-                Debug.Log(monadList[parent].inputWPs.Count);
-                tempF.AttachTo(monadList[parent].inputWPs[ind]);
+                if (attachWP)
+                    tempF.AttachTo(attachWP);
             }
 
-            int indx = monadList.Count - 1;
+            // continue recursion downwards;
             if (cast.GetComponent<CompSC>()) {
                 // add 5 channels for Comp Function;
-                BuildExprRec(cast.Children[1], indx, 0);
-                BuildExprRec(cast.Children[2], indx, 1);
-                BuildExprRec(cast.Children[3], indx, 2);
-                BuildExprRec(cast.Children[4], indx, 4);
-                BuildExprRec(cast.Children[5], indx, 3);
+                BuildExprRec(cast.Children[1], 0);
+                BuildExprRec(cast.Children[2], 1);
+                BuildExprRec(cast.Children[3], 2);
+                BuildExprRec(cast.Children[4], 4);
+                BuildExprRec(cast.Children[5], 3);
             }
             else {
                 if (!cast.ST.LibContains(cast.symb)) {
                     // user defined expression -> recurse through all children;
-                    BuildExprRec(cast.Children[0], indx, 0);
+                    BuildExprRec(cast.Children[0], 0);
                     for (int i = 1; i < cast.Children.Count; ++i)
-                        BuildExprRec(cast.Children[i], indx, i);
+                        BuildExprRec(cast.Children[i], i);
                 }
                 else { // library function;
                     for (int i = 1; i < cast.Children.Count; ++i)
-                        BuildExprRec(cast.Children[i], indx, i - 1);
+                        BuildExprRec(cast.Children[i], i - 1);
                 }
-
             }
         }
         else if (esc is ExprVarSC) {
-            ExprVarSC cast = esc as ExprVarSC;
-            if (cast.name == "varexpr2" && cast.Source.name != name) {
-                // if varexpr2 links to another FC -> create CallF to that FC;
-                string tempName = cast.name;
-                CallGC callF = (CallGC)cast.GC;
-                callF.Build();
-                monadList.Add(callF);
-                callF.AttachTo(monadList[parent].inputWPs[ind]);
-
-                // attach and wait for IOLink to establish connection;
-                if (parentMem)
-                    parentMem.callFuncts.Add(callF);
-            }
-            else if (cast.name == "varexpr2" && cast.Source.name == name) {
-                // link var to param in IO thru LG;
-                foreach (Waypoint wp in ioFunct.inputWPs)
-                    if (cast.ID == wp.name) {
-                        cast.transform.SetParent(monadList[parent].inputWPs[ind].transform, false);
-                        LinkIOInputToVar(wp, monadList[parent].inputWPs[ind]);
-                    }
-            }
-
+            // do nothing;
         }
         else if (esc is ExprLiteralSC) {
             ExprLiteralSC cast = (ExprLiteralSC)esc;
 
             DataVec newDataVec = Items.NewData(cast.gameObject, cast.Value);
 
-            Waypoint attachWP = monadList[parent].inputWPs[ind];
-            if (monadList[parent].GetComponent<Function>())
-                monadList[parent].GetComponent<Function>().varList.Add(newDataVec);
+            if (transform.parent.GetComponent<ExprListGC>())
+                transform.parent.GetComponent<ExprListGC>().varList.Add(newDataVec);
 
-            if (attachWP.childFunct)
-                attachWP.childFunct.AutoDestroy();
+            if (attachWP) {
+                if (attachWP.childFunct)
+                    attachWP.childFunct.AutoDestroy();
 
-            if (newDataVec.GetComponent<ArrayVec>()) {
-                monadList.Add(newDataVec);
-                newDataVec.AttachTo(attachWP);
-                //dataContScript.localHomePos = Vector3.zero; // array is inside WP so no need to adjust pos;
+                if (newDataVec.GetComponent<ArrayVec>()) {
+                    monadList.Add(newDataVec);
+                    newDataVec.AttachTo(attachWP);
+                    //dataContScript.localHomePos = Vector3.zero; // array is inside WP so no need to adjust pos;
+                }
+                newDataVec.transform.localPosition = attachWP.transform.localPosition;
+                newDataVec.localHomePos = attachWP.transform.localPosition;
             }
-            newDataVec.transform.localPosition = attachWP.transform.localPosition;
-            newDataVec.localHomePos = attachWP.transform.localPosition;
         }
         else if (esc is ExprLetSC) {
             ExprLetSC cast = (ExprLetSC)esc;
 
             int i = 0;
-            BuildExprRec(cast.Expr, parent, i);
+            BuildExprRec(cast.Expr, i);
             foreach (var binding in cast.Bindings) {
-                BuildExprRec(binding.Value, monadList.Count - 1, i);
+                BuildExprRec(binding.Value, i);
                 ++i;
             }
 
@@ -343,15 +333,15 @@ public class FunctionDeclGC : GraphicalController {
     // ACTION Functions;
     void SmartClone() {
         foreach (Monad mon in monadList)
-            if (mon.shown && mon is Function)
-                mon.GetComponent<Function>().SmartClone();
+            if (mon.shown && mon is ExprListGC)
+                mon.GetComponent<ExprListGC>().SmartClone();
     }
 
     void SmartDestroy() {
         for (int i = 0; i < monadList.Count; ++i) {
             Monad m = monadList[i];
-            if (m is Function)
-                ((Function)m).SmartDestroy();
+            if (m is ExprListGC)
+                ((ExprListGC)m).SmartDestroy();
         }
     }
 
@@ -413,8 +403,7 @@ public class FunctionDeclGC : GraphicalController {
 
     void ShowAll(bool passShown) {
         foreach (Monad mon in monadList)
-            if (mon.name != "IO")
-                mon.Show(passShown);
+            mon.Show(passShown);
 
         ioFunct.ShowLinks(passShown);
         if (monadList.Count > 1)
@@ -491,8 +480,8 @@ public class FunctionDeclGC : GraphicalController {
                                 mon.transform.Translate(Vector3.left * 2f * Settings.globalScale);
                             }
                         }
-                        testMon1.localHomePos = testMon1.returnTo.transform.InverseTransformPoint(testMon1.transform.position);
-                        mon.localHomePos = mon.returnTo.transform.InverseTransformPoint(mon.transform.position);
+                        testMon1.localHomePos = testMon1.transform.parent.InverseTransformPoint(testMon1.transform.position);
+                        mon.localHomePos = mon.transform.parent.InverseTransformPoint(mon.transform.position);
                     }
                 }
                 if (reCollide)
@@ -559,12 +548,13 @@ public class FunctionDeclGC : GraphicalController {
 
             if (setFanAng)
                 ShowAllBounds(true); // activate all bounds to determine spacing;            
-            else
-                ShowAll(true); // show on explode;
+                                     //else
+                                     //  ShowAll(true); // show on explode;
         }
         else {
             //  foreach (CallGC callF in callList)
             // callF.label.gameObject.SetActive(false);
+
         }
 
         if (anim != null) {
@@ -594,10 +584,13 @@ public class FunctionDeclGC : GraphicalController {
 
     void ExplodeComplete() {
         if (!exp) {
-            if (!setFanAng)
-                ShowAll(false); // hide on collapse;            
-            else
-                ShowAllBounds(false); // bounds have been 
+            // destroy physical objects;
+            foreach (Monad mon in monadList)
+                if (mon.GetComponent<ExprListGC>())
+                    mon.GetComponent<ExprListGC>().Dstroy();
+
+
+
         }
 
         if (exp) {
@@ -609,15 +602,22 @@ public class FunctionDeclGC : GraphicalController {
     }
 
     void Exploder(float lerp) {
+        Vector3 ioRouPos;
         int count = 0;
         foreach (Monad mon in monadList) {
+            // explode / collapse expressions;
+            ioRouPos = mon.transform.parent.InverseTransformPoint(ioFunct.inputWPs[0].transform.position);
             if (count > 0) {
-                // explode / collapse expressions;
-                Vector3 ioRouPos = mon.transform.parent.InverseTransformPoint(ioFunct.inputWPs[0].transform.position);
                 if (exp) // set to combed position;
                     mon.transform.localPosition = Vector3.Lerp(ioRouPos, mon.localHomePos, lerp);
                 else // set to collapsed position;
                     mon.transform.localPosition = Vector3.Lerp(mon.localHomePos, ioRouPos, lerp);
+            }
+            else {
+                if (exp) // set to combed position;
+                    mon.transform.localPosition = ioRouPos;
+                else // set to collapsed position;
+                    mon.transform.localPosition = ioRouPos;
             }
             count++;
         }

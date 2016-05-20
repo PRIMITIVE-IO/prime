@@ -145,9 +145,9 @@ public class FunctionDeclSC : SemanticController {
                     lg.parentIO = cast.GetComponent<Monad>().ioFunct; // reference for graphical error;
 
                     // RELINK
-                    //   lg.Add(cast.GetComponent<Function>().inputWPs[i - 1]);
-                    //     if (cast.Children[i].GetComponent<Function>())
-                    //       lg.Add(cast.Children[i].GetComponent<Function>().returnWP);
+                    //   lg.Add(cast.GetComponent<ExprListGC>().inputWPs[i - 1]);
+                    //     if (cast.Children[i].GetComponent<ExprListGC>())
+                    //       lg.Add(cast.Children[i].GetComponent<ExprListGC>().returnWP);
 
                     LC.links.Add(new KeyValuePair<SemanticController, SemanticController>(cast, cast.Children[i]), lg);
                 }

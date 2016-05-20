@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
 
-public class ModGC : Function {
+public class ModGC : ExprListGC {
 
     Socket ring2;
     // Socket ring1;
@@ -25,12 +25,12 @@ public class ModGC : Function {
         returnWP = retWay;
         AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for modding Var;
 
-        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], wpsAndLinksGO.transform);
         internalLinks.Add(sL);
         sL.Show(false, false);
         inputWPs[1].myReceiveLink = sL;
 
-        sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        sL = Items.NewStraightLink(returnWP, inputWPs[1], wpsAndLinksGO.transform);
         shiftLinks.Add(sL);
         sL.Show(false, false);
 
@@ -44,18 +44,18 @@ public class ModGC : Function {
 
         Polygon mod = Items.NewPoly(false);
         mod.DrawCirc(modR, 1f, 0f);
-        mod.transform.parent = baseGO.transform;
+        mod.transform.SetParent(baseGO.transform, false);
         mod.transform.localPosition = new Vector3(slashH - modR * .5f, .5f * Settings.globalScale, -Settings.varD1 * .5f + 1f * Settings.globalScale);
         OpList.Add(mod);
 
         mod = Items.NewPoly(false);
         mod.DrawCirc(modR, 1f, 0f);
-        mod.transform.parent = baseGO.transform;
+        mod.transform.SetParent(baseGO.transform, false);
         mod.transform.localPosition = new Vector3(-slashH + modR * .5f, .5f * Settings.globalScale, -Settings.varD1 * .5f - 1f * Settings.globalScale);
         OpList.Add(mod);
 
         Polygon slash = Items.NewPoly(false);
-        slash.transform.parent = baseGO.transform;
+        slash.transform.SetParent(baseGO.transform, false);
 
         Vector3[] vecArr = new Vector3[4] { new Vector3(slashH, 0f, -slashL + slashW), new Vector3(slashH, 0f, -slashL - slashW), new Vector3(-slashH, 0f, slashL - slashW), new Vector3(-slashH, 0f, slashL + slashW) };
         int[] indList = new int[6] { 0, 1, 2, 2, 3, 0 };
@@ -66,14 +66,14 @@ public class ModGC : Function {
 
         /*
         ring1 = Items.NewSocket();
-        ring1.transform.parent = graphicalGO.transform;
+        ring1.transform.SetParent(graphicalGO.transform;
         ring1.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, 0f);
         machineModels.Add(ring1.rend);
         ring1.transform.Translate(Vector3.up * .5f * Settings.globalScale);
         */
 
         ring2 = Items.NewSocket();
-        ring2.transform.parent = baseGO.transform;
+        ring2.transform.SetParent(baseGO.transform, false);
         ring2.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1);
         machineModels.Add(ring2);
 

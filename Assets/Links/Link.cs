@@ -491,7 +491,7 @@ public abstract class Link : MonoBehaviour {
         if (parentTrans)
             return parentTrans;
 
-        if (passTrans.parent.tag == "ObjectGCECT" || passTrans.parent.tag == "ObjectGCECTGROUP") {
+        if (passTrans.parent.tag == "OBJECT" || passTrans.parent.tag == "OBJECTGROUP") {
             parentTrans = passTrans.parent;
             return parentTrans;
         }

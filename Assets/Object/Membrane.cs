@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Collections;
 
-/* MEMBRANE is a container for Function Containers; 
+/* MEMBRANE is a container for ExprListGC Containers; 
  * Organizes fC's in patterned arrangement and allows for ObjectGC to ObjectGC or mem to mem communication;
  */
 
@@ -12,6 +12,7 @@ public class Membrane : MonoBehaviour {
     // Physical Construction;
     public List<Polygon> memRing = new List<Polygon>();
     float ringTh = 3f * Settings.globalScale;
+    public GameObject wpsAndLinks;
 
     // External;
     public ObjectGC parentObj;
@@ -72,17 +73,21 @@ public class Membrane : MonoBehaviour {
 
     // INIT Functions;
     public void BuildMem() {
+        wpsAndLinks = new GameObject();
+        wpsAndLinks.name = "wpsAndLinks";
+        wpsAndLinks.transform.SetParent(transform, false);
+
         // create edge rings;
         AddEdgeRing(0);
         AddEdgeRing(0);
 
         intMemLWP = Items.NewWaypoint(false, "intMemLWP", false);
-        intMemLWP.transform.SetParent(transform, false);
+        intMemLWP.transform.SetParent(wpsAndLinks.transform, false);
         memCondWPs.Add(intMemLWP);
         intMemLWP.parentMem = this;
 
         intMemRWP = Items.NewWaypoint(false, "intMemRWP", false);
-        intMemRWP.transform.SetParent(transform, false);
+        intMemRWP.transform.SetParent(wpsAndLinks.transform, false);
         memCondWPs.Add(intMemRWP);
         intMemRWP.parentMem = this;
 
@@ -95,12 +100,12 @@ public class Membrane : MonoBehaviour {
 
     void InitMemLink1() {
         // draw two cirlce links as initial membrane links;
-        CircleLink newCLink = Items.NewCircleLink(intMemRWP, intMemLWP, parentObj, transform);
+        CircleLink newCLink = Items.NewCircleLink(intMemRWP, intMemLWP, parentObj, wpsAndLinks.transform);
         newCLink.Show(false, false);
         memCondLinks.Add(newCLink);
         intMemRWP.myMemLink = newCLink;
 
-        newCLink = Items.NewCircleLink(intMemLWP, intMemRWP, parentObj, transform);
+        newCLink = Items.NewCircleLink(intMemLWP, intMemRWP, parentObj, wpsAndLinks.transform);
         newCLink.Show(false, false);
         memCondLinks.Add(newCLink);
         intMemLWP.myMemLink = newCLink;
@@ -108,8 +113,8 @@ public class Membrane : MonoBehaviour {
 
     public void LinkPrivPub() {
         // initialize private to public conduits;
-        intMemLinkR = Items.NewStraightLink(intMemRWP, parentObj.pubMem.intMemRWP, transform);
-        intMemLinkL = Items.NewStraightLink(intMemLWP, parentObj.pubMem.intMemLWP, transform);
+        intMemLinkR = Items.NewStraightLink(intMemRWP, parentObj.pubMem.intMemRWP, wpsAndLinks.transform);
+        intMemLinkL = Items.NewStraightLink(intMemLWP, parentObj.pubMem.intMemLWP, wpsAndLinks.transform);
 
         intMemLinkR.Show(false, false);
         intMemLinkL.Show(false, false);
@@ -119,7 +124,7 @@ public class Membrane : MonoBehaviour {
     void AddEdgeRing(int ind) {
         // physical boundary piece for membrane;
         Polygon edgRing = Items.NewPoly(false);
-        edgRing.transform.parent = transform;
+        edgRing.transform.SetParent(wpsAndLinks.transform, false);
         edgRing.transform.localPosition = Vector3.zero;
         edgRing.rend.material.color = Settings.memColor;
         memRing.Insert(ind, edgRing);
@@ -273,8 +278,8 @@ public class Membrane : MonoBehaviour {
         escWPs.Add(passFC.routingWPs[1]);
         escWPs.Add(passFC.routingWPs[0]);
 
-        passFC.routingWPs[1].transform.SetParent(transform, true);
-        passFC.routingWPs[0].transform.SetParent(transform, true);
+        passFC.routingWPs[1].transform.SetParent(wpsAndLinks.transform, true);
+        passFC.routingWPs[0].transform.SetParent(wpsAndLinks.transform, true);
 
         AlignEscWPs();
         SortMemCondWPs(false);
@@ -307,7 +312,7 @@ public class Membrane : MonoBehaviour {
 
     Waypoint AddIntObjWP(string labelN) {
         Waypoint newWP = Items.NewWaypoint(false, labelN, false);
-        newWP.transform.SetParent(transform, false);
+        newWP.transform.SetParent(wpsAndLinks.transform, false);
         newWP.parentMem = this;
         intObWPs.Add(newWP);
         newWP.centObj = parentObj;
@@ -343,10 +348,10 @@ public class Membrane : MonoBehaviour {
 
     public void AddEscWP(Waypoint passWP) {
         memCondWPs.Insert(0, passWP);
-        passWP.transform.SetParent(transform, true);
+        passWP.transform.SetParent(wpsAndLinks.transform, true);
         passWP.parentMem = this;
 
-        CircleLink newCLink = Items.NewCircleLink(passWP, memCondWPs[1], parentObj, transform);
+        CircleLink newCLink = Items.NewCircleLink(passWP, memCondWPs[1], parentObj, wpsAndLinks.transform);
         newCLink.Show(false, false);
         memCondLinks.Insert(0, newCLink);
         passWP.myMemLink = newCLink;

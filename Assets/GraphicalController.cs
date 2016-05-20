@@ -7,8 +7,9 @@ using UnityEngine;
 
 public abstract class GraphicalController : MonoBehaviour {
 
-    public bool shown = true;
+    public bool shown = false;
     public int tally = 0;
+    public SemanticController SC;
 
     public abstract IEnumerator GraphicalError();
 

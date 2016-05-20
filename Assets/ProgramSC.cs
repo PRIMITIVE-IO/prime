@@ -92,7 +92,7 @@ public class ProgramSC : SemanticController {
                     gC.tally--;
                     if (currCrumb >= breadcrumbs.jumpPoint) {
                         if (gC.tag == "FUNCT") {
-                            if (gC.GetComponent<Function>().Clones.Count > 0)
+                            if (gC.GetComponent<ExprListGC>().Clones.Count > 0)
                                 yield return gC.StartCoroutine(gC.GraphicalReturn(breadcrumbs.Val(currCrumb)));
                         }
                         else if (gC.tag == "LINKGROUP") {
@@ -113,8 +113,8 @@ public class ProgramSC : SemanticController {
                     gC.StartCoroutine(gC.GraphicalError()); // error at end of breadcrub trail;
                 else {
                     IOGC errIO = null;
-                    if (gC.GetComponent<Function>())
-                        errIO = gC.GetComponent<Function>().ioFunct;
+                    if (gC.GetComponent<ExprListGC>())
+                        errIO = gC.GetComponent<ExprListGC>().ioFunct;
                     else if (gC.GetComponent<LinkGroup>())
                         errIO = gC.GetComponent<LinkGroup>().parentIO;
 

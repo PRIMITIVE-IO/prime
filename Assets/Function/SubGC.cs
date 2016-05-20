@@ -8,7 +8,7 @@ using System.Collections.Generic;
 //
 //
 
-public class SubGC : Function {
+public class SubGC : ExprListGC {
 
     // Persistent Objects;
     GameObject subtractor;
@@ -35,12 +35,12 @@ public class SubGC : Function {
         returnWP = retWay;
         AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for adding Var;
 
-        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], wpsAndLinksGO.transform);
         internalLinks.Add(sL);
         sL.Show(false, false);
         inputWPs[1].myReceiveLink = sL;
 
-        sL = Items.NewStraightLink(returnWP, inputWPs[1], transform);
+        sL = Items.NewStraightLink(returnWP, inputWPs[1], wpsAndLinksGO.transform);
         shiftLinks.Add(sL);
         sL.Show(false, false);
 
@@ -70,12 +70,12 @@ public class SubGC : Function {
         GameObject setGO = new GameObject();
         setGO.name = "Set";
         set = (Set)setGO.AddComponent<Set>();
-        set.transform.parent = newSubtractor.transform;
+        set.transform.SetParent(newSubtractor.transform, false);
 
         // draw CARRIER;
         GameObject borrowerGO = new GameObject();
         borrowerGO.name = "Borrower";
-        borrowerGO.transform.parent = newSubtractor.transform;
+        borrowerGO.transform.SetParent(newSubtractor.transform, false);
         carry = borrowerGO.AddComponent<Carry>();
         carry.transform.Translate(Vector3.forward * varD1 * .5f);
         set.carry = carry;
@@ -83,7 +83,7 @@ public class SubGC : Function {
         // set parent not set. this is temp
         //set.parent = this;
 
-        newSubtractor.transform.parent = baseGO.transform;
+        newSubtractor.transform.SetParent(baseGO.transform, false);
         return newSubtractor;
     }
 

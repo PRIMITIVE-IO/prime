@@ -15,7 +15,7 @@ public class ObjectSC : SemanticController {
     //{
     //    foreach (var v in vals)
     //    {
-    //        v.transform.parent = transform;
+    //        v.transform.SetParent(transform;
     //        valDecls.Add(v);
     //    }
     //}

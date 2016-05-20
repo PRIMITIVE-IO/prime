@@ -49,12 +49,12 @@ public static class Items {
         newLink.To = to;
         from.refLinks.Add(newLink);
         to.refLinks.Add(newLink);
-        newLink.transform.parent = parent;
+        newLink.transform.SetParent(parent, false);
 
         // newLink.Init();
         GameObject firstLinkGO = new GameObject();
         firstLinkGO.name = "BaseLink";
-        firstLinkGO.transform.parent = linkGO.transform;
+        firstLinkGO.transform.SetParent(linkGO.transform, false);
 
         Polygon firstLink = firstLinkGO.AddComponent<Polygon>();
         newLink.Clones.Add(firstLink);
@@ -182,7 +182,7 @@ public static class Items {
     }
 
     public static GameObject NewFunctionDecl() {
-        // create Function Container;
+        // create ExprListGC Container;
         GameObject fdGO = new GameObject();
         fdGO.tag = "FUNCTDECL";
 

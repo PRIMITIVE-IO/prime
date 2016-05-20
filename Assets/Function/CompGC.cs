@@ -2,7 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 
-public class CompGC : Function {
+public class CompGC : ExprListGC {
 
     // Persistent Objects;
     Comparer comparer;
@@ -51,43 +51,43 @@ public class CompGC : Function {
 
 
         // 0 center -> left;
-        StraightLink intLink = Items.NewStraightLink(returnWP, routingWPs[0], transform);
+        StraightLink intLink = Items.NewStraightLink(returnWP, routingWPs[0], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
         routingWPs[0].myReceiveLink = intLink;
         routingWPs[0].mySendLinks.Add(intLink);
 
         // 1 center -> right;
-        intLink = Items.NewStraightLink(returnWP, routingWPs[1], transform);
+        intLink = Items.NewStraightLink(returnWP, routingWPs[1], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
         routingWPs[1].myReceiveLink = intLink;
         routingWPs[1].mySendLinks.Add(intLink);
 
         // 2 left -> inp0;
-        intLink = Items.NewStraightLink(routingWPs[0], inputWPs[0], transform);
+        intLink = Items.NewStraightLink(routingWPs[0], inputWPs[0], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
         inputWPs[0].myReceiveLink = intLink;
         inputWPs[0].mySendLinks.Add(intLink);
 
         // 3 left -> inp2;
-        intLink = Items.NewStraightLink(routingWPs[0], inputWPs[2], transform);
+        intLink = Items.NewStraightLink(routingWPs[0], inputWPs[2], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
         inputWPs[2].myReceiveLink = intLink;
         inputWPs[2].mySendLinks.Add(intLink);
 
         // 4 right -> inp1;
-        intLink = Items.NewStraightLink(routingWPs[1], inputWPs[1], transform);
+        intLink = Items.NewStraightLink(routingWPs[1], inputWPs[1], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
         inputWPs[1].myReceiveLink = intLink;
         inputWPs[1].mySendLinks.Add(intLink);
 
         // 5 right -> inp3;
-        intLink = Items.NewStraightLink(routingWPs[1], inputWPs[3], transform);
+        intLink = Items.NewStraightLink(routingWPs[1], inputWPs[3], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
         inputWPs[3].myReceiveLink = intLink;
         inputWPs[3].mySendLinks.Add(intLink);
 
         // 6 center -> low center;
-        intLink = Items.NewStraightLink(returnWP, inputWPs[4], transform);
+        intLink = Items.NewStraightLink(returnWP, inputWPs[4], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
         inputWPs[4].myReceiveLink = intLink;
         inputWPs[4].mySendLinks.Add(intLink);
@@ -159,8 +159,8 @@ public class CompGC : Function {
 
         // "OPEN" winning channel to send var through;
         if (inputWPs[channel].childFunct) {
-            if (inputWPs[channel].childFunct.GetComponent<Function>()) {
-                //inputWPs[channel].childFunct.GetComponent<Function>().HoldChildren(false);
+            if (inputWPs[channel].childFunct.GetComponent<ExprListGC>()) {
+                //inputWPs[channel].childFunct.GetComponent<ExprListGC>().HoldChildren(false);
                 inputWPs[channel].childFunct = null;
             }
         }

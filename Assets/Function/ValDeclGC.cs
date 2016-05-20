@@ -2,7 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 
-public class HoldGC : Function {
+public class ValDeclGC : ExprListGC {
 
     public bool pub;
     public Polygon leg;

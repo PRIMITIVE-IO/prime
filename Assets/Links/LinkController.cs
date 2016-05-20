@@ -82,7 +82,7 @@ public class LinkController : MonoBehaviour {
     }
 
     void LinkCallToIOorVar(KeyValuePair<SemanticController, SemanticController> dependency) {
-        LinkGroup linkG = Items.NewLinkGroup("LinkGroup");       
+        LinkGroup linkG = Items.NewLinkGroup("LinkGroup");
 
         if (dependency.Value is FunctionDeclSC) {
             linkG.twoWay = true;
@@ -95,7 +95,7 @@ public class LinkController : MonoBehaviour {
             linkG.transform.SetParent(dependency.Key.transform, false);
             linkG.name = "linkGroupVarDecl";
 
-            linkG.LinkCallToVal(dependency.Value.GetComponent<CallGC>(), dependency.Key.GetComponent<HoldGC>());
+            linkG.LinkCallToVal(dependency.Value.GetComponent<CallGC>(), dependency.Key.GetComponent<ValDeclGC>());
             linkG.drawn = true;
             links.Add(new KeyValuePair<SemanticController, SemanticController>(dependency.Key, dependency.Value), linkG);
         }

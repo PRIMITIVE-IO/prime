@@ -29,9 +29,9 @@ public class ViveInput : MonoBehaviour {
     Animation currentAnim;
 
     // Position Vars;
-    private Vector2 leftPreviousTouch = new Vector2();
-    private Vector2 rightPreviousTouch = new Vector2();
-    private float leftXTouchDist, leftYTouchDist, rightXTouchDist, rightYTouchDist;
+    //    private Vector2 leftPreviousTouch = new Vector2();
+    //    private Vector2 rightPreviousTouch = new Vector2();
+    //    private float leftXTouchDist, leftYTouchDist, rightXTouchDist, rightYTouchDist;
     const float LEFTXTRIGGERDIST = 0.25f;
     const float RIGHTXTRIGGERDIST = 0.75f;
     const float RIGHTYTRIGGERDIST = 0.3f;
@@ -328,7 +328,7 @@ public class ViveInput : MonoBehaviour {
 
                     }
                     else {
-                        // select Function ... change to drag select eventually;
+                        // select ExprListGC ... change to drag select eventually;
                         hovIO.Select(true);
                         //         currentAnim = new Animation();
                         //         hovIO.parentFDGC.parentObj.parentObjGroup.Retract(hovIO.parentFDGC.parentObj, currentAnim);

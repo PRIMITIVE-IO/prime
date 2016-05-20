@@ -9,7 +9,7 @@ using System;
 
 public class Nucleus : MonoBehaviour {
     // Persistent Objects;
-    public List<HoldGC> NucList = new List<HoldGC>(); // list of Holding functions in nucleus;
+    public List<ValDeclGC> NucList = new List<ValDeclGC>(); // list of Holding functions in nucleus;
     public List<Polygon> sectionList = new List<Polygon>();
     public List<List<Vector>> groupList = new List<List<Vector>>();
 
@@ -59,7 +59,7 @@ public class Nucleus : MonoBehaviour {
     // ACTION Functions;
     void BuildData(ValDeclSC data) {
         // create hold for data to live in;
-        HoldGC newHold = data.GetComponent<HoldGC>();
+        ValDeclGC newHold = data.GetComponent<ValDeclGC>();
         newHold.Build();
 
         newHold.StartCoroutine(newHold.SetState(1, 0));
@@ -81,12 +81,12 @@ public class Nucleus : MonoBehaviour {
         UpdateR();
     }
 
-    void AttachHoldNuc(HoldGC passHold) {
+    void AttachHoldNuc(ValDeclGC passHold) {
         NucList.Add(passHold);
         passHold.transform.SetParent(transform, false);
     }
 
-    void AttachDataHold(DataVec dV, HoldGC hF) {
+    void AttachDataHold(DataVec dV, ValDeclGC hF) {
         dV.transform.SetParent(hF.returnWP.transform, false);
         hF.varList.Add(dV);
         hF.inputWPs[0].OrientName(1);
@@ -133,7 +133,7 @@ public class Nucleus : MonoBehaviour {
             }
 
             // activate vars on exp;
-            foreach (HoldGC holdF in NucList)
+            foreach (ValDeclGC holdF in NucList)
                 holdF.gameObject.SetActive(true);
         }
 
@@ -184,7 +184,7 @@ public class Nucleus : MonoBehaviour {
 
         // fan hold functs;
         count = 0;
-        foreach (HoldGC tempHold in NucList) {
+        foreach (ValDeclGC tempHold in NucList) {
             tempHold.transform.localEulerAngles = new Vector3(0f, Mathf.Lerp(exp ? 0f : count * incAlph, exp ? count * incAlph : 0f, lerp), 0f);
             tempHold.transform.localPosition = Vector3.zero;
 
@@ -206,7 +206,7 @@ public class Nucleus : MonoBehaviour {
     }
 
     public void ExplodeComplete() {
-        foreach (HoldGC holdF in NucList) {
+        foreach (ValDeclGC holdF in NucList) {
             if (!exp) {
                 holdF.transform.localPosition = new Vector3(0f, 0f, nucR);
                 holdF.returnWP.transform.localPosition = Vector3.zero;
