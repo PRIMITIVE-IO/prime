@@ -65,8 +65,7 @@ public class FunctionDeclGC : GraphicalController {
         ioFunct.Build();
         ioFunct.StartCoroutine(ioFunct.Toggle(true, 0));
         //  Dictionary<ExprSC, int> placement = new Dictionary<ExprSC, int>();
-        foreach (string p in fdsc.Parameters)
-            ioFunct.AddInput(p);
+
 
         if (parentObj) {
             PrepForMemIntegration();
@@ -206,7 +205,7 @@ public class FunctionDeclGC : GraphicalController {
                 */
 
         // Link Internally;
-        fdsc.LinkIntraFunction(fdsc.Expr, fdsc.LC);
+        LinkIntraFunction(fdsc.Expr, fdsc.LC);
     }
 
     void BuildExprRec(ExprSC esc, int ind) {
@@ -271,23 +270,12 @@ public class FunctionDeclGC : GraphicalController {
         else if (esc is ExprLiteralSC) {
             ExprLiteralSC cast = (ExprLiteralSC)esc;
 
-            DataVec newDataVec = Items.NewData(cast.gameObject, cast.Value);
+            DataVec dV = cast.GetComponent<DataVec>();
+            dV.Build();
 
-            if (transform.parent.GetComponent<ExprListGC>())
-                transform.parent.GetComponent<ExprListGC>().varList.Add(newDataVec);
+            if (attachWP)
+                dV.AttachTo(attachWP);
 
-            if (attachWP) {
-                if (attachWP.childFunct)
-                    attachWP.childFunct.AutoDestroy();
-
-                if (newDataVec.GetComponent<ArrayVec>()) {
-                    monadList.Add(newDataVec);
-                    newDataVec.AttachTo(attachWP);
-                    //dataContScript.localHomePos = Vector3.zero; // array is inside WP so no need to adjust pos;
-                }
-                newDataVec.transform.localPosition = attachWP.transform.localPosition;
-                newDataVec.localHomePos = attachWP.transform.localPosition;
-            }
         }
         else if (esc is ExprLetSC) {
             ExprLetSC cast = (ExprLetSC)esc;
@@ -328,6 +316,44 @@ public class FunctionDeclGC : GraphicalController {
             LinkUp(lG, passWP.myReceiveLink.From);
         }
 
+    }
+
+    public void LinkIntraFunction(ExprSC parent, LinkController LC) {
+        // traverse function expressions and link child to parent;
+        if (parent is ExprLetSC) {
+            ExprLetSC cast = parent as ExprLetSC;
+
+            //link parent's child and bindings
+            LinkIntraFunction(cast.Expr, LC);
+            foreach (var binding in cast.Bindings)
+                LinkIntraFunction(binding.Value, LC);
+
+            //link parent to its child
+            // write this...? -> was warning ("not doing this");
+
+        }
+        else if (parent is ExprListSC) {
+            ExprListSC cast = parent as ExprListSC;
+
+            for (int i = 1; i < cast.Children.Count; ++i) {
+                if (!(cast.Children[i] is ExprLetSC)) {
+                    //link ExprVar to all of its parents;
+                    LinkGroup lg = Items.NewLinkGroup("linkGroup:ExprVar");
+                    lg.transform.SetParent(cast.GetComponent<ExprListGC>().wpsAndLinksGO.transform, false);
+                    lg.parentIO = ioFunct; // reference for graphical error;
+
+                    // RELINK
+                    //   lg.Add(cast.GetComponent<ExprListGC>().inputWPs[i - 1]);
+                    //     if (cast.Children[i].GetComponent<ExprListGC>())
+                    //       lg.Add(cast.Children[i].GetComponent<ExprListGC>().returnWP);
+
+                    LC.links.Add(new KeyValuePair<SemanticController, SemanticController>(cast, cast.Children[i]), lg);
+                }
+
+                //link parent's children
+                LinkIntraFunction(cast.Children[i], LC);
+            }
+        }
     }
 
     // ACTION Functions;
@@ -479,6 +505,11 @@ public class FunctionDeclGC : GraphicalController {
                                 testMon1.transform.Translate(Vector3.right * 2f * Settings.globalScale);
                                 mon.transform.Translate(Vector3.left * 2f * Settings.globalScale);
                             }
+
+                            // also move down diagonally;
+                            testMon1.transform.Translate(Vector3.back * 2f * Settings.globalScale);
+                            mon.transform.Translate(Vector3.back * 2f * Settings.globalScale);
+
                         }
                         testMon1.localHomePos = testMon1.transform.parent.InverseTransformPoint(testMon1.transform.position);
                         mon.localHomePos = mon.transform.parent.InverseTransformPoint(mon.transform.position);
@@ -488,13 +519,6 @@ public class FunctionDeclGC : GraphicalController {
                     ii = -1; // reset check loop;
 
             }
-
-            // realign WPs;
-            foreach (Monad mon in bracket)
-                if (!mon.shifted) {
-                    mon.returnToWP.homePos = mon.localHomePos;
-                    mon.returnToWP.MoveTo(mon.returnToWP.homePos);
-                }
         }
     }
 
@@ -660,6 +684,8 @@ public class FunctionDeclGC : GraphicalController {
 
         H = Mathf.Abs(zH) + 15f * Settings.globalScale; // add the height of the lowestWP;
         hDet = true;
+
+        LC.LoadLinkagesFromAST(null);
 
         Explode(origExp, false, false, null);
 

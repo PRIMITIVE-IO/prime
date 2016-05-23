@@ -46,7 +46,7 @@ public class Nucleus : MonoBehaviour {
 
         BoxCollider boxCol = Items.AddBoxCollider(gameObject);
         boxCol.size = new Vector3(nucR * 1.5f, nucR * .5f, nucR * 1.5f);
-        
+
     }
 
     public void BuildNucData() {
@@ -71,11 +71,9 @@ public class Nucleus : MonoBehaviour {
         newHold.leg.transform.SetParent(newHold.transform, false);
         newHold.leg.rend.material.color = Settings.memColor;
 
-        // create dataVec and insert;
-        DataVec dv = Items.NewData(new GameObject(), data.value);
-        newHold.returnWP.Hold(0);        
-        AttachDataHold(dv, newHold);
-        groupList[0].Add(dv);
+        // create dataVec and insert;s
+        AttachDataHold(data.GetComponent<DataVec>(), newHold);
+        groupList[0].Add(data.GetComponent<DataVec>());
 
         // update;
         UpdateR();
@@ -88,7 +86,6 @@ public class Nucleus : MonoBehaviour {
 
     void AttachDataHold(DataVec dV, ValDeclGC hF) {
         dV.transform.SetParent(hF.returnWP.transform, false);
-        hF.varList.Add(dV);
         hF.inputWPs[0].OrientName(1);
         hF.inputWPs[0].StartCoroutine(hF.inputWPs[0].SetState(1, 0));
 
@@ -228,5 +225,5 @@ public class Nucleus : MonoBehaviour {
 
         yield break;
     }
-    
+
 }

@@ -54,11 +54,11 @@ public class Waypoint : MonoBehaviour {
     int state = 1;
     int phase = 0; // 0 - recieving / 1 - holding;
     public string type;   // input / routing / returning;
-    int nameOrient; // 0 - internal / 1 - external;
+    int nameOrient = 0; // 0 - internal / 1 - external;
     public bool hasHandles = false;
-    bool pointShown = true;
-    bool handShown = true;
-    bool labelShown = true;
+    bool pointShown = false;
+    bool handShown = false;
+    bool labelShown = false;
 
     // Animation vars;
     public Vector3 homePos;
@@ -71,22 +71,10 @@ public class Waypoint : MonoBehaviour {
     float LW = 1f * Settings.globalScale;
     Color[] colorList = new Color[3] { Settings.noColor, Settings.offColor, Settings.onColor };
     Vector2[] angArr = new Vector2[3] { new Vector2(90f, 180f), new Vector2(-45f - 90f, 45f), new Vector2(0f, -90f) };
-    float[] orientations = new float[2] { 90f + 45f, -90f }; // label orientations;
-                                                             //    TextAnchor[] alignments = new TextAnchor[2] { TextAnchor.MiddleLeft, TextAnchor.MiddleRight };
+    Quaternion[] orientations = new Quaternion[2] { Quaternion.AngleAxis(90f + 45f, Vector3.up), Quaternion.AngleAxis(-90f, Vector3.up) }; // label orientations;
+                                                                                                                                           //    TextAnchor[] alignments = new TextAnchor[2] { TextAnchor.MiddleLeft, TextAnchor.MiddleRight };
 
     // INIT Functions;
-    void Awake() {
-        GameObject pointGO = Instantiate(Shapes.cylinder.gameObject);
-        pointGO.SetActive(true);
-        point = pointGO.GetComponent<Polygon>();
-        point.name = "Point";
-        point.transform.localScale = new Vector3(.8f * Settings.globalScale, .1f * Settings.globalScale, .8f * Settings.globalScale);
-        point.rend.material.color = Settings.offColor;
-        point.transform.SetParent(transform, false);
-        point.gameObject.SetActive(false);
-
-    }
-
     public void DrawHandles() {
         hasHandles = true;
         point.gameObject.SetActive(true);
@@ -109,6 +97,16 @@ public class Waypoint : MonoBehaviour {
         labelText.transform.localPosition = new Vector3(0f, 1f, 0f);
         labelText.gameObject.SetActive(labelShown);
         OrientName(nameOrient);
+    }
+
+    public void DrawPoint() {
+        GameObject pointGO = Instantiate(Shapes.cylinder.gameObject);
+        pointGO.SetActive(true);
+        point = pointGO.GetComponent<Polygon>();
+        point.name = "Point";
+        point.transform.localScale = new Vector3(.8f * Settings.globalScale, .1f * Settings.globalScale, .8f * Settings.globalScale);
+        point.rend.material.color = Settings.offColor;
+        point.transform.SetParent(transform, false);
     }
 
     // ACTION Functions;
@@ -138,8 +136,10 @@ public class Waypoint : MonoBehaviour {
 
     public void Show(bool pointShow, bool handShow, bool labelShow) {
         // show/hide point;
-        pointShown = pointShow;
-        point.gameObject.SetActive(pointShown);
+        if (point) {
+            pointShown = pointShow;
+            point.gameObject.SetActive(pointShown);
+        }
 
         // show/hide handles;
         handShown = handShow;
@@ -179,9 +179,10 @@ public class Waypoint : MonoBehaviour {
         float pad = r + 1f * Settings.globalScale; // pad is current WP radius + 1f;
         if (labelText) {
             // either right horiz or 45 ang;
-            transform.localEulerAngles = new Vector3(0f, orientations[orient], 0f);
-            //   labelText.SetAlign(alignments[orient]);
-            labelText.transform.localPosition = new Vector3(pad, 0f, labelText.transform.localPosition.z);
+            transform.localRotation = orientations[nameOrient];
+            //   labelText.SetAlign(alignments[nameOrient]);
+            labelText.transform.localPosition = Vector3.zero;
+            labelText.transform.Translate(Vector3.right * pad);
         }
     }
 

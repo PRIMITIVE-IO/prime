@@ -10,7 +10,6 @@ public class ValDeclGC : ExprListGC {
     // INIT Functions;
     public override void Build() {
         InitContGOs();
-        totalInp = 1;
         Waypoint retWay = Items.NewWaypoint(true, "VAR", true);
         AddWaypoint(retWay, Vector3.zero, "I");
         returnWP = retWay;

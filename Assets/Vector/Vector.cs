@@ -9,8 +9,10 @@ using System.Collections;
 public class Vector : Monad {
 
     // Persistent Vars;
-    //public Text labelText;
     public Waypoint parentWay; // attach point for data or array;
+    protected string labelText = "";
+    protected TextBox textBox;
+    protected bool labelShown = false;
 
     // State Vars;
     public bool selected = false;
@@ -20,21 +22,19 @@ public class Vector : Monad {
     public float smallR = Settings.tritD;
     public float bigR = 2f * Settings.globalScale;
 
-    public void Build() {
-        Waypoint attachWP = null;//monadList[parent].inputWPs[ind];
-      //  if (monadList[parent].GetComponent<ExprListGC>())
-       //     monadList[parent].GetComponent<ExprListGC>().varList.Add(this);
 
-        if (attachWP.childFunct)
-            attachWP.childFunct.AutoDestroy();
 
-        if (GetComponent<ArrayVec>()) {
-     //       monadList.Add(this);
-            AttachTo(attachWP);
-            //dataContScript.localHomePos = Vector3.zero; // array is inside WP so no need to adjust pos;
+    public void ShowLabel(bool passShow) {
+        labelShown = passShow;
+        if (labelShown && !textBox) {
+            // create label;
+            textBox = Items.NewText(labelText, false, 20, TextAnchor.MiddleCenter, true);
+            textBox.transform.SetParent(transform, false);
         }
-        transform.localPosition = attachWP.transform.localPosition;
-        localHomePos = attachWP.transform.localPosition;
+        else if (!labelShown && textBox) {
+            Destroy(textBox.gameObject);
+            textBox = null;
+        }
     }
 
     // ACTION Functions;

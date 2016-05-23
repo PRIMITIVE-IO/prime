@@ -48,6 +48,7 @@ public class ObjectGC : GraphicalController {
     void Awake() {
         anchorWP = Items.NewWaypoint(false, "anchorWP", false);
         anchorWP.transform.SetParent(transform, false);
+        anchorWP.DrawPoint();
         anchorWP.Show(true, false, false);
     }
 

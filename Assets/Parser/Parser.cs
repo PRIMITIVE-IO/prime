@@ -157,6 +157,8 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         litExprSC.Original = ExtractOriginalText(context);
         litExprGO.name = litExprSC.Value.ToString();
 
+        Items.NewData(litExprGO, litExprSC.Value);
+
         return litExprSC;
     }
 
@@ -347,6 +349,8 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
         ValDeclGC holdGC = go.AddComponent<ValDeclGC>();
         holdGC.pub = false;
+
+        Items.NewData(holdGC.gameObject, vdsc.value);
 
         st.Put(vdsc.ID, vdsc, parentObj);
         vdsc.Original = ExtractOriginalText(context);

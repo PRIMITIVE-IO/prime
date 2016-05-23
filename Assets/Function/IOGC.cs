@@ -36,8 +36,6 @@ public class IOGC : ExprListGC {
         backType = 0;
         smallScale = new Vector3(.2f * inR, .2f * thick, .2f * inR);
         fullScale = new Vector3(1f * inR, 1f * thick, 1f * inR);
-
-        totalInp = 0;
     }
 
     protected override void BuildWPsAndLinks() {
@@ -234,12 +232,11 @@ public class IOGC : ExprListGC {
 
     }
 
-    public Waypoint AddInput(string passName) {
-        Waypoint newInpWP = Items.NewWaypoint(true, passName, false);
+    Waypoint AddInput(string passName) {
+        Waypoint newInpWP = Items.NewWaypoint(true, passName, true);
         AddWaypoint(newInpWP, Vector3.zero, "I");
         newInpWP.OrientName(1);
-        newInpWP.transform.localEulerAngles = new Vector3(0f, -60f, 0f);
-        newInpWP.SetToReceive(0);
+        //newInpWP.SetToReceive(0);
         return newInpWP;
     }
 
@@ -274,9 +271,6 @@ public class IOGC : ExprListGC {
         if (expa)
             Discharge(40);
 
-        // setup IO for return route;
-        varList.Clear();
-        totalInp = 1;
     }
 
     // ANIMATION Functions;
@@ -284,6 +278,10 @@ public class IOGC : ExprListGC {
         expa = passEx;
 
         if (expa) {
+
+            foreach (string p in parentFDGC.fdsc.Parameters)
+                AddInput(p);
+
             entryLinksL[0].Show(false, false);
             entryLinksR[0].Show(false, false);
             for (int ii = 1; ii < inputWPs.Count; ii++)

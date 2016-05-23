@@ -97,6 +97,7 @@ public static class Items {
         wpGO.name = passName;
         Waypoint newWP = wpGO.AddComponent<Waypoint>();
         if (inpRet) {
+            newWP.DrawPoint();
             //newWP.DrawHandles();
             if (drawName)
                 newWP.DrawName(passName);
@@ -110,8 +111,7 @@ public static class Items {
         dataGO.name = "DATA[INT]:" + passNum.ToString();
         DataVec newDV = dataGO.AddComponent<DataVec>();
         newDV.type = "INT";
-        newDV.SetDec(passNum);
-        newDV.Toggle(false, 0);
+        newDV.val = passNum;
         return newDV;
     }
 

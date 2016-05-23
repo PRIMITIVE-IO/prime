@@ -120,45 +120,7 @@ public class FunctionDeclSC : SemanticController {
         result = a;
         return a;
     }
-
-    public void LinkIntraFunction(ExprSC parent, LinkController LC) {
-        if (parent is ExprLetSC) {
-            var cast = parent as ExprLetSC;
-
-            //link parent's child and bindings
-            LinkIntraFunction(cast.Expr, LC);
-            foreach (var binding in cast.Bindings)
-                LinkIntraFunction(binding.Value, LC);
-
-            //link parent to its child
-            // write this...? -> was warning ("not doing this");
-
-        }
-        else if (parent is ExprListSC) {
-            var cast = parent as ExprListSC;
-
-            for (int i = 1; i < cast.Children.Count; ++i) {
-                //link ExprLet to all of its parents;
-                if (!(cast.Children[i] is ExprLetSC)) {
-                    LinkGroup lg = Items.NewLinkGroup("linkGroupExprLetSem");
-                    lg.transform.SetParent(cast.transform, false);
-                    lg.parentIO = cast.GetComponent<Monad>().ioFunct; // reference for graphical error;
-
-                    // RELINK
-                    //   lg.Add(cast.GetComponent<ExprListGC>().inputWPs[i - 1]);
-                    //     if (cast.Children[i].GetComponent<ExprListGC>())
-                    //       lg.Add(cast.Children[i].GetComponent<ExprListGC>().returnWP);
-
-                    LC.links.Add(new KeyValuePair<SemanticController, SemanticController>(cast, cast.Children[i]), lg);
-                }
-
-                //link parent's children
-                LinkIntraFunction(cast.Children[i], LC);
-            }
-        }
-
-    }
-
+    
     public int Score(ProgramSC psc, bool externalOnly) {
         int score = 0;
         CallGC caller;

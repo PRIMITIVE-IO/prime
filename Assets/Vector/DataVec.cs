@@ -20,21 +20,23 @@ public class DataVec : Vector {
     public List<int> dataArr = new List<int>(); // [1,0,-1...];
     public List<Trit> tritArr = new List<Trit>(); // [trit,trit,trit...];        
 
-    string labelText = "";
-    TextBox textBox;
-    bool labelShown = false;
-
     // State Vars;
     public int pointPos = 0; // intiger position of point position in data array;
     public bool pos = true; // data is positive or negative;
     public string type;
+
+    public int val;
 
     // INIT Functions;
     public DataVec() {
         exp = false;
     }
 
-   
+    public override void Build() {
+        SetDec(val);
+        ShowLabel(true);
+        Toggle(false, 0);
+    }
 
     // ACTION Functions;
     public void SetDec(int passNum) {
@@ -162,7 +164,7 @@ public class DataVec : Vector {
         labelText = BinaryToDecimal(GetBinVal()).ToString();
         if (textBox)
             textBox.text.text = labelText;
-        name = "DATA:" + labelText;
+        name = "INT:" + labelText;
     }
 
     public override void Show(bool passShow) {
@@ -172,20 +174,7 @@ public class DataVec : Vector {
                 trit.Show(passShow);
         else
             tritArr[tritArr.Count - 1].Show(passShow);
-        //  ShowLabel(passShow);
-    }
-
-    public void ShowLabel(bool passShow) {
-        labelShown = passShow;
-        if (labelShown && !textBox) {
-            // create label;
-            textBox = Items.NewText(labelText, false, 20, TextAnchor.MiddleCenter, true);
-            textBox.transform.SetParent(transform, false);
-        }
-        else if (!labelShown && textBox) {
-            Destroy(textBox.gameObject);
-            textBox = null;
-        }
+        ShowLabel(passShow);
     }
 
     public override void AutoDestroy() {

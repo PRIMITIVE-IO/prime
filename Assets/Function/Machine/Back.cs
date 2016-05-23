@@ -88,7 +88,7 @@ public class Back : MonoBehaviour {
         float x3 = x1 * 2f;
 
         float x2 = x1 * 1.4f;
-        float y3 = y1 - (x2 - x1);
+        float y3 = y1 - 1.1f * (x2 - x1);
         float y4 = y2 - y3;
 
         // draw cube back and outline <>;
@@ -114,7 +114,10 @@ public class Back : MonoBehaviour {
         cube.transform.SetParent(container.transform, true);
 
         // draw outer ( > < ) outline and back;
-        float prct = .75f;
+        float prct = .55f;
+        float prct2 = 1f - prct;
+        float rOff1 = 5f;
+        float rOut = varD1 * .35f;
         int side = System.Convert.ToInt16(36f * prct);
         float alpha = 360f / (float)side;
 
@@ -125,7 +128,7 @@ public class Back : MonoBehaviour {
         Polygon flatBaseOutline = Items.NewPoly(false);
         outlines.Add(flatBaseOutline);
         for (int ii = side - 1; ii >= 0; ii--)
-            skinR[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * alpha, prct, -45f, x3, y1);
+            skinR[1 + side - ii] = flatBaseOutline.VectArc(rOut, ii * alpha, prct, -rOff1, x3, y1);
 
         skinR[2 + side] = new Vector3(x2, 0f, y4);
 
@@ -134,7 +137,6 @@ public class Back : MonoBehaviour {
         flatBaseOutline.transform.SetParent(container.transform, true);
 
         // draw L arrow;
-        prct = .25f;
         side = System.Convert.ToInt16(36f * prct);
         alpha = -360f / (float)side;
 
@@ -143,7 +145,7 @@ public class Back : MonoBehaviour {
         skinR[1] = new Vector3(x2, 0f, y3);
         skinR[2 + side] = new Vector3(x2, 0f, y4);
         for (int ii = side - 1; ii >= 0; ii--)
-            skinR[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * alpha, prct, -45f, x3, y1);
+            skinR[1 + side - ii] = flatBaseOutline.VectArc(rOut, ii * alpha, prct2, -rOff1, x3, y1);
 
         Polygon flatBase = Items.NewPoly(false);
         flatBases.Add(flatBase);
@@ -155,7 +157,7 @@ public class Back : MonoBehaviour {
         flatBaseOutline = Items.NewPoly(false);
         outlines.Add(flatBaseOutline);
 
-        prct = .75f;
+        prct = 1f - prct;
         side = System.Convert.ToInt16(36f * prct);
         alpha = 360f / (float)side;
 
@@ -163,7 +165,7 @@ public class Back : MonoBehaviour {
         skinL[0] = new Vector3(-x1, 0f, y1);
         skinL[1] = new Vector3(-x2, 0f, y4);
         for (int ii = side - 1; ii >= 0; ii--)
-            skinL[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * alpha, prct, 45f + 90f, -x3, y1);
+            skinL[1 + side - ii] = flatBaseOutline.VectArc(rOut, ii * alpha, prct, rOff1 + 165f, -x3, y1);
 
         skinL[2 + side] = new Vector3(-x2, 0f, y3);
 
@@ -172,7 +174,7 @@ public class Back : MonoBehaviour {
         flatBaseOutline.transform.SetParent(container.transform, true);
 
         // draw L arrow;
-        prct = .25f;
+        prct = 1f - prct;
         side = System.Convert.ToInt16(36f * prct);
         alpha = -360f / (float)side;
 
@@ -181,7 +183,7 @@ public class Back : MonoBehaviour {
         skinL[1] = new Vector3(-x2, 0f, y4);
         skinL[2 + side] = new Vector3(-x2, 0f, y3);
         for (int ii = side - 1; ii >= 0; ii--)
-            skinL[1 + side - ii] = flatBaseOutline.VectArc(varD1 * .5f, ii * alpha, prct, 45f + 90f, -x3, y1);
+            skinL[1 + side - ii] = flatBaseOutline.VectArc(rOut, ii * alpha, prct2, rOff1 + 165f, -x3, y1);
 
         flatBase = Items.NewPoly(false);
         flatBases.Add(flatBase);
@@ -191,30 +193,30 @@ public class Back : MonoBehaviour {
     }
 
     public void DrawCallBack(GameObject container) {
-        // draw circ and ring ();
-        // circ;
         float varD1 = 7f * Settings.globalScale;
         float x1 = varD1 * .5f * Mathf.Sqrt(2f);
         float y1 = -varD1 * .5f * Mathf.Sqrt(2f);
 
-        // draw cube back and outline <>;
-        Vector3[] skinCube = new Vector3[3];
-        skinCube[0] = Vector3.zero;
-        skinCube[1] = new Vector3(x1, 0f, y1);
-        skinCube[2] = new Vector3(-x1, 0f, y1);
+        // draw tri back and outline <;
+        Vector3[] skinTri = new Vector3[3];
+        skinTri[0] = Vector3.zero;
+        skinTri[1] = new Vector3(x1, 0f, y1);
+        skinTri[2] = new Vector3(-x1, 0f, y1);
         int[] indList = new int[3] { 0, 1, 2 };
 
-        // draw cube outline;
-        Polygon cubeOut = Items.NewPoly(false);
-        outlines.Add(cubeOut);
-        cubeOut.DrawLine(skinCube, LW, true, 2);
-        cubeOut.transform.SetParent(container.transform, true);
+        // draw tri back;        
+        Polygon tri = Items.NewPoly(false);
+        tri.Extrude(skinTri, indList, thick, false);
+        flatBases.Add(tri);
+        tri.transform.SetParent(container.transform, true);
+        tri.transform.Translate(Vector3.back * varD1 * .6f);
 
-        // draw cube back;        
-        Polygon cube = Items.NewPoly(false);
-        cube.Extrude(skinCube, indList, thick, false);
-        flatBases.Add(cube);
-        cube.transform.SetParent(container.transform, true);
+        // draw tri outline;
+        Polygon triOut = Items.NewPoly(false);
+        outlines.Add(triOut);
+        triOut.DrawLine(skinTri, LW, true, 2);
+        triOut.transform.SetParent(container.transform, true);
+        triOut.transform.Translate(Vector3.back * varD1 * .6f);
 
     }
 

@@ -27,14 +27,10 @@ public abstract class ExprListGC : Monad {
     protected GameObject CloneParent;
     protected GameObject baseGO;
 
-    //   public Text label;
-
     // Inside function;    
     public List<Waypoint> routingWPs = new List<Waypoint>(); // list of routing waypoints (paths inside of function);
-    public List<Vector> varList = new List<Vector>(); // list of vars currently in function;
-
+ 
     // State Vars;
-    public int totalInp = 0;
     public bool Hold = true;
     public int state = 1;
     public int backType;
@@ -62,7 +58,7 @@ public abstract class ExprListGC : Monad {
 
     }
 
-   public virtual void Dstroy() {
+    public virtual void Dstroy() {
         Destroy(baseGO);
         Destroy(wpsAndLinksGO);
         Destroy(CloneParent);
@@ -133,9 +129,7 @@ public abstract class ExprListGC : Monad {
 
         if (backType == 3) {
             back.flatBases[0].transform.Translate(Vector3.back * LW * .5f);
-          //  back.flatBases[1].transform.localPosition = new Vector3(inputWPs[1].transform.localPosition.x, 0f, inputWPs[1].transform.localPosition.z);
             back.flatBases[1].transform.localPosition = new Vector3(LW, 0f, -LW * .5f);
-           // back.flatBases[3].transform.localPosition = new Vector3(inputWPs[0].transform.localPosition.x, 0f, inputWPs[0].transform.localPosition.z);
             back.flatBases[2].transform.localPosition = new Vector3(-LW, 0f, -LW * .5f);
         }
 
@@ -147,7 +141,7 @@ public abstract class ExprListGC : Monad {
         // init colors of machine models;
         SetStates(machineModels, 1, 0);
 
-        if (name != "IO")
+        if (!GetComponent<IOGC>())
             foreach (Link l in internalLinks)
                 l.Show(false, false);
     }
@@ -191,27 +185,14 @@ public abstract class ExprListGC : Monad {
     public override void AddWaypoint(Waypoint passWay, Vector3 position, string wayType) {
         base.AddWaypoint(passWay, position, wayType);
 
-        switch (wayType) {
-            case "I":
-                totalInp++; // check for solving;
-                break;
-            case "O":
-                routingWPs.Add(passWay);
-                break;
-            default:
-                break;
-        }
-        passWay.OrientName(0);
+        if (wayType == "O")
+            routingWPs.Add(passWay);
     }
 
     public virtual void Select(bool select) {
         int newState = 1;
         if (select)
             newState = 2;
-
-        foreach (Vector vec in varList)
-            if (vec.GetComponent<DataVec>())
-                vec.GetComponent<DataVec>().ShowLabel(select);
 
         if (baseF)
             StartCoroutine(SetState(newState, Settings.countDown));// only highlight if base function;
@@ -241,9 +222,6 @@ public abstract class ExprListGC : Monad {
 
         foreach (GameObject go in Clones)
             go.SetActive(shown);
-
-        foreach (Vector vec in varList)
-            vec.Show(shown);
 
         foreach (LinkGroup lG in myReturnLGs)
             lG.Show(shown);

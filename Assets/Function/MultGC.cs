@@ -59,8 +59,7 @@ public class MultGC : ExprListGC {
 
     public override IEnumerator GraphicalReturn(params int[] values) {
         if (Settings.ExplodeSolve) {
-            data1 = (DataVec)varList[0];
-            data2 = (DataVec)varList[1];
+
 
             OpList[0].colorList[2] = outlineColorList[2];
             OpList[0].SetState(2, 0);

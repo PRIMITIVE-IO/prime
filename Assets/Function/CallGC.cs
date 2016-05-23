@@ -112,14 +112,6 @@ public class CallGC : ExprListGC {
         routingWPs[1].selfInd = 0;
     }
 
-    public override void DrawBase() {
-        // draw circle ();
-        base.DrawBase();
-        backModels[0].transform.Translate(Vector3.back * varD1 * .5f);
-        outlineModels[0].transform.Translate(Vector3.back * varD1 * .5f);
-
-    }
-
     public override void DrawMachinery() {
         // arrow;
         // <;
@@ -275,7 +267,6 @@ public class CallGC : ExprListGC {
             newInp.myReceiveLink = sL;
 
         }
-        totalInp--;
     }
 
     // ANIMATION Functions; 

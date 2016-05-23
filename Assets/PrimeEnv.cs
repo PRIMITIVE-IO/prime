@@ -9,6 +9,7 @@ using UnityEngine.VR;
  * (c) 2015-2016;
  * CEO/Founder: John Voorhees;
  * Software Engineer: Liam Fox;
+ * Software Consultant: Aidan Musnitsky;
  */
 
 public class PrimeEnv : MonoBehaviour {

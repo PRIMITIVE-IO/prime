@@ -32,7 +32,6 @@ public class CompGC : ExprListGC {
         y2 = -varD1 * Mathf.Sqrt(2f);
         x3 = x1 * 2f;
 
-        totalInp = 2;
     }
 
     protected override void BuildWPsAndLinks() {
@@ -48,8 +47,7 @@ public class CompGC : ExprListGC {
         AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(-x1, 0f, y1 - dropD), "I"); // point for LHS input;
         AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(x1, 0f, y1 - dropD), "I"); // point for RHS input;
         AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, y2), "I"); // point for Equal input;
-
-
+        
         // 0 center -> left;
         StraightLink intLink = Items.NewStraightLink(returnWP, routingWPs[0], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);

@@ -6,7 +6,7 @@ public abstract class Monad : GraphicalController {
 
     public Waypoint returnWP;
     public List<Waypoint> inputWPs = new List<Waypoint>(); // list of input waypoints (from top -> down);
-    protected GameObject wpsAndLinksGO;
+    public GameObject wpsAndLinksGO;
 
     // Outside function;
     //public LinkContainer returnLink; // slot for return link if it is needed;
@@ -40,41 +40,47 @@ public abstract class Monad : GraphicalController {
 
     // ACTION Functions;
     public void AttachTo(Waypoint wp) {
-        // Attach function to return and wp;
+        // Attach monad to parent at wp that is returned to;
         returnToWP = wp;
         transform.localPosition = new Vector3(returnToWP.transform.localPosition.x, 0f, returnToWP.transform.localPosition.z);
-        
+
         if (transform.parent.GetComponent<ExprListGC>()) {
             if (transform.parent.GetComponent<ExprListGC>().backType == 2) {
                 if (GetComponent<ExprListGC>() && transform.parent.GetComponent<ExprListGC>().inputWPs.IndexOf(wp) == 0 && !multStack) {
-                    // parathentical shift;
+                    // parathentical shift - attach point is top of back 2 expression;
                     shifted = true;
                     transform.Translate(Vector3.left * 15f * Settings.globalScale);
                     transform.Translate(Vector3.back * 7.5f * Settings.globalScale);
 
+                    // shift link;
                     transform.parent.GetComponent<ExprListGC>().shiftLinks[0].To = returnWP;
-
                     returnWP.myReceiveLink = transform.parent.GetComponent<ExprListGC>().shiftLinks[0];
                     returnWP.mySendLinks.Add(transform.parent.GetComponent<ExprListGC>().shiftLinks[0]);
                 }
-                else
-                    transform.Translate(Vector3.up * .1f * Settings.globalScale); // drop function down from WP level;
-
+                else {
+                    returnToWP.Show(false, false, false);
+                    Destroy(returnToWP.point);
+                    returnToWP.point = null;
+                }
             }
-            else if (transform.parent.GetComponent<CompGC>()) {
-                returnWP.myReceiveLink = returnToWP.myReceiveLink;
-                returnToWP.myReceiveLink.To = returnWP;
-
-                if (transform.parent.GetComponent<ExprListGC>().inputWPs.IndexOf(returnToWP) < 2)
-                    transform.Translate(Vector3.up * .1f * Settings.globalScale); // drop function down from WP level;
+            else {
+                if (transform.parent.GetComponent<CompGC>() && returnWP) {
+                    // link to Comp internal link;
+                    returnWP.myReceiveLink = returnToWP.myReceiveLink;
+                    returnToWP.myReceiveLink.To = returnWP;
+                }
+                returnToWP.Show(false, false, false);
+                Destroy(returnToWP.point);
+                returnToWP.point = null;
             }
         }
 
+        // ensure that zero argument calls are not linked (they are not drawn);
         bool doo = true;
         if (GetComponent<CallSC>())
             doo = !GetComponent<CallSC>().Children[0].GetComponent<ExprVarSC>().zeroArg;
 
-        if (GetComponent<ExprSC>()) {
+        if (GetComponent<ExprSC>() && returnWP) {
             if (doo && returnWP.myReceiveLink) {
                 // Thread Up;
                 LinkGroup sendReceiveLG = Items.NewLinkGroup("LinkGroup:Internal");
@@ -96,6 +102,7 @@ public abstract class Monad : GraphicalController {
             callF.escLink2.Show(false, false);
         }
 
+        // set references;
         localHomePos = transform.localPosition;
         wp.childFunct = this;
     }
@@ -198,7 +205,7 @@ public abstract class Monad : GraphicalController {
     }
 
     public Waypoint InputWPByName(string n) {
-        foreach (var wp in inputWPs) {
+        foreach (Waypoint wp in inputWPs) {
             if (wp.name == n)
                 return wp;
         }
