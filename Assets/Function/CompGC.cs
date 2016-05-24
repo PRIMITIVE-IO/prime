@@ -37,17 +37,39 @@ public class CompGC : ExprListGC {
     protected override void BuildWPsAndLinks() {
         float dropD = 10f * Settings.globalScale;
         // add waypoints;
-        AddWaypoint(Items.NewWaypoint(true, "U", false), Vector3.zero, "U"); // point for return Var;
-        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(-x3, 0f, y1), "I"); // point for LHS Comp;
-        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(x3, 0f, y1), "I"); // point for RHS Comp;
+
+        returnWP.Build();
+        returnWP.homePos = new Vector3(0f, wayH, 0f);
+        returnWP.transform.localPosition = returnWP.homePos;
+
+        // point for LHS Comp;
+        inputWPs[0].Build();
+        inputWPs[0].homePos = new Vector3(-x3, wayH, y1);
+        inputWPs[0].transform.localPosition = inputWPs[0].homePos;
+
+        // point for RHS Comp;
+        inputWPs[1].Build();
+        inputWPs[1].homePos = new Vector3(x3, wayH, y1);
+        inputWPs[1].transform.localPosition = inputWPs[1].homePos;
 
         AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(-x1, 0f, y1), "O"); // point for LHS path;
         AddWaypoint(Items.NewWaypoint(false, "O", false), new Vector3(x1, 0f, y1), "O"); // point for RHS path;
 
-        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(-x1, 0f, y1 - dropD), "I"); // point for LHS input;
-        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(x1, 0f, y1 - dropD), "I"); // point for RHS input;
-        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, y2), "I"); // point for Equal input;
-        
+        // point for LHS input;
+        inputWPs[2].Build();
+        inputWPs[2].homePos = new Vector3(-x1, wayH, y1 - dropD);
+        inputWPs[2].transform.localPosition = inputWPs[2].homePos;
+
+        // point for Equal input;
+        inputWPs[3].Build();
+        inputWPs[3].homePos = new Vector3(0f, wayH, y2);
+        inputWPs[3].transform.localPosition = inputWPs[3].homePos;
+
+        // point for RHS input;
+        inputWPs[4].Build();
+        inputWPs[4].homePos = new Vector3(x1, wayH, y1 - dropD);
+        inputWPs[4].transform.localPosition = inputWPs[4].homePos;
+
         // 0 center -> left;
         StraightLink intLink = Items.NewStraightLink(returnWP, routingWPs[0], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);

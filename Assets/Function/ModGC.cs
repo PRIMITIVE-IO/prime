@@ -19,23 +19,6 @@ public class ModGC : ExprListGC {
         
     }
 
-    protected override void BuildWPsAndLinks() {
-        Waypoint retWay = Items.NewWaypoint(true, "U", false);
-        AddWaypoint(retWay, Vector3.zero, "I"); // point for return Var;
-        returnWP = retWay;
-        AddWaypoint(Items.NewWaypoint(true, "I", false), new Vector3(0f, 0f, -Settings.varD1), "I"); // point for modding Var;
-
-        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], wpsAndLinksGO.transform);
-        internalLinks.Add(sL);
-        sL.Show(false, false);
-        inputWPs[1].myReceiveLink = sL;
-
-        sL = Items.NewStraightLink(returnWP, inputWPs[1], wpsAndLinksGO.transform);
-        shiftLinks.Add(sL);
-        sL.Show(false, false);
-
-    }
-
     public override void DrawMachinery() {
         float slashW = .5f * Settings.globalScale;
         float slashH = 3f * Settings.globalScale;

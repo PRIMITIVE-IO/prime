@@ -91,27 +91,27 @@ public static class Items {
         return newSocket;
     }
 
-    public static Waypoint NewWaypoint(bool inpRet, string passName, bool drawName) {
+    public static Waypoint NewWaypoint(bool drawPoint, string passName, bool drawName) {
         GameObject wpGO = new GameObject();
         wpGO.tag = "WAYPOINT";
         wpGO.name = passName;
         Waypoint newWP = wpGO.AddComponent<Waypoint>();
-        if (inpRet) {
+        if (drawPoint) 
             newWP.DrawPoint();
-            //newWP.DrawHandles();
-            if (drawName)
-                newWP.DrawName(passName);
-        }
+
+        if (drawName)
+            newWP.DrawName();
+
         return newWP;
     }
 
     public static DataVec NewData(GameObject dataGO, int passNum) {
         // create VAR;
         dataGO.tag = "DATA";
-        dataGO.name = "DATA[INT]:" + passNum.ToString();
+        dataGO.name = "INT:" + passNum.ToString();
         DataVec newDV = dataGO.AddComponent<DataVec>();
         newDV.type = "INT";
-        newDV.val = passNum;
+        newDV.value = passNum;
         return newDV;
     }
 

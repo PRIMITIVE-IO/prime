@@ -17,7 +17,6 @@ public class Membrane : MonoBehaviour {
     // External;
     public ObjectGC parentObj;
     public List<FunctionDeclGC> functCList = new List<FunctionDeclGC>(); // array of function containers in membrane;
-    public List<CallGC> callFuncts = new List<CallGC>(); // list of call functions that escape to membrane;
     List<LinkGroup> memLGs = new List<LinkGroup>(); // link groups that pass through membrane;
 
     // Waypoints;
@@ -225,6 +224,10 @@ public class Membrane : MonoBehaviour {
 
     void ExplodeComplete() {
         // on complete;
+        if (exp)
+            foreach (FunctionDeclGC fdgc in functCList)
+                fdgc.BuildCallRec(fdgc.fdsc.Expr, 0);
+
         currMemR = toMemR;
         if (!pub) {
             if (!exp)

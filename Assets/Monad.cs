@@ -34,6 +34,15 @@ public abstract class Monad : GraphicalController {
         wpsAndLinksGO.transform.SetParent(transform, false);
     }
 
+    public virtual void Dstroy() {
+        Destroy(wpsAndLinksGO);
+        wpsAndLinksGO = null;
+
+        returnWP.Dstroy();
+        foreach (Waypoint inpWP in inputWPs)
+            inpWP.Dstroy();
+    }
+
     protected virtual void BuildWPsAndLinks() {
         // overriden;
     }
@@ -143,10 +152,7 @@ public abstract class Monad : GraphicalController {
         else if (wayType == "U")
             returnWP = passWay;
 
-        passWay.parFunct = true;
         passWay.homePos = passWay.transform.localPosition; // set reference position;
-        passWay.type = wayType;
-        passWay.parent = this;
     }
 
     public void ThreadUp(LinkGroup passLG, Waypoint wp) {
@@ -179,31 +185,6 @@ public abstract class Monad : GraphicalController {
     }
 
     // REFERENCE Functions;
-    public int GetLongestRoute() {
-        //FUBAR;
-        if (returnToWP) {
-            if (returnToWP.parent.name == "IO")
-                return 1;
-        }
-        else
-            return 1;
-
-        if (GetComponent<ExprListGC>()) {
-            ExprListGC tempF = GetComponent<ExprListGC>();
-            if (tempF.myReturnLGs.Count > 0) {
-                int[] lengthArr = new int[tempF.myReturnLGs.Count];
-                for (int ii = 0; ii < tempF.myReturnLGs.Count; ii++)
-                    lengthArr[ii] = tempF.transform.parent.GetComponent<Monad>().GetLongestRoute() + 1; // this is not correct;
-                return Mathf.Max(lengthArr);
-            }
-        }
-
-        if (transform.parent)
-            return transform.parent.GetComponent<Monad>().GetLongestRoute() + 1;
-
-        return 1;
-    }
-
     public Waypoint InputWPByName(string n) {
         foreach (Waypoint wp in inputWPs) {
             if (wp.name == n)

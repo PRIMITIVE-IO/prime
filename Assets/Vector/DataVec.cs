@@ -25,7 +25,7 @@ public class DataVec : Vector {
     public bool pos = true; // data is positive or negative;
     public string type;
 
-    public int val;
+    public int value;
 
     // INIT Functions;
     public DataVec() {
@@ -33,7 +33,7 @@ public class DataVec : Vector {
     }
 
     public override void Build() {
-        SetDec(val);
+        SetDec(value);
         ShowLabel(true);
         Toggle(false, 0);
     }
@@ -161,7 +161,8 @@ public class DataVec : Vector {
     }
 
     public void UpdateLabel() {
-        labelText = BinaryToDecimal(GetBinVal()).ToString();
+        //labelText = BinaryToDecimal(GetBinVal()).ToString();
+        labelText = value.ToString();
         if (textBox)
             textBox.text.text = labelText;
         name = "INT:" + labelText;

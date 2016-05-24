@@ -235,7 +235,7 @@ public class IOGC : ExprListGC {
     Waypoint AddInput(string passName) {
         Waypoint newInpWP = Items.NewWaypoint(true, passName, true);
         AddWaypoint(newInpWP, Vector3.zero, "I");
-        newInpWP.OrientName(1);
+        newInpWP.OrientName(0);
         //newInpWP.SetToReceive(0);
         return newInpWP;
     }

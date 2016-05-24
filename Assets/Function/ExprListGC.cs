@@ -29,7 +29,7 @@ public abstract class ExprListGC : Monad {
 
     // Inside function;    
     public List<Waypoint> routingWPs = new List<Waypoint>(); // list of routing waypoints (paths inside of function);
- 
+
     // State Vars;
     public bool Hold = true;
     public int state = 1;
@@ -58,18 +58,16 @@ public abstract class ExprListGC : Monad {
 
     }
 
-    public virtual void Dstroy() {
+    public override void Dstroy() {
+        base.Dstroy();
         Destroy(baseGO);
-        Destroy(wpsAndLinksGO);
         Destroy(CloneParent);
 
         baseGO = null;
-        wpsAndLinksGO = null;
         CloneParent = null;
 
-        inputWPs.Clear();
-        routingWPs.Clear();
-        returnWP = null;
+        if (!GetComponent<CallGC>())
+            routingWPs.Clear();
 
         myReturnLGs.Clear();
         mySendLGs.Clear();
@@ -84,7 +82,7 @@ public abstract class ExprListGC : Monad {
         Clones.Clear();
     }
 
-    public void InitContGOs() {
+    protected virtual void InitContGOs() {
         baseGO = new GameObject();
         baseGO.name = "Base";
         baseGO.transform.SetParent(transform, false);
@@ -338,4 +336,30 @@ public abstract class ExprListGC : Monad {
 
         return -1;
     }
+
+    protected override void BuildWPsAndLinks() {
+        // Type 2 backs;
+        returnWP.Build();
+        returnWP.homePos = new Vector3(0f, wayH, 0f);
+        returnWP.transform.localPosition = returnWP.homePos;
+
+        inputWPs[0].Build();
+        inputWPs[0].homePos = new Vector3(0f, wayH, 0f);
+        inputWPs[0].transform.localPosition = inputWPs[0].homePos;
+
+        inputWPs[1].Build();
+        inputWPs[1].homePos = new Vector3(0f, wayH, -Settings.varD1);
+        inputWPs[1].transform.localPosition = inputWPs[1].homePos;
+
+        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], wpsAndLinksGO.transform);
+        internalLinks.Add(sL);
+        sL.Show(false, false);
+        inputWPs[1].myReceiveLink = sL;
+
+        sL = Items.NewStraightLink(returnWP, inputWPs[1], wpsAndLinksGO.transform);
+        shiftLinks.Add(sL);
+        sL.Show(false, false);
+    }
+
+
 }

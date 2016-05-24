@@ -110,7 +110,7 @@ public class PrimeEnv : MonoBehaviour {
         }
 
         ExprListGC tempFunct = GetFunct(target);
-        if (tempFunct.name == "IO") {
+        if (tempFunct.GetComponent<IOGC>()) {
             hovTarget = (IOGC)tempFunct;
             hovTarget.parentFDGC.Highlight(2);
         }

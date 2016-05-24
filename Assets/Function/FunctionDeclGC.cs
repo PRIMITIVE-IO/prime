@@ -64,8 +64,7 @@ public class FunctionDeclGC : GraphicalController {
         shown = true;
         ioFunct.Build();
         ioFunct.StartCoroutine(ioFunct.Toggle(true, 0));
-        //  Dictionary<ExprSC, int> placement = new Dictionary<ExprSC, int>();
-
+        //  Dictionary<ExprSC, int> placement = new Dictionary<ExprSC, int>();   
 
         if (parentObj) {
             PrepForMemIntegration();
@@ -196,7 +195,7 @@ public class FunctionDeclGC : GraphicalController {
         BuildExprRec(fdsc.Expr, 0);
 
         // Clean up functionC contents;
-        Comb();
+        // Comb();
 
         /*
         foreach(CallGC callF in newFC.callList)
@@ -208,6 +207,47 @@ public class FunctionDeclGC : GraphicalController {
         LinkIntraFunction(fdsc.Expr, fdsc.LC);
     }
 
+    public void BuildCallRec(ExprSC esc, int ind) {
+        if (esc is ExprListSC) {
+            ExprListSC cast = (ExprListSC)esc;
+            if (cast.Children.Count == 0)
+                return;
+            else if (cast.ST.Contains(cast.symb, cast.scope)) {
+                // build user defined expression external;
+                CallGC callGC = (CallGC)cast.GC;
+                callGC.BuildExternal();
+            }
+
+            // continue recursion downwards;
+            if (!cast.ST.LibContains(cast.symb)) {
+                // recurse through all children;
+                BuildCallRec(cast.Children[0], 0);
+                for (int i = 1; i < cast.Children.Count; ++i)
+                    BuildCallRec(cast.Children[i], i - 1);
+            }
+            else  // library function;
+                for (int i = 1; i < cast.Children.Count; ++i)
+                    BuildCallRec(cast.Children[i], i - 1);
+
+
+        }
+        else if (esc is ExprVarSC || esc is ExprLiteralSC || esc is ExprLiteralSC) {
+            // do nothing;
+        }
+        else if (esc is ExprLetSC) {
+            ExprLetSC cast = (ExprLetSC)esc;
+
+            int i = 0;
+            BuildCallRec(cast.Expr, i);
+            foreach (var binding in cast.Bindings) {
+                BuildCallRec(binding.Value, i);
+                ++i;
+            }
+
+        }
+        else throw new System.Exception("Attempted to build Expr that is not defined.");
+    }
+
     void BuildExprRec(ExprSC esc, int ind) {
         //should definitely start at Expr, 0,0
         Waypoint attachWP = null;
@@ -216,53 +256,29 @@ public class FunctionDeclGC : GraphicalController {
         else if (esc.transform.parent.GetComponent<FunctionDeclGC>())
             attachWP = esc.transform.parent.GetComponent<FunctionDeclGC>().ioFunct.inputWPs[0];
 
+        // build and attach to parent WP;
         if (esc is ExprListSC) {
             ExprListSC cast = (ExprListSC)esc;
-
-            // build and attach to parent WP;
             if (cast.Children.Count == 0)
                 return;
-            else if (cast.ST.Contains(cast.symb, cast.scope)) {
-                //ultimately need to add several
-                // build user defined expression;
-                CallGC callF = (CallGC)cast.GC;
-                callF.Build();
-                if (attachWP)
-                    callF.AttachTo(attachWP);
 
-                // attach and wait for IOLink to establish connection;
-                if (parentMem)
-                    parentMem.callFuncts.Add(callF);
-            }
-            else {
-                // build library expression;
-                ExprListGC tempF = (ExprListGC)cast.GC;
-                tempF.Build();
-                if (attachWP)
-                    tempF.AttachTo(attachWP);
-            }
+            // build exprList;
+            ExprListGC exprListGC = (ExprListGC)cast.GC;
+            exprListGC.Build();
+            if (attachWP)
+                exprListGC.AttachTo(attachWP);
 
             // continue recursion downwards;
-            if (cast.GetComponent<CompSC>()) {
-                // add 5 channels for Comp Function;
-                BuildExprRec(cast.Children[1], 0);
-                BuildExprRec(cast.Children[2], 1);
-                BuildExprRec(cast.Children[3], 2);
-                BuildExprRec(cast.Children[4], 4);
-                BuildExprRec(cast.Children[5], 3);
+            if (!cast.ST.LibContains(cast.symb)) {
+                // user defined expression -> recurse through all children;
+                BuildExprRec(cast.Children[0], 0);
+                for (int i = 1; i < cast.Children.Count; ++i)
+                    BuildExprRec(cast.Children[i], i - 1);
             }
-            else {
-                if (!cast.ST.LibContains(cast.symb)) {
-                    // user defined expression -> recurse through all children;
-                    BuildExprRec(cast.Children[0], 0);
-                    for (int i = 1; i < cast.Children.Count; ++i)
-                        BuildExprRec(cast.Children[i], i);
-                }
-                else { // library function;
-                    for (int i = 1; i < cast.Children.Count; ++i)
-                        BuildExprRec(cast.Children[i], i - 1);
-                }
-            }
+            else  // library function;
+                for (int i = 1; i < cast.Children.Count; ++i)
+                    BuildExprRec(cast.Children[i], i - 1);
+
         }
         else if (esc is ExprVarSC) {
             // do nothing;
@@ -288,7 +304,7 @@ public class FunctionDeclGC : GraphicalController {
             }
 
         }
-        else throw new System.Exception("I'm confused.");
+        else throw new System.Exception("Attempted to build Expr that is not defined.");
 
 
     }
@@ -309,7 +325,7 @@ public class FunctionDeclGC : GraphicalController {
     }
 
     void LinkUp(LinkGroup lG, Waypoint passWP) {
-        if (passWP.parent.name == "IO")
+        if (passWP.transform.parent.GetComponent<FunctionDeclGC>())
             return;
         if (passWP.myReceiveLink) {
             lG.AddLink(passWP.myReceiveLink, false, true);
@@ -452,76 +468,6 @@ public class FunctionDeclGC : GraphicalController {
 
     }
 
-    public void Comb() {
-        // COMB;
-        bracketList.Clear();
-        int bracketInd;
-        foreach (Monad mon in monadList) {
-            if (mon.name != "IO") {
-                bracketInd = mon.GetLongestRoute();
-
-                while (bracketInd > bracketList.Count)
-                    bracketList.Add(new List<Monad>());
-
-                bracketList[bracketInd - 1].Add(mon);
-            }
-        }
-
-        // Set Z and X;        
-        float zPos;
-        float xPos;
-        Monad testMon1;
-        bool reCollide = false;
-        float origZPos;
-        float origXPos;
-        foreach (List<Monad> bracket in bracketList) {
-            // CENTER X, DROP Z;
-            foreach (Monad mon in bracket) {
-                zPos = mon.localHomePos.z;
-                origZPos = zPos;
-                xPos = mon.localHomePos.x;
-                origXPos = xPos;
-                if (mon.returnWP && (origZPos != zPos || origXPos != xPos))
-                    zPos -= 5f; // drop additional 5;
-
-                mon.localHomePos.z = zPos;
-                mon.localHomePos.x = xPos;
-                mon.transform.localPosition = mon.localHomePos;
-            }
-
-            //BUBBLE X;            
-            for (int ii = 0; ii < bracket.Count; ii++) {
-                testMon1 = bracket[ii];
-                reCollide = false;
-                foreach (Monad mon in bracket) {
-                    if (testMon1 != mon) { // dont collide with self;
-                        while (Collision(testMon1, mon)) {
-                            reCollide = true;
-                            if (ioFunct.transform.InverseTransformPoint(testMon1.transform.position).x < ioFunct.transform.InverseTransformPoint(mon.transform.position).x) {
-                                testMon1.transform.Translate(Vector3.left * 2f * Settings.globalScale);
-                                mon.transform.Translate(Vector3.right * 2f * Settings.globalScale);
-                            }
-                            else {
-                                testMon1.transform.Translate(Vector3.right * 2f * Settings.globalScale);
-                                mon.transform.Translate(Vector3.left * 2f * Settings.globalScale);
-                            }
-
-                            // also move down diagonally;
-                            testMon1.transform.Translate(Vector3.back * 2f * Settings.globalScale);
-                            mon.transform.Translate(Vector3.back * 2f * Settings.globalScale);
-
-                        }
-                        testMon1.localHomePos = testMon1.transform.parent.InverseTransformPoint(testMon1.transform.position);
-                        mon.localHomePos = mon.transform.parent.InverseTransformPoint(mon.transform.position);
-                    }
-                }
-                if (reCollide)
-                    ii = -1; // reset check loop;
-
-            }
-        }
-    }
-
     public void Highlight(int passState) {
         state = passState;
         SetState(state, Settings.countDown);
@@ -610,10 +556,7 @@ public class FunctionDeclGC : GraphicalController {
         if (!exp) {
             // destroy physical objects;
             foreach (Monad mon in monadList)
-                if (mon.GetComponent<ExprListGC>())
-                    mon.GetComponent<ExprListGC>().Dstroy();
-
-
+                mon.Dstroy();
 
         }
 
@@ -685,7 +628,7 @@ public class FunctionDeclGC : GraphicalController {
         H = Mathf.Abs(zH) + 15f * Settings.globalScale; // add the height of the lowestWP;
         hDet = true;
 
-        LC.LoadLinkagesFromAST(null);
+        // LC.LoadLinkagesFromAST(null);
 
         Explode(origExp, false, false, null);
 
@@ -794,8 +737,8 @@ public class FunctionDeclGC : GraphicalController {
                 foreach (LinkGroup lG in wp1.myEscLink.myLGs)
                     lG.InsertLink(wp2.myEscLink, lG.links.IndexOf(wp1.myEscLink) + 1, true, true);
 
-                if (wp2.parent.GetComponent<CallGC>().myEscLG.links.Contains(wp1.myEscLink))
-                    wp2.parent.GetComponent<CallGC>().myEscLG.RemoveLink(wp1.myEscLink);
+                if (wp2.transform.parent.GetComponent<CallGC>().myEscLG.links.Contains(wp1.myEscLink))
+                    wp2.transform.parent.GetComponent<CallGC>().myEscLG.RemoveLink(wp1.myEscLink);
 
                 wp2.myEscLink.To = wp1.myEscLink.To;
                 wp1.myEscLink.To = wp2;

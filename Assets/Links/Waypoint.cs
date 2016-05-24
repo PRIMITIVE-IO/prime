@@ -17,8 +17,6 @@ public class Waypoint : MonoBehaviour {
     public TextBox labelText;
 
     // external references;
-    public Monad parent;
-    public bool parFunct = false;
     public Vector passenger; // current Data/Array that WP contains;
     public Monad childFunct;
     public List<Link> refLinks = new List<Link>(); // linkCs that are depending on this;
@@ -53,7 +51,6 @@ public class Waypoint : MonoBehaviour {
     // State Vars;
     int state = 1;
     int phase = 0; // 0 - recieving / 1 - holding;
-    public string type;   // input / routing / returning;
     int nameOrient = 0; // 0 - internal / 1 - external;
     public bool hasHandles = false;
     bool pointShown = false;
@@ -71,10 +68,41 @@ public class Waypoint : MonoBehaviour {
     float LW = 1f * Settings.globalScale;
     Color[] colorList = new Color[3] { Settings.noColor, Settings.offColor, Settings.onColor };
     Vector2[] angArr = new Vector2[3] { new Vector2(90f, 180f), new Vector2(-45f - 90f, 45f), new Vector2(0f, -90f) };
-    Quaternion[] orientations = new Quaternion[2] { Quaternion.AngleAxis(90f + 45f, Vector3.up), Quaternion.AngleAxis(-90f, Vector3.up) }; // label orientations;
-                                                                                                                                           //    TextAnchor[] alignments = new TextAnchor[2] { TextAnchor.MiddleLeft, TextAnchor.MiddleRight };
+    Quaternion[] orientations;
+
+    //    TextAnchor[] alignments = new TextAnchor[2] { TextAnchor.MiddleLeft, TextAnchor.MiddleRight };
 
     // INIT Functions;
+
+    Waypoint() {
+        orientations = new Quaternion[2] { Quaternion.AngleAxis(90f + 45f, transform.up), Quaternion.AngleAxis(-90f, transform.up) }; // label orientations;
+    }
+
+    public void Build() {
+        if (pointShown)
+            DrawPoint();
+        if (GetComponent<ExprVarSC>() && labelShown) {
+            DrawName();
+            if (transform.parent.GetComponent<CallGC>() && transform.parent.GetComponent<ExprListGC>().returnWP == this) {
+                transform.localRotation = Quaternion.identity;
+                labelText.transform.Translate(Vector3.right * 2.5f * Settings.globalScale);
+                labelText.transform.Translate(Vector3.down * 5f * Settings.globalScale);
+            }
+
+        }
+    }
+
+    public void Dstroy() {
+        if (point) {
+            Destroy(point);
+            point = null;
+        }
+        if (labelText) {
+            Destroy(labelText);
+            labelText = null;
+        }
+    }
+
     public void DrawHandles() {
         hasHandles = true;
         point.gameObject.SetActive(true);
@@ -90,11 +118,10 @@ public class Waypoint : MonoBehaviour {
         arcL.transform.localPosition = Vector3.zero;
     }
 
-    public void DrawName(string passName) {
+    public void DrawName() {
         // - add text to WP;
-        labelText = Items.NewText(passName, false, 20, TextAnchor.MiddleLeft, true);
-        labelText.transform.SetParent(transform);
-        labelText.transform.localPosition = new Vector3(0f, 1f, 0f);
+        labelText = Items.NewText(name, false, 20, TextAnchor.MiddleLeft, true);
+        labelText.transform.SetParent(transform, false);
         labelText.gameObject.SetActive(labelShown);
         OrientName(nameOrient);
     }
@@ -136,10 +163,10 @@ public class Waypoint : MonoBehaviour {
 
     public void Show(bool pointShow, bool handShow, bool labelShow) {
         // show/hide point;
-        if (point) {
-            pointShown = pointShow;
+        pointShown = pointShow;
+        if (point)
             point.gameObject.SetActive(pointShown);
-        }
+
 
         // show/hide handles;
         handShown = handShow;
@@ -176,7 +203,7 @@ public class Waypoint : MonoBehaviour {
     public void OrientName(int orient) {
         // left or right align for label text;
         nameOrient = orient;
-        float pad = r + 1f * Settings.globalScale; // pad is current WP radius + 1f;
+        float pad = r - .5f * Settings.globalScale; // pad is current WP radius + 1f..;
         if (labelText) {
             // either right horiz or 45 ang;
             transform.localRotation = orientations[nameOrient];

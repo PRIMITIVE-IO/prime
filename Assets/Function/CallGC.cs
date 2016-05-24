@@ -44,48 +44,34 @@ public class CallGC : ExprListGC {
         }
 
         shown = true;
+
         InitContGOs();
         BuildWPsAndLinks();
 
-        CallSC callSC = (CallSC)SC;
-        AddInpWPs(callSC.Children.Count - 1);
+        returnWP.Build();
+        returnWP.homePos = new Vector3(0f, wayH, 0f);
+        returnWP.transform.localPosition = returnWP.homePos;
+        BuildInpWPs();
 
         DrawBase();
         DrawMachinery();
         StartCoroutine(SetState(1, 0));
     }
 
-    public override void Dstroy() {
-        Destroy(baseGO);
-        Destroy(wpsAndLinksGO);
-        Destroy(CloneParent);
+    protected override void InitContGOs() {
+        baseGO = new GameObject();
+        baseGO.name = "Base";
+        baseGO.transform.SetParent(transform, false);
 
-        baseGO = null;
-        wpsAndLinksGO = null;
-        CloneParent = null;
-
-        inputWPs.Clear();
-
-        returnWP = null;
-
-        myReturnLGs.Clear();
-        mySendLGs.Clear();
-
-        outlineModels.Clear();
-        backModels.Clear();
-        OpList.Clear();
-        machineModels.Clear();
-        internalLinks.Clear();
-        shiftLinks.Clear();
-
-        Clones.Clear();
-
+        CloneParent = new GameObject();
+        CloneParent.transform.SetParent(transform, false);
+        CloneParent.name = "clones";
     }
 
-    protected override void BuildWPsAndLinks() {
-        // add ret waypoint;
-        AddWaypoint(Items.NewWaypoint(true, "U", false), Vector3.zero, "U"); // point for return Var;
-        returnWP.SetToReceive(0);
+    public void BuildExternal() {
+        wpsAndLinksGO = new GameObject();
+        wpsAndLinksGO.name = "WaypointsAndLinks";
+        wpsAndLinksGO.transform.SetParent(transform, false);
 
         // add mid routing wp - 0;
         Waypoint midWP = Items.NewWaypoint(false, "O", false);
@@ -95,10 +81,6 @@ public class CallGC : ExprListGC {
         // add side routing wp - 1;
         Waypoint sideWP = Items.NewWaypoint(false, "O", false);
         AddWaypoint(sideWP, new Vector3(varD1, 0f, -varD1 * .5f), "O");
-
-        // dummy iWP;
-        AddWaypoint(Items.NewWaypoint(true, "I", false), Vector3.zero, "I");
-        inputWPs[0].gameObject.SetActive(false);
 
         StraightLink sL = Items.NewStraightLink(returnWP, routingWPs[0], wpsAndLinksGO.transform);
         internalLinks.Add(sL);
@@ -110,6 +92,10 @@ public class CallGC : ExprListGC {
         routingWPs[0].myEscLink = escLink1;
         routingWPs[1].myEscLink = escLink2;
         routingWPs[1].selfInd = 0;
+    }
+
+    protected override void BuildWPsAndLinks() {
+        // do nothing -- see external;
     }
 
     public override void DrawMachinery() {
@@ -255,17 +241,19 @@ public class CallGC : ExprListGC {
         */
     }
 
-    public void AddInpWPs(int numInp) {
-        Waypoint newInp;
+    public void BuildInpWPs() {
         StraightLink sL;
-        for (int ii = 0; ii < numInp; ii++) {
-            newInp = Items.NewWaypoint(true, "I", false);
-            AddWaypoint(newInp, new Vector3(spacing * (-(float)numInp / 2f + ii + .5f), 0f, -varD1 - 2f * Settings.globalScale), "I");
+        int count = 0;
+        foreach (Waypoint inpWP in inputWPs) {
+            inpWP.Build();
+            inpWP.homePos = new Vector3(spacing * (-(float)inputWPs.Count / 2f + count + .5f), wayH, -varD1 - 2f * Settings.globalScale);
+            inpWP.transform.localPosition = inpWP.homePos;
 
-            sL = Items.NewStraightLink(routingWPs[0], newInp, transform);
+            sL = Items.NewStraightLink(routingWPs[0], inpWP, transform);
             internalLinks.Add(sL);
-            newInp.myReceiveLink = sL;
+            inpWP.myReceiveLink = sL;
 
+            count++;
         }
     }
 
