@@ -141,7 +141,9 @@ public class PrimeEnv : MonoBehaviour {
     // FIND Functions;
     ExprListGC GetFunct(GameObject target) {
         switch (target.tag) {
-            case "FUNCT":
+            case "IO":
+                return target.GetComponent<IOGC>();
+            case "EXPRLIST":
                 return target.GetComponent<ExprListGC>();
             case "LINK":
                 return null;

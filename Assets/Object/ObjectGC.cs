@@ -49,7 +49,7 @@ public class ObjectGC : GraphicalController {
         anchorWP = Items.NewWaypoint(false, "anchorWP", false);
         anchorWP.transform.SetParent(transform, false);
         anchorWP.DrawPoint();
-        anchorWP.Show(true, false, false);
+        anchorWP.Show(true, false);
     }
 
     public void BuildPublicObject() {

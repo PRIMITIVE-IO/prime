@@ -35,8 +35,13 @@ public abstract class Monad : GraphicalController {
     }
 
     public virtual void Dstroy() {
+
+        foreach (Transform child in wpsAndLinksGO.transform)
+            if (child.GetComponent<Link>())
+                child.GetComponent<Link>().AutoDestroy();
         Destroy(wpsAndLinksGO);
         wpsAndLinksGO = null;
+
 
         returnWP.Dstroy();
         foreach (Waypoint inpWP in inputWPs)
@@ -63,52 +68,14 @@ public abstract class Monad : GraphicalController {
 
                     // shift link;
                     transform.parent.GetComponent<ExprListGC>().shiftLinks[0].To = returnWP;
-                    returnWP.myReceiveLink = transform.parent.GetComponent<ExprListGC>().shiftLinks[0];
-                    returnWP.mySendLinks.Add(transform.parent.GetComponent<ExprListGC>().shiftLinks[0]);
                 }
-                else {
-                    returnToWP.Show(false, false, false);
-                    Destroy(returnToWP.point);
-                    returnToWP.point = null;
-                }
-            }
-            else {
-                if (transform.parent.GetComponent<CompGC>() && returnWP) {
-                    // link to Comp internal link;
-                    returnWP.myReceiveLink = returnToWP.myReceiveLink;
-                    returnToWP.myReceiveLink.To = returnWP;
-                }
-                returnToWP.Show(false, false, false);
-                Destroy(returnToWP.point);
-                returnToWP.point = null;
-            }
-        }
+                else
+                    returnToWP.Dstroy();
 
-        // ensure that zero argument calls are not linked (they are not drawn);
-        bool doo = true;
-        if (GetComponent<CallSC>())
-            doo = !GetComponent<CallSC>().Children[0].GetComponent<ExprVarSC>().zeroArg;
-
-        if (GetComponent<ExprSC>() && returnWP) {
-            if (doo && returnWP.myReceiveLink) {
-                // Thread Up;
-                LinkGroup sendReceiveLG = Items.NewLinkGroup("LinkGroup:Internal");
-                sendReceiveLG.transform.SetParent(ioFunct.parentFDGC.transform, false);
-                sendReceiveLG.routeSeq.Add(returnWP);
-                myReturnLGs.Add(sendReceiveLG);
-                ThreadUp(sendReceiveLG, returnToWP);
             }
-        }
+            else
+                returnToWP.Dstroy();
 
-        if (doo && GetComponent<CallGC>()) {
-            CallGC callF = GetComponent<CallGC>();
-            FunctionDeclGC parentFC = ioFunct.parentFDGC;
-            callF.escLink1.transform.SetParent(parentFC.transform, true);
-            callF.escLink2.transform.SetParent(parentFC.transform, true);
-            callF.escLink1.detached = true;
-            callF.escLink2.detached = true;
-            callF.escLink1.Show(false, false);
-            callF.escLink2.Show(false, false);
         }
 
         // set references;
@@ -131,14 +98,10 @@ public abstract class Monad : GraphicalController {
     }
 
     public virtual void Show(bool passShow) {
-        if (GetComponent<CallSC>())
-            if (GetComponent<CallSC>().Children[0].GetComponent<ExprVarSC>().zeroArg)
-                return;
-
         // Show or hide all objects;
         shown = passShow;
         foreach (Waypoint wp in inputWPs)
-            wp.Show(passShow, false, false);
+            wp.Show(passShow, false);
 
     }
 
@@ -156,11 +119,11 @@ public abstract class Monad : GraphicalController {
     }
 
     public void ThreadUp(LinkGroup passLG, Waypoint wp) {
-        if (wp.myReceiveLink == null)
+        if (wp.myReceiveLinks.Count == 0)
             return;
 
-        passLG.AddLink(wp.myReceiveLink, false, true);
-        ThreadUp(passLG, wp.myReceiveLink.From);
+        passLG.AddLink(wp.myReceiveLinks[0], false, true);
+        ThreadUp(passLG, wp.myReceiveLinks[0].From);
     }
 
     // EXPLODE Functions;

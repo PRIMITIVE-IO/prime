@@ -6,23 +6,29 @@ using UnityEngine;
 
 public class CallSC : ExprListSC {
 
-    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs, ProgramSC psc) {
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs) {
         breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
         int[] args = new int[Children.Count - 1];
 
         for (int i = 1; i < Children.Count; ++i)
-            args[i - 1] = Children[i].Evaluate(table, breadcrumbs, psc);
+            args[i - 1] = Children[i].Evaluate(table, breadcrumbs);
 
         var k = ST.GetSC(symb, scope);
 
-        LinkGroup links = psc.LC.Links(this, k);
+        LinkGroup links = null;
+        if (Children[0].GetComponent<ExprVarSC>().scoped) {
+            ObjectSC osc = ST.GetSC("", scope).GetComponent<ObjectSC>();
+            links = osc.LC.Links(this, k);
+        }
+        else
+            links = ParentFunction.LC.Links(this, k);
         breadcrumbs.Add(links, Breadcrumbs.BType.Enter, args);
 
         int ret = 0;
         if (k is FunctionDeclSC) {
             var cast = (FunctionDeclSC)k;
             ++ParentFunction.RecursiveDepth;
-            ret = cast.Evaluate(args.ToList(), breadcrumbs, psc);
+            ret = cast.Evaluate(args.ToList(), breadcrumbs);
             --ParentFunction.RecursiveDepth;
         }
         else

@@ -10,6 +10,7 @@ public class ObjectSC : SemanticController {
     public string ID;
     public ObjectGC ogc;
     public ProgramSC psc;
+    public LinkController LC;
 
     //public void AddVals(List<ValDeclSC> vals)
     //{

@@ -23,7 +23,6 @@ public class CallGC : ExprListGC {
     Polygon spinner;
     float spinRot = 0f;
     float spacing = 5f * Settings.globalScale;
-    TextBox labelText;
 
     public bool right = true;
 
@@ -36,13 +35,6 @@ public class CallGC : ExprListGC {
 
     // INIT Functions;
     public override void Build() {
-        if (GetComponent<CallSC>().Children[0].GetComponent<ExprVarSC>().zeroArg) {
-            // link var to param in IO thru LG;
-            //foreach (Waypoint wp in ioFunct.inputWPs)
-            //LinkIOInputToVar(wp, monadList[parent].inputWPs[ind]);
-            return;
-        }
-
         shown = true;
 
         InitContGOs();
@@ -53,45 +45,51 @@ public class CallGC : ExprListGC {
         returnWP.transform.localPosition = returnWP.homePos;
         BuildInpWPs();
 
+        StraightLink sL = Items.NewStraightLink(routingWPs[0], returnWP, wpsAndLinksGO.transform);
+        internalLinks.Add(sL);
+
         DrawBase();
         DrawMachinery();
         StartCoroutine(SetState(1, 0));
     }
 
-    protected override void InitContGOs() {
-        baseGO = new GameObject();
-        baseGO.name = "Base";
-        baseGO.transform.SetParent(transform, false);
-
-        CloneParent = new GameObject();
-        CloneParent.transform.SetParent(transform, false);
-        CloneParent.name = "clones";
-    }
-
     public void BuildExternal() {
-        wpsAndLinksGO = new GameObject();
-        wpsAndLinksGO.name = "WaypointsAndLinks";
-        wpsAndLinksGO.transform.SetParent(transform, false);
-
         // add mid routing wp - 0;
-        Waypoint midWP = Items.NewWaypoint(false, "O", false);
-        AddWaypoint(midWP, new Vector3(0f, 0f, -varD1 * .5f), "O");
+        Waypoint midWP = Items.NewWaypoint(false, "RO", false);
+        midWP.transform.SetParent(transform, false);
+        midWP.transform.localPosition = new Vector3(0f, wayH, -varD1 * .5f);
         midWP.transform.Rotate(Vector3.up, 90f);
+        routingWPs.Add(midWP);
+        midWP.homePos = midWP.transform.localPosition;
 
         // add side routing wp - 1;
-        Waypoint sideWP = Items.NewWaypoint(false, "O", false);
-        AddWaypoint(sideWP, new Vector3(varD1, 0f, -varD1 * .5f), "O");
+        Waypoint sideWP = Items.NewWaypoint(false, "RO", false);
+        sideWP.transform.SetParent(transform, false);
+        sideWP.transform.localPosition = new Vector3(varD1, wayH, -varD1 * .5f);
+        sideWP.transform.Rotate(Vector3.up, 90f);
+        routingWPs.Add(sideWP);
+        sideWP.homePos = midWP.transform.localPosition;
 
-        StraightLink sL = Items.NewStraightLink(returnWP, routingWPs[0], wpsAndLinksGO.transform);
-        internalLinks.Add(sL);
-        routingWPs[0].myReceiveLink = sL;
+        escLink1 = Items.NewStraightLink(midWP, sideWP, GetComponent<ExprListSC>().ParentFunction.fdgc.urWPCont.transform);
+        escLink2 = Items.NewStraightLink(sideWP, midWP, GetComponent<ExprListSC>().ParentFunction.fdgc.urWPCont.transform); // second link that is temporarily linked back to [0];
+        escLink1.detached = true;
+        escLink2.detached = true;
 
-        escLink1 = Items.NewStraightLink(routingWPs[0], routingWPs[1], wpsAndLinksGO.transform);
-        escLink2 = Items.NewStraightLink(routingWPs[1], routingWPs[0], wpsAndLinksGO.transform); // second link that is temporarily linked back to [0];
+        midWP.myEscLink = escLink1;
+        sideWP.myEscLink = escLink2;
+        sideWP.selfInd = 0;
+    }
 
-        routingWPs[0].myEscLink = escLink1;
-        routingWPs[1].myEscLink = escLink2;
-        routingWPs[1].selfInd = 0;
+    public void DestroyExternal() {
+        escLink1.AutoDestroy();
+        escLink2.AutoDestroy();
+        escLink1 = null;
+        escLink2 = null;
+
+        Destroy(routingWPs[0].gameObject);
+        Destroy(routingWPs[1].gameObject);
+        routingWPs.Clear();
+
     }
 
     protected override void BuildWPsAndLinks() {
@@ -215,16 +213,11 @@ public class CallGC : ExprListGC {
                 receiverIO.ioFunct.StartCoroutine(receiverIO.ioFunct.SetState(2, Settings.countDown));
                 myEscLG.Establish();
                 myEscLG.StartCoroutine(myEscLG.Blink());
-                labelText = Items.NewText(name, false, 20, TextAnchor.MiddleLeft, true);
-                labelText.transform.SetParent(transform, false);
-                labelText.transform.localPosition = new Vector3(7f * Settings.globalScale, 0f, -7f * Settings.globalScale);
                 //myEscLG.StartCoroutine(myEscLG.SetState(2, Settings.countDown));
             }
             else {
                 receiverIO.ioFunct.StartCoroutine(receiverIO.ioFunct.SetState(1, Settings.countDown));
                 myEscLG.Clear();
-                Destroy(labelText.gameObject);
-                labelText = null;
                 //myEscLG.StartCoroutine(myEscLG.SetState(1, Settings.countDown));
             }
         }
@@ -249,9 +242,8 @@ public class CallGC : ExprListGC {
             inpWP.homePos = new Vector3(spacing * (-(float)inputWPs.Count / 2f + count + .5f), wayH, -varD1 - 2f * Settings.globalScale);
             inpWP.transform.localPosition = inpWP.homePos;
 
-            sL = Items.NewStraightLink(routingWPs[0], inpWP, transform);
+            sL = Items.NewStraightLink(inpWP, routingWPs[0], wpsAndLinksGO.transform);
             internalLinks.Add(sL);
-            inpWP.myReceiveLink = sL;
 
             count++;
         }

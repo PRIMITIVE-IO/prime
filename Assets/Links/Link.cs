@@ -5,7 +5,6 @@ using System.Collections;
 public abstract class Link : MonoBehaviour {
 
     public List<Polygon> Clones = new List<Polygon>();
-    Transform parentTrans;
     public bool multi = false;
     public bool shown;
     public List<LinkGroup> myLGs = new List<LinkGroup>();
@@ -164,6 +163,19 @@ public abstract class Link : MonoBehaviour {
             Destroy(instance.gameObject);
         }
         else throw new System.Exception();
+    }
+
+    public void AutoDestroy() {
+        StopAllCoroutines();
+        From.refLinks.Remove(this);
+        To.refLinks.Remove(this);
+
+        From.myReceiveLinks.Remove(this);
+        From.mySendLinks.Remove(this);
+        To.myReceiveLinks.Remove(this);
+        To.mySendLinks.Remove(this);
+
+        Destroy(gameObject);
     }
 
     public void Show(bool passShown, bool ovrRide) {
@@ -485,23 +497,6 @@ public abstract class Link : MonoBehaviour {
         }
 
         return retPts;
-    }
-
-    public Transform GetObjOrGroupContainer(Transform passTrans) {
-        if (parentTrans)
-            return parentTrans;
-
-        if (passTrans.parent.tag == "OBJECT" || passTrans.parent.tag == "OBJECTGROUP") {
-            parentTrans = passTrans.parent;
-            return parentTrans;
-        }
-        else if (passTrans.parent.name == "main") {
-            parentTrans = passTrans.parent;
-            return parentTrans;
-        }
-
-        parentTrans = GetObjOrGroupContainer(passTrans.parent);
-        return parentTrans;
     }
 
 }

@@ -71,48 +71,34 @@ public class CompGC : ExprListGC {
         inputWPs[4].transform.localPosition = inputWPs[4].homePos;
 
         // 0 center -> left;
-        StraightLink intLink = Items.NewStraightLink(returnWP, routingWPs[0], wpsAndLinksGO.transform);
+        StraightLink intLink = Items.NewStraightLink(routingWPs[0], returnWP, wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
-        routingWPs[0].myReceiveLink = intLink;
-        routingWPs[0].mySendLinks.Add(intLink);
 
         // 1 center -> right;
-        intLink = Items.NewStraightLink(returnWP, routingWPs[1], wpsAndLinksGO.transform);
+        intLink = Items.NewStraightLink(routingWPs[1], returnWP, wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
-        routingWPs[1].myReceiveLink = intLink;
-        routingWPs[1].mySendLinks.Add(intLink);
 
         // 2 left -> inp0;
-        intLink = Items.NewStraightLink(routingWPs[0], inputWPs[0], wpsAndLinksGO.transform);
+        intLink = Items.NewStraightLink(inputWPs[0], routingWPs[0], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
-        inputWPs[0].myReceiveLink = intLink;
-        inputWPs[0].mySendLinks.Add(intLink);
 
         // 3 left -> inp2;
-        intLink = Items.NewStraightLink(routingWPs[0], inputWPs[2], wpsAndLinksGO.transform);
+        intLink = Items.NewStraightLink(inputWPs[2], routingWPs[0], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
-        inputWPs[2].myReceiveLink = intLink;
-        inputWPs[2].mySendLinks.Add(intLink);
 
         // 4 right -> inp1;
-        intLink = Items.NewStraightLink(routingWPs[1], inputWPs[1], wpsAndLinksGO.transform);
+        intLink = Items.NewStraightLink(inputWPs[1], routingWPs[1], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
-        inputWPs[1].myReceiveLink = intLink;
-        inputWPs[1].mySendLinks.Add(intLink);
 
         // 5 right -> inp3;
-        intLink = Items.NewStraightLink(routingWPs[1], inputWPs[3], wpsAndLinksGO.transform);
+        intLink = Items.NewStraightLink(inputWPs[3], routingWPs[1], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
-        inputWPs[3].myReceiveLink = intLink;
-        inputWPs[3].mySendLinks.Add(intLink);
 
         // 6 center -> low center;
-        intLink = Items.NewStraightLink(returnWP, inputWPs[4], wpsAndLinksGO.transform);
+        intLink = Items.NewStraightLink(inputWPs[4], returnWP, wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
-        inputWPs[4].myReceiveLink = intLink;
-        inputWPs[4].mySendLinks.Add(intLink);
 
-        returnWP.Show(true, false, true);
+        returnWP.Show(true, false);
     }
 
     public override void DrawMachinery() {

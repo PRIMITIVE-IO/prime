@@ -65,7 +65,7 @@ public class Nucleus : MonoBehaviour {
         newHold.StartCoroutine(newHold.SetState(1, 0));
 
         newHold.returnWP.SetName(data.ID);
-        newHold.returnWP.Show(true, false, true);
+        newHold.returnWP.Show(true, true);
         AttachHoldNuc(newHold);
         newHold.leg = Items.NewPoly(false);
         newHold.leg.transform.SetParent(newHold.transform, false);

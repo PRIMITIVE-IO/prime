@@ -78,11 +78,12 @@ public abstract class ExprListGC : Monad {
         machineModels.Clear();
         internalLinks.Clear();
         shiftLinks.Clear();
-
         Clones.Clear();
+
+
     }
 
-    protected virtual void InitContGOs() {
+    protected void InitContGOs() {
         baseGO = new GameObject();
         baseGO.name = "Base";
         baseGO.transform.SetParent(transform, false);
@@ -351,12 +352,11 @@ public abstract class ExprListGC : Monad {
         inputWPs[1].homePos = new Vector3(0f, wayH, -Settings.varD1);
         inputWPs[1].transform.localPosition = inputWPs[1].homePos;
 
-        StraightLink sL = Items.NewStraightLink(returnWP, inputWPs[1], wpsAndLinksGO.transform);
+        StraightLink sL = Items.NewStraightLink(inputWPs[1], returnWP, wpsAndLinksGO.transform);
         internalLinks.Add(sL);
         sL.Show(false, false);
-        inputWPs[1].myReceiveLink = sL;
 
-        sL = Items.NewStraightLink(returnWP, inputWPs[1], wpsAndLinksGO.transform);
+        sL = Items.NewStraightLink(returnWP, inputWPs[0], wpsAndLinksGO.transform);
         shiftLinks.Add(sL);
         sL.Show(false, false);
     }

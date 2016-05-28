@@ -12,15 +12,14 @@ public class FunctionDeclGC : GraphicalController {
 
     // Persistent Objects;
     public FunctionDeclSC fdsc;
-    public LinkController LC;
     public List<Monad> monadList = new List<Monad>(); // all computable monads in fC (no data);
     List<List<Monad>> bracketList = new List<List<Monad>>(); // levels of dependence;
     public List<CallGC> callList = new List<CallGC>();
     public List<CircleLink> bridgeLinks = new List<CircleLink>();
     public Waypoint[] routingWPs = new Waypoint[6];
-    GameObject urWPCont;
+    public GameObject urWPCont;
     GameObject ulWPCont;
-    GameObject lrWPCont;
+    public GameObject lrWPCont;
     GameObject llWPCont;
 
     // Escape channel waypoint lists;
@@ -204,48 +203,7 @@ public class FunctionDeclGC : GraphicalController {
                 */
 
         // Link Internally;
-        LinkIntraFunction(fdsc.Expr, fdsc.LC);
-    }
-
-    public void BuildCallRec(ExprSC esc, int ind) {
-        if (esc is ExprListSC) {
-            ExprListSC cast = (ExprListSC)esc;
-            if (cast.Children.Count == 0)
-                return;
-            else if (cast.ST.Contains(cast.symb, cast.scope)) {
-                // build user defined expression external;
-                CallGC callGC = (CallGC)cast.GC;
-                callGC.BuildExternal();
-            }
-
-            // continue recursion downwards;
-            if (!cast.ST.LibContains(cast.symb)) {
-                // recurse through all children;
-                BuildCallRec(cast.Children[0], 0);
-                for (int i = 1; i < cast.Children.Count; ++i)
-                    BuildCallRec(cast.Children[i], i - 1);
-            }
-            else  // library function;
-                for (int i = 1; i < cast.Children.Count; ++i)
-                    BuildCallRec(cast.Children[i], i - 1);
-
-
-        }
-        else if (esc is ExprVarSC || esc is ExprLiteralSC || esc is ExprLiteralSC) {
-            // do nothing;
-        }
-        else if (esc is ExprLetSC) {
-            ExprLetSC cast = (ExprLetSC)esc;
-
-            int i = 0;
-            BuildCallRec(cast.Expr, i);
-            foreach (var binding in cast.Bindings) {
-                BuildCallRec(binding.Value, i);
-                ++i;
-            }
-
-        }
-        else throw new System.Exception("Attempted to build Expr that is not defined.");
+        // LinkIntraFunction(fdsc.Expr);
     }
 
     void BuildExprRec(ExprSC esc, int ind) {
@@ -254,7 +212,7 @@ public class FunctionDeclGC : GraphicalController {
         if (esc.transform.parent.GetComponent<Monad>())
             attachWP = esc.transform.parent.GetComponent<Monad>().inputWPs[ind];
         else if (esc.transform.parent.GetComponent<FunctionDeclGC>())
-            attachWP = esc.transform.parent.GetComponent<FunctionDeclGC>().ioFunct.inputWPs[0];
+            attachWP = esc.ParentFunction.GetComponent<FunctionDeclGC>().ioFunct.inputWPs[0];
 
         // build and attach to parent WP;
         if (esc is ExprListSC) {
@@ -280,9 +238,8 @@ public class FunctionDeclGC : GraphicalController {
                     BuildExprRec(cast.Children[i], i - 1);
 
         }
-        else if (esc is ExprVarSC) {
-            // do nothing;
-        }
+        else if (esc is ExprVarSC)
+            return;
         else if (esc is ExprLiteralSC) {
             ExprLiteralSC cast = (ExprLiteralSC)esc;
 
@@ -325,24 +282,27 @@ public class FunctionDeclGC : GraphicalController {
     }
 
     void LinkUp(LinkGroup lG, Waypoint passWP) {
-        if (passWP.transform.parent.GetComponent<FunctionDeclGC>())
+        if (passWP.transform.parent.GetComponent<FunctionDeclGC>()) {
+
+
             return;
-        if (passWP.myReceiveLink) {
-            lG.AddLink(passWP.myReceiveLink, false, true);
-            LinkUp(lG, passWP.myReceiveLink.From);
+        }
+        if (passWP.mySendLinks.Count > 0) {
+            lG.AddLink(passWP.mySendLinks[0], false, true);
+            LinkUp(lG, passWP.mySendLinks[0].To);
         }
 
     }
 
-    public void LinkIntraFunction(ExprSC parent, LinkController LC) {
+    public void LinkIntraFunction(ExprSC parent) {
         // traverse function expressions and link child to parent;
         if (parent is ExprLetSC) {
             ExprLetSC cast = parent as ExprLetSC;
 
             //link parent's child and bindings
-            LinkIntraFunction(cast.Expr, LC);
+            LinkIntraFunction(cast.Expr);
             foreach (var binding in cast.Bindings)
-                LinkIntraFunction(binding.Value, LC);
+                LinkIntraFunction(binding.Value);
 
             //link parent to its child
             // write this...? -> was warning ("not doing this");
@@ -354,7 +314,7 @@ public class FunctionDeclGC : GraphicalController {
             for (int i = 1; i < cast.Children.Count; ++i) {
                 if (!(cast.Children[i] is ExprLetSC)) {
                     //link ExprVar to all of its parents;
-                    LinkGroup lg = Items.NewLinkGroup("linkGroup:ExprVar");
+                    LinkGroup lg = Items.NewLinkGroup("linkGroup:" + cast.Children[i].name);
                     lg.transform.SetParent(cast.GetComponent<ExprListGC>().wpsAndLinksGO.transform, false);
                     lg.parentIO = ioFunct; // reference for graphical error;
 
@@ -363,11 +323,11 @@ public class FunctionDeclGC : GraphicalController {
                     //     if (cast.Children[i].GetComponent<ExprListGC>())
                     //       lg.Add(cast.Children[i].GetComponent<ExprListGC>().returnWP);
 
-                    LC.links.Add(new KeyValuePair<SemanticController, SemanticController>(cast, cast.Children[i]), lg);
+                    fdsc.LC.links.Add(new KeyValuePair<SemanticController, SemanticController>(cast, cast.Children[i]), lg);
                 }
 
                 //link parent's children
-                LinkIntraFunction(cast.Children[i], LC);
+                LinkIntraFunction(cast.Children[i]);
             }
         }
     }

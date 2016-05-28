@@ -54,10 +54,6 @@ public class Vector : Monad {
         // expand/collapse if change;
         if (passExp != exp) {
             exp = passExp;
-            if (parentWay) {
-                parentWay.Explode(passExp, passCD);
-                parentWay.StartCoroutine(parentWay.SetState(2, passCD));
-            }
 
             if (exp)
                 StartCoroutine(Expand(passCD));

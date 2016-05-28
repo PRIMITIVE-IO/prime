@@ -5,7 +5,7 @@ using System.Text;
 
 
 public class EmptyList : ExprListSC {
-    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs, ProgramSC psc) {
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs) {
         throw new NotImplementedException();
     }
 }

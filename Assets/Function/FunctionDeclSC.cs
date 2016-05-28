@@ -95,7 +95,7 @@ public class FunctionDeclSC : SemanticController {
     //    }
     //}
 
-    public int Evaluate(List<int> values, Breadcrumbs breadcrumbs, ProgramSC psc) {
+    public int Evaluate(List<int> values, Breadcrumbs breadcrumbs) {
         breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
         SortedDictionary<string, int> t = new SortedDictionary<string, int>();
 
@@ -104,23 +104,23 @@ public class FunctionDeclSC : SemanticController {
                 t[Parameters[i]] = values[i];
 
             if (!(Expr is ExprLetSC)) {
-                var kk = psc.LC.Links(this, Expr);
+                var kk = LC.Links(this, Expr);
                 breadcrumbs.Add(kk, Breadcrumbs.BType.Enter, values.ToArray());
             }
             else {
-                var kk = psc.LC.Links(Expr, (Expr as ExprLetSC).Expr);
+                var kk = LC.Links(Expr, (Expr as ExprLetSC).Expr);
                 breadcrumbs.Add(kk, Breadcrumbs.BType.Enter, values.ToArray());
             }
         }
 
-        int a = Expr.Evaluate(t, breadcrumbs, psc);
+        int a = Expr.Evaluate(t, breadcrumbs);
 
         breadcrumbs.Add(this, Breadcrumbs.BType.Exit, a);
 
         result = a;
         return a;
     }
-    
+
     public int Score(ProgramSC psc, bool externalOnly) {
         int score = 0;
         CallGC caller;

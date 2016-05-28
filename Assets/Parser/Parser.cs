@@ -99,6 +99,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
 
         // create container for expression / if it has children -> convert to typed expression;
         GameObject listExprGO = new GameObject();
+        listExprGO.tag = "EXPRLIST";
         if (ch.Count > 0) {
             try {
                 //library expression (+,-,*,%,comp) -> set up Semantic and Graphic Controller;
@@ -125,7 +126,8 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
             EmptyList emptyList = listExprGO.AddComponent<EmptyList>();
             emptyList.Original = ExtractOriginalText(context);
             emptyList.name = "EmptyList";
-            AttachWP(listExprGO, false);
+            Waypoint newWP = listExprGO.AddComponent<Waypoint>();
+            newWP.Show(false, false);
 
             return emptyList;
         }
@@ -136,11 +138,11 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         GameObject litExprGO = new GameObject();
 
         ExprLiteralSC litExprSC = litExprGO.AddComponent<ExprLiteralSC>();
-        litExprSC.Value = Convert.ToInt32(context.literal().GetText());
+        litExprSC.val = Convert.ToInt32(context.literal().GetText());
         litExprSC.Original = ExtractOriginalText(context);
-        litExprGO.name = litExprSC.Value.ToString();
+        litExprGO.name = litExprSC.val.ToString();
 
-        Items.NewData(litExprGO, litExprSC.Value);
+        Items.NewData(litExprGO, litExprSC.val);
         AttachWP(litExprGO, false);
 
         return litExprSC;
@@ -171,11 +173,6 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         scopedVarExprGO.name = exprVarSC.ID;
 
         AttachWP(scopedVarExprGO, true);
-
-        // check zeroArg to not display;
-        if (exprVarSC.Source)
-            if (exprVarSC.Source.GetComponent<FunctionDeclSC>().Parameters.Count == 0)
-                exprVarSC.zeroArg = true;
 
         return exprVarSC;
     }
@@ -266,6 +263,9 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
             f.Scope = parentObj;
         }
 
+        objSC.ogc.pubMem.InitDeltaArrays();
+        objSC.ogc.privMem.InitDeltaArrays();
+
         // Traverse tree and generate values;
         List<ValDeclSC> vdc = new List<ValDeclSC>();
         for (int i = 0; i < context.valDecl().Length; ++i)
@@ -289,10 +289,9 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
     public override SemanticController VisitFunctionDecl([NotNull] PrimeStarParser.FunctionDeclContext context) {
         // Create FD object and add SC and GC scripts;
         GameObject fdGO = Items.NewFunctionDecl();
-        FunctionDeclSC fdsc = fdGO.GetComponent<FunctionDeclSC>();
-        fdsc.LC = LC;
         fdGO.name = context.ID().GetText();
 
+        FunctionDeclSC fdsc = fdGO.GetComponent<FunctionDeclSC>();
         FunctionDeclGC fdgc = fdGO.GetComponent<FunctionDeclGC>();
 
         // external references;
@@ -602,10 +601,10 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         exprListGC.ioFunct = parentF.fdgc.ioFunct;
         SetWPsFromExprVars(exprListGC);
     }
-    
+
     void AttachWP(GameObject passGO, bool labelShown) {
         Waypoint newWP = passGO.AddComponent<Waypoint>();
-        newWP.Show(true, false, labelShown);
+        newWP.Show(true, labelShown);
     }
 
 }

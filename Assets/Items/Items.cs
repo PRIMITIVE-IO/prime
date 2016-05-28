@@ -17,6 +17,8 @@ public static class Items {
         newLink.straightLink = true;
         newLink.From = from;
         newLink.To = to;
+        from.mySendLinks.Add(newLink);
+        to.myReceiveLinks.Add(newLink);
         from.refLinks.Add(newLink);
         to.refLinks.Add(newLink);
 
@@ -47,6 +49,8 @@ public static class Items {
             newLink.placeHolder = center.GetComponent<IOGC>();
         newLink.From = from;
         newLink.To = to;
+        from.mySendLinks.Add(newLink);
+        to.myReceiveLinks.Add(newLink);
         from.refLinks.Add(newLink);
         to.refLinks.Add(newLink);
         newLink.transform.SetParent(parent, false);
@@ -96,7 +100,7 @@ public static class Items {
         wpGO.tag = "WAYPOINT";
         wpGO.name = passName;
         Waypoint newWP = wpGO.AddComponent<Waypoint>();
-        if (drawPoint) 
+        if (drawPoint)
             newWP.DrawPoint();
 
         if (drawName)
@@ -148,6 +152,7 @@ public static class Items {
 
         ObjectSC osc = newObjGO.AddComponent<ObjectSC>();
         ObjectGC ogc = newObjGO.AddComponent<ObjectGC>();
+        osc.LC = newObjGO.AddComponent<LinkController>();
 
         osc.ogc = ogc;
         ogc.osc = osc;
@@ -188,13 +193,14 @@ public static class Items {
 
         FunctionDeclSC fdsc = fdGO.AddComponent<FunctionDeclSC>();
         FunctionDeclGC fdgc = fdGO.AddComponent<FunctionDeclGC>();
+        fdsc.LC = fdGO.AddComponent<LinkController>();
 
         fdsc.fdgc = fdgc;
         fdgc.fdsc = fdsc;
 
         GameObject IOGO = new GameObject();
         IOGO.name = "IO";
-        IOGO.tag = "FUNCT";
+        IOGO.tag = "IO";
         IOGC newIOGC = IOGO.AddComponent<IOGC>();
         fdgc.ioFunct = newIOGC;
         newIOGC.parentFDGC = fdgc;

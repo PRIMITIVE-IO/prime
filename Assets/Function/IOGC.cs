@@ -46,10 +46,10 @@ public class IOGC : ExprListGC {
         AddWaypoint(Items.NewWaypoint(true, parentFDGC.name, true), new Vector3(0f, 0f, inR + 3f * Settings.globalScale), "U");
         returnWP.labelText.SetFont(System.Convert.ToInt16(40f * Settings.secSizeMult * 10f));
         returnWP.labelText.GetComponent<RectTransform>().localPosition.Set(returnWP.labelText.transform.localPosition.x, 1f * Settings.globalScale, 0f);
-        returnWP.Show(true, true, true);
+        returnWP.Show(true, true);
         returnWP.OrientName(1);
 
-        StraightLink mainLink = Items.NewStraightLink(returnWP, inputWPs[0], wpsAndLinksGO.transform);
+        StraightLink mainLink = Items.NewStraightLink(inputWPs[0], returnWP, wpsAndLinksGO.transform);
         internalLinks.Add(mainLink);
     }
 
@@ -161,8 +161,8 @@ public class IOGC : ExprListGC {
         retPad = 5f * Settings.globalScale * .2f;
 
         // show / hide label & wp;
-        returnWP.Show(passFull, false, passFull);
-        inputWPs[0].Show(passFull, false, false);
+        returnWP.Show(passFull, passFull);
+        inputWPs[0].Show(passFull, false);
 
         if (passFull) // on explode start - set spacing;
             retPad = 5f * Settings.globalScale;
@@ -285,7 +285,7 @@ public class IOGC : ExprListGC {
             entryLinksL[0].Show(false, false);
             entryLinksR[0].Show(false, false);
             for (int ii = 1; ii < inputWPs.Count; ii++)
-                inputWPs[ii].Show(true, false, true);
+                inputWPs[ii].Show(true, true);
 
         }
 
@@ -301,8 +301,12 @@ public class IOGC : ExprListGC {
 
     void ExpandComplete() {
         if (!expa) {
-            for (int ii = 1; ii < inputWPs.Count; ii++)
-                inputWPs[ii].Show(false, false, false);
+            while (inputWPs.Count > 1) { 
+                Destroy(inputWPs[1].gameObject);
+                inputWPs.Remove(inputWPs[1]);
+                //inputWPs[ii].Show(false, false, false);
+            }
+            
 
             if (parentFDGC.parentMem) {
                 if (entryLinksL[0].myLGs.Count > 0) {
@@ -348,10 +352,6 @@ public class IOGC : ExprListGC {
         if (expa && lerp >= 1f)
             parentFDGC.SortAllLists();
 
-    }
-
-    public override void Exploder(float lerp) {
-        // blank overwrite;
     }
 
     void Toggler(float tlerp) {

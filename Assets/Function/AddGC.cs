@@ -127,7 +127,7 @@ public class AddGC : ExprListGC {
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
-
+        /*
         if (Settings.ExplodeTrits) {
             AddSC filth = GetComponent<AddSC>();
             data1 = Items.NewData(new GameObject(), filth.a1);
@@ -143,7 +143,8 @@ public class AddGC : ExprListGC {
             adderTrit2 = data2.tritArr[adderLevel];
         }
 
-        //Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));        
+        //Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));   
+        */
         yield return null;
     }
 

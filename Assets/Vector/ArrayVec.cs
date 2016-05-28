@@ -83,10 +83,7 @@ public class ArrayVec : Vector {
                 wp.transform.localPosition = Vector3.Lerp(wp.transform.localPosition, new Vector3(inputWPs.IndexOf(wp) * expD - inputWPs.Count * .5f * expD + expD * .5f, 0f, 0f), (passCD - ii) / passCD);
                 count++;
             }
-            if (parentWay) {
-                // spread handles of parent WP;
-                parentWay.Spread(inputWPs[0].transform.position, inputWPs[inputWPs.Count - 1].transform.position);
-            }
+            
             // yield return new WaitForFixedUpdate();
             yield return null;
         }

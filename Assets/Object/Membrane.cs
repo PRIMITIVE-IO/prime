@@ -36,7 +36,7 @@ public class Membrane : MonoBehaviour {
     // State Vars;
     public bool pub = false;
     public bool exp = true;
-    bool changed = true;
+    public bool firstExp = true;
 
     // Animation Vars;  
     float[] expFanDeltas;
@@ -171,6 +171,15 @@ public class Membrane : MonoBehaviour {
             foreach (FunctionDeclGC fC in functCList)
                 if (fC.exp)
                     fC.Explode(false, false, false, anim);
+
+            if (!firstExp) {
+                foreach (FunctionDeclGC fdgc in functCList)
+                    foreach (CallGC call in fdgc.callList)
+                        call.DestroyExternal();
+
+                firstExp = true;
+            }
+
         }
 
         if (!pub)
@@ -178,12 +187,11 @@ public class Membrane : MonoBehaviour {
 
         if (functCList.Count > 0) {
             // Find rotation angles of functions based on final position;
-            expFanDeltas = new float[functCList.Count - 1];
             SetFromToFanDeltas();
         }
         else {
-            fromFanDeltas = new float[1] { 0 };
-            toFanDeltas = new float[1] { 0 };
+            fromFanDeltas[0] = 0;
+            toFanDeltas[0] = 0;
         }
 
         // set directed / even angles;
@@ -224,9 +232,12 @@ public class Membrane : MonoBehaviour {
 
     void ExplodeComplete() {
         // on complete;
-        if (exp)
+        if (exp && firstExp) {
+            firstExp = false;
             foreach (FunctionDeclGC fdgc in functCList)
-                fdgc.BuildCallRec(fdgc.fdsc.Expr, 0);
+                foreach (CallGC call in fdgc.callList)
+                    call.BuildExternal();
+        }
 
         currMemR = toMemR;
         if (!pub) {
@@ -511,69 +522,57 @@ public class Membrane : MonoBehaviour {
     }
 
     // REFERENCE Functions;
-    public void SetExpFanDeltas() {
+    public void InitDeltaArrays() {
+        int length = functCList.Count - 1;
+        if (length <= 0)
+            length = 1;
+
+        expFanDeltas = new float[length];
+        fromFanDeltas = new float[length];
+        toFanDeltas = new float[length];
+    }
+
+    void SetExpFanDeltas(FunctionDeclGC fC1, FunctionDeclGC fC2) {
         // not optimized yet - need to determine optimal spacing based on memR;
         // Set expanded fan angles for animation reference;        
-        expFanDeltas = new float[functCList.Count - 1];
 
-        // probably should fully explode...duh;
-        foreach (FunctionDeclGC fC in functCList)
-            fC.Explode(true, false, true, null);
-        toMemR = GetLFunctH();
+        Quaternion loc1 = fC1.transform.localRotation;
+        Quaternion loc2 = fC2.transform.localRotation;
 
-        FunctionDeclGC fC1 = functCList[0];
-        fC1.transform.localEulerAngles = Vector3.zero;
+        fC1.transform.localRotation = Quaternion.identity;
         fC1.ioFunct.transform.localPosition = new Vector3(0f, 0f, toMemR - ioDrop);
 
-        FunctionDeclGC fC2;
+        fC2.transform.localRotation = Quaternion.identity;
+        fC2.ioFunct.transform.localPosition = new Vector3(0f, 0f, toMemR - ioDrop);
+
+        // space fC's at final position and determine if they are colliding with neighbors -> space incrementally;
         float minAlpha = Mathf.Atan(minExpSpace / toMemR) * 180f / Mathf.PI;
+        fC2.transform.Rotate(Vector3.up * minAlpha);
 
-        for (int ii = 0; ii < functCList.Count - 1; ii++) {
-            fC1 = functCList[ii];
-            fC2 = functCList[ii + 1];
-
-            // space fC's at final position and determine if they are colliding with neighbors -> space incrementally;
-            fC2.ioFunct.transform.localPosition = new Vector3(0f, 0f, toMemR - ioDrop);
-
-            fC2.transform.rotation = fC1.transform.rotation;
-            fC2.transform.Rotate(Vector3.up * minAlpha);
-
-            // space incrementally;
-            int subCount = 0;
-            while (Collision(fC2, fC1)) {
-                fC2.transform.Rotate(Vector3.up * 5f);
-                subCount++;
-                if (subCount > 20)
-                    break; // infinite loop protection;
-            }
+        // space incrementally;
+        int subCount = 0;
+        while (Collision(fC2, fC1)) {
             fC2.transform.Rotate(Vector3.up * 5f);
-            expFanDeltas[ii] = Quaternion.Angle(fC2.transform.localRotation, fC1.transform.localRotation);
-
+            subCount++;
+            if (subCount > 20)
+                break; // infinite loop protection;
         }
-        changed = false;
+        fC2.transform.Rotate(Vector3.up * 5f);
+        expFanDeltas[functCList.IndexOf(fC1)] = Quaternion.Angle(fC2.transform.localRotation, fC1.transform.localRotation);
 
         // reset all rotational positions;
-        int count = 0;
-        foreach (FunctionDeclGC fC in functCList) {
-            fC.Explode(false, false, true, null);
-            fC.transform.localEulerAngles = new Vector3(0f, minAlpha * count, 0f);
-            count++;
-        }
-
+        fC1.transform.localRotation = loc1;
+        fC2.transform.localRotation = loc2;
     }
 
     void SetFromToFanDeltas() {
         // set current rotation values;
-        fromFanDeltas = new float[expFanDeltas.Length];
         int count = 0;
         foreach (FunctionDeclGC fC in functCList) {
             if (count > 0)
                 fromFanDeltas[count - 1] = Quaternion.Angle(fC.transform.localRotation, functCList[count - 1].transform.localRotation);
             count++;
         }
-
-        // init new list;
-        toFanDeltas = new float[expFanDeltas.Length];
 
         // check parent obj mode -> set minimum angular distance between functions;
         float minAlpha = 0f;
@@ -586,8 +585,10 @@ public class Membrane : MonoBehaviour {
         for (int ii = 1; ii < functCList.Count; ii++) {
             if (!functCList[ii].exp && !functCList[ii - 1].exp)
                 toFanDeltas[ii - 1] = minAlpha; // fully collapsed neighbor functions;               
-            else if (functCList[ii].exp && functCList[ii - 1].exp)
+            else if (functCList[ii].exp && functCList[ii - 1].exp) {
+                SetExpFanDeltas(functCList[ii - 1], functCList[ii]);
                 toFanDeltas[ii - 1] = expFanDeltas[ii - 1]; // fully exploded neighbor functions;
+            }
             else {
                 // set to max of minAlpha and left/right side of neighbor function;
                 if (functCList[ii].exp && !functCList[ii - 1].exp)

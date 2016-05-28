@@ -129,7 +129,7 @@ public class ProgramSC : SemanticController {
     }
 
     void Execute(Breadcrumbs breadcrumbs) {
-        int i = MainFunction.Evaluate(null, breadcrumbs, this);
+        int i = MainFunction.Evaluate(null, breadcrumbs);
         Debug.Log(i);
     }
 

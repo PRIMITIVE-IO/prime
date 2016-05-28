@@ -41,5 +41,34 @@ public abstract class ExprListSC : ExprSC {
         }
     }
 
+    protected int TypeTwoEval(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs, string op) {
+        breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
+
+        LinkGroup links1 = ParentFunction.LC.Links(this, Children[1]);
+        LinkGroup links2 = ParentFunction.LC.Links(this, Children[2]);
+
+        breadcrumbs.Add(links1, Breadcrumbs.BType.Enter);
+        int a1 = Children[1].Evaluate(table, breadcrumbs);
+        breadcrumbs.Add(links1, Breadcrumbs.BType.Exit, a1);
+
+        breadcrumbs.Add(links2, Breadcrumbs.BType.Enter);
+        int a2 = Children[2].Evaluate(table, breadcrumbs);
+        breadcrumbs.Add(links2, Breadcrumbs.BType.Exit, a2);
+
+        int result = 0;
+        if (op == "+")
+            result = a1 + a2;
+        else if (op == "-")
+            result = a1 - a2;
+        else if (op == "*")
+            result = a1 * a2;
+        else if (op == "%")
+            result = a1 % a2;
+
+        breadcrumbs.Add(this, Breadcrumbs.BType.Exit, a1, a2, result);
+
+        return result;
+    }
+
 }
 

@@ -10,18 +10,18 @@ public class ExprLetSC : ExprSC {
 
     public SortedDictionary<string, ExprSC> Bindings = new SortedDictionary<string, ExprSC>();
 
-    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs, ProgramSC psc) {
+    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs) {
         breadcrumbs.Add(this, Breadcrumbs.BType.Enter);
 
         foreach (var v in Bindings) {
-            int i = v.Value.Evaluate(table, breadcrumbs, psc);
-            LinkGroup links = psc.LC.Links(v.Value, Expr);
+            int i = v.Value.Evaluate(table, breadcrumbs);
+            LinkGroup links = ParentFunction.LC.Links(v.Value, Expr);
             breadcrumbs.Add(links, Breadcrumbs.BType.Enter, i);
 
             table.Add(v.Key, i);
         }
 
-        int ret = Expr.Evaluate(table, breadcrumbs, psc);
+        int ret = Expr.Evaluate(table, breadcrumbs);
 
         breadcrumbs.Add(this, Breadcrumbs.BType.Exit, ret);
 

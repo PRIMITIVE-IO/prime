@@ -42,7 +42,7 @@ public class ProgramGC : MonoBehaviour {
         foreach (Polygon ma in sysIO.ioFunct.machineModels)
             ma.rend.gameObject.SetActive(false);
         sysIO.ioFunct.backModels[0].gameObject.SetActive(false);
-        sysIO.ioFunct.returnWP.Show(false, false, false);
+        sysIO.ioFunct.returnWP.Show(false, false);
         sysIO.ioFunct.internalLinks[0].Show(false, false);
         sysIO.ioFunct.inputWPs[0].transform.localPosition = Vector3.zero;
 
