@@ -279,7 +279,6 @@ public static class Items {
     public static TextBox NewText(string passText, bool mainF, int fontSize, TextAnchor align, bool addCanvas) {
         GameObject textBoxGO = new GameObject();
         TextBox textBox = textBoxGO.AddComponent<TextBox>();
-        textBox.cam = GameObject.FindGameObjectWithTag("PRIMEENV").GetComponent<PrimeEnv>().cam;
 
         if (addCanvas) {
             Canvas can = AddCanvas(textBoxGO, RenderMode.WorldSpace);

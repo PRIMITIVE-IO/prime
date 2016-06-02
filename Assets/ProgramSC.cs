@@ -91,7 +91,7 @@ public class ProgramSC : SemanticController {
                 else if (breadcrumbs.Tag(currCrumb) == Breadcrumbs.BType.Exit) {
                     gC.tally--;
                     if (currCrumb >= breadcrumbs.jumpPoint) {
-                        if (gC.tag == "FUNCT") {
+                        if (gC.tag == "EXPRLIST") {
                             if (gC.GetComponent<ExprListGC>().Clones.Count > 0)
                                 yield return gC.StartCoroutine(gC.GraphicalReturn(breadcrumbs.Val(currCrumb)));
                         }

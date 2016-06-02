@@ -118,21 +118,13 @@ public class AddGC : ExprListGC {
 
             Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
         }
-
-
-        //yield return new WaitForSeconds(1);
-
-        yield return StartCoroutine(SetState(2, Settings.realCountDown));
-        //yield return StartCoroutine(SetState())
+        else yield return base.GraphicalSolve(values);
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
-        /*
+        //Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));   
         if (Settings.ExplodeTrits) {
             AddSC filth = GetComponent<AddSC>();
-            data1 = Items.NewData(new GameObject(), filth.a1);
-            data2 = Items.NewData(new GameObject(), filth.a2);
-
 
             OpList[0].colorList[2] = outlineColorList[2];
             OpList[0].SetState(2, 0);
@@ -142,10 +134,8 @@ public class AddGC : ExprListGC {
             adderTrit1 = data1.tritArr[adderLevel];
             adderTrit2 = data2.tritArr[adderLevel];
         }
-
-        //Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));   
-        */
-        yield return null;
+        else yield return base.GraphicalReturn(values);
+        
     }
 
     void MathlessAdder() {

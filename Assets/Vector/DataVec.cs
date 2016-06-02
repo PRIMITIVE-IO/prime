@@ -217,6 +217,7 @@ public class DataVec : Vector {
         // position label at top of stack;
         if (textBox) {
             textBox.transform.localPosition = tritArr[tritArr.Count - 1].transform.localPosition;
+            textBox.transform.Translate(-Vector3.right * textBox.text.rectTransform.sizeDelta.x * textBox.text.rectTransform.localScale.x * .5f);
             textBox.transform.Translate(Vector3.back * exD);
         }
     }
@@ -246,6 +247,7 @@ public class DataVec : Vector {
 
         if (textBox) {
             textBox.transform.localPosition = tritArr[tritArr.Count - 1].transform.localPosition;
+            textBox.transform.Translate(-Vector3.right * textBox.text.rectTransform.sizeDelta.x * textBox.text.rectTransform.localScale.x * .5f);
             textBox.transform.Translate(Vector3.back * .5f * Settings.globalScale);
         }
     }

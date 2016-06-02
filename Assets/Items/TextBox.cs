@@ -6,7 +6,7 @@ public class TextBox : MonoBehaviour {
 
     public Text text;
     public bool mainFont = true;
-    public Camera cam;
+
     public bool left = true;
 
     public void Set(string passName) {

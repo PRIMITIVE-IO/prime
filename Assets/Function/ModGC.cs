@@ -63,16 +63,6 @@ public class ModGC : ExprListGC {
         base.DrawMachinery();
     }
 
-    public override IEnumerator GraphicalSolve(params int[] values) {
-        OpList[0].colorList[2] = outlineColorList[2];
-        OpList[0].SetState(2, 0);
-        yield return null;
-    }
-
-    public override IEnumerator GraphicalReturn(params int[] values) {
-        yield return new WaitForSeconds(1);
-    }
-
     // Animation Functions;
     void Checker(int passCD) {
         /*

@@ -35,16 +35,8 @@ public class MultGC : ExprListGC {
         base.DrawMachinery();
     }
 
-    public override IEnumerator GraphicalSolve(params int[] values) {
-        StartCoroutine(SetState(2, Settings.realCountDown));
-        yield return null;
-
-    }
-
     public override IEnumerator GraphicalReturn(params int[] values) {
-        if (Settings.ExplodeSolve) {
-
-
+        if (Settings.ExplodeTrits) {
             OpList[0].colorList[2] = outlineColorList[2];
             OpList[0].SetState(2, 0);
             ring.dat = data2;
@@ -55,8 +47,8 @@ public class MultGC : ExprListGC {
             Checker(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
             //yield return new WaitForSeconds(1);
         }
-        StartCoroutine(SetState(1, Settings.realCountDown));
-        yield return null;
+        else yield return base.GraphicalReturn(values);
+        
     }
 
     // Animation Functions;

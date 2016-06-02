@@ -28,7 +28,7 @@ public class Vector : Monad {
         labelShown = passShow;
         if (labelShown && !textBox) {
             // create label;
-            textBox = Items.NewText(labelText, false, 20, TextAnchor.MiddleCenter, true);
+            textBox = Items.NewText(labelText, false, 20, TextAnchor.MiddleLeft, true);
             textBox.transform.SetParent(transform, false);
         }
         else if (!labelShown && textBox) {

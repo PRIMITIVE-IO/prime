@@ -71,11 +71,9 @@ public abstract class Monad : GraphicalController {
                 }
                 else
                     returnToWP.Dstroy();
-
             }
             else
                 returnToWP.Dstroy();
-
         }
 
         // set references;

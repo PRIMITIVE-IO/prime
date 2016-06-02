@@ -84,9 +84,7 @@ public class SubGC : ExprListGC {
             Subtractor(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
 
         }
-
-        StartCoroutine(SetState(2, Settings.realCountDown));
-        yield return null;
+        else yield return base.GraphicalSolve(values);
 
     }
 
@@ -108,8 +106,7 @@ public class SubGC : ExprListGC {
             Subtractor(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
             throw new System.NotImplementedException();
         }
-        StartCoroutine(SetState(1, Settings.realCountDown));
-        yield return null;
+        else yield return base.GraphicalReturn(values);
 
     }
 

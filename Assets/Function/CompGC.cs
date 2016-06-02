@@ -73,30 +73,39 @@ public class CompGC : ExprListGC {
         // 0 center -> left;
         StraightLink intLink = Items.NewStraightLink(routingWPs[0], returnWP, wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
+        intLink.Show(false, false);
 
         // 1 center -> right;
         intLink = Items.NewStraightLink(routingWPs[1], returnWP, wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
+        intLink.Show(false, false);
 
         // 2 left -> inp0;
         intLink = Items.NewStraightLink(inputWPs[0], routingWPs[0], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
+        intLink.Show(false, false);
 
         // 3 left -> inp2;
         intLink = Items.NewStraightLink(inputWPs[2], routingWPs[0], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
+        if (inputWPs[2].GetComponent<EmptyList>())
+            intLink.Show(false, false);
 
         // 4 right -> inp1;
         intLink = Items.NewStraightLink(inputWPs[1], routingWPs[1], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
+        intLink.Show(false, false);
 
         // 5 right -> inp3;
-        intLink = Items.NewStraightLink(inputWPs[3], routingWPs[1], wpsAndLinksGO.transform);
+        intLink = Items.NewStraightLink(inputWPs[3], returnWP, wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
+        intLink.Show(false, false);
 
         // 6 center -> low center;
-        intLink = Items.NewStraightLink(inputWPs[4], returnWP, wpsAndLinksGO.transform);
+        intLink = Items.NewStraightLink(inputWPs[4], routingWPs[1], wpsAndLinksGO.transform);
         internalLinks.Add(intLink);
+        if (inputWPs[4].GetComponent<EmptyList>())
+            intLink.Show(false, false);
 
         returnWP.Show(true, false);
     }

@@ -140,12 +140,25 @@ public abstract class ExprListGC : Monad {
         // init colors of machine models;
         SetStates(machineModels, 1, 0);
 
-        if (!GetComponent<IOGC>())
-            foreach (Link l in internalLinks)
-                l.Show(false, false);
     }
 
     // ACTION Functions;
+    public override IEnumerator GraphicalSolve(params int[] values) {
+        //
+        StartCoroutine(SetState(2, Settings.realCountDown));
+        //DataVec dV = inputWPs[0].GetComponent<DataVec>();
+
+        //inputWPs[0].mySendLinks[0].SendAB()
+
+
+
+        yield return null;
+    }
+
+    public override IEnumerator GraphicalReturn(params int[] values) {
+        yield return null;
+    }
+
     public override IEnumerator GraphicalError() {
         if (shown)
             yield return StartCoroutine(SetState(4, 0));
