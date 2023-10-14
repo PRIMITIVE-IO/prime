@@ -69,7 +69,7 @@ public class ProgramSC : SemanticController {
             if (currCrumb >= breadcrumbs.jumpPoint)
                 breadcrumbs.SetClock(r, false);
 
-            if (gC && gC.isActiveAndEnabled && gC.shown && !(gC.GetComponent<Idk>()) && (currCrumb < breadcrumbs.Count - 1 || completed)) {
+            if (gC && gC.isActiveAndEnabled && gC.built && !(gC.GetComponent<Idk>()) && (currCrumb < breadcrumbs.Count - 1 || completed)) {
                 // Active -> determine level of repetition and speedramp animation accordingly;
                 int depth = breadcrumbs.RecursiveDepths[breadcrumbs.crumb];
 

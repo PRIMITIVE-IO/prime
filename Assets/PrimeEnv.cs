@@ -2,7 +2,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
-using UnityEngine.VR;
 
 /* PRIME;
  * Collaborative Graphical Programming;
@@ -20,16 +19,18 @@ public class PrimeEnv : MonoBehaviour {
     // Persistent Objects;
     public CodeEditor CE; // prefab;
     public PrimeMenu MM; // prefab;
-    public GameObject CameraRig; // prefab;
 
     // Shaders and Materials Declared in Unity;
     public Shader mainShader, transShader;
     public Material mainFontMat;
+    public Material greyBlueprint;
+    public Material blueBlueprint;
+    public Material whiteBlueprint;
+    public Material blackBlueprint;
 
     // Camera Vars;
     public Camera cam;  // declared in Unity;
     CameraClickAndDrag ccD;
-    public Camera viveCam; // prefab;
 
     // Selection Vars;
     public ObjectGC selectedObjectGC;
@@ -53,19 +54,17 @@ public class PrimeEnv : MonoBehaviour {
         Shapes.InitBacks(this);
 
         // select 2D cam or Vive Cam depending on presence of Vive;
-        cam.gameObject.SetActive(!Settings.VIVE);
         MM.GetComponent<Canvas>().worldCamera = cam;
-        CameraRig.SetActive(Settings.VIVE);
         cam.orthographic = !Settings.vrMode;
         MM.GetComponent<Canvas>().planeDistance = .5f;
-
-        if (Settings.VIVE)
-            cam = viveCam;
-
+        
         // initialize Theme and speed settings;
         Time.timeScale = 1f;
-        Settings.SetTheme("TRON", cam);
+        Settings.SetTheme("PRIME", cam);
+    }
 
+    void Start()
+    {
         // load default program;
         program = LoadProgram("Program_RSA.txt");
         program.pgc.InitGC();
@@ -78,7 +77,6 @@ public class PrimeEnv : MonoBehaviour {
             ccD.SetOverheadPos();
             ccD.StartCoroutine(ccD.ZoomTo(gameObject, 0));
         }
-
     }
 
     // ACTION Functions;
@@ -220,8 +218,6 @@ public class PrimeEnv : MonoBehaviour {
                     Destroy(bC.Clock);
                 program.ExecutionStack.Clear();
             }
-            else if (!Settings.VIVE)
-                MM.Show(!MM.shown);
             /*
             else {
                 if (program.pgc.objStack[0].exp == 2)
@@ -233,7 +229,7 @@ public class PrimeEnv : MonoBehaviour {
         }
 
         // In-engine;
-        if (!MM.shown || !Settings.vrMode || Settings.VIVE) {
+        if (!MM.shown || !Settings.vrMode) {
             if (!program.executing) {
                 // SELECT: if mouse is down -> select;        
                 if (passInput == 0) {
@@ -245,14 +241,6 @@ public class PrimeEnv : MonoBehaviour {
                     }
                     else if (!Settings.vrMode)
                         StartCoroutine(ccD.ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
-                    else if (Settings.VIVE && program.pgc.exp) {
-                        /*
-                        OBJGroup objG = program.pgc.objStack[0];
-                        program.pgc.objStack.RemoveAt(0);
-                        program.pgc.objStack.Insert(program.pgc.objStack.Count, objG);
-                        program.pgc.Explode(true, null);
-                        */
-                    }
                 }
 
                 // CODE Box;
@@ -335,9 +323,6 @@ public class PrimeEnv : MonoBehaviour {
 
     // UPDATE;
     void Update() {
-        if (Settings.VIVE)
-            return;
-
         if (CE.gameObject.activeInHierarchy)
             if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.PageDown))
                 CE.Close();
@@ -375,7 +360,7 @@ public class PrimeEnv : MonoBehaviour {
 
         // KEYBOARD............
         if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))
-            if (program.pgc.exp || !Settings.VIVE)
+            if (program.pgc.exp)
                 program.StartCoroutine(program.Executor());
             else {
                 program.pgc.Explode(true, null);

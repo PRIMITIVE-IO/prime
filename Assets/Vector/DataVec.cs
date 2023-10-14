@@ -168,16 +168,6 @@ public class DataVec : Vector {
         name = "INT:" + labelText;
     }
 
-    public override void Show(bool passShow) {
-        base.Show(passShow);
-        if (exp)
-            foreach (Trit trit in tritArr)
-                trit.Show(passShow);
-        else
-            tritArr[tritArr.Count - 1].Show(passShow);
-        ShowLabel(passShow);
-    }
-
     public override void AutoDestroy() {
         tritArr.Clear();
         dataArr.Clear();

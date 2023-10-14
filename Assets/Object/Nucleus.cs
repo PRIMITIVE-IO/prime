@@ -19,6 +19,7 @@ public class Nucleus : MonoBehaviour {
 
     // State Vars;
     public int state;
+    public bool built = false;
     public bool exp = false;
     public float nucR = 3f * Settings.globalScale;
     float ringTh = 1f * Settings.globalScale;
@@ -32,6 +33,7 @@ public class Nucleus : MonoBehaviour {
 
     // INIT Functions;
     public void Build() {
+        built = true;
         // init ring and filler;
         ring = new GameObject();
         ring.transform.SetParent(transform, false);
@@ -43,36 +45,44 @@ public class Nucleus : MonoBehaviour {
         // create new group section (won't always be like this);
         List<Vector> newList = NewVarGroup();
         groupList.Add(newList);
+        
 
-        BoxCollider boxCol = Items.AddBoxCollider(gameObject);
-        boxCol.size = new Vector3(nucR * 1.5f, nucR * .5f, nucR * 1.5f);
-
-    }
-
-    public void BuildNucData() {
         // load data;
         foreach (ValDeclSC v in parentObj.osc.Vals)
             BuildData(v);
+    }
+
+    public void Dstroy() {
+        built = false;
+        Destroy(ring.gameObject);
+        foreach (ValDeclSC v in parentObj.osc.Vals) {
+            if (v.GetComponent<ValDeclGC>().built) {
+                Destroy(v.GetComponent<ValDeclGC>().leg.gameObject);
+                v.GetComponent<ValDeclGC>().leg = null;
+                v.GetComponent<ValDeclGC>().Dstroy();
+            }
+
+        }
 
     }
 
     // ACTION Functions;
     void BuildData(ValDeclSC data) {
         // create hold for data to live in;
-        ValDeclGC newHold = data.GetComponent<ValDeclGC>();
-        newHold.Build();
+        ValDeclGC vdGC = data.GetComponent<ValDeclGC>();
+        vdGC.Build();
 
-        newHold.StartCoroutine(newHold.SetState(1, 0));
+        vdGC.StartCoroutine(vdGC.SetState(1, 0));
 
-        newHold.returnWP.SetName(data.ID);
-        newHold.returnWP.Show(true, true);
-        AttachHoldNuc(newHold);
-        newHold.leg = Items.NewPoly(false);
-        newHold.leg.transform.SetParent(newHold.transform, false);
-        newHold.leg.rend.material.color = Settings.memColor;
+        vdGC.returnWP.SetName(data.ID);
+        vdGC.returnWP.Show(true, true);
+        AttachHoldNuc(vdGC);
+        vdGC.leg = Items.NewPoly(false);
+        vdGC.leg.transform.SetParent(vdGC.transform, false);
+        vdGC.leg.rend.material.color = Settings.memColor;
 
         // create dataVec and insert;s
-        AttachDataHold(data.GetComponent<DataVec>(), newHold);
+        AttachDataHold(data.GetComponent<DataVec>(), vdGC);
         groupList[0].Add(data.GetComponent<DataVec>());
 
         // update;

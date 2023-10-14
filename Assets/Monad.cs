@@ -24,6 +24,7 @@ public abstract class Monad : GraphicalController {
 
     // State vars;
     public bool exp = true;
+    bool attached = false;
 
     // Bounds computation;
     public BoundingBox boundingBox;
@@ -36,9 +37,6 @@ public abstract class Monad : GraphicalController {
 
     public virtual void Dstroy() {
 
-        foreach (Transform child in wpsAndLinksGO.transform)
-            if (child.GetComponent<Link>())
-                child.GetComponent<Link>().AutoDestroy();
         Destroy(wpsAndLinksGO);
         wpsAndLinksGO = null;
 
@@ -54,17 +52,22 @@ public abstract class Monad : GraphicalController {
 
     // ACTION Functions;
     public void AttachTo(Waypoint wp) {
-        // Attach monad to parent at wp that is returned to;
+        // Attach monad to parent at wp that is returned to;        
         returnToWP = wp;
-        transform.localPosition = new Vector3(returnToWP.transform.localPosition.x, 0f, returnToWP.transform.localPosition.z);
+        if (!attached)
+            transform.localPosition = new Vector3(returnToWP.transform.localPosition.x, 0f, returnToWP.transform.localPosition.z);
+        else
+            transform.localPosition = localHomePos;
 
         if (transform.parent.GetComponent<ExprListGC>()) {
             if (transform.parent.GetComponent<ExprListGC>().backType == 2) {
                 if (GetComponent<ExprListGC>() && transform.parent.GetComponent<ExprListGC>().inputWPs.IndexOf(wp) == 0 && !multStack) {
                     // parathentical shift - attach point is top of back 2 expression;
-                    shifted = true;
-                    transform.Translate(Vector3.left * 15f * Settings.globalScale);
-                    transform.Translate(Vector3.back * 7.5f * Settings.globalScale);
+                    if (!attached) {
+                        shifted = true;
+                        transform.Translate(Vector3.left * 15f * Settings.globalScale);
+                        transform.Translate(Vector3.back * 7.5f * Settings.globalScale);
+                    }
 
                     // shift link;
                     transform.parent.GetComponent<ExprListGC>().shiftLinks[0].To = returnWP;
@@ -77,8 +80,11 @@ public abstract class Monad : GraphicalController {
         }
 
         // set references;
-        localHomePos = transform.localPosition;
+        if (!attached)
+            localHomePos = transform.localPosition;
         wp.childFunct = this;
+
+        attached = true;
     }
 
     public void Detach() {
@@ -93,14 +99,6 @@ public abstract class Monad : GraphicalController {
         //varList.Clear();
         ioFunct.parentFDGC.monadList.Remove(this);
         Destroy(gameObject);
-    }
-
-    public virtual void Show(bool passShow) {
-        // Show or hide all objects;
-        shown = passShow;
-        foreach (Waypoint wp in inputWPs)
-            wp.Show(passShow, false);
-
     }
 
     public virtual void AddWaypoint(Waypoint passWay, Vector3 position, string wayType) {

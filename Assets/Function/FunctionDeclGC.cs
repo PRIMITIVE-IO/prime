@@ -60,7 +60,7 @@ public class FunctionDeclGC : GraphicalController {
 
     // INIT Functions;    
     public void BuildFunction() {
-        shown = true;
+        built = true;
         ioFunct.Build();
         ioFunct.StartCoroutine(ioFunct.Toggle(true, 0));
         //  Dictionary<ExprSC, int> placement = new Dictionary<ExprSC, int>();   
@@ -75,6 +75,24 @@ public class FunctionDeclGC : GraphicalController {
             }
         }
 
+    }
+
+    public void Dstroy() {
+        built = false;
+        ioFunct.Dstroy();
+        foreach (Monad mon in monadList)
+            mon.Dstroy();
+
+        foreach (Waypoint rouWP in routingWPs)
+            rouWP.Dstroy();
+
+        Destroy(urWPCont);
+        Destroy(ulWPCont);
+
+        Destroy(lrWPCont);
+        Destroy(llWPCont);
+
+        bridgeLinks.Clear();
     }
 
     void PrepForMemIntegration() {
@@ -194,7 +212,8 @@ public class FunctionDeclGC : GraphicalController {
         BuildExprRec(fdsc.Expr, 0);
 
         // Clean up functionC contents;
-        // Comb();
+        if (monadList[0].GetComponent<ExprListGC>())
+            monadList[0].GetComponent<ExprListGC>().CombSelfAndChildren();
 
         /*
         foreach(CallGC callF in newFC.callList)
@@ -335,7 +354,7 @@ public class FunctionDeclGC : GraphicalController {
     // ACTION Functions;
     void SmartClone() {
         foreach (Monad mon in monadList)
-            if (mon.shown && mon is ExprListGC)
+            if (mon.built && mon is ExprListGC)
                 mon.GetComponent<ExprListGC>().SmartClone();
     }
 
@@ -403,28 +422,15 @@ public class FunctionDeclGC : GraphicalController {
             ioFunct.StartCoroutine(ioFunct.SetState(state, passCD));
     }
 
-    void ShowAll(bool passShown) {
-        foreach (Monad mon in monadList)
-            mon.Show(passShown);
-
-        ioFunct.ShowLinks(passShown);
-        if (monadList.Count > 1)
-            monadList[1].gameObject.SetActive(passShown);
-
-    }
-
     public void ShowAllBounds(bool passShown) {
         if (ioFunct.fullSize)
             ioFunct.boundingBox.gameObject.SetActive(true);
         else
             ioFunct.boundingBox.gameObject.SetActive(false);
 
-        Monad mon;
-        for (int ii = 1; ii < monadList.Count; ii++) {
-            mon = monadList[ii];
-            if (mon.gameObject.activeInHierarchy && mon.boundingBox)
+        foreach (Monad mon in monadList)
+            if (mon.boundingBox)
                 mon.boundingBox.gameObject.SetActive(passShown);
-        }
 
     }
 
@@ -540,7 +546,7 @@ public class FunctionDeclGC : GraphicalController {
                 else // set to collapsed position;
                     mon.transform.localPosition = Vector3.Lerp(mon.localHomePos, ioRouPos, lerp);
             }
-            else {
+            else { // top funct;
                 if (exp) // set to combed position;
                     mon.transform.localPosition = ioRouPos;
                 else // set to collapsed position;
@@ -570,19 +576,17 @@ public class FunctionDeclGC : GraphicalController {
         float zH = 0f;
         Vector3 temp;
         float w;
-        int count = 0;
+
         foreach (Monad f in monadList) {
-            if (count > 0) {
-                temp = ioFunct.transform.InverseTransformPoint(f.transform.position);
-                w = f.boundingBox.boxCol.size.x * .5f;
-                if (temp.z < zH)
-                    zH = temp.z;
-                if (temp.x + w > posW)
-                    posW = temp.x + w;
-                if (temp.x - w < negW)
-                    negW = temp.x - w;
-            }
-            count++;
+            temp = ioFunct.transform.InverseTransformPoint(f.transform.position);
+            w = f.boundingBox.boxCol.size.x * .5f;
+            if (temp.z < zH)
+                zH = temp.z;
+            if (temp.x + w > posW)
+                posW = temp.x + w;
+            if (temp.x - w < negW)
+                negW = temp.x - w;
+
         }
 
         H = Mathf.Abs(zH) + 15f * Settings.globalScale; // add the height of the lowestWP;

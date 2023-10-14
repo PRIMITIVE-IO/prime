@@ -31,14 +31,10 @@ public class BoundingBox : MonoBehaviour {
     }
 
     public bool CornerInside(BoundingBox passBox) {
-        if (Mathf.Abs(Mathf.Abs(transform.eulerAngles.y) - Mathf.Abs(passBox.transform.eulerAngles.y)) < 1f) {
+        if (Quaternion.Angle(transform.rotation, passBox.transform.rotation) < 5f) {
             // boxes are close enough in rotation to check closest edges;
-            float leg1 = shortLeg;
-            if (wide)
-                leg1 = longLeg;
-            float leg2 = passBox.shortLeg;
-            if (passBox.wide)
-                leg2 = passBox.longLeg;
+            float leg1 = wide ? longLeg : shortLeg;
+            float leg2 = wide ? passBox.longLeg : passBox.shortLeg;
 
             if (Vector3.Distance(transform.position, passBox.transform.position) - leg1 - leg2 < 0f)
                 return true;
@@ -111,6 +107,15 @@ public class BoundingBox : MonoBehaviour {
             return false; // boxes are too far away for even extreme corners to intersect;
         if (Vector3.Distance(transform.position, passBox.transform.position) - shortLeg - passBox.shortLeg <= 0f)
             return true; // boxes are close enough to always overlap;
+
+        /*
+         * Performance of these algorithms are too low
+        if (passBox.boxCol.bounds.Contains(boxCol.ClosestPointOnBounds(passBox.transform.position)))
+            return true;
+        if (boxCol.bounds.Contains(passBox.boxCol.ClosestPointOnBounds(transform.position)))
+            return true;
+            */
+
         if (CornerInside(passBox) || passBox.CornerInside(this))
             return true; // the closest corner of one box is inside of the other box;
 

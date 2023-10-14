@@ -17,7 +17,7 @@ public class CameraClickAndDrag : MonoBehaviour {
     bool lastPaused = false;
 
     // ref vars;
-    Vector3 overheadPos;
+//    Vector3 overheadPos;
     float camY = 0f;
 
     // ACTION Functions;
@@ -57,11 +57,11 @@ public class CameraClickAndDrag : MonoBehaviour {
                 zoomQ = Quaternion.Euler(new Vector3(90f, 0f, -zoomTarget.transform.eulerAngles.y));
                 break;
             case "main":
-                zoomPos = overheadPos;
+              //  zoomPos = overheadPos;
                 zoomQ = Quaternion.Euler(new Vector3(90f, 0f, 0f));
                 break;
             default:
-                zoomPos = overheadPos;
+             //   zoomPos = overheadPos;
                 zoomQ = Quaternion.Euler(new Vector3(90f, camY, 0f));
                // orthS = main.program.pgc.objStack[0].bigH - 70f * Settings.globalScale;
                 break;

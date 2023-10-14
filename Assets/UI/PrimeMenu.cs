@@ -37,11 +37,6 @@ public class PrimeMenu : MonoBehaviour {
 
     void Start() {
         PrimeEnv primeEnv = GameObject.FindGameObjectWithTag("PRIMEENV").GetComponent<PrimeEnv>();
-        if (Settings.VIVE) {
-            GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-            transform.position = new Vector3(0f, 2.2f, 1.5f);
-            transform.localScale = new Vector3(.5f * Settings.globalScale, .5f * Settings.globalScale, .5f * Settings.globalScale);
-        }
 
         float wPad = 20f;
         float hPad = 25f;
@@ -174,6 +169,10 @@ public class PrimeMenu : MonoBehaviour {
     }
 
     void NewThemeSelector() {
+        GameObject primeTheme = NewBox("PRIME", (Font)Resources.Load("Fonts/ROBOTO-THIN"), Color.black, new Color(100f / 255f, 200f / 255f, 240f / 255f, 1f), new Color(20f / 255f, 70f / 255f, 130f / 255f, 1f));
+        Themes.Add(primeTheme);
+        primeTheme.transform.parent.SetParent(transform, false);
+
         GameObject tronTheme = NewBox("TRON", (Font)Resources.Load("Fonts/FLYNN"), new Color(0f / 255f, 68f / 255f, 165f / 255f, 1f), new Color(100f / 255f, 200f / 255f, 240f / 255f, 1f), new Color(20f / 255f, 70f / 255f, 130f / 255f, 1f));
         Themes.Add(tronTheme);
         tronTheme.transform.parent.SetParent(transform, false);

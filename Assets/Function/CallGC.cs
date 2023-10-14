@@ -35,7 +35,7 @@ public class CallGC : ExprListGC {
 
     // INIT Functions;
     public override void Build() {
-        shown = true;
+        built = true;
 
         InitContGOs();
         BuildWPsAndLinks();

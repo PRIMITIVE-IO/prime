@@ -56,12 +56,6 @@ public class ArrayVec : Vector {
         return ret;
     }
 
-    public override void Show(bool passShow) {
-        base.Show(passShow);
-        foreach (Vector elem in elements)
-            elem.Show(passShow);
-    }
-
     public override Vector Clone() {
         return (Vector)this;
     }

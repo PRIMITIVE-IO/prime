@@ -7,8 +7,10 @@ public class ValDeclGC : ExprListGC {
     public bool pub;
     public Polygon leg;
 
+
     // INIT Functions;
     public override void Build() {
+        built = true;
         InitContGOs();
         Waypoint retWay = Items.NewWaypoint(true, "VAR", true);
         AddWaypoint(retWay, Vector3.zero, "I");

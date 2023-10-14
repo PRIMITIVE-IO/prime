@@ -47,7 +47,6 @@ public class Waypoint : MonoBehaviour {
     public int intInd;
 
     // State Vars;
-    int state = 1;
     int nameOrient = 0; // 0 - internal / 1 - external;
     bool pointShown = false;
     bool labelShown = false;
@@ -60,7 +59,6 @@ public class Waypoint : MonoBehaviour {
     public float smallR = Settings.tritD / 2f + 1f * Settings.globalScale;
     float r = Settings.tritD / 2f + 1f * Settings.globalScale;
     public float bigR = Settings.tritD + 1f * Settings.globalScale;
-    float LW = 1f * Settings.globalScale;
     Color[] colorList = new Color[3] { Settings.noColor, Settings.offColor, Settings.onColor };
     Quaternion[] orientations;
 
@@ -68,7 +66,7 @@ public class Waypoint : MonoBehaviour {
 
     // INIT Functions;
 
-    Waypoint() {
+    void Awake() {
         orientations = new Quaternion[2] { Quaternion.AngleAxis(90f + 45f, transform.up), Quaternion.AngleAxis(-90f, transform.up) }; // label orientations;
     }
 
@@ -134,10 +132,10 @@ public class Waypoint : MonoBehaviour {
     }
 
     public void UpdateAllLinks() {
-        // Debug.Log(transform.parent.name.ToString() + "__" + name.ToString());
         foreach (Link link in refLinks)
-            if (link.gameObject.activeInHierarchy)
-                link.UpdateLink(false);
+            if (link)
+                if (link.gameObject.activeInHierarchy)
+                    link.UpdateLink(false);
 
     }
 
@@ -182,7 +180,7 @@ public class Waypoint : MonoBehaviour {
 
     // ANIMATION Functions;
     public IEnumerator SetState(int passState, int passCD) {
-        state = passState;
+      //  state = passState;
         point.rend.material.color = colorList[passState];
         yield return null;
     }

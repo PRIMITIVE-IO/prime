@@ -222,7 +222,7 @@ public class IOGC : ExprListGC {
             // explode if collapsed / collapse if exploded;            
             Animation newAnim = new Animation();
             parentFDGC.Explode(!parentFDGC.exp, true, false, newAnim);
-            //      parentFDGC.parentObj.parentObjGroup.Retract(parentFDGC.parentObj, newAnim);
+            parentFDGC.parentObj.Retract(newAnim);
 
             StartCoroutine(newAnim.Animate(0, Settings.countDown));
         }
@@ -301,12 +301,12 @@ public class IOGC : ExprListGC {
 
     void ExpandComplete() {
         if (!expa) {
-            while (inputWPs.Count > 1) { 
+            while (inputWPs.Count > 1) {
                 Destroy(inputWPs[1].gameObject);
                 inputWPs.Remove(inputWPs[1]);
                 //inputWPs[ii].Show(false, false, false);
             }
-            
+
 
             if (parentFDGC.parentMem) {
                 if (entryLinksL[0].myLGs.Count > 0) {

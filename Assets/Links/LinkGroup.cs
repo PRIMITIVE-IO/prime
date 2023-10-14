@@ -271,10 +271,10 @@ public class LinkGroup : GraphicalController {
     }
 
     public void Show(bool passShow) {
-        shown = passShow;
+        built = passShow;
         foreach (Link l in links) {
             if (l.transform.parent.tag == "OBJECT") {
-                if (!shown || l.transform.parent.GetComponent<ObjectGC>().exp)
+                if (!built || l.transform.parent.GetComponent<ObjectGC>().exp)
                     l.Show(passShow, false); // show/hide if parent is Object and exp or !shown;
             }
             else

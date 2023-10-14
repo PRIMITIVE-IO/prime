@@ -2,7 +2,6 @@
 using UnityStandardAssets.ImageEffects;
 using UnityEngine.UI;
 using System.Collections.Generic;
-using UnityEngine.VR;
 
 public static class Settings {
 
@@ -11,8 +10,7 @@ public static class Settings {
     public static bool ExplodeTrits = false;
     //  public static bool vrMode = VRDevice.isPresent;
     //  public static bool vrMode = (VRSettings.loadedDevice != VRDeviceType.None);
-    public static bool vrMode = SteamVR.active;
-    public static bool VIVE = SteamVR.active;
+    public static bool vrMode = false;
     public static bool gear = false;
 
     // Countdown Vars;
@@ -151,20 +149,36 @@ public static class Settings {
             primeEnv.CE.codeText.SetFont(System.Convert.ToInt16(14f * secSizeMult * 10f));
         else
             primeEnv.CE.codeText.SetFont(System.Convert.ToInt16(20f * secSizeMult * 10f));
+
         primeEnv.CE.gameObject.SetActive(oldActive);
 
+        GameObject[] exprLists = GameObject.FindGameObjectsWithTag("EXPRLIST");
+        foreach (GameObject gO in exprLists)
+            gO.GetComponent<ExprListGC>().ResetColors();
 
+        GameObject[] ioLists = GameObject.FindGameObjectsWithTag("IO");
+        foreach (GameObject gO in ioLists)
+            gO.GetComponent<IOGC>().ResetColors();
 
-   //     foreach (Link link in allLink)
-     //       link.ResetColors();
+        GameObject[] membraneList = GameObject.FindGameObjectsWithTag("MEMBRANE");
+        foreach (GameObject gO in membraneList)
+            foreach (Polygon poly in gO.GetComponent<Membrane>().memRing)
+                poly.rend.material.color = memColor;
 
+        GameObject[] linkList = GameObject.FindGameObjectsWithTag("LINK");
+        foreach (GameObject link in linkList)
+            link.GetComponent<Link>().ResetColors();
 
+        GameObject[] tritList = GameObject.FindGameObjectsWithTag("TRIT");
+        foreach (GameObject trit in tritList)
+            trit.GetComponent<Trit>().ResetColors();
 
     }
 
     public static void SetTheme(string passTheme, Camera passCam) {
         Theme = passTheme;
         cam = passCam;
+        Material skyBox = null;
 
         Bloom bloom = (Bloom)cam.transform.GetComponent<Bloom>();
         float reds;
@@ -172,17 +186,49 @@ public static class Settings {
         float blues;
 
         noColor = new Color(0f, 0f, 0f, 0f);
-        cam.hdr = false;
-        if (!VIVE)
-            bloom.enabled = false;
+        cam.allowHDR = false;
         QualitySettings.antiAliasing = 8;
-        if (Theme == "TRON" && !vrMode && !VIVE) {
-            cam.hdr = true;
+        if (Theme == "TRON" && !vrMode) {
+            cam.allowHDR = true;
             bloom.enabled = true;
             QualitySettings.antiAliasing = 0;
         }
 
         switch (Theme) {
+            case "PRIME":
+                skyBox = primeEnv.greyBlueprint;
+
+                reds = 230f;
+                greens = 250f;
+                blues = 255f;
+
+                background = new Color(reds * 0f / 255f, greens * 0f / 255f, blues * 0f / 255f);
+                memColor = new Color(reds * .3f / 255f, greens * .3f / 255f, blues * .3f / 255f);
+
+                offColor = new Color(reds * .25f / 255f, greens * .25f / 255f, blues * .25f / 255f);
+                backOffColor = new Color(reds * .5f / 255f, greens * .5f / 255f, blues * .5f / 255f);
+                linkOffColor = new Color(reds * .35f / 255f, greens * .35f / 255f, blues * .35f / 255f);
+
+                dimColor = new Color(reds * .4f / 255f, greens * .4f / 255f, blues * .4f / 255f);
+
+                onColor = new Color(reds / 255f, greens / 255f, blues / 255f);
+                backOnColor = new Color(reds * .8f / 255f, greens * .8f / 255f, blues * .8f / 255f);
+
+                negColor = new Color(255f / 255f, 150f / 255f, 150f / 255f);
+                posColor = new Color(200f / 255f, 200f / 255f, 255f / 255f);
+
+                mainFont = (Font)Resources.Load("Fonts/ROBOTO-THIN");
+                mainFontColor = new Color(60f / 255f, 150f / 255f, 170f / 255f);
+
+                mainSizeMult = 1f;
+                textOff = new Color(200f / 255f, 200f / 255f, 230f / 255f);
+
+                secFont = (Font)Resources.Load("Fonts/ROBOTO-THIN");
+                secFontColor = new Color(60f / 255f, 150f / 255f, 170f / 255f);
+
+                secSizeMult = 1f;
+                break;
+
             case "BLUEPRINT":
                 // Blueprints;
                 reds = 210f;
@@ -219,6 +265,8 @@ public static class Settings {
                 break;
             case "ZION":
                 // "this is Zion! And we are not afraid!"
+                skyBox = primeEnv.whiteBlueprint;
+
                 reds = 255f;
                 greens = 255f;
                 blues = 255f;
@@ -253,6 +301,8 @@ public static class Settings {
                 break;
             case "TRON":
                 // "I tried to picture clusters of information as they moved through the computer..."
+                skyBox = primeEnv.blueBlueprint;
+
                 reds = 170f;
                 greens = 200f;
                 blues = 255f;
@@ -313,6 +363,8 @@ public static class Settings {
                 break;
             case "L33T":
                 // h4ck3r;
+                skyBox = primeEnv.blackBlueprint;
+
                 reds = 0f;
                 greens = 255f;
                 blues = 0f;
@@ -351,7 +403,11 @@ public static class Settings {
 
         mainFontMat = primeEnv.mainFontMat;
         cam.backgroundColor = background;
-      //  if (VIVE)
+        cam.transform.GetComponent<Skybox>().enabled = (skyBox != null);
+        cam.transform.GetComponent<Skybox>().material = skyBox;
+
+
+        //  if (VIVE)
         //    primeEnv.CameraRig.transform.GetChild(0).GetComponent<Camera>().backgroundColor = background;
 
     }
@@ -363,4 +419,5 @@ public static class Settings {
         else
             Time.timeScale = 1f;
     }
+
 }

@@ -16,7 +16,7 @@ public class Membrane : MonoBehaviour {
 
     // External;
     public ObjectGC parentObj;
-    public List<FunctionDeclGC> functCList = new List<FunctionDeclGC>(); // array of function containers in membrane;
+    public List<FunctionDeclGC> fdgcList = new List<FunctionDeclGC>(); // array of function containers in membrane;
     List<LinkGroup> memLGs = new List<LinkGroup>(); // link groups that pass through membrane;
 
     // Waypoints;
@@ -37,6 +37,7 @@ public class Membrane : MonoBehaviour {
     public bool pub = false;
     public bool exp = true;
     public bool firstExp = true;
+    public bool built = false;
 
     // Animation Vars;  
     float[] expFanDeltas;
@@ -72,6 +73,7 @@ public class Membrane : MonoBehaviour {
 
     // INIT Functions;
     public void BuildMem() {
+        built = true;
         wpsAndLinks = new GameObject();
         wpsAndLinks.name = "wpsAndLinks";
         wpsAndLinks.transform.SetParent(transform, false);
@@ -90,7 +92,7 @@ public class Membrane : MonoBehaviour {
         memCondWPs.Add(intMemRWP);
         intMemRWP.parentMem = this;
 
-        foreach (FunctionDeclGC fdgc in functCList)
+        foreach (FunctionDeclGC fdgc in fdgcList)
             fdgc.BuildFunction();
 
         InitMemLink1();
@@ -147,7 +149,7 @@ public class Membrane : MonoBehaviour {
                 foreach (Polygon mem in memRing)
                     mem.gameObject.SetActive(true);
 
-            foreach (FunctionDeclGC fC in functCList)
+            foreach (FunctionDeclGC fC in fdgcList)
                 fC.ioFunct.FullSize(passExp, anim);
         }
 
@@ -168,24 +170,23 @@ public class Membrane : MonoBehaviour {
             ioDrop = 0f;
             padOffset = Mathf.Atan2(.1f * Settings.globalScale, toMemR) * 180f / Mathf.PI;
 
-            foreach (FunctionDeclGC fC in functCList)
+            foreach (FunctionDeclGC fC in fdgcList)
                 if (fC.exp)
                     fC.Explode(false, false, false, anim);
 
             if (!firstExp) {
-                foreach (FunctionDeclGC fdgc in functCList)
+                foreach (FunctionDeclGC fdgc in fdgcList)
                     foreach (CallGC call in fdgc.callList)
                         call.DestroyExternal();
 
                 firstExp = true;
             }
-
         }
 
         if (!pub)
             parentObj.pubMem.Explode(exp, false, anim); // explode pub mem;
 
-        if (functCList.Count > 0) {
+        if (fdgcList.Count > 0) {
             // Find rotation angles of functions based on final position;
             SetFromToFanDeltas();
         }
@@ -195,7 +196,7 @@ public class Membrane : MonoBehaviour {
         }
 
         // set directed / even angles;
-        evenA = Quaternion.AngleAxis(-180f + 360f / Mathf.Max((float)functCList.Count, 1f) * .5f, Vector3.up);
+        evenA = Quaternion.AngleAxis(-180f + 360f / Mathf.Max((float)fdgcList.Count, 1f) * .5f, Vector3.up);
         float biA = fanSpan * .5f;
         directedA = Quaternion.AngleAxis(biA, Vector3.down);
 
@@ -203,7 +204,7 @@ public class Membrane : MonoBehaviour {
         if (parentObj.mode == 1)
             chordA = 360f * 5f * Settings.globalScale / ((toMemR - ioDrop) * 2f * Mathf.PI);
         else if (parentObj.mode == 0)
-            chordA = 360f / Mathf.Max((float)functCList.Count, 1f);
+            chordA = 360f / Mathf.Max((float)fdgcList.Count, 1f);
 
         if (anim != null) {
             parentObj.EnableColliders(false);
@@ -218,7 +219,7 @@ public class Membrane : MonoBehaviour {
             ExplodeComplete();
         }
 
-        if (functCList.Count == 0) {
+        if (fdgcList.Count == 0) {
             // only update ring tips;
             Polygon currRing = memRing[0];
             currRing.DrawRing(currMemR + .5f * ringTh, currMemR, .1f, 0f);
@@ -234,15 +235,13 @@ public class Membrane : MonoBehaviour {
         // on complete;
         if (exp && firstExp) {
             firstExp = false;
-            foreach (FunctionDeclGC fdgc in functCList)
+            foreach (FunctionDeclGC fdgc in fdgcList)
                 foreach (CallGC call in fdgc.callList)
                     call.BuildExternal();
         }
 
         currMemR = toMemR;
         if (!pub) {
-            if (!exp)
-                gameObject.SetActive(false); // hide private mem;
             SortMemCondWPs(false);
         }
         else {
@@ -262,10 +261,19 @@ public class Membrane : MonoBehaviour {
         }
 
         // hide mem rings;
-        if (!exp)
-            foreach (Polygon mem in memRing)
-                mem.gameObject.SetActive(false);
+        if (!exp && !firstExp)
+            Dstroy();
+    }
 
+    public void Dstroy() {
+        built = false;
+        foreach (Polygon mem in memRing)
+            Destroy(mem.gameObject);
+        memRing.Clear();
+
+        if (!pub)
+            foreach (FunctionDeclGC fdgc in fdgcList)
+                fdgc.Dstroy();
     }
 
     public void IntegrateFDGCtoMem(FunctionDeclGC passFC) {
@@ -312,7 +320,7 @@ public class Membrane : MonoBehaviour {
     }
 
     public void SetState(int passState, int passCD) {
-        foreach (FunctionDeclGC functC in functCList)
+        foreach (FunctionDeclGC functC in fdgcList)
             functC.SetState(passState, passCD);
     }
 
@@ -408,7 +416,7 @@ public class Membrane : MonoBehaviour {
     }
 
     public void Sort(ProgramSC psc) {
-        foreach (FunctionDeclGC fC2 in functCList)
+        foreach (FunctionDeclGC fC2 in fdgcList)
             fC2.conScore += fC2.fdsc.Score(psc, false);
     }
 
@@ -426,17 +434,19 @@ public class Membrane : MonoBehaviour {
 
         // set all functCs and stack functCs to memR and fan angle;
         FunctionDeclGC functC;
-        for (int ii = 0; ii < functCList.Count; ii++) {
-            functC = functCList[ii];
+        for (int ii = 0; ii < fdgcList.Count; ii++) {
+            functC = fdgcList[ii];
             functC.ioFunct.transform.localPosition = new Vector3(0f, 0f, currMemR - currIoDrop);
+            functC.monadList[0].transform.localPosition = functC.monadList[0].transform.parent.InverseTransformPoint(functC.ioFunct.inputWPs[0].transform.position);
 
             if (ii > 0) {
-                functC.transform.localRotation = functCList[ii - 1].transform.localRotation * Quaternion.AngleAxis(Mathf.Lerp(fromFanDeltas[ii - 1], toFanDeltas[ii - 1], lerp), transform.up);
+                // set fC's rotation based on previous fC's rotation + delta between the two;
+                functC.transform.localRotation = fdgcList[ii - 1].transform.localRotation * Quaternion.AngleAxis(Mathf.Lerp(fromFanDeltas[ii - 1], toFanDeltas[ii - 1], lerp), transform.up);
 
                 // update ring in between;
                 currRing = memRing[ii];
                 currRing.DrawRing(currMemR - currIoDrop + .5f * ringTh, currMemR - currIoDrop - .5f * ringTh, (Mathf.Lerp(fromFanDeltas[ii - 1], toFanDeltas[ii - 1], lerp) - currPadOffset * 2f) / 360f, 0f);
-                currRing.transform.localRotation = functCList[ii - 1].transform.localRotation * Quaternion.AngleAxis(currPadOffset, transform.up);
+                currRing.transform.localRotation = fdgcList[ii - 1].transform.localRotation * Quaternion.AngleAxis(currPadOffset, transform.up);
             }
         }
 
@@ -449,9 +459,8 @@ public class Membrane : MonoBehaviour {
         // set far right ring;
         currRing = memRing[memRing.Count - 1];
         currRing.DrawRing(currMemR - currIoDrop + .5f * ringTh, currMemR - currIoDrop - 0f * ringTh, currPadOffset * 6f / 360f, 0f);
-        if (functCList.Count > 0)
-            currRing.transform.localRotation = functCList[functCList.Count - 1].transform.localRotation * Quaternion.AngleAxis(currPadOffset, transform.up);
-
+        if (fdgcList.Count > 0)
+            currRing.transform.localRotation = fdgcList[fdgcList.Count - 1].transform.localRotation * Quaternion.AngleAxis(currPadOffset, transform.up);
 
         // Update links and WPs;
         if (pub)
@@ -523,7 +532,7 @@ public class Membrane : MonoBehaviour {
 
     // REFERENCE Functions;
     public void InitDeltaArrays() {
-        int length = functCList.Count - 1;
+        int length = fdgcList.Count - 1;
         if (length <= 0)
             length = 1;
 
@@ -532,47 +541,53 @@ public class Membrane : MonoBehaviour {
         toFanDeltas = new float[length];
     }
 
-    void SetExpFanDeltas(FunctionDeclGC fC1, FunctionDeclGC fC2) {
+    void SetExpFanDeltas(FunctionDeclGC fdgc1, FunctionDeclGC fdgc2) {
         // not optimized yet - need to determine optimal spacing based on memR;
         // Set expanded fan angles for animation reference;        
+        fdgc1.ShowAllBounds(true);
+        fdgc2.ShowAllBounds(true);
 
-        Quaternion loc1 = fC1.transform.localRotation;
-        Quaternion loc2 = fC2.transform.localRotation;
+        Quaternion loc1 = fdgc1.transform.localRotation;
+        Quaternion loc2 = fdgc2.transform.localRotation;
 
-        fC1.transform.localRotation = Quaternion.identity;
-        fC1.ioFunct.transform.localPosition = new Vector3(0f, 0f, toMemR - ioDrop);
+        fdgc1.transform.localRotation = Quaternion.identity;
+        fdgc1.ioFunct.transform.localPosition = new Vector3(0f, 0f, toMemR - ioDrop);
+        fdgc1.monadList[0].transform.localPosition = fdgc1.monadList[0].transform.parent.InverseTransformPoint(fdgc1.ioFunct.inputWPs[0].transform.position);
 
-        fC2.transform.localRotation = Quaternion.identity;
-        fC2.ioFunct.transform.localPosition = new Vector3(0f, 0f, toMemR - ioDrop);
+
+        fdgc2.transform.localRotation = Quaternion.identity;
+        fdgc2.ioFunct.transform.localPosition = new Vector3(0f, 0f, toMemR - ioDrop);
+        fdgc2.monadList[0].transform.localPosition = fdgc2.monadList[0].transform.parent.InverseTransformPoint(fdgc2.ioFunct.inputWPs[0].transform.position);
+
 
         // space fC's at final position and determine if they are colliding with neighbors -> space incrementally;
         float minAlpha = Mathf.Atan(minExpSpace / toMemR) * 180f / Mathf.PI;
-        fC2.transform.Rotate(Vector3.up * minAlpha);
+        fdgc2.transform.Rotate(Vector3.up * minAlpha);
 
         // space incrementally;
         int subCount = 0;
-        while (Collision(fC2, fC1)) {
-            fC2.transform.Rotate(Vector3.up * 5f);
+        while (Collision(fdgc1, fdgc2)) {
+            fdgc2.transform.Rotate(Vector3.up * 5f);
             subCount++;
             if (subCount > 20)
                 break; // infinite loop protection;
         }
-        fC2.transform.Rotate(Vector3.up * 5f);
-        expFanDeltas[functCList.IndexOf(fC1)] = Quaternion.Angle(fC2.transform.localRotation, fC1.transform.localRotation);
+        fdgc2.transform.Rotate(Vector3.up * 5f);
+
+        expFanDeltas[fdgcList.IndexOf(fdgc1)] = Quaternion.Angle(fdgc1.transform.localRotation, fdgc2.transform.localRotation);
 
         // reset all rotational positions;
-        fC1.transform.localRotation = loc1;
-        fC2.transform.localRotation = loc2;
+        fdgc1.transform.localRotation = loc1;
+        fdgc2.transform.localRotation = loc2;
+
+        fdgc1.ShowAllBounds(false);
+        fdgc2.ShowAllBounds(false);
     }
 
     void SetFromToFanDeltas() {
         // set current rotation values;
-        int count = 0;
-        foreach (FunctionDeclGC fC in functCList) {
-            if (count > 0)
-                fromFanDeltas[count - 1] = Quaternion.Angle(fC.transform.localRotation, functCList[count - 1].transform.localRotation);
-            count++;
-        }
+        for (int ii = 0; ii < fdgcList.Count - 1; ii++)
+            fromFanDeltas[ii] = Quaternion.Angle(fdgcList[ii + 1].transform.localRotation, fdgcList[ii].transform.localRotation);
 
         // check parent obj mode -> set minimum angular distance between functions;
         float minAlpha = 0f;
@@ -582,19 +597,19 @@ public class Membrane : MonoBehaviour {
             minAlpha = 360f / (float)(expFanDeltas.Length + 1); // fan;
 
         // set final fan angles for animation reference;
-        for (int ii = 1; ii < functCList.Count; ii++) {
-            if (!functCList[ii].exp && !functCList[ii - 1].exp)
-                toFanDeltas[ii - 1] = minAlpha; // fully collapsed neighbor functions;               
-            else if (functCList[ii].exp && functCList[ii - 1].exp) {
-                SetExpFanDeltas(functCList[ii - 1], functCList[ii]);
-                toFanDeltas[ii - 1] = expFanDeltas[ii - 1]; // fully exploded neighbor functions;
+        for (int ii = 0; ii < fdgcList.Count - 1; ii++) {
+            if (!fdgcList[ii].exp && !fdgcList[ii + 1].exp)
+                toFanDeltas[ii] = minAlpha; // fully collapsed neighbor functions;               
+            else if (fdgcList[ii].exp && fdgcList[ii + 1].exp) {
+                SetExpFanDeltas(fdgcList[ii], fdgcList[ii + 1]);
+                toFanDeltas[ii] = expFanDeltas[ii]; // fully exploded neighbor functions;
             }
             else {
                 // set to max of minAlpha and left/right side of neighbor function;
-                if (functCList[ii].exp && !functCList[ii - 1].exp)
-                    toFanDeltas[ii - 1] = Mathf.Max(minAlpha, Mathf.Atan2(Mathf.Abs(functCList[ii].negW) + 10f * Settings.globalScale, toMemR) * 180f / Mathf.PI);
-                else if (!functCList[ii].exp && functCList[ii - 1].exp)
-                    toFanDeltas[ii - 1] = Mathf.Max(minAlpha, Mathf.Atan2(Mathf.Abs(functCList[ii - 1].posW) + 10f * Settings.globalScale, toMemR) * 180f / Mathf.PI);
+                if (fdgcList[ii].exp && !fdgcList[ii + 1].exp)
+                    toFanDeltas[ii] = Mathf.Max(minAlpha, Mathf.Atan2(Mathf.Abs(fdgcList[ii + 1].negW) + 10f * Settings.globalScale, toMemR) * 180f / Mathf.PI);
+                else if (!fdgcList[ii].exp && fdgcList[ii + 1].exp)
+                    toFanDeltas[ii] = Mathf.Max(minAlpha, Mathf.Atan2(Mathf.Abs(fdgcList[ii].posW) + 10f * Settings.globalScale, toMemR) * 180f / Mathf.PI);
             }
         }
 
@@ -608,7 +623,7 @@ public class Membrane : MonoBehaviour {
     float CenterAng() {
         if (parentObj.mode == 1) {
             float testAng = 0f;
-            foreach (FunctionDeclGC fC in functCList)
+            foreach (FunctionDeclGC fC in fdgcList)
                 if (fC.transform.localEulerAngles.y > testAng)
                     testAng = fC.transform.localEulerAngles.y;
 
@@ -619,36 +634,32 @@ public class Membrane : MonoBehaviour {
 
     public bool AllCollapsed() {
         // determine if all fC's in membrane are currently collapsed;
-        foreach (FunctionDeclGC fC in functCList)
+        foreach (FunctionDeclGC fC in fdgcList)
             if (fC.exp)
                 return false;
         return true;
     }
 
-    bool Collision(FunctionDeclGC functCont1, FunctionDeclGC functCont2) {
+    bool Collision(FunctionDeclGC fdgc1, FunctionDeclGC fdgc2) {
         // checks custom collision;
-        if (!functCont1.exp && !functCont2.exp)
-            return functCont1.ioFunct.boundingBox.Collides(functCont2.ioFunct.boundingBox);
+        if (!fdgc1.exp && !fdgc2.exp)
+            return fdgc1.ioFunct.boundingBox.Collides(fdgc2.ioFunct.boundingBox);
 
-        foreach (Monad funct1 in functCont1.monadList)
-            if (funct1.boundingBox)
-                if (funct1.boundingBox.gameObject.activeInHierarchy) {
-                    BoundingBox bb1 = (BoundingBox)funct1.boundingBox.GetComponent<BoundingBox>();
-                    foreach (Monad funct2 in functCont2.monadList)
-                        if (funct2.boundingBox)
-                            if (funct2.boundingBox.gameObject.activeInHierarchy) {
-                                BoundingBox bb2 = (BoundingBox)funct2.boundingBox.GetComponent<BoundingBox>();
-                                if (bb1.Collides(bb2))
+        foreach (Monad mon1 in fdgc1.monadList)
+            if (mon1.boundingBox)
+                if (mon1.boundingBox.gameObject.activeInHierarchy)
+                    foreach (Monad mon2 in fdgc2.monadList)
+                        if (mon2.boundingBox)
+                            if (mon2.boundingBox.gameObject.activeInHierarchy)
+                                if (mon1.boundingBox.Collides(mon2.boundingBox))
                                     return true;
-                            }
-                }
 
         return false;
     }
 
     public float GetLFunctH() {
         // find tallest functionC;
-        if (!pub && functCList.Count == 0)
+        if (!pub && fdgcList.Count == 0)
             return minExpR - memExpPad * .5f; // return minR with memPad cancelled out as result of pubMem inquiry about empty privMem;
 
         if (pub)
@@ -657,7 +668,7 @@ public class Membrane : MonoBehaviour {
         float largest = minExpR + parentObj.nucleus.nucR;
 
         float test;
-        foreach (FunctionDeclGC functC in functCList)
+        foreach (FunctionDeclGC functC in fdgcList)
             if (functC.exp) {
                 test = functC.GetFCH() + minExpR;
                 if (test > largest)
@@ -750,7 +761,7 @@ public class Membrane : MonoBehaviour {
 
     public void UpdateConduitWPs() {
         // center all conduit WPs between two ObjectGCs and space at memR;
-        float d;
+        //  float d;
         foreach (Waypoint intObWP in intObWPs) {
             if (intObWP.myObj) {
                 // ObjectGC to ObjectGC link;

@@ -50,10 +50,13 @@ public class ObjectGC : GraphicalController {
         anchorWP.transform.SetParent(transform, false);
         anchorWP.DrawPoint();
         anchorWP.Show(true, false);
+
+        BoxCollider boxCol = Items.AddBoxCollider(gameObject);
+        boxCol.size = new Vector3(Settings.globalScale * 5f, Settings.globalScale * 2f, Settings.globalScale * 5f);
     }
 
     public void BuildPublicObject() {
-        shown = true;
+        built = true;
 
         // build pub mem;
         pubMem.BuildMem();
@@ -62,9 +65,6 @@ public class ObjectGC : GraphicalController {
         label = Items.NewText(osc.ID, true, 80, TextAnchor.MiddleLeft, true);
         label.transform.SetParent(transform, false);
         label.transform.Rotate(Vector3.forward * -90f);
-
-        nucleus.Build();
-
     }
 
     public void BuildPrivateObject() {
@@ -74,16 +74,20 @@ public class ObjectGC : GraphicalController {
         privMem.Explode(false, false, null);
 
         // build nucleus;
-        nucleus.BuildNucData();
+        nucleus.Build();
 
     }
 
     public void DestroyObject() {
-
+        if (pubMem.built)
+            pubMem.Dstroy();
     }
 
-    public void DestroyPrivateObject() {
-
+    void DestroyPrivateObject() {
+        if (nucleus.built)
+            nucleus.Dstroy();
+        if (privMem.built)
+            privMem.Dstroy();
     }
 
     // ACTION Functions;
@@ -101,30 +105,29 @@ public class ObjectGC : GraphicalController {
             mode = 0;
 
             // ensure that functions are collapsed;
-            foreach (FunctionDeclGC fC in privMem.functCList)
+            foreach (FunctionDeclGC fC in privMem.fdgcList)
                 if (fC.exp)
                     fC.Explode(false, false, false, null);
 
-            foreach (FunctionDeclGC fC in pubMem.functCList)
+            foreach (FunctionDeclGC fC in pubMem.fdgcList)
                 if (fC.exp)
                     fC.Explode(false, false, false, null);
         }
 
         // Animate explode/collapse of membranes/nucleus;
-        if (exp)
+        if (exp || (!exp && !privMem.firstExp)) {
             privMem.Explode(passExp, false, anim);
+            nucleus.Explode(passExp, anim);
+        }
         else
             pubMem.Explode(passExp, false, anim);
-        nucleus.Explode(passExp, anim);
+
 
         // Grow/shrink object label;
         float sclr = 1f * Settings.globalScale;
         if (label.text.fontSize > 400)
             sclr = ((float)label.text.fontSize / 400f) * Settings.globalScale;
-        if (exp)
-            label.transform.localScale = new Vector3(.01f * sclr, .01f * sclr, .01f * sclr);
-        else
-            label.transform.localScale = new Vector3(.005f * sclr, .005f * sclr, .005f * sclr);
+        label.transform.localScale = exp ? new Vector3(.01f * sclr, .01f * sclr, .01f * sclr) : new Vector3(.005f * sclr, .005f * sclr, .005f * sclr);
 
     }
 
@@ -169,6 +172,8 @@ public class ObjectGC : GraphicalController {
 
     public void RetractComplete() {
         EnableColliders(true);
+        if (!exp)
+            DestroyPrivateObject();
     }
 
     public void SetState(int passState, int passCD) {
@@ -177,11 +182,11 @@ public class ObjectGC : GraphicalController {
 
     public void EnableColliders(bool passEnable) {
         collidersOn = passEnable;
-        foreach (FunctionDeclGC fC in pubMem.functCList)
+        foreach (FunctionDeclGC fC in pubMem.fdgcList)
             fC.ShowAllBounds(passEnable);
 
         if (exp)
-            foreach (FunctionDeclGC fC in privMem.functCList)
+            foreach (FunctionDeclGC fC in privMem.fdgcList)
                 fC.ShowAllBounds(passEnable);
     }
 

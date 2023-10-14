@@ -10,11 +10,11 @@ public class AddGC : ExprListGC {
     public Carry carry;
 
     // Adding Vars;    
-    DataVec data1;
-    DataVec data2;
-    Trit adderTrit1;
-    Trit adderTrit2;
-    int adderLevel;
+    //  DataVec data1;
+    // DataVec data2;
+    // Trit adderTrit1;
+    // Trit adderTrit2;
+    // int adderLevel;
 
     // INIT Functions;
     public AddGC() {
@@ -106,7 +106,7 @@ public class AddGC : ExprListGC {
 
     // ACTION Functions;
     public override IEnumerator GraphicalSolve(params int[] values) {
-
+        /*
         if (Settings.ExplodeTrits) {
             OpList[0].colorList[2] = outlineColorList[2];
             OpList[0].SetState(2, 0);
@@ -118,11 +118,14 @@ public class AddGC : ExprListGC {
 
             Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));
         }
-        else yield return base.GraphicalSolve(values);
+        else
+    */
+        yield return base.GraphicalSolve(values);
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
         //Adder(System.Convert.ToInt16((float)(Settings.countDown) * .5f));   
+        /*
         if (Settings.ExplodeTrits) {
             AddSC filth = GetComponent<AddSC>();
 
@@ -134,8 +137,10 @@ public class AddGC : ExprListGC {
             adderTrit1 = data1.tritArr[adderLevel];
             adderTrit2 = data2.tritArr[adderLevel];
         }
-        else yield return base.GraphicalReturn(values);
-        
+        else 
+        */
+        yield return base.GraphicalReturn(values);
+
     }
 
     void MathlessAdder() {
@@ -144,6 +149,7 @@ public class AddGC : ExprListGC {
 
     void Adder(int passCD) {
         //SET;
+        /*
         if (!set.isActiveAndEnabled)
             return;
         set.StartCoroutine(set.SetBits(adderTrit1, adderTrit2, passCD));
@@ -163,10 +169,13 @@ public class AddGC : ExprListGC {
             // raise level of ADDER;
             StartCoroutine(Rise(passCD));
         }
+        */
     }
 
     IEnumerator Rise(int passCD) {
+        yield return null;
         // animate;
+        /*
         for (int ii = passCD; ii > 1; ii--) {
             adder.transform.position = Vector3.Lerp(adder.transform.position, adderTrit1.transform.position, (float)(passCD - ii) / passCD);
             //  yield return new WaitForFixedUpdate();
@@ -176,6 +185,7 @@ public class AddGC : ExprListGC {
         // on complete: add next level;
         adder.transform.position = adderTrit1.transform.position;
         Adder(passCD);
+        */
     }
 
 }

@@ -7,7 +7,7 @@ using UnityEngine;
 
 public abstract class GraphicalController : MonoBehaviour {
 
-    public bool shown = false;
+    public bool built = false;
     public int tally = 0;
     public SemanticController SC;
 

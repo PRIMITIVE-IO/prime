@@ -124,6 +124,7 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         else {
             //empty list. 
             EmptyList emptyList = listExprGO.AddComponent<EmptyList>();
+            listExprGO.tag = "EMPTYLIST";
             emptyList.Original = ExtractOriginalText(context);
             emptyList.name = "EmptyList";
             Waypoint newWP = listExprGO.AddComponent<Waypoint>();
@@ -251,12 +252,12 @@ public class Parser : PrimeStarBaseVisitor<SemanticController> {
         foreach (FunctionDeclSC f in objSC.Functions) {
             if (f.priv) {
                 f.transform.SetParent(objSC.ogc.privMem.transform, false);
-                objSC.ogc.privMem.functCList.Add(f.fdgc);
+                objSC.ogc.privMem.fdgcList.Add(f.fdgc);
                 f.fdgc.parentMem = objSC.ogc.privMem;
             }
             else {
                 f.transform.SetParent(objSC.ogc.pubMem.transform, false);
-                objSC.ogc.pubMem.functCList.Add(f.fdgc);
+                objSC.ogc.pubMem.fdgcList.Add(f.fdgc);
                 f.fdgc.parentMem = objSC.ogc.pubMem;
             }
             f.fdgc.parentObj = objSC.ogc;

@@ -149,11 +149,11 @@ public class ProgramGC : MonoBehaviour {
         foreach (ObjectSC osc in psc.Objects) {
             tempObj = osc.ogc;
             objFCs = new List<FunctionDeclGC>();
-            objFCs.AddRange(tempObj.pubMem.functCList);
-            objFCs.AddRange(tempObj.privMem.functCList);
+            objFCs.AddRange(tempObj.pubMem.fdgcList);
+            objFCs.AddRange(tempObj.privMem.fdgcList);
             foreach (FunctionDeclGC fC in objFCs)
                 foreach (Monad mon in fC.monadList)
-                    if (mon.shown && mon.tag == "FUNCT") {
+                    if (mon.built && mon.tag == "FUNCT") {
                         tempF = mon.GetComponent<ExprListGC>();
                         tempF.StopCycle();
                         foreach (GameObject go in tempF.Clones)
@@ -173,15 +173,15 @@ public class ProgramGC : MonoBehaviour {
         ObjectGC tempObj;
         foreach (ObjectSC osc in psc.Objects) {
             tempObj = osc.ogc;
-            foreach (FunctionDeclGC fC in tempObj.pubMem.functCList)
+            foreach (FunctionDeclGC fC in tempObj.pubMem.fdgcList)
                 foreach (Monad mon in fC.monadList)
-                    if (mon.shown && mon.tag == "FUNCT")
+                    if (mon.built && mon.tag == "FUNCT")
                         for (int jj = 0; jj < fC.tally; jj++)
                             mon.GetComponent<ExprListGC>().SmartClone();
 
-            foreach (FunctionDeclGC fC in tempObj.privMem.functCList)
+            foreach (FunctionDeclGC fC in tempObj.privMem.fdgcList)
                 foreach (Monad mon in fC.monadList)
-                    if (mon.shown && mon.tag == "FUNCT")
+                    if (mon.built && mon.tag == "FUNCT")
                         for (int jj = 0; jj < fC.tally; jj++)
                             mon.GetComponent<ExprListGC>().SmartClone();
 

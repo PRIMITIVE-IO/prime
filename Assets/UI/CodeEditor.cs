@@ -17,7 +17,7 @@ public class CodeEditor : MonoBehaviour {
     bool updateCodeLink = false;
     Waypoint currentWPLink;
 
-    void Start() {
+    void Awake() {
         codeBack = Items.NewPoly(false);
         codeBack.name = "code back";
         codeBack.DrawRect(550f, 300f, 0f);
@@ -48,10 +48,7 @@ public class CodeEditor : MonoBehaviour {
         codeLink.GetComponent<Renderer>().material.color = new Color(1f, 1f, 1f, .15f);
         codeLink.SetActive(false);
 
-        if (Settings.VIVE) {
-            GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-        }
-        else if (Settings.vrMode)
+        if (Settings.vrMode)
             codeBack.transform.Rotate(Vector3.right * 25f);
         else
             GetComponent<Canvas>().planeDistance = 10f;

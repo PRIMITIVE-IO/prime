@@ -49,7 +49,7 @@ public abstract class ExprListGC : Monad {
 
     // INIT Functions;
     public override void Build() {
-        shown = true;
+        built = true;
         InitContGOs();
         BuildWPsAndLinks();
         DrawBase();
@@ -59,6 +59,11 @@ public abstract class ExprListGC : Monad {
     }
 
     public override void Dstroy() {
+        foreach (Link link in shiftLinks)
+            link.AutoDestroy();
+        foreach (Link link in internalLinks)
+            link.AutoDestroy();
+
         base.Dstroy();
         Destroy(baseGO);
         Destroy(CloneParent);
@@ -98,7 +103,7 @@ public abstract class ExprListGC : Monad {
     }
 
     public virtual void DrawBase() {
-        // gets overridden by Hold, Comp;
+        // gets overridden by Hold;
         Back back = null;
         GameObject backGO = null;
         if (backType == 0)
@@ -160,7 +165,7 @@ public abstract class ExprListGC : Monad {
     }
 
     public override IEnumerator GraphicalError() {
-        if (shown)
+        if (built)
             yield return StartCoroutine(SetState(4, 0));
         else
             yield return ioFunct.StartCoroutine(ioFunct.GraphicalError());
@@ -227,28 +232,7 @@ public abstract class ExprListGC : Monad {
 
     }
 
-    public override void Show(bool passShow) {
-        base.Show(passShow);
-
-        baseGO.SetActive(shown);
-
-        foreach (GameObject go in Clones)
-            go.SetActive(shown);
-
-        foreach (LinkGroup lG in myReturnLGs)
-            lG.Show(shown);
-
-        if (reset && gameObject.activeInHierarchy) {
-            StartCoroutine(SetState(state, 0));
-            reset = false;
-            foreach (Waypoint inpWP in inputWPs) {
-                if (inpWP.childFunct)
-                    inpWP.childFunct.Show(true);
-            }
-        }
-    }
-
-    protected void Discharge(int passCD) {
+      protected void Discharge(int passCD) {
         foreach (Polygon poly in machineModels) {
             poly.SetState(2, 0);
             poly.SetState(1, passCD);
@@ -374,5 +358,69 @@ public abstract class ExprListGC : Monad {
         sL.Show(false, false);
     }
 
+    public void CombSelfAndChildren() {
+
+        // recurse down;
+        ExprListSC exprListSC = GetComponent<ExprListSC>();
+        ExprListGC childGC;
+        foreach (ExprSC child in exprListSC.Children) {
+            if (child.GetComponent<ExprListGC>()) {
+                childGC = child.GetComponent<ExprListGC>();
+                childGC.CombSelfAndChildren();
+            }
+        }
+
+        // bubble against siblings;
+        if (transform.parent.GetComponent<ExprListSC>()) {
+            ExprListSC parent = transform.parent.GetComponent<ExprListSC>();
+            ExprSC sibling;
+            ExprListGC siblingELGC;
+            for (int ii = 0; ii < parent.Children.Count; ii++) {
+                sibling = parent.Children[ii];
+                if (sibling != GetComponent<ExprSC>() && sibling.GetComponent<ExprListGC>()) {
+                    siblingELGC = sibling.GetComponent<ExprListGC>();
+                    while (Collides(siblingELGC)) {
+                        if (parent.transform.InverseTransformPoint(sibling.transform.position).x < parent.transform.InverseTransformPoint(transform.position).x) {
+                            sibling.transform.Translate(Vector3.left * 5f * Settings.globalScale);
+                            transform.Translate(Vector3.right * 5f * Settings.globalScale);
+                        }
+                        else {
+                            sibling.transform.Translate(Vector3.right * 5f * Settings.globalScale);
+                            transform.Translate(Vector3.left * 5f * Settings.globalScale);
+                        }
+                        sibling.transform.Translate(Vector3.back * 2f * Settings.globalScale);
+                        transform.Translate(Vector3.back * 2f * Settings.globalScale);
+                    }
+                    siblingELGC.localHomePos = sibling.transform.localPosition;
+                    localHomePos = transform.localPosition;
+                }
+            }
+        }
+    }
+
+    bool Collides(ExprListGC elGC2) {
+        if (boundingBox.Collides(elGC2.boundingBox))
+            return true;
+
+        List<ExprListGC> children1 = new List<ExprListGC>();
+        List<ExprListGC> children2 = new List<ExprListGC>();
+        AddChildrenToList(ref children1);
+        elGC2.AddChildrenToList(ref children2);
+
+        foreach (ExprListGC el1 in children1)
+            foreach (ExprListGC el2 in children2)
+                if (el1.boundingBox.Collides(el2.boundingBox))
+                    return true;
+        return false;
+    }
+
+    protected void AddChildrenToList(ref List<ExprListGC> passList) {
+        passList.Add(this);
+        ExprListSC elSC = GetComponent<ExprListSC>();
+        foreach (ExprSC eSC in GetComponent<ExprListSC>().Children)
+            if (eSC.GetComponent<ExprListGC>())
+                eSC.GetComponent<ExprListGC>().AddChildrenToList(ref passList);
+
+    }
 
 }

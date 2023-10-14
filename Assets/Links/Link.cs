@@ -107,11 +107,7 @@ public abstract class Link : MonoBehaviour {
 
     Vector3[] OffsetLine(Vector3[] passLine, int ind) {
         Vector3[] retLine = new Vector3[passLine.Length];
-        float offD = 0f;
-        if (!Settings.VIVE)
-            offD = (float)ind * Settings.globalScale * 1f;
         float intStackD = (float)ind * stackD;
-
         for (int ii = 0; ii < passLine.Length; ii++)
             retLine[ii] = new Vector3(passLine[ii].x, passLine[ii].y + intStackD, passLine[ii].z);
 
@@ -183,7 +179,7 @@ public abstract class Link : MonoBehaviour {
             // if all ref LGs are hidden -> hide | else keep shown;
             bool noShow = true;
             foreach (LinkGroup lG in myLGs)
-                if (lG.shown) {
+                if (lG.built) {
                     noShow = false;
                     break;
                 }

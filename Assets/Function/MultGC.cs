@@ -7,12 +7,12 @@ public class MultGC : ExprListGC {
     Socket ring;
 
     // Multiplying Vars;    
-    DataVec data1;
-    DataVec data2;
-    Trit checkTrit;
-    int checkLevel;
+  //  DataVec data1;
+  //  DataVec data2;
+//    Trit checkTrit;
+ //   int checkLevel;
 
-    float sep = 3f * Settings.globalScale;
+  //  float sep = 3f * Settings.globalScale;
 
     // INIT Functions;
     public MultGC() {
@@ -36,6 +36,7 @@ public class MultGC : ExprListGC {
     }
 
     public override IEnumerator GraphicalReturn(params int[] values) {
+        /*
         if (Settings.ExplodeTrits) {
             OpList[0].colorList[2] = outlineColorList[2];
             OpList[0].SetState(2, 0);
@@ -48,7 +49,8 @@ public class MultGC : ExprListGC {
             //yield return new WaitForSeconds(1);
         }
         else yield return base.GraphicalReturn(values);
-        
+        */
+        yield return base.GraphicalReturn(values);
     }
 
     // Animation Functions;
@@ -115,6 +117,8 @@ public class MultGC : ExprListGC {
     }
 
     IEnumerator Spread(int passCD, MultGC newMult) {
+        yield return null;
+        /*
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
             transform.localPosition = Vector3.Lerp(transform.localPosition, localHomePos, (float)(passCD - ii) / passCD);
@@ -128,11 +132,13 @@ public class MultGC : ExprListGC {
             newMult.checkTrit = newMult.data2.tritArr[newMult.data2.tritArr.Count - 1];
 
         newMult.Merge(Settings.realCountDown);
-
+        */
     }
 
     IEnumerator Merge(int passCD) {
+        yield return null;
         // animate;
+        /*
         for (int ii = passCD; ii > 1; ii--) {
             data1.transform.localPosition = Vector3.Lerp(data1.transform.localPosition, new Vector3(data1.transform.localPosition.x, checkTrit.transform.localPosition.y, data1.transform.localPosition.z), (float)(passCD - ii) / passCD);
             data2.transform.position = Vector3.Lerp(data2.transform.position, new Vector3(data1.transform.position.x, data2.transform.position.y, data1.transform.position.z), (float)(passCD - ii) / passCD);
@@ -167,11 +173,13 @@ public class MultGC : ExprListGC {
         }
 
         data1.Toggle(false, Settings.realCountDown);
-
+        */
     }
 
     IEnumerator Rise(int passCD) {
+        yield return null;
         // animate;
+        /*
         for (int ii = passCD; ii > 1; ii--) {
             ring.transform.position = Vector3.Lerp(ring.transform.position, checkTrit.transform.position, (float)(passCD - ii) / passCD);
             //    yield return new WaitForFixedUpdate();
@@ -184,6 +192,7 @@ public class MultGC : ExprListGC {
 
         ring.transform.position = checkTrit.transform.position;
         Checker(passCD);
+        */
     }
 
 
