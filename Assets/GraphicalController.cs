@@ -1,14 +1,11 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using System.Collections;
+using Parser;
 using UnityEngine;
 
-public abstract class GraphicalController : MonoBehaviour {
-
-    public bool built = false;
-    public int tally = 0;
+public abstract class GraphicalController : MonoBehaviour
+{
+    public bool built;
+    public int tally;
     public SemanticController SC;
 
     public abstract IEnumerator GraphicalError();
@@ -16,6 +13,4 @@ public abstract class GraphicalController : MonoBehaviour {
     public abstract IEnumerator GraphicalSolve(params int[] values);
 
     public abstract IEnumerator GraphicalReturn(params int[] values);
-  
 }
-

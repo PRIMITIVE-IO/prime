@@ -1,20 +1,19 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
     [AddComponentMenu ("Image Effects/Camera/Depth of Field (Lens Blur, Scatter, DX11)") ]
     public class DepthOfField : PostEffectsBase {
 
-        public bool  visualizeFocus = false;
+        public bool  visualizeFocus;
         public float focalLength = 10.0f;
         public float focalSize = 0.05f;
         public float aperture = 11.5f;
-        public Transform focalTransform = null;
+        public Transform focalTransform;
         public float maxBlurSize = 2.0f;
-        public bool  highResolution = false;
+        public bool  highResolution;
 
         public enum BlurType {
             DiscBlur = 0,
@@ -30,18 +29,18 @@ namespace UnityStandardAssets.ImageEffects
         public BlurType blurType = BlurType.DiscBlur;
         public BlurSampleCount blurSampleCount = BlurSampleCount.High;
 
-        public bool  nearBlur = false;
+        public bool  nearBlur;
         public float foregroundOverlap = 1.0f;
 
         public Shader dofHdrShader;
-        private Material dofHdrMaterial = null;
+        private Material dofHdrMaterial;
 
         public Shader dx11BokehShader;
         private Material dx11bokehMaterial;
 
         public float dx11BokehThreshold = 0.5f;
         public float dx11SpawnHeuristic = 0.0875f;
-        public Texture2D dx11BokehTexture = null;
+        public Texture2D dx11BokehTexture;
         public float dx11BokehScale = 1.2f;
         public float dx11BokehIntensity = 2.5f;
 
@@ -197,7 +196,7 @@ namespace UnityStandardAssets.ImageEffects
 
                     rtLow = RenderTexture.GetTemporary (source.width, source.height, 0, source.format);
 
-                    var dest2= RenderTexture.GetTemporary (source.width, source.height, 0, source.format);
+                    RenderTexture dest2= RenderTexture.GetTemporary (source.width, source.height, 0, source.format);
 
                     // capture COC
                     WriteCoc (source, false);
@@ -254,7 +253,7 @@ namespace UnityStandardAssets.ImageEffects
                     dx11bokehMaterial.SetVector ("_Screen", new Vector3(1.0f/(1.0f*source.width), 1.0f/(1.0f*source.height), internalBlurWidth));
                     dx11bokehMaterial.SetPass (2);
 
-                    Graphics.DrawProceduralIndirectNow (MeshTopology.Points, cbDrawArgs, 0);
+                    Graphics.DrawProceduralIndirectNow (MeshTopology.Points, cbDrawArgs);
 
                     Graphics.Blit (dest2, destination);	// hackaround for DX11 high resolution flipfun (OPTIMIZEME)
 
@@ -328,7 +327,7 @@ namespace UnityStandardAssets.ImageEffects
                     dx11bokehMaterial.SetTexture ("_MainTex", dx11BokehTexture);
                     dx11bokehMaterial.SetVector ("_Screen", new Vector3(1.0f/(1.0f*rtLow2.width), 1.0f/(1.0f*rtLow2.height), internalBlurWidth));
                     dx11bokehMaterial.SetPass (1);
-                    Graphics.DrawProceduralIndirectNow (MeshTopology.Points, cbDrawArgs, 0);
+                    Graphics.DrawProceduralIndirectNow (MeshTopology.Points, cbDrawArgs);
 
                     // upsample & combine
                     dofHdrMaterial.SetTexture ("_LowRez", rtLow2);

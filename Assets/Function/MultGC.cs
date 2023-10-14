@@ -1,42 +1,48 @@
-﻿using UnityEngine;
-using System.Collections;
+﻿using System.Collections;
+using Function.Machine;
+using Items;
+using UnityEngine;
 
-public class MultGC : ExprListGC {
+namespace Function
+{
+    public class MultGC : ExprListGC
+    {
+        Polygon mult;
+        Socket ring;
 
-    Polygon mult;
-    Socket ring;
-
-    // Multiplying Vars;    
-  //  DataVec data1;
-  //  DataVec data2;
+        // Multiplying Vars;    
+        //  DataVec data1;
+        //  DataVec data2;
 //    Trit checkTrit;
- //   int checkLevel;
+        //   int checkLevel;
 
-  //  float sep = 3f * Settings.globalScale;
+        //  float sep = 3f * Settings.globalScale;
 
-    // INIT Functions;
-    public MultGC() {
-        backType = 2;
+        // INIT Functions;
+        public MultGC()
+        {
+            backType = 2;
+        }
 
-    }
+        public override void DrawMachinery()
+        {
+            mult = Items.Items.NewPoly(false);
+            mult.DrawCirc(1f * Settings.globalScale, 1f, 0f);
+            mult.transform.SetParent(baseGO.transform, false);
+            mult.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -Settings.varD1 * .5f);
+            OpList.Add(mult);
 
-    public override void DrawMachinery() {
-        mult = Items.NewPoly(false);
-        mult.DrawCirc(1f * Settings.globalScale, 1f, 0f);
-        mult.transform.SetParent(baseGO.transform, false);
-        mult.transform.localPosition = new Vector3(0f, .5f * Settings.globalScale, -Settings.varD1 * .5f);
-        OpList.Add(mult);
+            ring = Items.Items.NewSocket();
+            ring.transform.SetParent(baseGO.transform, false);
+            ring.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1);
+            machineModels.Add(ring);
 
-        ring = Items.NewSocket();
-        ring.transform.SetParent(baseGO.transform, false);
-        ring.transform.localPosition = new Vector3(0f, 0f, -Settings.varD1);
-        machineModels.Add(ring);
+            base.DrawMachinery();
+        }
 
-        base.DrawMachinery();
-    }
-
-    public override IEnumerator GraphicalReturn(params int[] values) {
-        /*
+        public override IEnumerator GraphicalReturn(params int[] values)
+        {
+            /*
         if (Settings.ExplodeTrits) {
             OpList[0].colorList[2] = outlineColorList[2];
             OpList[0].SetState(2, 0);
@@ -50,12 +56,13 @@ public class MultGC : ExprListGC {
         }
         else yield return base.GraphicalReturn(values);
         */
-        yield return base.GraphicalReturn(values);
-    }
+            yield return base.GraphicalReturn(values);
+        }
 
-    // Animation Functions;
-    void Checker(int passCD) {
-        /*
+        // Animation Functions;
+        void Checker(int passCD)
+        {
+            /*
         if (checkLevel == data2.tritArr.Count - 1) {
             // last bit in Checking process -> V2 is base 2 -> merge;
             StartCoroutine(Merge(Settings.realCountDown));
@@ -74,7 +81,7 @@ public class MultGC : ExprListGC {
             newAdd.AttachTo(returnToWP);
 
             if (checkLevel > 0) {
-                // if not base add-> move up and link back down; 
+                // if not base add-> move up and link back down;
                 newAdd.transform.Translate(Vector3.up * sep);
 
             }
@@ -91,7 +98,7 @@ public class MultGC : ExprListGC {
             newMult.transform.position = transform.position;
             newMult.localHomePos = new Vector3(0f, sep, -Settings.varD1 * 1.7f);
 
-            // clone v1 and put in new Mult;         
+            // clone v1 and put in new Mult;
             DataVec cloneV1 = (DataVec)data1.Clone();
             cloneV1.Toggle(true, 0);
 
@@ -114,11 +121,12 @@ public class MultGC : ExprListGC {
         // raise level of Ring;
         StartCoroutine(Rise(passCD));
         */
-    }
+        }
 
-    IEnumerator Spread(int passCD, MultGC newMult) {
-        yield return null;
-        /*
+        IEnumerator Spread(int passCD, MultGC newMult)
+        {
+            yield return null;
+            /*
         // animate;
         for (int ii = passCD; ii > 1; ii--) {
             transform.localPosition = Vector3.Lerp(transform.localPosition, localHomePos, (float)(passCD - ii) / passCD);
@@ -133,12 +141,13 @@ public class MultGC : ExprListGC {
 
         newMult.Merge(Settings.realCountDown);
         */
-    }
+        }
 
-    IEnumerator Merge(int passCD) {
-        yield return null;
-        // animate;
-        /*
+        IEnumerator Merge(int passCD)
+        {
+            yield return null;
+            // animate;
+            /*
         for (int ii = passCD; ii > 1; ii--) {
             data1.transform.localPosition = Vector3.Lerp(data1.transform.localPosition, new Vector3(data1.transform.localPosition.x, checkTrit.transform.localPosition.y, data1.transform.localPosition.z), (float)(passCD - ii) / passCD);
             data2.transform.position = Vector3.Lerp(data2.transform.position, new Vector3(data1.transform.position.x, data2.transform.position.y, data1.transform.position.z), (float)(passCD - ii) / passCD);
@@ -174,12 +183,13 @@ public class MultGC : ExprListGC {
 
         data1.Toggle(false, Settings.realCountDown);
         */
-    }
+        }
 
-    IEnumerator Rise(int passCD) {
-        yield return null;
-        // animate;
-        /*
+        IEnumerator Rise(int passCD)
+        {
+            yield return null;
+            // animate;
+            /*
         for (int ii = passCD; ii > 1; ii--) {
             ring.transform.position = Vector3.Lerp(ring.transform.position, checkTrit.transform.position, (float)(passCD - ii) / passCD);
             //    yield return new WaitForFixedUpdate();
@@ -193,7 +203,6 @@ public class MultGC : ExprListGC {
         ring.transform.position = checkTrit.transform.position;
         Checker(passCD);
         */
+        }
     }
-
-
 }

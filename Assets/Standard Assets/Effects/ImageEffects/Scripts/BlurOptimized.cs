@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
@@ -25,8 +24,8 @@ namespace UnityStandardAssets.ImageEffects
 
         public BlurType blurType= BlurType.StandardGauss;
 
-        public Shader blurShader = null;
-        private Material blurMaterial = null;
+        public Shader blurShader;
+        private Material blurMaterial;
 
 
         public override bool CheckResources () {

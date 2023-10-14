@@ -1,15 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿namespace Parser
+{
+    public enum PrimeStarType
+    {
+        PrimeStarInt
+    }
 
-public enum PrimeStarType
-{
-    PrimeStarInt
-};
-public class Param
-{
-    public PrimeStarType Type;
-    public string ID;
+    public class Param
+    {
+        public PrimeStarType Type;
+        public string ID;
+    }
 }
-

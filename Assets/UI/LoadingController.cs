@@ -1,37 +1,45 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 using UnityEngine.UI;
-using System.Collections;
 
-public class LoadingMonoBehaviour : MonoBehaviour {
+namespace UI
+{
+    public class LoadingMonoBehaviour : MonoBehaviour
+    {
+        public Text LoadingText;
 
-    public Text LoadingText;
+        int numDots;
+        int maxDots = 5;
 
-    int numDots;
-    int maxDots = 5;
+        IEnumerator stopMe;
 
-    IEnumerator stopMe;
+        void OnEnable()
+        {
+            numDots = 0;
 
-    void OnEnable() {
-        numDots = 0;
+            stopMe = Cycle();
+            StartCoroutine(stopMe);
+        }
 
-        stopMe = Cycle();
-        StartCoroutine(stopMe);
-    }
-    
-    void OnDisable() {
-        StopCoroutine(stopMe);
-    }
+        void OnDisable()
+        {
+            StopCoroutine(stopMe);
+        }
 
-    IEnumerator Cycle() {
-        for (;;) {
-            yield return new WaitForSeconds(0.5f);
-            string dots = "";
-            numDots = (numDots + 1) % (maxDots + 1);
-            for (int i = 0; i < numDots; ++i) {
-                dots += ".";
+        IEnumerator Cycle()
+        {
+            for (;;)
+            {
+                yield return new WaitForSeconds(0.5f);
+                string dots = "";
+                numDots = (numDots + 1) % (maxDots + 1);
+                for (int i = 0; i < numDots; ++i)
+                {
+                    dots += ".";
+                }
+
+                LoadingText.text = "Loading" + dots;
             }
-            LoadingText.text = "Loading" + dots;
         }
     }
-
 }

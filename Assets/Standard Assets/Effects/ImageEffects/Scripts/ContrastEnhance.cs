@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent(typeof(Camera))]
@@ -9,15 +8,15 @@ namespace UnityStandardAssets.ImageEffects
     class ContrastEnhance : PostEffectsBase
 	{
         public float intensity = 0.5f;
-        public float threshold = 0.0f;
+        public float threshold;
 
         private Material separableBlurMaterial;
         private Material contrastCompositeMaterial;
 
         public float blurSpread = 1.0f;
 
-        public Shader separableBlurShader = null;
-        public Shader contrastCompositeShader = null;
+        public Shader separableBlurShader;
+        public Shader contrastCompositeShader;
 
 
         public override bool CheckResources ()

@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     public enum AAMode
     {
@@ -21,7 +20,7 @@ namespace UnityStandardAssets.ImageEffects
     {
         public AAMode mode = AAMode.FXAA3Console;
 
-        public bool showGeneratedNormals = false;
+        public bool showGeneratedNormals;
         public float offsetScale = 0.2f;
         public float blurRadius = 18.0f;
 
@@ -29,7 +28,7 @@ namespace UnityStandardAssets.ImageEffects
         public float edgeThreshold = 0.2f;
         public float edgeSharpness = 4.0f;
 
-        public bool dlaaSharp = false;
+        public bool dlaaSharp;
 
         public Shader ssaaShader;
         private Material ssaa;

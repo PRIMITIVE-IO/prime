@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
@@ -11,8 +10,8 @@ namespace UnityStandardAssets.ImageEffects
         public float strengthX = 0.05f;
         public float strengthY = 0.05f;
 
-        public Shader fishEyeShader = null;
-        private Material fisheyeMaterial = null;
+        public Shader fishEyeShader;
+        private Material fisheyeMaterial;
 
 
         public override bool CheckResources ()

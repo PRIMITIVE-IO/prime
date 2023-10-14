@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
@@ -19,7 +18,7 @@ namespace UnityStandardAssets.ImageEffects
         public float intensity = 0.375f;                    // intensity == 0 disables pre pass (optimization)
         public float chromaticAberration = 0.2f;
         public float axialAberration = 0.5f;
-        public float blur = 0.0f;                           // blur == 0 disables blur pass (optimization)
+        public float blur;                           // blur == 0 disables blur pass (optimization)
         public float blurSpread = 0.75f;
         public float luminanceDependency = 0.25f;
         public float blurDistance = 2.5f;

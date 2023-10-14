@@ -1,7 +1,12 @@
-﻿using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
-using System.Threading;
+﻿using System;
+using Function;
+using Items;
+using Links;
+using Object;
+using Parser;
+using Parser.Expr;
+using UI;
+using UnityEngine;
 
 /* PRIME;
  * Collaborative Graphical Programming;
@@ -11,7 +16,8 @@ using System.Threading;
  * Software Consultant: Aidan Musnitsky;
  */
 
-public class PrimeEnv : MonoBehaviour {
+public class PrimeEnv : MonoBehaviour
+{
     // the AST;
     public ProgramSC program;
     public GameObject primitiveContainer;
@@ -29,26 +35,29 @@ public class PrimeEnv : MonoBehaviour {
     public Material blackBlueprint;
 
     // Camera Vars;
-    public Camera cam;  // declared in Unity;
+    public Camera cam; // declared in Unity;
     CameraClickAndDrag ccD;
 
     // Selection Vars;
     public ObjectGC selectedObjectGC;
     public ExprListGC selectedFunction;
-    public Vector selectedVec;
+    public Vector.Vector selectedVec;
     public Waypoint selectedWP;
     Ray ray;
     RaycastHit hit;
     public IOGC hovTarget;
 
     // input;
-    int accumulator = 0;
+    int accumulator;
 
     // INIT Functions;
-    void Awake() {
+    void Awake()
+    {
         // primitives;
-        primitiveContainer = new GameObject();
-        primitiveContainer.name = "Primitives";
+        primitiveContainer = new GameObject
+        {
+            name = "Primitives"
+        };
         Settings.InitMaterials(this);
         Shapes.InitShapes(this);
         Shapes.InitBacks(this);
@@ -57,7 +66,7 @@ public class PrimeEnv : MonoBehaviour {
         MM.GetComponent<Canvas>().worldCamera = cam;
         cam.orthographic = !Settings.vrMode;
         MM.GetComponent<Canvas>().planeDistance = .5f;
-        
+
         // initialize Theme and speed settings;
         Time.timeScale = 1f;
         Settings.SetTheme("PRIME", cam);
@@ -69,9 +78,10 @@ public class PrimeEnv : MonoBehaviour {
         program = LoadProgram("Program_RSA.txt");
         program.pgc.InitGC();
         program.pgc.BuildProgram();
-        program.pgc.Explode(false, null);
+        program.pgc.Explode(true, null);
 
-        if (!Settings.vrMode) {
+        if (!Settings.vrMode)
+        {
             // camera 2D mode;
             ccD = cam.gameObject.GetComponent<CameraClickAndDrag>();
             ccD.SetOverheadPos();
@@ -80,22 +90,26 @@ public class PrimeEnv : MonoBehaviour {
     }
 
     // ACTION Functions;
-    public ProgramSC LoadProgram(string passProg) {
+    ProgramSC LoadProgram(string passProg)
+    {
         // Parse grammar and create program -> create layout from AST;        
-        ProgramSC loadProg = new Parser(passProg, true).GetProgram();
+        ProgramSC loadProg = new Parser.Parser(passProg, true).GetProgram();
         loadProg.transform.SetParent(transform, false);
         loadProg.primeEnv = this;
         return loadProg;
     }
 
-    public IOGC HoverHighlight(GameObject target) {
+    IOGC HoverHighlight(GameObject target)
+    {
         if (program.executing)
             return null;
 
-        if (hovTarget) {
-            if (GetFunct(target) != hovTarget) {
+        if (hovTarget)
+        {
+            if (GetFunct(target) != hovTarget)
+            {
                 // deselect other target;
-                int resetState = 1;
+                var resetState = 1;
                 if (hovTarget.parentFDGC.inactive)
                     resetState = 3;
                 hovTarget.parentFDGC.Highlight(resetState);
@@ -108,37 +122,48 @@ public class PrimeEnv : MonoBehaviour {
         }
 
         ExprListGC tempFunct = GetFunct(target);
-        if (tempFunct.GetComponent<IOGC>()) {
+        if (tempFunct.GetComponent<IOGC>())
+        {
             hovTarget = (IOGC)tempFunct;
             hovTarget.parentFDGC.Highlight(2);
         }
-        return hovTarget;
 
+        return hovTarget;
     }
 
-    public void Deselect() {
-        if (selectedObjectGC) {
+    void Deselect()
+    {
+        if (selectedObjectGC)
+        {
             selectedObjectGC.SetState(1, 0);
             selectedObjectGC = null;
         }
-        if (selectedFunction) {
+
+        if (selectedFunction)
+        {
             selectedFunction.Select(false);
             selectedFunction = null;
         }
-        if (selectedVec) {
+
+        if (selectedVec)
+        {
             // deselect var;
             selectedVec.Select(false);
             selectedVec = null;
         }
-        if (selectedWP) {
+
+        if (selectedWP)
+        {
             selectedWP.Select(false);
             selectedWP = null;
         }
     }
 
     // FIND Functions;
-    ExprListGC GetFunct(GameObject target) {
-        switch (target.tag) {
+    ExprListGC GetFunct(GameObject target)
+    {
+        switch (target.tag)
+        {
             case "IO":
                 return target.GetComponent<IOGC>();
             case "EXPRLIST":
@@ -152,22 +177,30 @@ public class PrimeEnv : MonoBehaviour {
         }
     }
 
-    void SelectUp(GameObject target) {
+    void SelectUp(GameObject target)
+    {
         // find parent that is a primary type (Funct/Obj/Data etc) and select it;
-        switch (target.tag) {
+        switch (target.tag)
+        {
             case "FUNCT":
                 selectedFunction = target.transform.GetComponent<ExprListGC>();
-                if (selectedFunction.ioFunct.parentFDGC.name == "main") {
+                if (selectedFunction.ioFunct.parentFDGC.name == "main")
+                {
                     CE.Close();
                     if (program.pgc.exp)
+                    {
                         program.StartCoroutine(program.Executor());
-                    else {
-                        Animation newAnim = new Animation();
+                    }
+                    else
+                    {
+                        Animation newAnim = new();
                         program.pgc.Explode(true, newAnim);
                         StartCoroutine(newAnim.Animate(0, Settings.countDown));
                     }
+
                     return;
                 }
+
                 selectedFunction.Select(true);
 
                 StartCoroutine(ccD.ZoomTo(selectedFunction.ioFunct.parentFDGC.gameObject, Settings.camCD));
@@ -178,7 +211,7 @@ public class PrimeEnv : MonoBehaviour {
                 ccD.StartCoroutine(ccD.ZoomTo(selectedObjectGC.gameObject, Settings.camCD));
                 break;
             case "DATA":
-                selectedVec = target.transform.GetComponent<Vector>();
+                selectedVec = target.transform.GetComponent<Vector.Vector>();
                 selectedVec.Select(true);
                 ccD.StartCoroutine(ccD.ZoomTo(target, Settings.camCD));
                 break;
@@ -193,54 +226,61 @@ public class PrimeEnv : MonoBehaviour {
         }
     }
 
-    SemanticController FindUp(GameObject original) {
-        switch (original.tag) {
+    static SemanticController FindUp(GameObject original)
+    {
+        switch (original.tag)
+        {
             case "PRIMEENV":
                 return null;
             default:
-                var a = original.GetComponent<SemanticController>();
-                if (a) {
+                SemanticController a = original.GetComponent<SemanticController>();
+                if (a)
                     return a;
-                }
-                else {
-                    return FindUp(original.transform.parent.gameObject);
-                }
+                return FindUp(original.transform.parent.gameObject);
         }
     }
 
     // INPUT Functions;     
-    public void InputHandler(int passInput) {
+    void InputHandler(int passInput)
+    {
         // Menu toggle;
-        if (passInput == 2 && !Settings.gear) {
-            if (!program.executing && program.ExecutionStack.Count > 0) {
+        if (passInput == 2 && !Settings.gear)
+            if (!program.executing && program.ExecutionStack.Count > 0)
+            {
                 program.pgc.ClearInstances(false);
                 foreach (Breadcrumbs bC in program.ExecutionStack)
                     Destroy(bC.Clock);
                 program.ExecutionStack.Clear();
             }
-            /*
-            else {
-                if (program.pgc.objStack[0].exp == 2)
-                    program.pgc.objStack[0].AllCollapse(false, null);
+
+
+            else
+            {
+                if (program.pgc.objStack[0].exp)
+                    program.pgc.objStack[0].Explode(false, null);
                 else
-                    program.pgc.objStack[0].AllExplode(2, null);
+                    program.pgc.objStack[0].Explode(true, null);
             }
-            */
-        }
 
         // In-engine;
-        if (!MM.shown || !Settings.vrMode) {
-            if (!program.executing) {
+        if (!MM.shown || !Settings.vrMode)
+        {
+            if (!program.executing)
+            {
                 // SELECT: if mouse is down -> select;        
-                if (passInput == 0) {
+                if (passInput == 0)
+                {
                     // deselect;
                     Deselect();
-                    if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
+                    if (Physics.Raycast(ray, out hit, Mathf.Infinity))
+                    {
                         if (hit.transform.tag == "BOUNDINGBOX")
                             SelectUp(hit.transform.gameObject); // get parent function/obj/data -> select;
                     }
                     else if (!Settings.vrMode)
-                        StartCoroutine(ccD.ZoomTo(gameObject, Settings.camCD));  // reset view to overhead;
+                    {
+                        StartCoroutine(ccD.ZoomTo(gameObject, Settings.camCD)); // reset view to overhead;
+                    }
                 }
 
                 // CODE Box;
@@ -250,21 +290,23 @@ public class PrimeEnv : MonoBehaviour {
                     else
                         CE.Close();
 
-                /*
+
                 if (passInput == 3)
                     // Explode/Collapse;
-                    if (!program.pgc.objStack[0].AllCollapsed())
-                        program.pgc.objStack[0].AllCollapse(true, null);
+                    if (!program.pgc.objStack[0].exp)
+                        program.pgc.objStack[0].Explode(true, null);
                     else
-                        program.pgc.objStack[0].AllExplode(1, null);
-                        */
+                        program.pgc.objStack[0].Explode(false, null);
             }
-            else {
+            else
+            {
                 // Time controls;              
-                if (!Settings.paused) {
+                if (!Settings.paused)
                     if (passInput < 2)
-                        foreach (Breadcrumbs bC in program.ExecutionStack) {
-                            if (passInput == 0) {
+                        foreach (Breadcrumbs bC in program.ExecutionStack)
+                        {
+                            if (passInput == 0)
+                            {
                                 /*
                                 bC.crumb -= System.Convert.ToInt32(.05f * (float)bC.Count);
                                 if (bC.crumb < 0)
@@ -272,25 +314,28 @@ public class PrimeEnv : MonoBehaviour {
                                     */
                             }
 
-                            if (passInput == 1) {
+                            if (passInput == 1)
+                            {
                                 MM.FadeOut(MM.FF);
                                 program.pgc.ClearInstances(true);
 
                                 // Set future jump point;
-                                bC.jumpPoint = bC.crumb + System.Convert.ToInt32(.05f * (float)bC.Count);
+                                bC.jumpPoint = bC.crumb + Convert.ToInt32(.05f * bC.Count);
                                 if (bC.jumpPoint > bC.Count - 2)
                                     bC.jumpPoint = bC.Count - 2;
                             }
                         }
-                }
-                if (passInput == 3) { //pause/unpause;
+
+                if (passInput == 3)
+                {
+                    //pause/unpause;
                     MM.FadeOut(MM.Pause);
                     Settings.SetPause();
                 }
-
             }
         }
-        else {
+        else
+        {
             // In Menu;
 
             // Change menu item down;
@@ -298,7 +343,8 @@ public class PrimeEnv : MonoBehaviour {
                 MM.ScrollMenuItemDown();
 
             // Set Theme;
-            if (MM.currMenuItem == 0) {
+            if (MM.currMenuItem == 0)
+            {
                 if (passInput == 1)
                     if (MM.shown)
                         MM.ScrollTheme(false);
@@ -309,20 +355,19 @@ public class PrimeEnv : MonoBehaviour {
             }
 
             // Speed adjustment;
-            if (MM.currMenuItem == 2) {
+            if (MM.currMenuItem == 2)
+            {
                 if (passInput == 1)
                     Time.timeScale += .2f;
                 if (passInput == 0)
                     Time.timeScale -= .2f;
             }
-
         }
-
-
     }
 
     // UPDATE;
-    void Update() {
+    void Update()
+    {
         if (CE.gameObject.activeInHierarchy)
             if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.PageDown))
                 CE.Close();
@@ -333,14 +378,17 @@ public class PrimeEnv : MonoBehaviour {
         // HIGHLIGHT: create ray from mouse point and test if it intersects with object;
         ray = cam.ScreenPointToRay(Input.mousePosition);
 
-        if (Physics.Raycast(ray, out hit, Mathf.Infinity)) {
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity))
+        {
             if (hit.transform.tag == "BOUNDINGBOX")
                 HoverHighlight(hit.transform.gameObject); // highlight target;
         }
-        else {
-            if (hovTarget) {
+        else
+        {
+            if (hovTarget)
+            {
                 // ray has passed out of hov Target -> de-highlight;                
-                int resetState = 1;
+                var resetState = 1;
                 if (hovTarget.parentFDGC.inactive)
                     resetState = 3;
                 hovTarget.parentFDGC.Highlight(resetState);
@@ -353,7 +401,8 @@ public class PrimeEnv : MonoBehaviour {
             InputHandler(0); // "Left Click";
         if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.PageDown) || Input.GetKeyDown(KeyCode.RightArrow))
             InputHandler(1); // "Right Click";
-        if (Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.Period) || Input.GetKeyDown(KeyCode.F1) || Input.GetKeyDown(KeyCode.UpArrow))
+        if (Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.Period) || Input.GetKeyDown(KeyCode.F1) ||
+            Input.GetKeyDown(KeyCode.UpArrow))
             InputHandler(2); // "Up Arrow";
         if (Input.GetKeyDown(KeyCode.F5) || Input.GetKeyDown(KeyCode.DownArrow))
             InputHandler(3); // "Down Arrow";
@@ -362,14 +411,18 @@ public class PrimeEnv : MonoBehaviour {
         if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))
             if (program.pgc.exp)
                 program.StartCoroutine(program.Executor());
-            else {
+            else
                 program.pgc.Explode(true, null);
-            }
 
         if (Input.GetKeyDown(KeyCode.Space))
             Settings.SetPause(); //pause/unpause;
 
-        if (Input.GetKeyDown(KeyCode.Keypad0) || Input.GetKeyDown(KeyCode.Keypad1) || Input.GetKeyDown(KeyCode.Keypad2) || Input.GetKeyDown(KeyCode.Keypad3) || Input.GetKeyDown(KeyCode.Keypad4) || Input.GetKeyDown(KeyCode.Keypad5) || Input.GetKeyDown(KeyCode.Keypad6) || Input.GetKeyDown(KeyCode.Keypad7) || Input.GetKeyDown(KeyCode.Keypad8) || Input.GetKeyDown(KeyCode.Keypad9)) {
+        if (Input.GetKeyDown(KeyCode.Keypad0) || Input.GetKeyDown(KeyCode.Keypad1) ||
+            Input.GetKeyDown(KeyCode.Keypad2) || Input.GetKeyDown(KeyCode.Keypad3) ||
+            Input.GetKeyDown(KeyCode.Keypad4) || Input.GetKeyDown(KeyCode.Keypad5) ||
+            Input.GetKeyDown(KeyCode.Keypad6) || Input.GetKeyDown(KeyCode.Keypad7) ||
+            Input.GetKeyDown(KeyCode.Keypad8) || Input.GetKeyDown(KeyCode.Keypad9))
+        {
             int tempVal = 0;
             if (Input.GetKeyDown(KeyCode.Keypad1))
                 tempVal = 1;
@@ -390,25 +443,26 @@ public class PrimeEnv : MonoBehaviour {
             else if (Input.GetKeyDown(KeyCode.Keypad9))
                 tempVal = 9;
 
-            if (selectedWP) {
+            if (selectedWP)
+            {
                 accumulator *= 10;
                 accumulator += tempVal;
                 Debug.Log(accumulator);
             }
         }
-
     }
 
-    Bounds GlobalBounds() {
-        Bounds global = new Bounds();
-        global.center = Vector3.zero;
+    Bounds GlobalBounds()
+    {
+        Bounds global = new()
+        {
+            center = Vector3.zero
+        };
 
-        GameObject[] allBounds = GameObject.FindGameObjectsWithTag("BOUNDINGBOX");
+        var allBounds = GameObject.FindGameObjectsWithTag("BOUNDINGBOX");
         foreach (GameObject GO in allBounds)
             global.Encapsulate(GO.GetComponent<Renderer>().bounds);
 
         return global;
-
     }
-
 }

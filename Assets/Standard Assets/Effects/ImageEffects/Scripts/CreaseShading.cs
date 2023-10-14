@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
@@ -12,14 +11,14 @@ namespace UnityStandardAssets.ImageEffects
         public int softness = 1;
         public float spread = 1.0f;
 
-        public Shader blurShader = null;
-        private Material blurMaterial = null;
+        public Shader blurShader;
+        private Material blurMaterial;
 
-        public Shader depthFetchShader = null;
-        private Material depthFetchMaterial = null;
+        public Shader depthFetchShader;
+        private Material depthFetchMaterial;
 
-        public Shader creaseApplyShader = null;
-        private Material creaseApplyMaterial = null;
+        public Shader creaseApplyShader;
+        private Material creaseApplyMaterial;
 
 
         public override bool CheckResources ()

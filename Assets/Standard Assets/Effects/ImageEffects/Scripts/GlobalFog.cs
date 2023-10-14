@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
@@ -11,7 +10,7 @@ namespace UnityStandardAssets.ImageEffects
 		[Tooltip("Apply distance-based fog?")]
         public bool  distanceFog = true;
 		[Tooltip("Distance fog is based on radial distance from camera when checked")]
-		public bool  useRadialDistance = false;
+		public bool  useRadialDistance;
 		[Tooltip("Apply height-based fog?")]
 		public bool  heightFog = true;
 		[Tooltip("Fog top Y coordinate")]
@@ -19,10 +18,10 @@ namespace UnityStandardAssets.ImageEffects
         [Range(0.001f,10.0f)]
         public float heightDensity = 2.0f;
 		[Tooltip("Push fog away from the camera by this amount")]
-        public float startDistance = 0.0f;
+        public float startDistance;
 
-        public Shader fogShader = null;
-        private Material fogMaterial = null;
+        public Shader fogShader;
+        private Material fogMaterial;
 
 
         public override bool CheckResources ()
@@ -82,7 +81,7 @@ namespace UnityStandardAssets.ImageEffects
             frustumCorners.SetRow (2, bottomRight);
             frustumCorners.SetRow (3, bottomLeft);
 
-			var camPos= camtr.position;
+			Vector3 camPos= camtr.position;
             float FdotC = camPos.y-height;
             float paramK = (FdotC <= 0.0f ? 1.0f : 0.0f);
             fogMaterial.SetMatrix ("_FrustumCornersWS", frustumCorners);
@@ -90,7 +89,7 @@ namespace UnityStandardAssets.ImageEffects
             fogMaterial.SetVector ("_HeightParams", new Vector4 (height, FdotC, paramK, heightDensity*0.5f));
             fogMaterial.SetVector ("_DistanceParams", new Vector4 (-Mathf.Max(startDistance,0.0f), 0, 0, 0));
 
-            var sceneMode= RenderSettings.fogMode;
+            FogMode sceneMode= RenderSettings.fogMode;
             var sceneDensity= RenderSettings.fogDensity;
             var sceneStart= RenderSettings.fogStartDistance;
             var sceneEnd= RenderSettings.fogEndDistance;

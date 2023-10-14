@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent(typeof (Camera))]
@@ -17,7 +16,7 @@ namespace UnityStandardAssets.ImageEffects
             OptimizedHejiDawson,
             AdaptiveReinhard,
             AdaptiveReinhardAutoWhite,
-        };
+        }
 
         public enum AdaptiveTexSize
         {
@@ -28,14 +27,14 @@ namespace UnityStandardAssets.ImageEffects
             Square256 = 256,
             Square512 = 512,
             Square1024 = 1024,
-        };
+        }
 
         public TonemapperType type = TonemapperType.Photographic;
         public AdaptiveTexSize adaptiveTextureSize = AdaptiveTexSize.Square256;
 
         // CURVE parameter
         public AnimationCurve remapCurve;
-        private Texture2D curveTex = null;
+        private Texture2D curveTex;
 
         // UNCHARTED parameter
         public float exposureAdjustment = 1.5f;
@@ -46,10 +45,10 @@ namespace UnityStandardAssets.ImageEffects
         public float adaptionSpeed = 1.5f;
 
         // usual & internal stuff
-        public Shader tonemapper = null;
+        public Shader tonemapper;
         public bool validRenderTextureFormat = true;
-        private Material tonemapMaterial = null;
-        private RenderTexture rt = null;
+        private Material tonemapMaterial;
+        private RenderTexture rt;
         private RenderTextureFormat rtFormat = RenderTextureFormat.ARGBHalf;
 
 
@@ -60,10 +59,12 @@ namespace UnityStandardAssets.ImageEffects
             tonemapMaterial = CheckShaderAndCreateMaterial(tonemapper, tonemapMaterial);
             if (!curveTex && type == TonemapperType.UserCurve)
             {
-                curveTex = new Texture2D(256, 1, TextureFormat.ARGB32, false, true);
-                curveTex.filterMode = FilterMode.Bilinear;
-                curveTex.wrapMode = TextureWrapMode.Clamp;
-                curveTex.hideFlags = HideFlags.DontSave;
+                curveTex = new Texture2D(256, 1, TextureFormat.ARGB32, false, true)
+                {
+                    filterMode = FilterMode.Bilinear,
+                    wrapMode = TextureWrapMode.Clamp,
+                    hideFlags = HideFlags.DontSave
+                };
             }
 
             if (!isSupported)
@@ -119,8 +120,10 @@ namespace UnityStandardAssets.ImageEffects
                 return false;
             }
             rtFormat = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RGHalf) ? RenderTextureFormat.RGHalf : RenderTextureFormat.ARGBHalf;
-            rt = new RenderTexture(1, 1, 0, rtFormat);
-            rt.hideFlags = HideFlags.DontSave;
+            rt = new RenderTexture(1, 1, 0, rtFormat)
+            {
+                hideFlags = HideFlags.DontSave
+            };
             return true;
         }
 
@@ -210,7 +213,7 @@ namespace UnityStandardAssets.ImageEffects
 
             // downsample pyramid
 
-            var lumRt = rts[downsample - 1];
+            RenderTexture lumRt = rts[downsample - 1];
             Graphics.Blit(rtSquared, rts[0], tonemapMaterial, 1);
             if (type == TonemapperType.AdaptiveReinhardAutoWhite)
             {

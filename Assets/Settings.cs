@@ -1,13 +1,21 @@
-﻿using UnityEngine;
-using UnityStandardAssets.ImageEffects;
+﻿using System;
+using Function;
+using Items;
+using Links;
+using Object;
+using Parser.Expr;
+using Standard_Assets.Effects.ImageEffects.Scripts;
+using UnityEngine;
 using UnityEngine.UI;
-using System.Collections.Generic;
+using Vector;
 
-public static class Settings {
-
+public static class Settings
+{
     // Mode Vars;
     public static bool ExplodeSolve = false;
+
     public static bool ExplodeTrits = false;
+
     //  public static bool vrMode = VRDevice.isPresent;
     //  public static bool vrMode = (VRSettings.loadedDevice != VRDeviceType.None);
     public static bool vrMode = false;
@@ -19,15 +27,15 @@ public static class Settings {
     public static int realCountDown;
     public static int longDMult = 3;
     public static int midDMult = 3;
-    public static bool paused = false;
+    public static bool paused;
     public static int camCD = 40;
     public static int cycleCD = 80;
 
     // Scale Vars;
     //public static float globalScale = System.Convert.ToInt16(vrMode) * .008f + System.Convert.ToInt16(!vrMode) * 1f;
     public static float globalScale = .008f;
-    public static float varD1 = 15f * Settings.globalScale;
-    public static float tritD = 1.5f * Settings.globalScale;
+    public static float varD1 = 15f * globalScale;
+    public static float tritD = 1.5f * globalScale;
 
     // Theme;
     public static string Theme;
@@ -82,7 +90,8 @@ public static class Settings {
     public static Material backMat;
     public static Material transMat;
 
-    public static void InitMaterials(PrimeEnv passMain) {
+    public static void InitMaterials(PrimeEnv passMain)
+    {
         primeEnv = passMain;
 
         backMat = new Material(primeEnv.mainShader);
@@ -90,97 +99,104 @@ public static class Settings {
         transMat = new Material(primeEnv.transShader);
     }
 
-    public static void ResetTheme(string passTheme) {
-        float oldMult = mainSizeMult;
-        float oldMult2 = secSizeMult;
+    public static void ResetTheme(string passTheme)
+    {
+        var oldMult = mainSizeMult;
+        var oldMult2 = secSizeMult;
 
         SetTheme(passTheme, cam);
 
-        float multiplier = mainSizeMult / oldMult;
-        float multiplier2 = secSizeMult / oldMult2;
+        var multiplier = mainSizeMult / oldMult;
+        var multiplier2 = secSizeMult / oldMult2;
 
-        bool oldActive = primeEnv.CE.gameObject.activeInHierarchy;
+        var oldActive = primeEnv.CE.gameObject.activeInHierarchy;
         primeEnv.CE.gameObject.SetActive(true);
 
         // code box / execution timeline;
-        if (Theme == "ZION" || Theme == "SKETCH") {
+        if (Theme == "ZION" || Theme == "SKETCH")
+        {
             primeEnv.CE.codeBack.rend.material.color = new Color(0f, 0f, 0f, .15f);
             primeEnv.CE.codeLink.GetComponent<Renderer>().material.color = new Color(0f, 0f, 0f, .05f);
 
             foreach (Breadcrumbs bC in primeEnv.program.ExecutionStack)
                 bC.SetColor(new Color(0f, 0f, 0f, .4f));
-
         }
-        else {
+        else
+        {
             primeEnv.CE.codeBack.rend.material.color = new Color(1f, 1f, 1f, .15f);
             primeEnv.CE.codeLink.GetComponent<Renderer>().material.color = new Color(1f, 1f, 1f, .15f);
 
             foreach (Breadcrumbs bC in primeEnv.program.ExecutionStack)
                 bC.SetColor(new Color(1f, 1f, 1f, .4f));
-
         }
 
         // fonts;
-        GameObject[] mainText = GameObject.FindGameObjectsWithTag("TEXTBOX");
+        var mainText = GameObject.FindGameObjectsWithTag("TEXTBOX");
         TextBox tempText;
-        foreach (GameObject gO in mainText) {
+        foreach (GameObject gO in mainText)
+        {
             tempText = gO.GetComponent<TextBox>();
-            if (tempText.mainFont) {
+            if (tempText.mainFont)
+            {
                 tempText.text.font = mainFont;
                 tempText.text.color = mainFontColor;
-                tempText.SetFont(System.Convert.ToInt16((float)tempText.text.fontSize * multiplier));
-                if (Theme == "ZION") {
+                tempText.SetFont(Convert.ToInt16(tempText.text.fontSize * multiplier));
+                if (Theme == "ZION")
+                {
                     Outline oL = tempText.gameObject.AddComponent<Outline>();
                     oL.effectColor = Color.black;
                     oL.effectDistance = new Vector2(8f, 8f);
                 }
                 else if (gO.GetComponent<Outline>())
-                    GameObject.Destroy(gO.GetComponent<Outline>());
+                {
+                    UnityEngine.Object.Destroy(gO.GetComponent<Outline>());
+                }
             }
-            else {
+            else
+            {
                 tempText.text.font = secFont;
                 tempText.text.color = secFontColor;
-                tempText.SetFont(System.Convert.ToInt16((float)tempText.text.fontSize * multiplier2));
+                tempText.SetFont(Convert.ToInt16(tempText.text.fontSize * multiplier2));
             }
         }
 
         // scale text in Code Editor;
         if (Theme == "L33T")
-            primeEnv.CE.codeText.SetFont(System.Convert.ToInt16(14f * secSizeMult * 10f));
+            primeEnv.CE.codeText.SetFont(Convert.ToInt16(14f * secSizeMult * 10f));
         else
-            primeEnv.CE.codeText.SetFont(System.Convert.ToInt16(20f * secSizeMult * 10f));
+            primeEnv.CE.codeText.SetFont(Convert.ToInt16(20f * secSizeMult * 10f));
 
         primeEnv.CE.gameObject.SetActive(oldActive);
 
-        GameObject[] exprLists = GameObject.FindGameObjectsWithTag("EXPRLIST");
+        var exprLists = GameObject.FindGameObjectsWithTag("EXPRLIST");
         foreach (GameObject gO in exprLists)
             gO.GetComponent<ExprListGC>().ResetColors();
 
-        GameObject[] ioLists = GameObject.FindGameObjectsWithTag("IO");
+        var ioLists = GameObject.FindGameObjectsWithTag("IO");
         foreach (GameObject gO in ioLists)
             gO.GetComponent<IOGC>().ResetColors();
 
-        GameObject[] membraneList = GameObject.FindGameObjectsWithTag("MEMBRANE");
+        var membraneList = GameObject.FindGameObjectsWithTag("MEMBRANE");
         foreach (GameObject gO in membraneList)
-            foreach (Polygon poly in gO.GetComponent<Membrane>().memRing)
-                poly.rend.material.color = memColor;
+        foreach (Polygon poly in gO.GetComponent<Membrane>().memRing)
+            poly.rend.material.color = memColor;
 
-        GameObject[] linkList = GameObject.FindGameObjectsWithTag("LINK");
+        var linkList = GameObject.FindGameObjectsWithTag("LINK");
         foreach (GameObject link in linkList)
             link.GetComponent<Link>().ResetColors();
 
-        GameObject[] tritList = GameObject.FindGameObjectsWithTag("TRIT");
+        var tritList = GameObject.FindGameObjectsWithTag("TRIT");
         foreach (GameObject trit in tritList)
             trit.GetComponent<Trit>().ResetColors();
-
     }
 
-    public static void SetTheme(string passTheme, Camera passCam) {
+    public static void SetTheme(string passTheme, Camera passCam)
+    {
         Theme = passTheme;
         cam = passCam;
         Material skyBox = null;
 
-        Bloom bloom = (Bloom)cam.transform.GetComponent<Bloom>();
+        Bloom bloom = cam.transform.GetComponent<Bloom>();
         float reds;
         float greens;
         float blues;
@@ -188,13 +204,15 @@ public static class Settings {
         noColor = new Color(0f, 0f, 0f, 0f);
         cam.allowHDR = false;
         QualitySettings.antiAliasing = 8;
-        if (Theme == "TRON" && !vrMode) {
+        if (Theme == "TRON" && !vrMode)
+        {
             cam.allowHDR = true;
             bloom.enabled = true;
             QualitySettings.antiAliasing = 0;
         }
 
-        switch (Theme) {
+        switch (Theme)
+        {
             case "PRIME":
                 skyBox = primeEnv.greyBlueprint;
 
@@ -395,29 +413,23 @@ public static class Settings {
                 secSizeMult = 2f;
 
                 break;
-            default:
-                break;
         }
 
         outOffColor = new Color(backOffColor.r * .9f, backOffColor.g * .9f, backOffColor.b * .9f);
 
         mainFontMat = primeEnv.mainFontMat;
         cam.backgroundColor = background;
-        cam.transform.GetComponent<Skybox>().enabled = (skyBox != null);
+        cam.transform.GetComponent<Skybox>().enabled = skyBox != null;
         cam.transform.GetComponent<Skybox>().material = skyBox;
 
 
         //  if (VIVE)
         //    primeEnv.CameraRig.transform.GetChild(0).GetComponent<Camera>().backgroundColor = background;
-
     }
 
-    public static void SetPause() {
+    public static void SetPause()
+    {
         paused = !paused;
-        if (paused)
-            Time.timeScale = 0f;
-        else
-            Time.timeScale = 1f;
+        Time.timeScale = paused ? 0f : 1f;
     }
-
 }

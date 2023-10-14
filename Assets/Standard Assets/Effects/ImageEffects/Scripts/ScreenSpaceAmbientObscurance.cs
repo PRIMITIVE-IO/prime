@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
@@ -16,12 +15,12 @@ namespace UnityStandardAssets.ImageEffects
         [Range (0,5)]
         public float blurFilterDistance = 1.25f;
         [Range (0,1)]
-        public int downsample = 0;
+        public int downsample;
 
-        public Texture2D rand = null;
-        public Shader aoShader= null;
+        public Texture2D rand;
+        public Shader aoShader;
 
-        private Material aoMaterial = null;
+        private Material aoMaterial;
 
         public override bool CheckResources () {
             CheckSupport (true);
@@ -47,9 +46,8 @@ namespace UnityStandardAssets.ImageEffects
             }
 
             Matrix4x4 P = GetComponent<Camera>().projectionMatrix;
-            var invP= P.inverse;
-            Vector4 projInfo = new Vector4
-                ((-2.0f / (Screen.width * P[0])),
+            Matrix4x4 invP= P.inverse;
+            Vector4 projInfo = new((-2.0f / (Screen.width * P[0])),
                  (-2.0f / (Screen.height * P[5])),
                  ((1.0f - P[2]) / P[0]),
                  ((1.0f + P[6]) / P[5]));

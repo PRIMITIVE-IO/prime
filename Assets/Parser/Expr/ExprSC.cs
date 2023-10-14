@@ -1,14 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using System.Collections.Generic;
+using Function;
 
-public abstract class ExprSC : SemanticController {
-    public abstract int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs); //make this more general later
+namespace Parser.Expr
+{
+    public abstract class ExprSC : SemanticController
+    {
+        public abstract int
+            Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs); //make this more general later
 
-    public FunctionDeclSC ParentFunction;
+        public FunctionDeclSC ParentFunction;
 
-    public int val;
-    
+        public int val;
+    }
 }
-

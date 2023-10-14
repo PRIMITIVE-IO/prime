@@ -1,14 +1,13 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
     public class PostEffectsBase : MonoBehaviour
 	{
         protected bool  supportHDRTextures = true;
-        protected bool  supportDX11 = false;
+        protected bool  supportDX11;
         protected bool  isSupported = true;
 
         protected Material CheckShaderAndCreateMaterial ( Shader s, Material m2Create)
@@ -26,17 +25,17 @@ namespace UnityStandardAssets.ImageEffects
             if (!s.isSupported)
 			{
                 NotSupported ();
-                Debug.Log("The shader " + s.ToString() + " on effect "+ToString()+" is not supported on this platform!");
+                Debug.Log("The shader " + s + " on effect "+ToString()+" is not supported on this platform!");
                 return null;
             }
-            else
-			{
-                m2Create = new Material (s);
-                m2Create.hideFlags = HideFlags.DontSave;
-                if (m2Create)
-                    return m2Create;
-                else return null;
-            }
+
+            m2Create = new Material (s)
+            {
+                hideFlags = HideFlags.DontSave
+            };
+            if (m2Create)
+                return m2Create;
+            return null;
         }
 
 
@@ -55,14 +54,14 @@ namespace UnityStandardAssets.ImageEffects
 			{
                 return null;
             }
-            else
-			{
-                m2Create = new Material (s);
-                m2Create.hideFlags = HideFlags.DontSave;
-                if (m2Create)
-                    return m2Create;
-                else return null;
-            }
+
+            m2Create = new Material (s)
+            {
+                hideFlags = HideFlags.DontSave
+            };
+            if (m2Create)
+                return m2Create;
+            return null;
         }
 
         void OnEnable ()
@@ -141,16 +140,14 @@ namespace UnityStandardAssets.ImageEffects
         // deprecated but needed for old effects to survive upgrading
         bool CheckShader (Shader s)
 		{
-            Debug.Log("The shader " + s.ToString () + " on effect "+ ToString () + " is not part of the Unity 3.2+ effects suite anymore. For best performance and quality, please ensure you are using the latest Standard Assets Image Effects (Pro only) package.");
+            Debug.Log("The shader " + s + " on effect "+ ToString () + " is not part of the Unity 3.2+ effects suite anymore. For best performance and quality, please ensure you are using the latest Standard Assets Image Effects (Pro only) package.");
             if (!s.isSupported)
 			{
                 NotSupported ();
                 return false;
             }
-            else
-			{
-                return false;
-            }
+
+            return false;
         }
 
 
@@ -158,7 +155,6 @@ namespace UnityStandardAssets.ImageEffects
 		{
             enabled = false;
             isSupported = false;
-            return;
         }
 
 

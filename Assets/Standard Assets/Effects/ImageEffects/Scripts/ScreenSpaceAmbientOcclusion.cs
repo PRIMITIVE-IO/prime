@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
@@ -34,8 +33,10 @@ namespace UnityStandardAssets.ImageEffects
         {
             if (!shader)
                 return null;
-            Material m = new Material (shader);
-            m.hideFlags = HideFlags.HideAndDontSave;
+            Material m = new(shader)
+            {
+	            hideFlags = HideFlags.HideAndDontSave
+            };
             return m;
         }
         private static void DestroyMaterial (Material mat)

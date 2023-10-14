@@ -1,8 +1,6 @@
-using System;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
@@ -17,12 +15,12 @@ namespace UnityStandardAssets.ImageEffects
         public float whiteIntensity = 1.0f;
         public float midGrey = 0.2f;
 
-        public bool  dx11Grain = false;
-        public float softness = 0.0f;
-        public bool  monochrome = false;
+        public bool  dx11Grain;
+        public float softness;
+        public bool  monochrome;
 
-        public Vector3 intensities = new Vector3(1.0f, 1.0f, 1.0f);
-        public Vector3 tiling = new Vector3(64.0f, 64.0f, 64.0f);
+        public Vector3 intensities = new(1.0f, 1.0f, 1.0f);
+        public Vector3 tiling = new(64.0f, 64.0f, 64.0f);
         public float monochromeTiling = 64.0f;
 
         public FilterMode filterMode = FilterMode.Bilinear;
@@ -30,10 +28,10 @@ namespace UnityStandardAssets.ImageEffects
         public Texture2D noiseTexture;
 
         public Shader noiseShader;
-        private Material noiseMaterial = null;
+        private Material noiseMaterial;
 
         public Shader dx11NoiseShader;
-        private Material dx11NoiseMaterial = null;
+        private Material dx11NoiseMaterial;
 
         private static float TILE_AMOUNT = 64.0f;
 

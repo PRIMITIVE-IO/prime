@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
@@ -45,7 +44,7 @@ namespace UnityStandardAssets.ImageEffects
         public float focalPoint = 1.0f;
         public float smoothness = 0.5f;
 
-        public float focalZDistance = 0.0f;
+        public float focalZDistance;
         public float focalZStartCurve = 1.0f;
         public float focalZEndCurve = 1.0f;
 
@@ -53,8 +52,8 @@ namespace UnityStandardAssets.ImageEffects
         private float focalEndCurve = 2.0f;
         private float focalDistance01 = 0.1f;
 
-        public Transform objectFocus = null;
-        public float focalSize = 0.0f;
+        public Transform objectFocus;
+        public float focalSize;
 
         public DofBlurriness bluriness = DofBlurriness.High;
         public float maxBlurSpread = 1.75f;
@@ -62,18 +61,18 @@ namespace UnityStandardAssets.ImageEffects
         public float foregroundBlurExtrude = 1.15f;
 
         public Shader dofBlurShader;
-        private Material dofBlurMaterial = null;
+        private Material dofBlurMaterial;
 
         public Shader dofShader;
-        private Material dofMaterial = null;
+        private Material dofMaterial;
 
-        public bool  visualize = false;
+        public bool  visualize;
         public BokehDestination bokehDestination = BokehDestination.Background;
 
         private float widthOverHeight = 1.25f;
         private float oneOverBaseSize = 1.0f / 512.0f;
 
-        public bool  bokeh = false;
+        public bool  bokeh;
         public bool  bokehSupport = true;
         public Shader bokehShader;
         public Texture2D bokehTexture;
@@ -142,12 +141,12 @@ namespace UnityStandardAssets.ImageEffects
             return lowTexDivider;
         }
 
-        private RenderTexture foregroundTexture = null;
-        private RenderTexture mediumRezWorkTexture = null;
-        private RenderTexture finalDefocus = null;
-        private RenderTexture lowRezWorkTexture = null;
-        private RenderTexture bokehSource = null;
-        private RenderTexture bokehSource2 = null;
+        private RenderTexture foregroundTexture;
+        private RenderTexture mediumRezWorkTexture;
+        private RenderTexture finalDefocus;
+        private RenderTexture lowRezWorkTexture;
+        private RenderTexture bokehSource;
+        private RenderTexture bokehSource2;
 
         void OnRenderImage (RenderTexture source, RenderTexture destination) {
             if (CheckResources()==false) {
@@ -174,7 +173,7 @@ namespace UnityStandardAssets.ImageEffects
             }
             else {
                 if (objectFocus) {
-                    var vpPoint= _camera.WorldToViewportPoint (objectFocus.position);
+                    Vector3 vpPoint= _camera.WorldToViewportPoint (objectFocus.position);
                     vpPoint.z = (vpPoint.z) / (_camera.farClipPlane);
                     focalDistance01 = vpPoint.z;
                 }

@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [RequireComponent (typeof(Camera))]
     [AddComponentMenu ("Image Effects/Camera/Tilt Shift (Lens Blur)")]
@@ -28,10 +27,10 @@ namespace UnityStandardAssets.ImageEffects
         public float maxBlurSize = 5.0f;
 
         [Range(0, 1)]
-        public int downsample = 0;
+        public int downsample;
 
-        public Shader tiltShiftShader = null;
-        private Material tiltShiftMaterial = null;
+        public Shader tiltShiftShader;
+        private Material tiltShiftMaterial;
 
 
         public override bool CheckResources () {

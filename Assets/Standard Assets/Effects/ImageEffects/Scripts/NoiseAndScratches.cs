@@ -1,8 +1,6 @@
-using System;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
@@ -13,7 +11,7 @@ namespace UnityStandardAssets.ImageEffects
         /// more resembles VCR as it adds noise in YUV color space,
         /// thus introducing magenta/green colors.
         public bool monochrome = true;
-        private bool rgbFallback = false;
+        private bool rgbFallback;
 
         // Noise grain takes random intensity from Min to Max.
         public float grainIntensityMin = 0.1f;
@@ -38,7 +36,7 @@ namespace UnityStandardAssets.ImageEffects
         private Material m_MaterialRGB;
         private Material m_MaterialYUV;
 
-        private float scratchTimeLeft = 0.0f;
+        private float scratchTimeLeft;
         private float scratchX, scratchY;
 
         protected void Start ()
@@ -66,12 +64,16 @@ namespace UnityStandardAssets.ImageEffects
         protected Material material {
             get {
                 if ( m_MaterialRGB == null ) {
-                    m_MaterialRGB = new Material( shaderRGB );
-                    m_MaterialRGB.hideFlags = HideFlags.HideAndDontSave;
+                    m_MaterialRGB = new Material( shaderRGB )
+                    {
+                        hideFlags = HideFlags.HideAndDontSave
+                    };
                 }
                 if ( m_MaterialYUV == null && !rgbFallback ) {
-                    m_MaterialYUV = new Material( shaderYUV );
-                    m_MaterialYUV.hideFlags = HideFlags.HideAndDontSave;
+                    m_MaterialYUV = new Material( shaderYUV )
+                    {
+                        hideFlags = HideFlags.HideAndDontSave
+                    };
                 }
                 return (!rgbFallback && !monochrome) ? m_MaterialYUV : m_MaterialRGB;
             }
@@ -116,14 +118,14 @@ namespace UnityStandardAssets.ImageEffects
             mat.SetVector("_GrainOffsetScale", new Vector4(
                                                    Random.value,
                                                    Random.value,
-                                                   (float)Screen.width / (float)grainTexture.width * grainScale,
-                                                   (float)Screen.height / (float)grainTexture.height * grainScale
+                                                   Screen.width / (float)grainTexture.width * grainScale,
+                                                   Screen.height / (float)grainTexture.height * grainScale
                                                    ));
             mat.SetVector("_ScratchOffsetScale", new Vector4(
                                                      scratchX + Random.value*scratchJitter,
                                                      scratchY + Random.value*scratchJitter,
-                                                     (float)Screen.width / (float) scratchTexture.width,
-                                                     (float)Screen.height / (float) scratchTexture.height
+                                                     Screen.width / (float) scratchTexture.width,
+                                                     Screen.height / (float) scratchTexture.height
                                                      ));
             mat.SetVector("_Intensity", new Vector4(
                                             Random.Range(grainIntensityMin, grainIntensityMax),

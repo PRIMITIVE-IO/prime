@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
@@ -21,11 +20,11 @@ namespace UnityStandardAssets.ImageEffects
 
         // settings
         public MotionBlurFilter filterType = MotionBlurFilter.Reconstruction;
-        public bool  preview = false;				// show how blur would look like in action ...
+        public bool  preview;				// show how blur would look like in action ...
         public Vector3 previewScale = Vector3.one;	// ... given this movement vector
 
         // params
-        public float movementScale = 0.0f;
+        public float movementScale;
         public float rotationScale = 1.0f;
         public float maxVelocity = 8.0f;	// maximum velocity in pixels
         public float minVelocity = 0.1f;	// minimum velocity in pixels
@@ -33,21 +32,21 @@ namespace UnityStandardAssets.ImageEffects
         public float softZDistance = 0.005f;	// for z overlap check softness (reconstruction filter only)
         public int velocityDownsample = 1;	// low resolution velocity buffer? (optimization)
         public LayerMask excludeLayers = 0;
-        private GameObject tmpCam = null;
+        private GameObject tmpCam;
 
         // resources
         public Shader shader;
         public Shader dx11MotionBlurShader;
         public Shader replacementClear;
 
-        private Material motionBlurMaterial = null;
-        private Material dx11MotionBlurMaterial = null;
+        private Material motionBlurMaterial;
+        private Material dx11MotionBlurMaterial;
 
-        public Texture2D noiseTexture = null;
+        public Texture2D noiseTexture;
         public float jitter = 0.05f;
 
         // (internal) debug
-        public bool  showVelocity = false;
+        public bool  showVelocity;
         public float showVelocityScale = 1.0f;
 
         // camera transforms
@@ -129,7 +128,7 @@ namespace UnityStandardAssets.ImageEffects
                 StartFrame ();
 
             // use if possible new RG format ... fallback to half otherwise
-            var rtFormat= SystemInfo.SupportsRenderTextureFormat (RenderTextureFormat.RGHalf) ? RenderTextureFormat.RGHalf : RenderTextureFormat.ARGBHalf;
+            RenderTextureFormat rtFormat= SystemInfo.SupportsRenderTextureFormat (RenderTextureFormat.RGHalf) ? RenderTextureFormat.RGHalf : RenderTextureFormat.ARGBHalf;
 
             // get temp textures
             RenderTexture velBuffer = RenderTexture.GetTemporary (divRoundUp (source.width, velocityDownsample), divRoundUp (source.height, velocityDownsample), 0, rtFormat);

@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof (Camera))]
@@ -24,11 +23,11 @@ namespace UnityStandardAssets.ImageEffects
         public float lumThreshold = 0.2f;
         public float edgeExp = 1.0f;
         public float sampleDist = 1.0f;
-        public float edgesOnly = 0.0f;
+        public float edgesOnly;
         public Color edgesOnlyBgColor = Color.white;
 
         public Shader edgeDetectShader;
-        private Material edgeDetectMaterial = null;
+        private Material edgeDetectMaterial;
         private EdgeDetectMode oldMode = EdgeDetectMode.SobelDepthThin;
 
 
@@ -75,7 +74,7 @@ namespace UnityStandardAssets.ImageEffects
                 return;
             }
 
-            Vector2 sensitivity = new Vector2 (sensitivityDepth, sensitivityNormals);
+            Vector2 sensitivity = new(sensitivityDepth, sensitivityNormals);
             edgeDetectMaterial.SetVector ("_Sensitivity", new Vector4 (sensitivity.x, sensitivity.y, 1.0f, sensitivity.y));
             edgeDetectMaterial.SetFloat ("_BgFade", edgesOnly);
             edgeDetectMaterial.SetFloat ("_SampleDistance", sampleDist);

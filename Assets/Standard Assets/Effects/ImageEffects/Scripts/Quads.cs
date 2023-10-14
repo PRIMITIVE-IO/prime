@@ -1,15 +1,13 @@
-using System;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 // same as Triangles but creates quads instead which generally
 // saves fillrate at the expense for more triangles to issue
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     class Quads
     {
         static Mesh[] meshes;
-        static int currentQuads = 0;
+        static int currentQuads;
 
         static bool HasMeshes ()
         {
@@ -68,8 +66,10 @@ namespace UnityStandardAssets.ImageEffects
 
         static Mesh GetMesh (int triCount, int triOffset, int totalWidth, int totalHeight)
         {
-            var mesh = new Mesh ();
-            mesh.hideFlags = HideFlags.DontSave;
+            Mesh mesh = new()
+            {
+                hideFlags = HideFlags.DontSave
+            };
 
             var verts = new Vector3[triCount * 4];
             var uvs = new Vector2[triCount * 4];
@@ -86,7 +86,7 @@ namespace UnityStandardAssets.ImageEffects
                 float x = Mathf.Floor (vertexWithOffset % totalWidth) / totalWidth;
                 float y = Mathf.Floor (vertexWithOffset / totalWidth) / totalHeight;
 
-                Vector3 position = new Vector3 (x * 2 - 1, y * 2 - 1, 1.0f);
+                Vector3 position = new(x * 2 - 1, y * 2 - 1, 1.0f);
 
                 verts[i4 + 0] = position;
                 verts[i4 + 1] = position;

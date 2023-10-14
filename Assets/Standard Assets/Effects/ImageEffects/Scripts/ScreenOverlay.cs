@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
@@ -19,10 +18,10 @@ namespace UnityStandardAssets.ImageEffects
 
         public OverlayBlendMode blendMode = OverlayBlendMode.Overlay;
         public float intensity = 1.0f;
-        public Texture2D texture = null;
+        public Texture2D texture;
 
-        public Shader overlayShader = null;
-        private Material overlayMaterial = null;
+        public Shader overlayShader;
+        private Material overlayMaterial;
 
 
         public override bool CheckResources ()
@@ -44,7 +43,7 @@ namespace UnityStandardAssets.ImageEffects
                 return;
             }
 
-            Vector4 UV_Transform = new  Vector4(1, 0, 0, 1);
+            Vector4 UV_Transform = new(1, 0, 0, 1);
 
 			#if UNITY_WP8
 	    	// WP8 has no OS support for rotating screen with device orientation,

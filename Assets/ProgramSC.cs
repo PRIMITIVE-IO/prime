@@ -1,25 +1,31 @@
-﻿using UnityEngine;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine.UI;
-using System.Threading;
+using Function;
+using Links;
+using Object;
+using Parser;
+using Parser.Expr;
+using UnityEngine;
+using Vector;
 
-public class ProgramSC : SemanticController {
-
+public class ProgramSC : SemanticController
+{
     // Persistent Objects;
-    public List<ObjectSC> Objects = new List<ObjectSC>();
+    public List<ObjectSC> Objects = new();
     public FunctionDeclSC MainFunction;
-    public List<Breadcrumbs> ExecutionStack = new List<Breadcrumbs>();
+    public List<Breadcrumbs> ExecutionStack = new();
     public PrimeEnv primeEnv;
     public LinkController LC;
     public ProgramGC pgc;
 
     // state vars;
-    public bool executing = false;
+    public bool executing;
 
     // ACTION Functions;
-    public IEnumerator Executor() {
-        Breadcrumbs breadcrumbs = new Breadcrumbs();
+    public IEnumerator Executor()
+    {
+        Breadcrumbs breadcrumbs = new();
         ExecutionStack.Add(breadcrumbs);
         executing = true;
 
@@ -42,10 +48,12 @@ public class ProgramSC : SemanticController {
 
         // Run through entire program and create breadcrumb trail;
         bool completed = true;
-        try {
+        try
+        {
             Execute(breadcrumbs);
         }
-        catch {
+        catch
+        {
             completed = false;
 
             // register error at end of timeline;
@@ -58,7 +66,8 @@ public class ProgramSC : SemanticController {
         // Animate every crumb that is attached to active object / or skip;
         int currCrumb;
         GraphicalController gC;
-        for (breadcrumbs.crumb = 0; breadcrumbs.crumb < breadcrumbs.Count; ++breadcrumbs.crumb) {
+        for (breadcrumbs.crumb = 0; breadcrumbs.crumb < breadcrumbs.Count; ++breadcrumbs.crumb)
+        {
             currCrumb = breadcrumbs.crumb;
             gC = breadcrumbs.Object(currCrumb).GetComponent<GraphicalController>();
 
@@ -69,18 +78,23 @@ public class ProgramSC : SemanticController {
             if (currCrumb >= breadcrumbs.jumpPoint)
                 breadcrumbs.SetClock(r, false);
 
-            if (gC && gC.isActiveAndEnabled && gC.built && !(gC.GetComponent<Idk>()) && (currCrumb < breadcrumbs.Count - 1 || completed)) {
+            if (gC && gC.isActiveAndEnabled && gC.built && !(gC.GetComponent<Idk>()) &&
+                (currCrumb < breadcrumbs.Count - 1 || completed))
+            {
                 // Active -> determine level of repetition and speedramp animation accordingly;
                 int depth = breadcrumbs.RecursiveDepths[breadcrumbs.crumb];
 
                 // ramped speed;
-                Settings.realCountDown = System.Convert.ToInt32(breadcrumbs.AnimationTime(currCrumb));
+                Settings.realCountDown = Convert.ToInt32(breadcrumbs.AnimationTime(currCrumb));
                 primeEnv.MM.SetIPS();
 
-                if (breadcrumbs.Tag(currCrumb) == Breadcrumbs.BType.Enter) {
+                if (breadcrumbs.Tag(currCrumb) == Breadcrumbs.BType.Enter)
+                {
                     gC.tally++;
-                    if (currCrumb >= breadcrumbs.jumpPoint) {
-                        if (gC.tag == "LINKGROUP") {
+                    if (currCrumb >= breadcrumbs.jumpPoint)
+                    {
+                        if (gC.tag == "LINKGROUP")
+                        {
                             if (depth < 10)
                                 yield return gC.StartCoroutine(gC.GraphicalSolve(breadcrumbs.Val(currCrumb)));
                         }
@@ -88,18 +102,23 @@ public class ProgramSC : SemanticController {
                             yield return gC.StartCoroutine(gC.GraphicalSolve(breadcrumbs.Val(currCrumb)));
                     }
                 }
-                else if (breadcrumbs.Tag(currCrumb) == Breadcrumbs.BType.Exit) {
+                else if (breadcrumbs.Tag(currCrumb) == Breadcrumbs.BType.Exit)
+                {
                     gC.tally--;
-                    if (currCrumb >= breadcrumbs.jumpPoint) {
-                        if (gC.tag == "EXPRLIST") {
+                    if (currCrumb >= breadcrumbs.jumpPoint)
+                    {
+                        if (gC.tag == "EXPRLIST")
+                        {
                             if (gC.GetComponent<ExprListGC>().Clones.Count > 0)
                                 yield return gC.StartCoroutine(gC.GraphicalReturn(breadcrumbs.Val(currCrumb)));
                         }
-                        else if (gC.tag == "LINKGROUP") {
+                        else if (gC.tag == "LINKGROUP")
+                        {
                             if (depth < 10)
                                 yield return gC.StartCoroutine(gC.GraphicalReturn(breadcrumbs.Val(currCrumb)));
                         }
-                        else if (gC.tag == "FUNCTDECL") {
+                        else if (gC.tag == "FUNCTDECL")
+                        {
                             if (gC.GetComponent<FunctionDeclGC>().ioFunct.Clones.Count > 0)
                                 yield return gC.StartCoroutine(gC.GraphicalReturn(breadcrumbs.Val(currCrumb)));
                         }
@@ -111,7 +130,8 @@ public class ProgramSC : SemanticController {
             else if (currCrumb == breadcrumbs.Count - 1 && !completed)
                 if (gC.gameObject.activeInHierarchy)
                     gC.StartCoroutine(gC.GraphicalError()); // error at end of breadcrub trail;
-                else {
+                else
+                {
                     IOGC errIO = null;
                     if (gC.GetComponent<ExprListGC>())
                         errIO = gC.GetComponent<ExprListGC>().ioFunct;
@@ -128,9 +148,9 @@ public class ProgramSC : SemanticController {
         executing = false;
     }
 
-    void Execute(Breadcrumbs breadcrumbs) {
+    void Execute(Breadcrumbs breadcrumbs)
+    {
         int i = MainFunction.Evaluate(null, breadcrumbs);
         Debug.Log(i);
     }
-
 }

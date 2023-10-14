@@ -1,18 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using UnityEngine;
+﻿using System.Collections.Generic;
 
-public class SubSC : ExprListSC {
+namespace Parser.Expr.Library
+{
+    public class SubSC : ExprListSC
+    {
+        public int a1;
+        public int a2;
 
-    public int a1;
-    public int a2;
-
-    public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs) {
-        return TypeTwoEval(table, breadcrumbs, "-");
+        public override int Evaluate(SortedDictionary<string, int> table, Breadcrumbs breadcrumbs)
+        {
+            return TypeTwoEval(table, breadcrumbs, "-");
+        }
     }
-
-
 }
-

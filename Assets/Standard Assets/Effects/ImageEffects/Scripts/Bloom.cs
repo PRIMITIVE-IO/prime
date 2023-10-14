@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [RequireComponent (typeof(Camera))]
@@ -44,7 +43,7 @@ namespace UnityStandardAssets.ImageEffects
         public BloomScreenBlendMode screenBlendMode = BloomScreenBlendMode.Add;
 
         public HDRBloomMode hdr = HDRBloomMode.Auto;
-        private bool doHdr = false;
+        private bool doHdr;
         public float sepBlurSpread = 2.5f;
 
         public BloomQuality quality = BloomQuality.High;
@@ -55,16 +54,16 @@ namespace UnityStandardAssets.ImageEffects
         public int bloomBlurIterations = 2;
 
         public int hollywoodFlareBlurIterations = 2;
-        public float flareRotation = 0.0f;
+        public float flareRotation;
         public LensFlareStyle lensflareMode = (LensFlareStyle) 1;
         public float hollyStretchWidth = 2.5f;
-        public float lensflareIntensity = 0.0f;
+        public float lensflareIntensity;
         public float lensflareThreshold = 0.3f;
         public float lensFlareSaturation = 0.75f;
-        public Color flareColorA = new Color (0.4f, 0.4f, 0.8f, 0.75f);
-        public Color flareColorB = new Color (0.4f, 0.8f, 0.8f, 0.75f);
-        public Color flareColorC = new Color (0.8f, 0.4f, 0.8f, 0.75f);
-        public Color flareColorD = new Color (0.8f, 0.4f, 0.0f, 0.75f);
+        public Color flareColorA = new(0.4f, 0.4f, 0.8f, 0.75f);
+        public Color flareColorB = new(0.4f, 0.8f, 0.8f, 0.75f);
+        public Color flareColorC = new(0.8f, 0.4f, 0.8f, 0.75f);
+        public Color flareColorD = new(0.8f, 0.4f, 0.0f, 0.75f);
         public Texture2D lensFlareVignetteMask;
 
         public Shader lensFlareShader;
@@ -117,7 +116,7 @@ namespace UnityStandardAssets.ImageEffects
             if (doHdr)
                 realBlendMode = BloomScreenBlendMode.Add;
 
-            var rtFormat= (doHdr) ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.Default;
+            RenderTextureFormat rtFormat= (doHdr) ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.Default;
             var rtW2= source.width/2;
             var rtH2= source.height/2;
             var rtW4= source.width/4;

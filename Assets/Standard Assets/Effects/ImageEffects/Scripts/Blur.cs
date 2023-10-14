@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [AddComponentMenu("Image Effects/Blur/Blur")]
@@ -22,14 +21,16 @@ namespace UnityStandardAssets.ImageEffects
         // By applying it repeatedly and spreading out sample locations
         // we get a Gaussian blur approximation.
 
-        public Shader blurShader = null;
+        public Shader blurShader;
 
-        static Material m_Material = null;
+        static Material m_Material;
         protected Material material {
             get {
                 if (m_Material == null) {
-                    m_Material = new Material(blurShader);
-                    m_Material.hideFlags = HideFlags.DontSave;
+                    m_Material = new Material(blurShader)
+                    {
+                        hideFlags = HideFlags.DontSave
+                    };
                 }
                 return m_Material;
             }
@@ -53,7 +54,6 @@ namespace UnityStandardAssets.ImageEffects
             // Disable if the shader can't run on the users graphics card
             if (!blurShader || !material.shader.isSupported) {
                 enabled = false;
-                return;
             }
         }
 

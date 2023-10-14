@@ -1,13 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using Parser;
 
-
-public class ValDeclSC : SemanticController
+namespace Vector
 {
-    public string Scope;
-    public string ID;
-    public int value;
+    public class ValDeclSC : SemanticController
+    {
+        public string Scope;
+        public string ID;
+        public int value;
+    }
 }
-

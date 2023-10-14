@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 // This class implements simple ghosting type Motion Blur.
@@ -6,7 +5,7 @@ using UnityEngine;
 // as it is scaled to a smaller resolution.
 // The effect works by accumulating the previous frames in an accumulation
 // texture.
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [AddComponentMenu("Image Effects/Blur/Motion Blur (Color Accumulation)")]
@@ -14,7 +13,7 @@ namespace UnityStandardAssets.ImageEffects
     public class MotionBlur : ImageEffectBase
     {
         public float blurAmount = 0.8f;
-        public bool extraBlur = false;
+        public bool extraBlur;
 
         private RenderTexture accumTexture;
 
@@ -41,8 +40,10 @@ namespace UnityStandardAssets.ImageEffects
             if (accumTexture == null || accumTexture.width != source.width || accumTexture.height != source.height)
             {
                 DestroyImmediate(accumTexture);
-                accumTexture = new RenderTexture(source.width, source.height, 0);
-                accumTexture.hideFlags = HideFlags.HideAndDontSave;
+                accumTexture = new RenderTexture(source.width, source.height, 0)
+                {
+                    hideFlags = HideFlags.HideAndDontSave
+                };
                 Graphics.Blit( source, accumTexture );
             }
 

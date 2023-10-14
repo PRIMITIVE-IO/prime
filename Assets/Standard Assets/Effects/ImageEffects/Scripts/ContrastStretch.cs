@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [AddComponentMenu("Image Effects/Color Adjustments/Contrast Stretch")]
@@ -26,7 +25,7 @@ namespace UnityStandardAssets.ImageEffects
         // To maintain adaptation levels over time, we need two 1x1 render textures
         // and ping-pong between them.
         private RenderTexture[] adaptRenderTex = new RenderTexture[2];
-        private int curAdaptIndex = 0;
+        private int curAdaptIndex;
 
 
         // Computes scene luminance (grayscale) image
@@ -35,8 +34,10 @@ namespace UnityStandardAssets.ImageEffects
         protected Material materialLum {
             get {
                 if ( m_materialLum == null ) {
-                    m_materialLum = new Material(shaderLum);
-                    m_materialLum.hideFlags = HideFlags.HideAndDontSave;
+                    m_materialLum = new Material(shaderLum)
+                    {
+                        hideFlags = HideFlags.HideAndDontSave
+                    };
                 }
                 return m_materialLum;
             }
@@ -50,8 +51,10 @@ namespace UnityStandardAssets.ImageEffects
         protected Material materialReduce {
             get {
                 if ( m_materialReduce == null ) {
-                    m_materialReduce = new Material(shaderReduce);
-                    m_materialReduce.hideFlags = HideFlags.HideAndDontSave;
+                    m_materialReduce = new Material(shaderReduce)
+                    {
+                        hideFlags = HideFlags.HideAndDontSave
+                    };
                 }
                 return m_materialReduce;
             }
@@ -64,8 +67,10 @@ namespace UnityStandardAssets.ImageEffects
         protected Material materialAdapt {
             get {
                 if ( m_materialAdapt == null ) {
-                    m_materialAdapt = new Material(shaderAdapt);
-                    m_materialAdapt.hideFlags = HideFlags.HideAndDontSave;
+                    m_materialAdapt = new Material(shaderAdapt)
+                    {
+                        hideFlags = HideFlags.HideAndDontSave
+                    };
                 }
                 return m_materialAdapt;
             }
@@ -78,8 +83,10 @@ namespace UnityStandardAssets.ImageEffects
         protected Material materialApply {
             get {
                 if ( m_materialApply == null ) {
-                    m_materialApply = new Material(shaderApply);
-                    m_materialApply.hideFlags = HideFlags.HideAndDontSave;
+                    m_materialApply = new Material(shaderApply)
+                    {
+                        hideFlags = HideFlags.HideAndDontSave
+                    };
                 }
                 return m_materialApply;
             }
@@ -95,7 +102,6 @@ namespace UnityStandardAssets.ImageEffects
 
             if (!shaderAdapt.isSupported || !shaderApply.isSupported || !shaderLum.isSupported || !shaderReduce.isSupported) {
                 enabled = false;
-                return;
             }
         }
 
@@ -104,8 +110,10 @@ namespace UnityStandardAssets.ImageEffects
             for( int i = 0; i < 2; ++i )
             {
                 if ( !adaptRenderTex[i] ) {
-                    adaptRenderTex[i] = new RenderTexture(1, 1, 0);
-                    adaptRenderTex[i].hideFlags = HideFlags.HideAndDontSave;
+                    adaptRenderTex[i] = new RenderTexture(1, 1, 0)
+                    {
+                        hideFlags = HideFlags.HideAndDontSave
+                    };
                 }
             }
         }

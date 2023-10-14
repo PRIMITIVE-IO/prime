@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [AddComponentMenu ("Image Effects/Color Adjustments/Color Correction (Curves, Saturation)")]
@@ -13,16 +12,16 @@ namespace UnityStandardAssets.ImageEffects
             Advanced = 1
         }
 
-        public AnimationCurve redChannel = new AnimationCurve(new Keyframe(0f,0f), new Keyframe(1f,1f));
-        public AnimationCurve greenChannel = new AnimationCurve(new Keyframe(0f,0f), new Keyframe(1f,1f));
-        public AnimationCurve blueChannel = new AnimationCurve(new Keyframe(0f,0f), new Keyframe(1f,1f));
+        public AnimationCurve redChannel = new(new Keyframe(0f,0f), new Keyframe(1f,1f));
+        public AnimationCurve greenChannel = new(new Keyframe(0f,0f), new Keyframe(1f,1f));
+        public AnimationCurve blueChannel = new(new Keyframe(0f,0f), new Keyframe(1f,1f));
 
-        public bool  useDepthCorrection = false;
+        public bool  useDepthCorrection;
 
-        public AnimationCurve zCurve = new AnimationCurve(new Keyframe(0f,0f), new Keyframe(1f,1f));
-        public AnimationCurve depthRedChannel = new AnimationCurve(new Keyframe(0f,0f), new Keyframe(1f,1f));
-        public AnimationCurve depthGreenChannel = new AnimationCurve(new Keyframe(0f,0f), new Keyframe(1f,1f));
-        public AnimationCurve depthBlueChannel = new AnimationCurve(new Keyframe(0f,0f), new Keyframe(1f,1f));
+        public AnimationCurve zCurve = new(new Keyframe(0f,0f), new Keyframe(1f,1f));
+        public AnimationCurve depthRedChannel = new(new Keyframe(0f,0f), new Keyframe(1f,1f));
+        public AnimationCurve depthGreenChannel = new(new Keyframe(0f,0f), new Keyframe(1f,1f));
+        public AnimationCurve depthBlueChannel = new(new Keyframe(0f,0f), new Keyframe(1f,1f));
 
         private Material ccMaterial;
         private Material ccDepthMaterial;
@@ -34,7 +33,7 @@ namespace UnityStandardAssets.ImageEffects
 
         public float saturation = 1.0f;
 
-        public bool  selectiveCc = false;
+        public bool  selectiveCc;
 
         public Color selectiveFromColor = Color.white;
         public Color selectiveToColor = Color.white;
@@ -43,9 +42,9 @@ namespace UnityStandardAssets.ImageEffects
 
         public bool  updateTextures = true;
 
-        public Shader colorCorrectionCurvesShader = null;
-        public Shader simpleColorCorrectionCurvesShader = null;
-        public Shader colorCorrectionSelectiveShader = null;
+        public Shader colorCorrectionCurvesShader;
+        public Shader simpleColorCorrectionCurvesShader;
+        public Shader colorCorrectionSelectiveShader;
 
         private bool  updateTexturesOnStartup = true;
 

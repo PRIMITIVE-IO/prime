@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [RequireComponent(typeof (Camera))]
     [AddComponentMenu("")]
@@ -36,8 +35,10 @@ namespace UnityStandardAssets.ImageEffects
             {
                 if (m_Material == null)
                 {
-                    m_Material = new Material(shader);
-                    m_Material.hideFlags = HideFlags.HideAndDontSave;
+                    m_Material = new Material(shader)
+                    {
+                        hideFlags = HideFlags.HideAndDontSave
+                    };
                 }
                 return m_Material;
             }

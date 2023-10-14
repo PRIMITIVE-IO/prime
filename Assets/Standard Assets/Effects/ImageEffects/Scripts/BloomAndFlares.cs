@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     public enum LensflareStyle34
     {
@@ -38,7 +37,7 @@ namespace UnityStandardAssets.ImageEffects
         public BloomScreenBlendMode screenBlendMode = BloomScreenBlendMode.Add;
 
         public HDRBloomMode hdr = HDRBloomMode.Auto;
-        private bool doHdr = false;
+        private bool doHdr;
         public float sepBlurSpread = 1.5f;
         public float useSrcAlphaAsMask = 0.5f;
 
@@ -46,16 +45,16 @@ namespace UnityStandardAssets.ImageEffects
         public float bloomThreshold = 0.5f;
         public int bloomBlurIterations = 2;
 
-        public bool lensflares = false;
+        public bool lensflares;
         public int hollywoodFlareBlurIterations = 2;
         public LensflareStyle34 lensflareMode = (LensflareStyle34)1;
         public float hollyStretchWidth = 3.5f;
         public float lensflareIntensity = 1.0f;
         public float lensflareThreshold = 0.3f;
-        public Color flareColorA = new Color(0.4f, 0.4f, 0.8f, 0.75f);
-        public Color flareColorB = new Color(0.4f, 0.8f, 0.8f, 0.75f);
-        public Color flareColorC = new Color(0.8f, 0.4f, 0.8f, 0.75f);
-        public Color flareColorD = new Color(0.8f, 0.4f, 0.0f, 0.75f);
+        public Color flareColorA = new(0.4f, 0.4f, 0.8f, 0.75f);
+        public Color flareColorB = new(0.4f, 0.8f, 0.8f, 0.75f);
+        public Color flareColorC = new(0.8f, 0.4f, 0.8f, 0.75f);
+        public Color flareColorD = new(0.8f, 0.4f, 0.0f, 0.75f);
         public Texture2D lensFlareVignetteMask;
 
         public Shader lensFlareShader;
@@ -121,7 +120,7 @@ namespace UnityStandardAssets.ImageEffects
             if (doHdr)
                 realBlendMode = BloomScreenBlendMode.Add;
 
-            var rtFormat = (doHdr) ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.Default;
+            RenderTextureFormat rtFormat = (doHdr) ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.Default;
             RenderTexture halfRezColor = RenderTexture.GetTemporary(source.width / 2, source.height / 2, 0, rtFormat);
             RenderTexture quarterRezColor = RenderTexture.GetTemporary(source.width / 4, source.height / 4, 0, rtFormat);
             RenderTexture secondQuarterRezColor = RenderTexture.GetTemporary(source.width / 4, source.height / 4, 0, rtFormat);

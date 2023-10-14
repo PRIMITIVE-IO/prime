@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace UnityStandardAssets.ImageEffects
+namespace Standard_Assets.Effects.ImageEffects.Scripts
 {
     [ExecuteInEditMode]
     [AddComponentMenu ("Image Effects/Color Adjustments/Color Correction (3D Lookup Texture)")]
@@ -11,7 +10,7 @@ namespace UnityStandardAssets.ImageEffects
         private Material material;
 
         // serialize this instead of having another 2d texture ref'ed
-        public Texture3D converted3DLut = null;
+        public Texture3D converted3DLut;
         public string basedOnTempTex = "";
 
 
