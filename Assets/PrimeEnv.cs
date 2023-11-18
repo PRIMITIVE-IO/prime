@@ -7,6 +7,7 @@ using Parser;
 using Parser.Expr;
 using UI;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /* PRIME;
  * Collaborative Graphical Programming;
@@ -369,14 +370,14 @@ public class PrimeEnv : MonoBehaviour
     void Update()
     {
         if (CE.gameObject.activeInHierarchy)
-            if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.PageDown))
+            if (Mouse.current.rightButton.wasPressedThisFrame || Keyboard.current.pageDownKey.wasPressedThisFrame)
                 CE.Close();
             else
                 return;
 
         // MOUSE ..............
         // HIGHLIGHT: create ray from mouse point and test if it intersects with object;
-        ray = cam.ScreenPointToRay(Input.mousePosition);
+        ray = cam.ScreenPointToRay(Mouse.current.position.ReadValue());
 
         if (Physics.Raycast(ray, out hit, Mathf.Infinity))
         {
@@ -397,50 +398,50 @@ public class PrimeEnv : MonoBehaviour
         }
 
         // Input Handler Mapping;
-        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.PageUp) || Input.GetKeyDown(KeyCode.LeftArrow))
+        if (Mouse.current.leftButton.wasPressedThisFrame || Keyboard.current.pageUpKey.wasPressedThisFrame || Keyboard.current.leftArrowKey.wasPressedThisFrame)
             InputHandler(0); // "Left Click";
-        if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.PageDown) || Input.GetKeyDown(KeyCode.RightArrow))
+        if (Mouse.current.rightButton.wasPressedThisFrame || Keyboard.current.pageDownKey.wasPressedThisFrame || Keyboard.current.rightArrowKey.wasPressedThisFrame)
             InputHandler(1); // "Right Click";
-        if (Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.Period) || Input.GetKeyDown(KeyCode.F1) ||
-            Input.GetKeyDown(KeyCode.UpArrow))
+        if (Keyboard.current.bKey.wasPressedThisFrame || Keyboard.current.periodKey.wasPressedThisFrame || Keyboard.current.f1Key.wasPressedThisFrame ||
+            Keyboard.current.upArrowKey.wasPressedThisFrame)
             InputHandler(2); // "Up Arrow";
-        if (Input.GetKeyDown(KeyCode.F5) || Input.GetKeyDown(KeyCode.DownArrow))
+        if (Keyboard.current.f5Key.wasPressedThisFrame || Keyboard.current.downArrowKey.wasPressedThisFrame)
             InputHandler(3); // "Down Arrow";
 
         // KEYBOARD............
-        if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))
+        if (Keyboard.current.numpadEnterKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame)
             if (program.pgc.exp)
                 program.StartCoroutine(program.Executor());
             else
                 program.pgc.Explode(true, null);
 
-        if (Input.GetKeyDown(KeyCode.Space))
+        if (Keyboard.current.spaceKey.wasPressedThisFrame)
             Settings.SetPause(); //pause/unpause;
 
-        if (Input.GetKeyDown(KeyCode.Keypad0) || Input.GetKeyDown(KeyCode.Keypad1) ||
-            Input.GetKeyDown(KeyCode.Keypad2) || Input.GetKeyDown(KeyCode.Keypad3) ||
-            Input.GetKeyDown(KeyCode.Keypad4) || Input.GetKeyDown(KeyCode.Keypad5) ||
-            Input.GetKeyDown(KeyCode.Keypad6) || Input.GetKeyDown(KeyCode.Keypad7) ||
-            Input.GetKeyDown(KeyCode.Keypad8) || Input.GetKeyDown(KeyCode.Keypad9))
+        if (Keyboard.current.numpad0Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame ||
+            Keyboard.current.numpad2Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame ||
+            Keyboard.current.numpad4Key.wasPressedThisFrame || Keyboard.current.numpad5Key.wasPressedThisFrame ||
+            Keyboard.current.numpad6Key.wasPressedThisFrame || Keyboard.current.numpad7Key.wasPressedThisFrame ||
+            Keyboard.current.numpad8Key.wasPressedThisFrame || Keyboard.current.numpad8Key.wasPressedThisFrame)
         {
             int tempVal = 0;
-            if (Input.GetKeyDown(KeyCode.Keypad1))
+            if (Keyboard.current.numpad1Key.wasPressedThisFrame)
                 tempVal = 1;
-            else if (Input.GetKeyDown(KeyCode.Keypad2))
+            else if (Keyboard.current.numpad2Key.wasPressedThisFrame)
                 tempVal = 2;
-            else if (Input.GetKeyDown(KeyCode.Keypad3))
+            else if (Keyboard.current.numpad3Key.wasPressedThisFrame)
                 tempVal = 3;
-            else if (Input.GetKeyDown(KeyCode.Keypad4))
+            else if (Keyboard.current.numpad4Key.wasPressedThisFrame)
                 tempVal = 4;
-            else if (Input.GetKeyDown(KeyCode.Keypad5))
+            else if (Keyboard.current.numpad5Key.wasPressedThisFrame)
                 tempVal = 5;
-            else if (Input.GetKeyDown(KeyCode.Keypad6))
+            else if (Keyboard.current.numpad6Key.wasPressedThisFrame)
                 tempVal = 6;
-            else if (Input.GetKeyDown(KeyCode.Keypad7))
+            else if (Keyboard.current.numpad7Key.wasPressedThisFrame)
                 tempVal = 7;
-            else if (Input.GetKeyDown(KeyCode.Keypad8))
+            else if (Keyboard.current.numpad8Key.wasPressedThisFrame)
                 tempVal = 8;
-            else if (Input.GetKeyDown(KeyCode.Keypad9))
+            else if (Keyboard.current.numpad9Key.wasPressedThisFrame)
                 tempVal = 9;
 
             if (selectedWP)

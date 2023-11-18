@@ -1,6 +1,7 @@
 using System.Collections;
 using Function;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class CameraClickAndDrag : MonoBehaviour
 {
@@ -89,7 +90,7 @@ public class CameraClickAndDrag : MonoBehaviour
         if (Settings.paused)
         {
             //click and drag
-            if (Input.GetMouseButton(0))
+            if (Mouse.current.leftButton.isPressed)
             {
                 //why does it zoom in/out when I click?
                 float x = Input.GetAxis("Mouse X") * panSpeed * transform.position.y;
@@ -97,7 +98,7 @@ public class CameraClickAndDrag : MonoBehaviour
                 transform.Translate(-x, -y, 0);
             }
 
-            if (Input.GetMouseButton(1))
+            if (Mouse.current.rightButton.isPressed)
             {
                 float rx = Input.GetAxis("Mouse X") * panSpeed * transform.position.y;
                 float ry = Input.GetAxis("Mouse Y") * panSpeed * transform.position.y;
@@ -105,14 +106,14 @@ public class CameraClickAndDrag : MonoBehaviour
             }
 
             //zoom
-            if ((Input.GetAxis("Mouse ScrollWheel") > 0))
+            if (Mouse.current.scroll.ReadValue().y > 0)
             {
                 // in
                 transform.GetComponent<Camera>().orthographicSize -= 10f * Settings.globalScale;
                 //  transform.position = new Vector3(transform.position.x, transform.position.y - 0.5f * zoomSpeed, transform.position.z);
             }
 
-            if ((Input.GetAxis("Mouse ScrollWheel") < 0))
+            if (Mouse.current.scroll.ReadValue().y < 0)
             {
                 // out
                 transform.GetComponent<Camera>().orthographicSize += 10f * Settings.globalScale;

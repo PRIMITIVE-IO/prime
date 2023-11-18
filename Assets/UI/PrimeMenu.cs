@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Items;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace UI
@@ -418,9 +419,9 @@ namespace UI
         void Update()
         {
             // MOUSE..............
-            if (Input.GetMouseButtonDown(0))
+            if (Mouse.current.leftButton.wasPressedThisFrame)
             {
-                ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+                ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
                 if (Physics.Raycast(ray, out hit, Mathf.Infinity))
                     if (hit.transform.tag == "THEMEBOX")
                     {
