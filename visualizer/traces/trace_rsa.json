@@ -1,0 +1,1255 @@
+{
+  "scene": "rsa",
+  "title": "PRIME 2.0 // F# MILLER-RABIN, RSA \u0026 FACTORING",
+  "language": "F#",
+  "entryLabel": "RSA_MAIN",
+  "modules": [
+    {
+      "id": "CALLOBJ",
+      "label": "CALLOBJ",
+      "nucleus": [
+        {
+          "name": "msg",
+          "value": "106",
+          "bits": "1101010"
+        },
+        {
+          "name": "pSeed",
+          "value": "60",
+          "bits": "111100"
+        },
+        {
+          "name": "qSeed",
+          "value": "52",
+          "bits": "110100"
+        }
+      ],
+      "functions": [
+        {
+          "name": "openExchange",
+          "privacy": "public",
+          "parameters": [
+            "msg"
+          ],
+          "code": "let openExchange msg =\n  let kp = RSA.keygen 60I 52I\n  let c  = RSA.encrypt msg kp.e kp.n\n  let m\u0027 = RSA.decrypt c kp.d kp.n\n  let (p, q) = Utility.factorRho kp.n\n  m\u0027"
+        },
+        {
+          "name": "publishKey",
+          "privacy": "public",
+          "parameters": [
+            "n",
+            "e"
+          ],
+          "code": "let publishKey n e = (n, e)"
+        },
+        {
+          "name": "verify",
+          "privacy": "private",
+          "parameters": [
+            "m",
+            "m\u0027"
+          ],
+          "code": "let private verify m m\u0027 = (m = m\u0027)"
+        }
+      ]
+    },
+    {
+      "id": "RSA",
+      "label": "RSA",
+      "nucleus": [
+        {
+          "name": "N",
+          "value": "3233",
+          "bits": "110010100001"
+        },
+        {
+          "name": "phi",
+          "value": "3120",
+          "bits": "110000110000"
+        },
+        {
+          "name": "e",
+          "value": "17",
+          "bits": "10001"
+        }
+      ],
+      "functions": [
+        {
+          "name": "keygen",
+          "privacy": "public",
+          "parameters": [
+            "pSeed",
+            "qSeed"
+          ],
+          "code": "let keygen pSeed qSeed =\n  let p = nextPrime pSeed\n  let q = nextPrime qSeed\n  let n = p * q\n  let phi = (p - 1I) * (q - 1I)\n  let e = smallestCoprime phi\n  let d = modInverse e phi\n  { p=p; q=q; n=n; phi=phi; e=e; d=d }"
+        },
+        {
+          "name": "encrypt",
+          "privacy": "public",
+          "parameters": [
+            "m",
+            "e",
+            "n"
+          ],
+          "code": "let encrypt m e n = modPow m e n"
+        },
+        {
+          "name": "decrypt",
+          "privacy": "public",
+          "parameters": [
+            "c",
+            "d",
+            "n"
+          ],
+          "code": "let decrypt c d n = modPow c d n"
+        },
+        {
+          "name": "smallestCoprime",
+          "privacy": "private",
+          "parameters": [
+            "phi"
+          ],
+          "code": "let rec find e =\n  if gcd e phi = 1I then e else find (e \u002B 2I)"
+        },
+        {
+          "name": "modInverse",
+          "privacy": "private",
+          "parameters": [
+            "e",
+            "phi"
+          ],
+          "code": "let modInverse a m =\n  let (_, x, _) = extGcd a m\n  ((x % m) \u002B m) % m"
+        }
+      ]
+    },
+    {
+      "id": "UTILITY",
+      "label": "UTILITY",
+      "nucleus": [
+        {
+          "name": "bases",
+          "value": "[2,3,5]",
+          "bits": "101101"
+        },
+        {
+          "name": "p",
+          "value": "61",
+          "bits": "111101"
+        },
+        {
+          "name": "q",
+          "value": "53",
+          "bits": "110101"
+        }
+      ],
+      "functions": [
+        {
+          "name": "nextPrime",
+          "privacy": "public",
+          "parameters": [
+            "cand"
+          ],
+          "code": "let rec nextPrime cand =\n  if millerRabin cand [2I;3I;5I] then cand\n  else nextPrime (cand \u002B 2I)"
+        },
+        {
+          "name": "millerRabin",
+          "privacy": "public",
+          "parameters": [
+            "n",
+            "bases"
+          ],
+          "code": "let millerRabin n bases =\n  let (r, d) = decompose (n - 1I)\n  bases |\u003E List.forall (checkWitness n r d)"
+        },
+        {
+          "name": "modPow",
+          "privacy": "public",
+          "parameters": [
+            "b",
+            "e",
+            "m"
+          ],
+          "code": "let rec modPow acc b e m =\n  if e = 0I then acc\n  else modPow (if e\u0026\u0026\u00261I=1I then acc*b%m else acc) (b*b%m) (e\u003E\u003E\u003E1) m"
+        },
+        {
+          "name": "factorRho",
+          "privacy": "public",
+          "parameters": [
+            "N"
+          ],
+          "code": "let factorRho n =\n  // Pollard\u0027s rho cycle detection\n  let f x = (x * x \u002B 1I) % n\n  ..."
+        },
+        {
+          "name": "decompose",
+          "privacy": "private",
+          "parameters": [
+            "nm1"
+          ],
+          "code": "let rec strip r d =\n  if d \u0026\u0026\u0026 1I = 0I then strip (r\u002B1) (d\u003E\u003E\u003E1) else (r, d)"
+        },
+        {
+          "name": "witnessLoop",
+          "privacy": "private",
+          "parameters": [
+            "x",
+            "n",
+            "r"
+          ],
+          "code": "let rec witnessLoop i x =\n  let x\u0027 = (x * x) % n\n  if x\u0027 = n - 1I then true else witnessLoop (i\u002B1) x\u0027"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "Item1": "MAIN",
+      "Item2": "main",
+      "Item3": "CALLOBJ",
+      "Item4": "openExchange"
+    },
+    {
+      "Item1": "CALLOBJ",
+      "Item2": "openExchange",
+      "Item3": "RSA",
+      "Item4": "keygen"
+    },
+    {
+      "Item1": "CALLOBJ",
+      "Item2": "openExchange",
+      "Item3": "RSA",
+      "Item4": "encrypt"
+    },
+    {
+      "Item1": "CALLOBJ",
+      "Item2": "openExchange",
+      "Item3": "RSA",
+      "Item4": "decrypt"
+    },
+    {
+      "Item1": "CALLOBJ",
+      "Item2": "openExchange",
+      "Item3": "UTILITY",
+      "Item4": "factorRho"
+    },
+    {
+      "Item1": "RSA",
+      "Item2": "keygen",
+      "Item3": "UTILITY",
+      "Item4": "nextPrime"
+    },
+    {
+      "Item1": "RSA",
+      "Item2": "keygen",
+      "Item3": "RSA",
+      "Item4": "smallestCoprime"
+    },
+    {
+      "Item1": "RSA",
+      "Item2": "keygen",
+      "Item3": "RSA",
+      "Item4": "modInverse"
+    },
+    {
+      "Item1": "RSA",
+      "Item2": "encrypt",
+      "Item3": "UTILITY",
+      "Item4": "modPow"
+    },
+    {
+      "Item1": "RSA",
+      "Item2": "decrypt",
+      "Item3": "UTILITY",
+      "Item4": "modPow"
+    },
+    {
+      "Item1": "UTILITY",
+      "Item2": "nextPrime",
+      "Item3": "UTILITY",
+      "Item4": "millerRabin"
+    },
+    {
+      "Item1": "UTILITY",
+      "Item2": "millerRabin",
+      "Item3": "UTILITY",
+      "Item4": "decompose"
+    },
+    {
+      "Item1": "UTILITY",
+      "Item2": "millerRabin",
+      "Item3": "UTILITY",
+      "Item4": "modPow"
+    },
+    {
+      "Item1": "UTILITY",
+      "Item2": "millerRabin",
+      "Item3": "UTILITY",
+      "Item4": "witnessLoop"
+    }
+  ],
+  "events": [
+    {
+      "step": 1,
+      "kind": "Enter",
+      "fromModule": "MAIN",
+      "fromFn": "main",
+      "toModule": "CALLOBJ",
+      "toFn": "openExchange",
+      "label": "msg=106",
+      "value": "106",
+      "bits": "1101010",
+      "depth": 1,
+      "geoKind": "open_channel",
+      "geoData": {
+        "msg": 106,
+        "stage": "setup"
+      }
+    },
+    {
+      "step": 2,
+      "kind": "Enter",
+      "fromModule": "CALLOBJ",
+      "fromFn": "openExchange",
+      "toModule": "RSA",
+      "toFn": "keygen",
+      "label": "seeds=(60,52)",
+      "value": "60,52",
+      "bits": "111100",
+      "depth": 2,
+      "geoKind": "rsa_key",
+      "geoData": {
+        "pSeed": 60,
+        "qSeed": 52
+      }
+    },
+    {
+      "step": 3,
+      "kind": "Enter",
+      "fromModule": "RSA",
+      "fromFn": "keygen",
+      "toModule": "UTILITY",
+      "toFn": "nextPrime",
+      "label": "cand=60",
+      "value": "60",
+      "bits": "111100",
+      "depth": 3,
+      "geoKind": "prime_gen",
+      "geoData": {
+        "cand": 60
+      }
+    },
+    {
+      "step": 4,
+      "kind": "Enter",
+      "fromModule": "UTILITY",
+      "fromFn": "nextPrime",
+      "toModule": "UTILITY",
+      "toFn": "millerRabin",
+      "label": "n=61",
+      "value": "61",
+      "bits": "111101",
+      "depth": 4,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "n": 61,
+        "phase": "start"
+      }
+    },
+    {
+      "step": 5,
+      "kind": "Enter",
+      "fromModule": "UTILITY",
+      "fromFn": "millerRabin",
+      "toModule": "UTILITY",
+      "toFn": "decompose",
+      "label": "n-1=60",
+      "value": "r,d",
+      "bits": "111100",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "n": 61,
+        "nm1": 60
+      }
+    },
+    {
+      "step": 6,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "decompose",
+      "toModule": "UTILITY",
+      "toFn": "millerRabin",
+      "label": "decompose -\u003E 2^2*15",
+      "value": "2^2*15",
+      "bits": "1111",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "d": 15,
+        "n": 61,
+        "r": 2
+      }
+    },
+    {
+      "step": 7,
+      "kind": "Enter",
+      "fromModule": "UTILITY",
+      "fromFn": "millerRabin",
+      "toModule": "UTILITY",
+      "toFn": "modPow",
+      "label": "2^15 mod 61",
+      "value": "2^15",
+      "bits": "10",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 2,
+        "d": 15,
+        "n": 61
+      }
+    },
+    {
+      "step": 8,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "modPow",
+      "toModule": "UTILITY",
+      "toFn": "millerRabin",
+      "label": "modPow -\u003E 11",
+      "value": "11",
+      "bits": "1011",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 2,
+        "d": 15,
+        "n": 61,
+        "r": 2,
+        "x": 11
+      }
+    },
+    {
+      "step": 9,
+      "kind": "Enter",
+      "fromModule": "UTILITY",
+      "fromFn": "millerRabin",
+      "toModule": "UTILITY",
+      "toFn": "witnessLoop",
+      "label": "x=11 r=2",
+      "value": "11",
+      "bits": "1011",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 2,
+        "n": 61,
+        "x": 11
+      }
+    },
+    {
+      "step": 10,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "witnessLoop",
+      "toModule": "UTILITY",
+      "toFn": "millerRabin",
+      "label": "witnessLoop -\u003E pass",
+      "value": "pass",
+      "bits": "1",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 2,
+        "n": 61,
+        "passed": true,
+        "trail": [
+          11,
+          60
+        ]
+      }
+    },
+    {
+      "step": 11,
+      "kind": "Enter",
+      "fromModule": "UTILITY",
+      "fromFn": "millerRabin",
+      "toModule": "UTILITY",
+      "toFn": "modPow",
+      "label": "3^15 mod 61",
+      "value": "3^15",
+      "bits": "11",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 3,
+        "d": 15,
+        "n": 61
+      }
+    },
+    {
+      "step": 12,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "modPow",
+      "toModule": "UTILITY",
+      "toFn": "millerRabin",
+      "label": "modPow -\u003E 60",
+      "value": "60",
+      "bits": "111100",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 3,
+        "d": 15,
+        "n": 61,
+        "r": 2,
+        "x": 60
+      }
+    },
+    {
+      "step": 13,
+      "kind": "Enter",
+      "fromModule": "UTILITY",
+      "fromFn": "millerRabin",
+      "toModule": "UTILITY",
+      "toFn": "modPow",
+      "label": "5^15 mod 61",
+      "value": "5^15",
+      "bits": "101",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 5,
+        "d": 15,
+        "n": 61
+      }
+    },
+    {
+      "step": 14,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "modPow",
+      "toModule": "UTILITY",
+      "toFn": "millerRabin",
+      "label": "modPow -\u003E 60",
+      "value": "60",
+      "bits": "111100",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 5,
+        "d": 15,
+        "n": 61,
+        "r": 2,
+        "x": 60
+      }
+    },
+    {
+      "step": 15,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "millerRabin",
+      "toModule": "UTILITY",
+      "toFn": "nextPrime",
+      "label": "millerRabin -\u003E PRIME",
+      "value": "PRIME",
+      "bits": "1",
+      "depth": 4,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "d": 15,
+        "n": 61,
+        "prime": true,
+        "r": 2
+      }
+    },
+    {
+      "step": 16,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "nextPrime",
+      "toModule": "RSA",
+      "toFn": "keygen",
+      "label": "nextPrime -\u003E 61",
+      "value": "61",
+      "bits": "111101",
+      "depth": 3,
+      "geoKind": "prime_gen",
+      "geoData": {
+        "prime": 61
+      }
+    },
+    {
+      "step": 17,
+      "kind": "Enter",
+      "fromModule": "RSA",
+      "fromFn": "keygen",
+      "toModule": "UTILITY",
+      "toFn": "nextPrime",
+      "label": "cand=52",
+      "value": "52",
+      "bits": "110100",
+      "depth": 3,
+      "geoKind": "prime_gen",
+      "geoData": {
+        "cand": 52
+      }
+    },
+    {
+      "step": 18,
+      "kind": "Enter",
+      "fromModule": "UTILITY",
+      "fromFn": "nextPrime",
+      "toModule": "UTILITY",
+      "toFn": "millerRabin",
+      "label": "n=53",
+      "value": "53",
+      "bits": "110101",
+      "depth": 4,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "n": 53,
+        "phase": "start"
+      }
+    },
+    {
+      "step": 19,
+      "kind": "Enter",
+      "fromModule": "UTILITY",
+      "fromFn": "millerRabin",
+      "toModule": "UTILITY",
+      "toFn": "decompose",
+      "label": "n-1=52",
+      "value": "r,d",
+      "bits": "110100",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "n": 53,
+        "nm1": 52
+      }
+    },
+    {
+      "step": 20,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "decompose",
+      "toModule": "UTILITY",
+      "toFn": "millerRabin",
+      "label": "decompose -\u003E 2^2*13",
+      "value": "2^2*13",
+      "bits": "1101",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "d": 13,
+        "n": 53,
+        "r": 2
+      }
+    },
+    {
+      "step": 21,
+      "kind": "Enter",
+      "fromModule": "UTILITY",
+      "fromFn": "millerRabin",
+      "toModule": "UTILITY",
+      "toFn": "modPow",
+      "label": "2^13 mod 53",
+      "value": "2^13",
+      "bits": "10",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 2,
+        "d": 13,
+        "n": 53
+      }
+    },
+    {
+      "step": 22,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "modPow",
+      "toModule": "UTILITY",
+      "toFn": "millerRabin",
+      "label": "modPow -\u003E 30",
+      "value": "30",
+      "bits": "11110",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 2,
+        "d": 13,
+        "n": 53,
+        "r": 2,
+        "x": 30
+      }
+    },
+    {
+      "step": 23,
+      "kind": "Enter",
+      "fromModule": "UTILITY",
+      "fromFn": "millerRabin",
+      "toModule": "UTILITY",
+      "toFn": "witnessLoop",
+      "label": "x=30 r=2",
+      "value": "30",
+      "bits": "11110",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 2,
+        "n": 53,
+        "x": 30
+      }
+    },
+    {
+      "step": 24,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "witnessLoop",
+      "toModule": "UTILITY",
+      "toFn": "millerRabin",
+      "label": "witnessLoop -\u003E pass",
+      "value": "pass",
+      "bits": "1",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 2,
+        "n": 53,
+        "passed": true,
+        "trail": [
+          30,
+          52
+        ]
+      }
+    },
+    {
+      "step": 25,
+      "kind": "Enter",
+      "fromModule": "UTILITY",
+      "fromFn": "millerRabin",
+      "toModule": "UTILITY",
+      "toFn": "modPow",
+      "label": "3^13 mod 53",
+      "value": "3^13",
+      "bits": "11",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 3,
+        "d": 13,
+        "n": 53
+      }
+    },
+    {
+      "step": 26,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "modPow",
+      "toModule": "UTILITY",
+      "toFn": "millerRabin",
+      "label": "modPow -\u003E 30",
+      "value": "30",
+      "bits": "11110",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 3,
+        "d": 13,
+        "n": 53,
+        "r": 2,
+        "x": 30
+      }
+    },
+    {
+      "step": 27,
+      "kind": "Enter",
+      "fromModule": "UTILITY",
+      "fromFn": "millerRabin",
+      "toModule": "UTILITY",
+      "toFn": "witnessLoop",
+      "label": "x=30 r=2",
+      "value": "30",
+      "bits": "11110",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 3,
+        "n": 53,
+        "x": 30
+      }
+    },
+    {
+      "step": 28,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "witnessLoop",
+      "toModule": "UTILITY",
+      "toFn": "millerRabin",
+      "label": "witnessLoop -\u003E pass",
+      "value": "pass",
+      "bits": "1",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 3,
+        "n": 53,
+        "passed": true,
+        "trail": [
+          30,
+          52
+        ]
+      }
+    },
+    {
+      "step": 29,
+      "kind": "Enter",
+      "fromModule": "UTILITY",
+      "fromFn": "millerRabin",
+      "toModule": "UTILITY",
+      "toFn": "modPow",
+      "label": "5^13 mod 53",
+      "value": "5^13",
+      "bits": "101",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 5,
+        "d": 13,
+        "n": 53
+      }
+    },
+    {
+      "step": 30,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "modPow",
+      "toModule": "UTILITY",
+      "toFn": "millerRabin",
+      "label": "modPow -\u003E 23",
+      "value": "23",
+      "bits": "10111",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 5,
+        "d": 13,
+        "n": 53,
+        "r": 2,
+        "x": 23
+      }
+    },
+    {
+      "step": 31,
+      "kind": "Enter",
+      "fromModule": "UTILITY",
+      "fromFn": "millerRabin",
+      "toModule": "UTILITY",
+      "toFn": "witnessLoop",
+      "label": "x=23 r=2",
+      "value": "23",
+      "bits": "10111",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 5,
+        "n": 53,
+        "x": 23
+      }
+    },
+    {
+      "step": 32,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "witnessLoop",
+      "toModule": "UTILITY",
+      "toFn": "millerRabin",
+      "label": "witnessLoop -\u003E pass",
+      "value": "pass",
+      "bits": "1",
+      "depth": 5,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "a": 5,
+        "n": 53,
+        "passed": true,
+        "trail": [
+          23,
+          52
+        ]
+      }
+    },
+    {
+      "step": 33,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "millerRabin",
+      "toModule": "UTILITY",
+      "toFn": "nextPrime",
+      "label": "millerRabin -\u003E PRIME",
+      "value": "PRIME",
+      "bits": "1",
+      "depth": 4,
+      "geoKind": "miller_rabin",
+      "geoData": {
+        "d": 13,
+        "n": 53,
+        "prime": true,
+        "r": 2
+      }
+    },
+    {
+      "step": 34,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "nextPrime",
+      "toModule": "RSA",
+      "toFn": "keygen",
+      "label": "nextPrime -\u003E 53",
+      "value": "53",
+      "bits": "110101",
+      "depth": 3,
+      "geoKind": "prime_gen",
+      "geoData": {
+        "prime": 53
+      }
+    },
+    {
+      "step": 35,
+      "kind": "Enter",
+      "fromModule": "RSA",
+      "fromFn": "keygen",
+      "toModule": "RSA",
+      "toFn": "smallestCoprime",
+      "label": "phi=3120",
+      "value": "3120",
+      "bits": "110000110000",
+      "depth": 3,
+      "geoKind": "rsa_key",
+      "geoData": {
+        "phi": 3120
+      }
+    },
+    {
+      "step": 36,
+      "kind": "Exit",
+      "fromModule": "RSA",
+      "fromFn": "smallestCoprime",
+      "toModule": "RSA",
+      "toFn": "keygen",
+      "label": "smallestCoprime -\u003E 17",
+      "value": "17",
+      "bits": "10001",
+      "depth": 3,
+      "geoKind": "rsa_key",
+      "geoData": {
+        "e": 17,
+        "phi": 3120
+      }
+    },
+    {
+      "step": 37,
+      "kind": "Enter",
+      "fromModule": "RSA",
+      "fromFn": "keygen",
+      "toModule": "RSA",
+      "toFn": "modInverse",
+      "label": "17^-1 mod 3120",
+      "value": "17",
+      "bits": "10001",
+      "depth": 3,
+      "geoKind": "rsa_key",
+      "geoData": {
+        "e": 17,
+        "phi": 3120
+      }
+    },
+    {
+      "step": 38,
+      "kind": "Exit",
+      "fromModule": "RSA",
+      "fromFn": "modInverse",
+      "toModule": "RSA",
+      "toFn": "keygen",
+      "label": "modInverse -\u003E 2753",
+      "value": "2753",
+      "bits": "101011000001",
+      "depth": 3,
+      "geoKind": "rsa_key",
+      "geoData": {
+        "d": 2753,
+        "e": 17,
+        "phi": 3120
+      }
+    },
+    {
+      "step": 39,
+      "kind": "Exit",
+      "fromModule": "RSA",
+      "fromFn": "keygen",
+      "toModule": "CALLOBJ",
+      "toFn": "openExchange",
+      "label": "keygen -\u003E N=3233 e=17",
+      "value": "N=3233 e=17",
+      "bits": "110010100001",
+      "depth": 2,
+      "geoKind": "rsa_key",
+      "geoData": {
+        "d": 2753,
+        "e": 17,
+        "n": 3233,
+        "p": 61,
+        "phi": 3120,
+        "q": 53
+      }
+    },
+    {
+      "step": 40,
+      "kind": "Enter",
+      "fromModule": "CALLOBJ",
+      "fromFn": "openExchange",
+      "toModule": "RSA",
+      "toFn": "encrypt",
+      "label": "106^17 mod 3233",
+      "value": "106",
+      "bits": "1101010",
+      "depth": 2,
+      "geoKind": "rsa_encrypt",
+      "geoData": {
+        "e": 17,
+        "m": 106,
+        "n": 3233
+      }
+    },
+    {
+      "step": 41,
+      "kind": "Exit",
+      "fromModule": "RSA",
+      "fromFn": "encrypt",
+      "toModule": "CALLOBJ",
+      "toFn": "openExchange",
+      "label": "encrypt -\u003E 1696",
+      "value": "1696",
+      "bits": "11010100000",
+      "depth": 2,
+      "geoKind": "rsa_encrypt",
+      "geoData": {
+        "c": 1696,
+        "e": 17,
+        "m": 106,
+        "n": 3233
+      }
+    },
+    {
+      "step": 42,
+      "kind": "Enter",
+      "fromModule": "CALLOBJ",
+      "fromFn": "openExchange",
+      "toModule": "RSA",
+      "toFn": "decrypt",
+      "label": "1696^2753 mod 3233",
+      "value": "1696",
+      "bits": "11010100000",
+      "depth": 2,
+      "geoKind": "rsa_decrypt",
+      "geoData": {
+        "c": 1696,
+        "d": 2753,
+        "n": 3233
+      }
+    },
+    {
+      "step": 43,
+      "kind": "Exit",
+      "fromModule": "RSA",
+      "fromFn": "decrypt",
+      "toModule": "CALLOBJ",
+      "toFn": "openExchange",
+      "label": "decrypt -\u003E 106",
+      "value": "106",
+      "bits": "1101010",
+      "depth": 2,
+      "geoKind": "rsa_decrypt",
+      "geoData": {
+        "c": 1696,
+        "d": 2753,
+        "m": 106,
+        "n": 3233
+      }
+    },
+    {
+      "step": 44,
+      "kind": "Enter",
+      "fromModule": "CALLOBJ",
+      "fromFn": "openExchange",
+      "toModule": "UTILITY",
+      "toFn": "factorRho",
+      "label": "N=3233",
+      "value": "3233",
+      "bits": "110010100001",
+      "depth": 2,
+      "geoKind": "factor_rho",
+      "geoData": {
+        "n": 3233,
+        "phase": "search"
+      }
+    },
+    {
+      "step": 45,
+      "kind": "Exit",
+      "fromModule": "UTILITY",
+      "fromFn": "factorRho",
+      "toModule": "CALLOBJ",
+      "toFn": "openExchange",
+      "label": "factorRho -\u003E 53*61",
+      "value": "53*61",
+      "bits": "110101",
+      "depth": 2,
+      "geoKind": "factor_rho",
+      "geoData": {
+        "cycle": [
+          [
+            2,
+            2
+          ],
+          [
+            5,
+            26
+          ],
+          [
+            26,
+            2477
+          ],
+          [
+            677,
+            968
+          ],
+          [
+            2477,
+            2823
+          ],
+          [
+            2529,
+            226
+          ],
+          [
+            968,
+            279
+          ]
+        ],
+        "n": 3233,
+        "p": 53,
+        "q": 61,
+        "steps": 7
+      }
+    },
+    {
+      "step": 46,
+      "kind": "Enter",
+      "fromModule": "CALLOBJ",
+      "fromFn": "openExchange",
+      "toModule": "RSA",
+      "toFn": "modInverse",
+      "label": "17^-1 mod 3120",
+      "value": "17",
+      "bits": "10001",
+      "depth": 2,
+      "geoKind": "rsa_key",
+      "geoData": {
+        "e": 17,
+        "phi": 3120
+      }
+    },
+    {
+      "step": 47,
+      "kind": "Exit",
+      "fromModule": "RSA",
+      "fromFn": "modInverse",
+      "toModule": "CALLOBJ",
+      "toFn": "openExchange",
+      "label": "modInverse -\u003E 2753",
+      "value": "2753",
+      "bits": "101011000001",
+      "depth": 2,
+      "geoKind": "rsa_key",
+      "geoData": {
+        "d": 2753,
+        "e": 17,
+        "phi": 3120
+      }
+    },
+    {
+      "step": 48,
+      "kind": "Enter",
+      "fromModule": "CALLOBJ",
+      "fromFn": "openExchange",
+      "toModule": "RSA",
+      "toFn": "decrypt",
+      "label": "1696^2753 mod 3233",
+      "value": "1696",
+      "bits": "11010100000",
+      "depth": 2,
+      "geoKind": "rsa_decrypt",
+      "geoData": {
+        "c": 1696,
+        "d": 2753,
+        "n": 3233
+      }
+    },
+    {
+      "step": 49,
+      "kind": "Exit",
+      "fromModule": "RSA",
+      "fromFn": "decrypt",
+      "toModule": "CALLOBJ",
+      "toFn": "openExchange",
+      "label": "decrypt -\u003E 106",
+      "value": "106",
+      "bits": "1101010",
+      "depth": 2,
+      "geoKind": "rsa_decrypt",
+      "geoData": {
+        "c": 1696,
+        "d": 2753,
+        "m": 106,
+        "n": 3233
+      }
+    },
+    {
+      "step": 50,
+      "kind": "Exit",
+      "fromModule": "CALLOBJ",
+      "fromFn": "openExchange",
+      "toModule": "MAIN",
+      "toFn": "main",
+      "label": "openExchange -\u003E ok=106 crack=106",
+      "value": "ok=106 crack=106",
+      "bits": "1101010",
+      "depth": 1,
+      "geoKind": "open_channel",
+      "geoData": {
+        "cipher": 1696,
+        "crackedD": 2753,
+        "d": 2753,
+        "e": 17,
+        "evePlain": 106,
+        "msg": 106,
+        "n": 3233,
+        "p": 61,
+        "q": 53,
+        "recovered": 106
+      }
+    }
+  ],
+  "summary": {
+    "cipher": 1696,
+    "d": 2753,
+    "e": 17,
+    "msg": 106,
+    "n": 3233,
+    "p": 61,
+    "phi": 3120,
+    "q": 53,
+    "recovered": 106
+  }
+}
