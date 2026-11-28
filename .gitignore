@@ -76,9 +76,16 @@ PrimeCrypto/bin/
 PrimeCrypto/obj/
 __pycache__/
 *.pyc
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.env
+*secret*
 videos/tmp/
 videos/frames/
 videos/audio/
 videos/renders/*.mp4
 videos/renders/*.wav
+
 
