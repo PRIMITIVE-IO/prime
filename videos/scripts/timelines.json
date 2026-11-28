@@ -1,0 +1,342 @@
+{
+  "voice": "JohnV4",
+  "voice_id": "7NoxJCAEPTXbnfIvyaF6",
+  "model": "eleven_multilingual_v2",
+  "episodes": [
+    {
+      "id": "01_prime_factoring_and_rsa",
+      "scene": "rsa",
+      "title": "PRIME FACTORING & RSA",
+      "subtitle": "FROM PRIMESTAR TO F# // MILLER-RABIN & THE FACTORING THREAT",
+      "duration_s": 98.361,
+      "beats": [
+        {
+          "id": "hook",
+          "mode": "intro_rsa",
+          "caption": "Can a single algorithm break the lock protecting the internet?",
+          "narration": "Can a single algorithm break the lock protecting the internet? Right now, discussions around polynomial-time prime factorization have cryptographers on edge.",
+          "audio_file": "audio/01_prime_factoring_and_rsa/00_hook_63b4c3219924.mp3",
+          "start_s": 0.35,
+          "end_s": 10.288,
+          "slot_end_s": 10.738,
+          "duration_s": 9.938
+        },
+        {
+          "id": "legacy_review",
+          "mode": "radial_overview",
+          "caption": "Original Prime mapped Primestar functions onto radial Tron cells.",
+          "narration": "Years ago, we visualized RSA inside Prime using a functional language called Primestar\u2014mapping objects as radial cells, with glowing data bits orbiting each function.",
+          "audio_file": "audio/01_prime_factoring_and_rsa/01_legacy_review_cd0661be72b1.mp3",
+          "start_s": 10.738,
+          "end_s": 21.558,
+          "slot_end_s": 22.008,
+          "duration_s": 10.82
+        },
+        {
+          "id": "fsharp_rewrite",
+          "mode": "fsharp_rewrite",
+          "caption": "Audited the Primestar bugs and rewrote the entire stack in pure F#.",
+          "narration": "We audited that original demo, fixed its math bugs, and rewrote the entire cryptographic stack in pure F Sharp\u2014from Miller-Rabin primality to elliptic curves and lattices.",
+          "audio_file": "audio/01_prime_factoring_and_rsa/02_fsharp_rewrite_0e07b7a670ad.mp3",
+          "start_s": 22.008,
+          "end_s": 33.246,
+          "slot_end_s": 33.696,
+          "duration_s": 11.238
+        },
+        {
+          "id": "miller_rabin",
+          "mode": "miller_rabin",
+          "caption": "Miller-Rabin certifies primes p = 61 and q = 53 via witness orbits.",
+          "narration": "Watch the bits flow through Utility. Miller-Rabin decomposes each candidate, raises witness bases modulo N, and squares them around the ring to certify two primes: sixty-one and fifty-three.",
+          "audio_file": "audio/01_prime_factoring_and_rsa/03_miller_rabin_9470ae3000ed.mp3",
+          "start_s": 33.696,
+          "end_s": 46.142,
+          "slot_end_s": 46.592,
+          "duration_s": 12.446
+        },
+        {
+          "id": "trapdoor",
+          "mode": "rsa_trapdoor",
+          "caption": "Forward: 61 \u00d7 53 = 3233 is instant. Reverse: factoring N is the lock.",
+          "narration": "Multiplying those primes into three thousand two hundred thirty-three takes a microsecond. That one-way trapdoor is the entire foundation of RSA.",
+          "audio_file": "audio/01_prime_factoring_and_rsa/04_trapdoor_9dfafa61f1e8.mp3",
+          "start_s": 46.592,
+          "end_s": 54.812,
+          "slot_end_s": 55.262,
+          "duration_s": 8.22
+        },
+        {
+          "id": "open_encrypt",
+          "mode": "rsa_encrypt",
+          "caption": "Alice encrypts 106 \u2192 1696 using public key (N = 3233, e = 17).",
+          "narration": "To send a secret in the open, Alice raises message one hundred six to the public power seventeen modulo N, transmitting ciphertext sixteen ninety-six across an untrusted wire.",
+          "audio_file": "audio/01_prime_factoring_and_rsa/05_open_encrypt_676b2aff8c15.mp3",
+          "start_s": 55.262,
+          "end_s": 65.618,
+          "slot_end_s": 66.068,
+          "duration_s": 10.356
+        },
+        {
+          "id": "decrypt",
+          "mode": "rsa_decrypt",
+          "caption": "Bob's private key d = 2753 unwinds 1696 straight back to 106.",
+          "narration": "Eve sees the public key and the ciphertext. Only Bob holds private exponent d\u2014which unwinds the modular orbit straight back to one hundred six.",
+          "audio_file": "audio/01_prime_factoring_and_rsa/06_decrypt_6344431e5583.mp3",
+          "start_s": 66.068,
+          "end_s": 74.892,
+          "slot_end_s": 75.342,
+          "duration_s": 8.824
+        },
+        {
+          "id": "factor_collapse",
+          "mode": "factor_attack",
+          "caption": "Pollard's Rho factors N = 3233 \u2192 53 \u00d7 61 and cracks Bob's private key.",
+          "narration": "Now watch what happens if factoring becomes fast. Pollard's Rho traces a cycle through the modulus, splits N back into fifty-three and sixty-one, and derives Bob's private key in milliseconds.",
+          "audio_file": "audio/01_prime_factoring_and_rsa/07_factor_collapse_ef3352ab0ad5.mp3",
+          "start_s": 75.342,
+          "end_s": 88.159,
+          "slot_end_s": 88.609,
+          "duration_s": 12.817
+        },
+        {
+          "id": "outro",
+          "mode": "rsa_to_ecc",
+          "caption": "If factoring falls into P, RSA falls with it. Next: elliptic curves.",
+          "narration": "If integer factorization ever falls into P, RSA falls with it. Next, we leave factoring behind\u2014and step onto elliptic curves.",
+          "audio_file": "audio/01_prime_factoring_and_rsa/08_outro_bc769f08093c.mp3",
+          "start_s": 88.609,
+          "end_s": 97.061,
+          "slot_end_s": 97.961,
+          "duration_s": 8.452
+        }
+      ]
+    },
+    {
+      "id": "02_elliptic_curve_cryptography",
+      "scene": "ecc",
+      "title": "ELLIPTIC CURVE CRYPTOGRAPHY",
+      "subtitle": "F# FINITE FIELDS, CURVE GEOMETRY & OPEN-CHANNEL ECDH",
+      "duration_s": 109.771,
+      "beats": [
+        {
+          "id": "hook",
+          "mode": "ecc_intro",
+          "caption": "A cryptographic lock that prime factorization cannot touch.",
+          "narration": "What if you could build a cryptographic lock that prime factorization cannot touch? Welcome to elliptic curve cryptography.",
+          "audio_file": "audio/02_elliptic_curve_cryptography/00_hook_0819ce183f17.mp3",
+          "start_s": 0.35,
+          "end_s": 7.223,
+          "slot_end_s": 7.673,
+          "duration_s": 6.873
+        },
+        {
+          "id": "architecture",
+          "mode": "ecc_arch",
+          "caption": "Three F# radial cells: Field, Curve, and ECDH open exchange.",
+          "narration": "In our F Sharp rewrite, three radial modules power the whole system: finite Field arithmetic, the Curve group law, and ECDH open-channel exchange.",
+          "audio_file": "audio/02_elliptic_curve_cryptography/01_architecture_8e5c22aa4126.mp3",
+          "start_s": 7.673,
+          "end_s": 17.472,
+          "slot_end_s": 17.922,
+          "duration_s": 9.799
+        },
+        {
+          "id": "tangent_double",
+          "mode": "ecc_tangent",
+          "caption": "Point doubling: tangent at P \u2192 intersect curve \u2192 reflect to 2P.",
+          "narration": "Unlike RSA, there are no prime factors to split. Instead, we add points geometrically. To double a point P, draw a tangent line to the curve, find where it hits again, and reflect across the x-axis.",
+          "audio_file": "audio/02_elliptic_curve_cryptography/02_tangent_double_a8c971de16df.mp3",
+          "start_s": 17.922,
+          "end_s": 30.739,
+          "slot_end_s": 31.189,
+          "duration_s": 12.817
+        },
+        {
+          "id": "chord_add",
+          "mode": "ecc_chord",
+          "caption": "Point addition: chord through P and Q \u2192 intersect \u2192 reflect to P + Q.",
+          "narration": "To add two distinct points P and Q, draw a straight chord through both, mark the third intersection, and reflect it down. One geometric rule turns the curve into a closed group.",
+          "audio_file": "audio/02_elliptic_curve_cryptography/03_chord_add_72474f67d916.mp3",
+          "start_s": 31.189,
+          "end_s": 41.638,
+          "slot_end_s": 42.088,
+          "duration_s": 10.449
+        },
+        {
+          "id": "finite_field",
+          "mode": "ecc_field",
+          "caption": "Over F_97, y\u00b2 \u2261 x\u00b3 + 2x + 3 shatters into 100 discrete points.",
+          "narration": "Over a prime field modulo ninety-seven, that smooth curve shatters into a constellation of discrete points\u2014yet the exact same F Sharp equations still hold.",
+          "audio_file": "audio/02_elliptic_curve_cryptography/04_finite_field_c6279a87f8ac.mp3",
+          "start_s": 42.088,
+          "end_s": 52.119,
+          "slot_end_s": 52.569,
+          "duration_s": 10.031
+        },
+        {
+          "id": "double_and_add",
+          "mode": "ecc_alice",
+          "caption": "Alice's secret 19 (10011\u2082) jumps G(0,10) \u2192 A = 19\u00b7G = (85,26).",
+          "narration": "Now watch scalar multiplication. Alice chooses secret nineteen\u2014binary one zero zero one one\u2014and our recursive function doubles and adds generator G across the field to reach public point A.",
+          "audio_file": "audio/02_elliptic_curve_cryptography/05_double_and_add_dbd28a1d1620.mp3",
+          "start_s": 52.569,
+          "end_s": 65.433,
+          "slot_end_s": 65.883,
+          "duration_s": 12.864
+        },
+        {
+          "id": "open_keys",
+          "mode": "ecc_bob",
+          "caption": "Bob computes B = 27\u00b7G = (49,63). Both points cross the open wire.",
+          "narration": "Bob does the same with secret twenty-seven to publish point B. Both public points travel completely in the open, right past Eve.",
+          "audio_file": "audio/02_elliptic_curve_cryptography/06_open_keys_d2344f0f8142.mp3",
+          "start_s": 65.883,
+          "end_s": 73.221,
+          "slot_end_s": 73.671,
+          "duration_s": 7.338
+        },
+        {
+          "id": "shared_secret",
+          "mode": "ecc_shared",
+          "caption": "19\u00b7B = 27\u00b7A = (87,70): Alice & Bob converge on one shared secret.",
+          "narration": "Alice multiplies Bob's point by nineteen. Bob multiplies Alice's point by twenty-seven. Because curve addition commutes, both land on the exact same secret point: eighty-seven, seventy.",
+          "audio_file": "audio/02_elliptic_curve_cryptography/07_shared_secret_a24a9ce8ae22.mp3",
+          "start_s": 73.671,
+          "end_s": 85.095,
+          "slot_end_s": 85.545,
+          "duration_s": 11.424
+        },
+        {
+          "id": "ecies_send",
+          "mode": "ecc_ecies",
+          "caption": "Message 106 \u2192 136 travels in the open. Eve cannot invert k\u00b7G = A.",
+          "narration": "From that shared point, they mask message one hundred six into ciphertext one thirty-six and transmit it in plain sight. Eve sees G, A, and B\u2014but reversing those jumps is the discrete logarithm problem.",
+          "audio_file": "audio/02_elliptic_curve_cryptography/08_ecies_send_7ef6135d308c.mp3",
+          "start_s": 85.545,
+          "end_s": 98.687,
+          "slot_end_s": 99.137,
+          "duration_s": 13.142
+        },
+        {
+          "id": "outro",
+          "mode": "ecc_to_lattice",
+          "caption": "Polynomial-time factoring won't break ECC. Next: vector lattices.",
+          "narration": "Even if someone factors integers in polynomial time, elliptic curves stay standing. Next: how vector lattices defend against the quantum horizon.",
+          "audio_file": "audio/02_elliptic_curve_cryptography/09_outro_51eedfafe51a.mp3",
+          "start_s": 99.137,
+          "end_s": 108.471,
+          "slot_end_s": 109.371,
+          "duration_s": 9.334
+        }
+      ]
+    },
+    {
+      "id": "03_open_channel_security_and_lattices",
+      "scene": "lattice",
+      "title": "FACTORING, CURVES & LATTICES",
+      "subtitle": "SENDING SECRETS IN THE OPEN // VECTOR GEOMETRY & POST-QUANTUM",
+      "duration_s": 103.843,
+      "beats": [
+        {
+          "id": "hook",
+          "mode": "lat_intro",
+          "caption": "Three worlds protecting secrets in the open: Factors, Curves, Lattices.",
+          "narration": "Three mathematical worlds compete to keep secrets safe in the open: prime factorization, elliptic curves, and high-dimensional vector lattices.",
+          "audio_file": "audio/03_open_channel_security_and_lattices/00_hook_c9387946c8da.mp3",
+          "start_s": 0.35,
+          "end_s": 8.431,
+          "slot_end_s": 8.881,
+          "duration_s": 8.081
+        },
+        {
+          "id": "rsa_vs_ecc",
+          "mode": "lat_compare",
+          "caption": "Factoring breaks RSA (3233 \u2192 53 \u00d7 61), but leaves ECC intact.",
+          "narration": "When factoring rumors hit the internet, RSA is directly in the crosshairs\u2014because splitting modulus N immediately reveals private key d. Elliptic curves use a different trapdoor, so classical factoring leaves them untouched.",
+          "audio_file": "audio/03_open_channel_security_and_lattices/01_rsa_vs_ecc_605499ac8787.mp3",
+          "start_s": 8.881,
+          "end_s": 21.791,
+          "slot_end_s": 22.241,
+          "duration_s": 12.91
+        },
+        {
+          "id": "quantum_horizon",
+          "mode": "lat_quantum",
+          "caption": "Shor's quantum period-finding threatens both RSA and ECC.",
+          "narration": "But both RSA and elliptic curves share a deeper vulnerability: hidden periodicity. A large-scale quantum computer running Shor's algorithm could eventually break both.",
+          "audio_file": "audio/03_open_channel_security_and_lattices/02_quantum_horizon_83c5b4e9922a.mp3",
+          "start_s": 22.241,
+          "end_s": 33.201,
+          "slot_end_s": 33.651,
+          "duration_s": 10.96
+        },
+        {
+          "id": "vector_lattice",
+          "mode": "lat_grid",
+          "caption": "Vector lattices span a repeating geometric grid of integer combinations.",
+          "narration": "That is why modern cryptography\u2014and even lattice factoring research\u2014revolves around vector geometry. Picture a repeating grid of points spanned by two basis vectors.",
+          "audio_file": "audio/03_open_channel_security_and_lattices/03_vector_lattice_c418fd67ae36.mp3",
+          "start_s": 33.651,
+          "end_s": 43.403,
+          "slot_end_s": 43.853,
+          "duration_s": 9.752
+        },
+        {
+          "id": "good_vs_bad_basis",
+          "mode": "lat_bases",
+          "caption": "Skewed public basis (23,25),(18,19) vs. short private basis (3,1),(-1,4).",
+          "narration": "Any lattice has both a short, nearly orthogonal private basis and a long, wildly skewed public basis that generates the exact same points.",
+          "audio_file": "audio/03_open_channel_security_and_lattices/04_good_vs_bad_basis_5ef65759f01c.mp3",
+          "start_s": 43.853,
+          "end_s": 53.234,
+          "slot_end_s": 53.684,
+          "duration_s": 9.381
+        },
+        {
+          "id": "gauss_reduce",
+          "mode": "lat_gauss",
+          "caption": "F# Gauss reduction shrinks skewed vectors while preserving det = 13.",
+          "narration": "Watch our F Sharp Gauss reduction function step through the lattice. In two dimensions, projecting and subtracting vectors shrinks the skewed basis right down to the shortest vectors while preserving determinant thirteen.",
+          "audio_file": "audio/03_open_channel_security_and_lattices/05_gauss_reduce_5cc8f33bbb23.mp3",
+          "start_s": 53.684,
+          "end_s": 66.037,
+          "slot_end_s": 66.487,
+          "duration_s": 12.353
+        },
+        {
+          "id": "high_dim_hard",
+          "mode": "lat_highdim",
+          "caption": "In 1000+ dimensions, shortest-vector & noisy decoding resist quantum attack.",
+          "narration": "In two dimensions, vector reduction is fast. In a thousand dimensions, finding the shortest vector\u2014or decoding a point shifted by tiny random noise\u2014becomes astronomically hard, even for quantum computers.",
+          "audio_file": "audio/03_open_channel_security_and_lattices/06_high_dim_hard_83e55d723fd2.mp3",
+          "start_s": 66.487,
+          "end_s": 79.119,
+          "slot_end_s": 79.569,
+          "duration_s": 12.632
+        },
+        {
+          "id": "lwe_open",
+          "mode": "lat_lwe",
+          "caption": "LWE hides bit 1 inside a noisy lattice point (c = 89) sent in the open.",
+          "narration": "In Learning With Errors, Alice hides her bit inside a lattice point plus small secret noise and sends ciphertext eighty-nine in the open. Only Bob's secret basis snaps the noisy point back to the true message.",
+          "audio_file": "audio/03_open_channel_security_and_lattices/07_lwe_open_ca7cf30534f1.mp3",
+          "start_s": 79.569,
+          "end_s": 92.108,
+          "slot_end_s": 92.558,
+          "duration_s": 12.539
+        },
+        {
+          "id": "outro",
+          "mode": "lat_outro",
+          "caption": "PRIME 2.0 // Seeing functional code and cryptographic geometry move as one.",
+          "narration": "From Primestar to F Sharp, from prime factors to curves to vector lattices\u2014seeing the math and the code move together shows how we send secrets safely in the open.",
+          "audio_file": "audio/03_open_channel_security_and_lattices/08_outro_5dae83609e1c.mp3",
+          "start_s": 92.558,
+          "end_s": 102.543,
+          "slot_end_s": 103.443,
+          "duration_s": 9.985
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+1
+00:00:00,350 --> 00:00:10,288
+Can a single algorithm break the lock protecting the internet? Right now, discussions around polynomial-time prime factorization have cryptographers on edge.
+
+2
+00:00:10,738 --> 00:00:21,558
+Years ago, we visualized RSA inside Prime using a functional language called Primestar—mapping objects as radial cells, with glowing data bits orbiting each function.
+
+3
+00:00:22,008 --> 00:00:33,246
+We audited that original demo, fixed its math bugs, and rewrote the entire cryptographic stack in pure F Sharp—from Miller-Rabin primality to elliptic curves and lattices.
+
+4
+00:00:33,696 --> 00:00:46,142
+Watch the bits flow through Utility. Miller-Rabin decomposes each candidate, raises witness bases modulo N, and squares them around the ring to certify two primes: sixty-one and fifty-three.
+
+5
+00:00:46,592 --> 00:00:54,812
+Multiplying those primes into three thousand two hundred thirty-three takes a microsecond. That one-way trapdoor is the entire foundation of RSA.
+
+6
+00:00:55,262 --> 00:01:05,618
+To send a secret in the open, Alice raises message one hundred six to the public power seventeen modulo N, transmitting ciphertext sixteen ninety-six across an untrusted wire.
+
+7
+00:01:06,068 --> 00:01:14,892
+Eve sees the public key and the ciphertext. Only Bob holds private exponent d—which unwinds the modular orbit straight back to one hundred six.
+
+8
+00:01:15,342 --> 00:01:28,159
+Now watch what happens if factoring becomes fast. Pollard's Rho traces a cycle through the modulus, splits N back into fifty-three and sixty-one, and derives Bob's private key in milliseconds.
+
+9
+00:01:28,609 --> 00:01:37,061
+If integer factorization ever falls into P, RSA falls with it. Next, we leave factoring behind—and step onto elliptic curves.

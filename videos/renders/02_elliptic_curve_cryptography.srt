@@ -1,0 +1,39 @@
+1
+00:00:00,350 --> 00:00:07,223
+What if you could build a cryptographic lock that prime factorization cannot touch? Welcome to elliptic curve cryptography.
+
+2
+00:00:07,673 --> 00:00:17,472
+In our F Sharp rewrite, three radial modules power the whole system: finite Field arithmetic, the Curve group law, and ECDH open-channel exchange.
+
+3
+00:00:17,922 --> 00:00:30,739
+Unlike RSA, there are no prime factors to split. Instead, we add points geometrically. To double a point P, draw a tangent line to the curve, find where it hits again, and reflect across the x-axis.
+
+4
+00:00:31,189 --> 00:00:41,638
+To add two distinct points P and Q, draw a straight chord through both, mark the third intersection, and reflect it down. One geometric rule turns the curve into a closed group.
+
+5
+00:00:42,088 --> 00:00:52,119
+Over a prime field modulo ninety-seven, that smooth curve shatters into a constellation of discrete points—yet the exact same F Sharp equations still hold.
+
+6
+00:00:52,569 --> 00:01:05,433
+Now watch scalar multiplication. Alice chooses secret nineteen—binary one zero zero one one—and our recursive function doubles and adds generator G across the field to reach public point A.
+
+7
+00:01:05,883 --> 00:01:13,221
+Bob does the same with secret twenty-seven to publish point B. Both public points travel completely in the open, right past Eve.
+
+8
+00:01:13,671 --> 00:01:25,095
+Alice multiplies Bob's point by nineteen. Bob multiplies Alice's point by twenty-seven. Because curve addition commutes, both land on the exact same secret point: eighty-seven, seventy.
+
+9
+00:01:25,545 --> 00:01:38,687
+From that shared point, they mask message one hundred six into ciphertext one thirty-six and transmit it in plain sight. Eve sees G, A, and B—but reversing those jumps is the discrete logarithm problem.
+
+10
+00:01:39,137 --> 00:01:48,471
+Even if someone factors integers in polynomial time, elliptic curves stay standing. Next: how vector lattices defend against the quantum horizon.
