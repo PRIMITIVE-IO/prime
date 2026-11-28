@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRIME 2.0 // F# Functional Cryptography Visualizer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>PRIME</h1>
+        <span class="subtitle">F# Radial Functional Architecture // TRON Theme</span>
+      </div>
+
+      <nav class="scene-tabs">
+        <button class="tab-btn active" data-scene="rsa">01 // Miller-Rabin &amp; RSA</button>
+        <button class="tab-btn" data-scene="ecc">02 // Elliptic Curves (ECDH)</button>
+        <button class="tab-btn" data-scene="lattice">03 // Factoring vs. Curves vs. Lattices</button>
+      </nav>
+
+      <div class="controls">
+        <button class="ctrl-btn" id="btnPrev">&#9664; Step</button>
+        <button class="ctrl-btn" id="btnPlay">Pause</button>
+        <button class="ctrl-btn" id="btnNext">Step &#9654;</button>
+        <span class="speed-label" id="ipsLabel">IPS: 1.5</span>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="panel">
+        <div class="panel-tag">FUNCTIONAL TOPOLOGY // RADIAL MEMBRANES &amp; BIT CONDUITS</div>
+        <div class="hud-stats" id="radialHud">Theme: TRON<br />Load: PrimeCrypto.fs</div>
+        <canvas id="radialCanvas"></canvas>
+      </section>
+
+      <section class="panel">
+        <div class="panel-tag" id="mathTag">CRYPTOGRAPHIC GEOMETRY // OPEN CHANNEL</div>
+        <div class="hud-stats" id="mathHud"></div>
+        <canvas id="mathCanvas"></canvas>
+      </section>
+    </main>
+
+    <footer class="bottom-dock">
+      <div class="dock-card">
+        <div class="dock-title">
+          <span>ACTIVE F# FUNCTION</span>
+          <span id="activeFnName">MAIN.main</span>
+        </div>
+        <pre class="code-view" id="codeView"></pre>
+      </div>
+
+      <div class="dock-card">
+        <div class="dock-title">
+          <span>DATAVEC BIT PACKET (TRITS)</span>
+          <span id="packetVal">-</span>
+        </div>
+        <div class="bit-bar" id="bitBar"></div>
+        <div class="kv-grid" id="summaryGrid"></div>
+        <div class="scrubber-wrap">
+          <span style="font-size:11px;color:#58d5ff">STEP</span>
+          <input type="range" id="scrubber" min="0" max="1" value="0" />
+          <span id="stepCount" style="font-size:11px;font-family:monospace">0/0</span>
+        </div>
+      </div>
+
+      <div class="dock-card">
+        <div class="dock-title">
+          <span>BREADCRUMB EXECUTION STACK</span>
+          <span id="depthLabel">DEPTH 0</span>
+        </div>
+        <div class="trace-log" id="traceLog"></div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="traces/traces_bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
