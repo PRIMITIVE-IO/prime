@@ -70,3 +70,11 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# F# PrimeCrypto & Python video pipeline build/temp artifacts
+PrimeCrypto/bin/
+PrimeCrypto/obj/
+__pycache__/
+*.pyc
+videos/tmp/
+videos/frames/
