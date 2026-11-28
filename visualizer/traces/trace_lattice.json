@@ -26,7 +26,22 @@
           "parameters": [
             "N"
           ],
-          "code": "let factorRSA N =\n  // If Factoring in P:\n  // N = p * q collapses immediately\n  let (p, q) = factorRho N\n  (p, q)"
+          "code": "let factorRSA N =\n  let (p, q) = factorRho N\n  (p, q)",
+          "ast": {
+            "id": "fr_r",
+            "op": "mod",
+            "label": "(x^2\u002B1) % 3233",
+            "detail": "Pollard Rho split",
+            "children": [
+              {
+                "id": "fr_c",
+                "op": "comp",
+                "label": "gcd \u003E 1?",
+                "detail": "factor found: 53",
+                "children": []
+              }
+            ]
+          }
         },
         {
           "name": "breakPrivKey",
@@ -36,7 +51,14 @@
             "p",
             "q"
           ],
-          "code": "let breakPrivKey e p q = modInverse e ((p-1I)*(q-1I))"
+          "code": "let breakPrivKey e p q = modInverse e ((p-1I)*(q-1I))",
+          "ast": {
+            "id": "bk_i",
+            "op": "modinv",
+            "label": "e^-1 mod phi",
+            "detail": "d = 2753",
+            "children": []
+          }
         }
       ]
     },
@@ -63,7 +85,22 @@
             "Q",
             "G"
           ],
-          "code": "let verifyCurveBarrier Q G =\n  // Q = k*G has no integer factors\n  // Factoring in P does NOT invert k*G"
+          "code": "let verifyCurveBarrier Q G =\n  // Q = k*G has no integer factors\n  \u0022INTACT\u0022",
+          "ast": {
+            "id": "ec_b",
+            "op": "ecadd",
+            "label": "Q = k * G",
+            "detail": "curve group barrier",
+            "children": [
+              {
+                "id": "ec_c",
+                "op": "comp",
+                "label": "factor(Q)?",
+                "detail": "not applicable",
+                "children": []
+              }
+            ]
+          }
         },
         {
           "name": "bsgsCost",
@@ -71,7 +108,14 @@
           "parameters": [
             "n"
           ],
-          "code": "let bsgsCost n = sqrt (float n) // O(2^(b/2))"
+          "code": "let bsgsCost n = sqrt (float n) // O(2^(b/2))",
+          "ast": {
+            "id": "bs_m",
+            "op": "mult",
+            "label": "O(2^(b/2))",
+            "detail": "square-root barrier",
+            "children": []
+          }
         }
       ]
     },
@@ -103,7 +147,52 @@
             "b1",
             "b2"
           ],
-          "code": "let rec gaussReduce u v =\n  let mu = round (dot u v / normSq u)\n  if mu = 0 then (u, v)\n  else gaussReduce (v - mu * u) u"
+          "code": "let rec gaussReduce u v =\n  let mu = round (dot u v / normSq u)\n  if mu = 0 then (u, v)\n  else gaussReduce (v - mu * u) u",
+          "ast": {
+            "id": "gr_cmp",
+            "op": "comp",
+            "label": "mu == 0?",
+            "detail": "shortest basis test",
+            "children": [
+              {
+                "id": "gr_dot",
+                "op": "vecdot",
+                "label": "mu = \u003Cu,v\u003E/|u|^2",
+                "detail": "vector projection",
+                "children": [
+                  {
+                    "id": "gr_mul",
+                    "op": "mult",
+                    "label": "ux*vx \u002B uy*vy",
+                    "detail": "inner product",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "gr_shift",
+                "op": "call",
+                "label": "LATTICE.muShift",
+                "detail": "v\u0027 = v - mu*u",
+                "children": [
+                  {
+                    "id": "gr_sub",
+                    "op": "sub",
+                    "label": "v - mu*u",
+                    "detail": "shrink vector",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "gr_rec",
+                "op": "call",
+                "label": "LATTICE.gaussReduce",
+                "detail": "recursive coin stack",
+                "children": []
+              }
+            ]
+          }
         },
         {
           "name": "lweEncrypt",
@@ -114,7 +203,36 @@
             "err",
             "bit"
           ],
-          "code": "let lweEncrypt a s err bit =\n  (dot a s \u002B err \u002B bit * (q/2)) % q"
+          "code": "let lweEncrypt a s err bit =\n  (dot a s \u002B err \u002B bit * (q/2)) % q",
+          "ast": {
+            "id": "lwe_root",
+            "op": "mod",
+            "label": "(\u003Ca,s\u003E\u002Be\u002Bm*48)%97",
+            "detail": "noisy lattice encode",
+            "children": [
+              {
+                "id": "lwe_dot",
+                "op": "vecdot",
+                "label": "\u003Ca, s\u003E",
+                "detail": "19*11 \u002B 31*7 = 426",
+                "children": []
+              },
+              {
+                "id": "lwe_add",
+                "op": "add",
+                "label": "\u002B noise e \u002B m*q/2",
+                "detail": "add small error e=3",
+                "children": []
+              },
+              {
+                "id": "lwe_dec",
+                "op": "call",
+                "label": "LATTICE.lweDecrypt",
+                "detail": "snap to nearest vertex",
+                "children": []
+              }
+            ]
+          }
         },
         {
           "name": "lweDecrypt",
@@ -124,7 +242,22 @@
             "a",
             "s"
           ],
-          "code": "let lweDecrypt b a s =\n  nearHalf ((b - dot a s) % q)"
+          "code": "let lweDecrypt b a s =\n  nearHalf ((b - dot a s) % q)",
+          "ast": {
+            "id": "ld_cmp",
+            "op": "comp",
+            "label": "|diff-48| \u003C |diff|",
+            "detail": "nearest vertex snap",
+            "children": [
+              {
+                "id": "ld_sub",
+                "op": "sub",
+                "label": "b - \u003Ca,s\u003E",
+                "detail": "remove secret inner prod",
+                "children": []
+              }
+            ]
+          }
         },
         {
           "name": "muShift",
@@ -134,48 +267,69 @@
             "v",
             "mu"
           ],
-          "code": "let private muShift u v mu = sub v (scale mu u)"
+          "code": "let private muShift u v mu = sub v (scale mu u)",
+          "ast": {
+            "id": "ms_sub",
+            "op": "sub",
+            "label": "v - mu * u",
+            "detail": "Gram-Schmidt integer shift",
+            "children": [
+              {
+                "id": "ms_mul",
+                "op": "mult",
+                "label": "mu * u",
+                "detail": "scale short vec",
+                "children": []
+              }
+            ]
+          }
         }
       ]
     }
   ],
   "edges": [
-    {
-      "Item1": "MAIN",
-      "Item2": "main",
-      "Item3": "FACTOR",
-      "Item4": "factorRSA"
-    },
-    {
-      "Item1": "MAIN",
-      "Item2": "main",
-      "Item3": "ECDLP",
-      "Item4": "verifyCurveBarrier"
-    },
-    {
-      "Item1": "MAIN",
-      "Item2": "main",
-      "Item3": "LATTICE",
-      "Item4": "gaussReduce"
-    },
-    {
-      "Item1": "MAIN",
-      "Item2": "main",
-      "Item3": "LATTICE",
-      "Item4": "lweEncrypt"
-    },
-    {
-      "Item1": "LATTICE",
-      "Item2": "gaussReduce",
-      "Item3": "LATTICE",
-      "Item4": "muShift"
-    },
-    {
-      "Item1": "LATTICE",
-      "Item2": "lweEncrypt",
-      "Item3": "LATTICE",
-      "Item4": "lweDecrypt"
-    }
+    [
+      "MAIN",
+      "main",
+      "FACTOR",
+      "factorRSA"
+    ],
+    [
+      "MAIN",
+      "main",
+      "ECDLP",
+      "verifyCurveBarrier"
+    ],
+    [
+      "MAIN",
+      "main",
+      "LATTICE",
+      "gaussReduce"
+    ],
+    [
+      "MAIN",
+      "main",
+      "LATTICE",
+      "lweEncrypt"
+    ],
+    [
+      "LATTICE",
+      "gaussReduce",
+      "LATTICE",
+      "muShift"
+    ],
+    [
+      "LATTICE",
+      "gaussReduce",
+      "LATTICE",
+      "gaussReduce"
+    ],
+    [
+      "LATTICE",
+      "lweEncrypt",
+      "LATTICE",
+      "lweDecrypt"
+    ]
   ],
   "events": [
     {
@@ -189,6 +343,10 @@
       "value": "3233",
       "bits": "110010100001",
       "depth": 1,
+      "stackCounts": {
+        "FACTOR.factorRSA": 1
+      },
+      "bitOp": null,
       "geoKind": "compare_rsa",
       "geoData": {
         "n": 3233
@@ -205,6 +363,22 @@
       "value": "53*61",
       "bits": "110101",
       "depth": 1,
+      "stackCounts": {
+        "FACTOR.factorRSA": 1
+      },
+      "bitOp": {
+        "op": "mod",
+        "lhsLabel": "N",
+        "lhsVal": 3233,
+        "lhsBits": "110010100001",
+        "rhsLabel": "p",
+        "rhsVal": 53,
+        "rhsBits": "110101",
+        "resLabel": "q",
+        "resVal": 61,
+        "resBits": "111101",
+        "note": "Factoring splits 3233 = 53 * 61"
+      },
       "geoKind": "compare_rsa",
       "geoData": {
         "n": 3233,
@@ -224,6 +398,10 @@
       "value": "ECDLP",
       "bits": "10011",
       "depth": 1,
+      "stackCounts": {
+        "ECDLP.verifyCurveBarrier": 1
+      },
+      "bitOp": null,
       "geoKind": "compare_ecc",
       "geoData": {
         "barrier": "Non-factoring group law",
@@ -241,6 +419,22 @@
       "value": "INTACT",
       "bits": "1",
       "depth": 1,
+      "stackCounts": {
+        "ECDLP.verifyCurveBarrier": 1
+      },
+      "bitOp": {
+        "op": "ecdouble",
+        "lhsLabel": "G",
+        "lhsVal": 10,
+        "lhsBits": "1010",
+        "rhsLabel": "k",
+        "rhsVal": 19,
+        "rhsBits": "10011",
+        "resLabel": "A",
+        "resVal": 85,
+        "resBits": "1010101",
+        "note": "Discrete log Q=19*G has no integer factors"
+      },
       "geoKind": "compare_ecc",
       "geoData": {
         "quantumThreat": "Shor ECDLP",
@@ -254,19 +448,23 @@
       "fromFn": "main",
       "toModule": "LATTICE",
       "toFn": "gaussReduce",
-      "label": "(23,25),(18,19)",
-      "value": "(23,25)",
-      "bits": "10010000010",
+      "label": "u=(18,19) v=(23,25)",
+      "value": "(18,19)",
+      "bits": "1010101101",
       "depth": 1,
+      "stackCounts": {
+        "LATTICE.gaussReduce": 1
+      },
+      "bitOp": null,
       "geoKind": "lattice_reduce",
       "geoData": {
-        "b1": [
-          23,
-          25
-        ],
-        "b2": [
+        "u": [
           18,
           19
+        ],
+        "v": [
+          23,
+          25
         ]
       }
     },
@@ -277,10 +475,15 @@
       "fromFn": "gaussReduce",
       "toModule": "LATTICE",
       "toFn": "muShift",
-      "label": "mu=1 -\u003E (5,6)",
-      "value": "(5,6)",
+      "label": "v - 1*u",
+      "value": "(23,25)",
       "bits": "1",
       "depth": 2,
+      "stackCounts": {
+        "LATTICE.gaussReduce": 1,
+        "LATTICE.muShift": 1
+      },
+      "bitOp": null,
       "geoKind": "lattice_step",
       "geoData": {
         "mu": 1,
@@ -291,10 +494,6 @@
         "v": [
           23,
           25
-        ],
-        "vNext": [
-          5,
-          6
         ]
       }
     },
@@ -305,16 +504,30 @@
       "fromFn": "muShift",
       "toModule": "LATTICE",
       "toFn": "gaussReduce",
-      "label": "|v\u0027|^2=61",
-      "value": "61",
+      "label": "muShift -\u003E (5,6)",
+      "value": "(5,6)",
       "bits": "111101",
       "depth": 2,
+      "stackCounts": {
+        "LATTICE.gaussReduce": 1,
+        "LATTICE.muShift": 1
+      },
+      "bitOp": {
+        "op": "vecdot",
+        "lhsLabel": "\u003Cu,v\u003E",
+        "lhsVal": 889,
+        "lhsBits": "1101111001",
+        "rhsLabel": "|u|^2",
+        "rhsVal": 685,
+        "rhsBits": "1010101101",
+        "resLabel": "mu",
+        "resVal": 1,
+        "resBits": "1",
+        "note": "mu=round(889/685)=1 -\u003E v\u0027=(5,6)"
+      },
       "geoKind": "lattice_step",
       "geoData": {
-        "u": [
-          18,
-          19
-        ],
+        "normSq": 61,
         "vNext": [
           5,
           6
@@ -327,11 +540,43 @@
       "fromModule": "LATTICE",
       "fromFn": "gaussReduce",
       "toModule": "LATTICE",
-      "toFn": "muShift",
-      "label": "mu=3 -\u003E (3,1)",
-      "value": "(3,1)",
-      "bits": "11",
+      "toFn": "gaussReduce",
+      "label": "u=(5,6) v=(18,19)",
+      "value": "(5,6)",
+      "bits": "111101",
       "depth": 2,
+      "stackCounts": {
+        "LATTICE.gaussReduce": 2
+      },
+      "bitOp": null,
+      "geoKind": "lattice_reduce",
+      "geoData": {
+        "u": [
+          5,
+          6
+        ],
+        "v": [
+          18,
+          19
+        ]
+      }
+    },
+    {
+      "step": 9,
+      "kind": "Enter",
+      "fromModule": "LATTICE",
+      "fromFn": "gaussReduce",
+      "toModule": "LATTICE",
+      "toFn": "muShift",
+      "label": "v - 3*u",
+      "value": "(18,19)",
+      "bits": "11",
+      "depth": 3,
+      "stackCounts": {
+        "LATTICE.gaussReduce": 2,
+        "LATTICE.muShift": 1
+      },
+      "bitOp": null,
       "geoKind": "lattice_step",
       "geoData": {
         "mu": 3,
@@ -342,47 +587,89 @@
         "v": [
           18,
           19
-        ],
-        "vNext": [
-          3,
-          1
-        ]
-      }
-    },
-    {
-      "step": 9,
-      "kind": "Exit",
-      "fromModule": "LATTICE",
-      "fromFn": "muShift",
-      "toModule": "LATTICE",
-      "toFn": "gaussReduce",
-      "label": "|v\u0027|^2=10",
-      "value": "10",
-      "bits": "1010",
-      "depth": 2,
-      "geoKind": "lattice_step",
-      "geoData": {
-        "u": [
-          5,
-          6
-        ],
-        "vNext": [
-          3,
-          1
         ]
       }
     },
     {
       "step": 10,
+      "kind": "Exit",
+      "fromModule": "LATTICE",
+      "fromFn": "muShift",
+      "toModule": "LATTICE",
+      "toFn": "gaussReduce",
+      "label": "muShift -\u003E (3,1)",
+      "value": "(3,1)",
+      "bits": "1010",
+      "depth": 3,
+      "stackCounts": {
+        "LATTICE.gaussReduce": 2,
+        "LATTICE.muShift": 1
+      },
+      "bitOp": {
+        "op": "vecdot",
+        "lhsLabel": "\u003Cu,v\u003E",
+        "lhsVal": 204,
+        "lhsBits": "11001100",
+        "rhsLabel": "|u|^2",
+        "rhsVal": 61,
+        "rhsBits": "111101",
+        "resLabel": "mu",
+        "resVal": 3,
+        "resBits": "11",
+        "note": "mu=round(204/61)=3 -\u003E v\u0027=(3,1)"
+      },
+      "geoKind": "lattice_step",
+      "geoData": {
+        "normSq": 10,
+        "vNext": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "step": 11,
+      "kind": "Enter",
+      "fromModule": "LATTICE",
+      "fromFn": "gaussReduce",
+      "toModule": "LATTICE",
+      "toFn": "gaussReduce",
+      "label": "u=(3,1) v=(5,6)",
+      "value": "(3,1)",
+      "bits": "1010",
+      "depth": 3,
+      "stackCounts": {
+        "LATTICE.gaussReduce": 3
+      },
+      "bitOp": null,
+      "geoKind": "lattice_reduce",
+      "geoData": {
+        "u": [
+          3,
+          1
+        ],
+        "v": [
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "step": 12,
       "kind": "Enter",
       "fromModule": "LATTICE",
       "fromFn": "gaussReduce",
       "toModule": "LATTICE",
       "toFn": "muShift",
-      "label": "mu=2 -\u003E (-1,4)",
-      "value": "(-1,4)",
+      "label": "v - 2*u",
+      "value": "(5,6)",
       "bits": "10",
-      "depth": 2,
+      "depth": 4,
+      "stackCounts": {
+        "LATTICE.gaussReduce": 3,
+        "LATTICE.muShift": 1
+      },
+      "bitOp": null,
       "geoKind": "lattice_step",
       "geoData": {
         "mu": 2,
@@ -393,30 +680,40 @@
         "v": [
           5,
           6
-        ],
-        "vNext": [
-          -1,
-          4
         ]
       }
     },
     {
-      "step": 11,
+      "step": 13,
       "kind": "Exit",
       "fromModule": "LATTICE",
       "fromFn": "muShift",
       "toModule": "LATTICE",
       "toFn": "gaussReduce",
-      "label": "|v\u0027|^2=17",
-      "value": "17",
+      "label": "muShift -\u003E (-1,4)",
+      "value": "(-1,4)",
       "bits": "10001",
-      "depth": 2,
+      "depth": 4,
+      "stackCounts": {
+        "LATTICE.gaussReduce": 3,
+        "LATTICE.muShift": 1
+      },
+      "bitOp": {
+        "op": "vecdot",
+        "lhsLabel": "\u003Cu,v\u003E",
+        "lhsVal": 21,
+        "lhsBits": "10101",
+        "rhsLabel": "|u|^2",
+        "rhsVal": 10,
+        "rhsBits": "1010",
+        "resLabel": "mu",
+        "resVal": 2,
+        "resBits": "10",
+        "note": "mu=round(21/10)=2 -\u003E v\u0027=(-1,4)"
+      },
       "geoKind": "lattice_step",
       "geoData": {
-        "u": [
-          3,
-          1
-        ],
+        "normSq": 17,
         "vNext": [
           -1,
           4
@@ -424,16 +721,59 @@
       }
     },
     {
-      "step": 12,
+      "step": 14,
+      "kind": "Enter",
+      "fromModule": "LATTICE",
+      "fromFn": "gaussReduce",
+      "toModule": "LATTICE",
+      "toFn": "gaussReduce",
+      "label": "u=(3,1) v=(-1,4)",
+      "value": "(3,1)",
+      "bits": "1010",
+      "depth": 4,
+      "stackCounts": {
+        "LATTICE.gaussReduce": 4
+      },
+      "bitOp": null,
+      "geoKind": "lattice_reduce",
+      "geoData": {
+        "u": [
+          3,
+          1
+        ],
+        "v": [
+          -1,
+          4
+        ]
+      }
+    },
+    {
+      "step": 15,
       "kind": "Exit",
       "fromModule": "LATTICE",
       "fromFn": "gaussReduce",
-      "toModule": "MAIN",
-      "toFn": "main",
+      "toModule": "LATTICE",
+      "toFn": "gaussReduce",
       "label": "gaussReduce -\u003E (3,1),(-1,4)",
       "value": "(3,1),(-1,4)",
       "bits": "1010",
-      "depth": 1,
+      "depth": 4,
+      "stackCounts": {
+        "LATTICE.gaussReduce": 4
+      },
+      "bitOp": {
+        "op": "comp",
+        "lhsLabel": "mu",
+        "lhsVal": 0,
+        "lhsBits": "0",
+        "rhsLabel": "0",
+        "rhsVal": 0,
+        "rhsBits": "0",
+        "resLabel": "det",
+        "resVal": 13,
+        "resBits": "1101",
+        "note": "Shortest basis reached: (3,1), (-1,4)"
+      },
       "geoKind": "lattice_reduce",
       "geoData": {
         "det": 13,
@@ -444,12 +784,128 @@
         "r2": [
           -1,
           4
-        ],
-        "steps": 4
+        ]
       }
     },
     {
-      "step": 13,
+      "step": 16,
+      "kind": "Exit",
+      "fromModule": "LATTICE",
+      "fromFn": "gaussReduce",
+      "toModule": "LATTICE",
+      "toFn": "gaussReduce",
+      "label": "gaussReduce -\u003E (3,1),(-1,4)",
+      "value": "(3,1),(-1,4)",
+      "bits": "1010",
+      "depth": 3,
+      "stackCounts": {
+        "LATTICE.gaussReduce": 3
+      },
+      "bitOp": {
+        "op": "sub",
+        "lhsLabel": "|v|^2",
+        "lhsVal": 61,
+        "lhsBits": "111101",
+        "rhsLabel": "|v\u0027|^2",
+        "rhsVal": 17,
+        "rhsBits": "10001",
+        "resLabel": "drop",
+        "resVal": 44,
+        "resBits": "101100",
+        "note": "Vector shrunk: 61 -\u003E 17"
+      },
+      "geoKind": "lattice_reduce",
+      "geoData": {
+        "r1": [
+          3,
+          1
+        ],
+        "r2": [
+          -1,
+          4
+        ]
+      }
+    },
+    {
+      "step": 17,
+      "kind": "Exit",
+      "fromModule": "LATTICE",
+      "fromFn": "gaussReduce",
+      "toModule": "LATTICE",
+      "toFn": "gaussReduce",
+      "label": "gaussReduce -\u003E (3,1),(-1,4)",
+      "value": "(3,1),(-1,4)",
+      "bits": "1010",
+      "depth": 2,
+      "stackCounts": {
+        "LATTICE.gaussReduce": 2
+      },
+      "bitOp": {
+        "op": "sub",
+        "lhsLabel": "|v|^2",
+        "lhsVal": 685,
+        "lhsBits": "1010101101",
+        "rhsLabel": "|v\u0027|^2",
+        "rhsVal": 10,
+        "rhsBits": "1010",
+        "resLabel": "drop",
+        "resVal": 675,
+        "resBits": "1010100011",
+        "note": "Vector shrunk: 685 -\u003E 10"
+      },
+      "geoKind": "lattice_reduce",
+      "geoData": {
+        "r1": [
+          3,
+          1
+        ],
+        "r2": [
+          -1,
+          4
+        ]
+      }
+    },
+    {
+      "step": 18,
+      "kind": "Exit",
+      "fromModule": "LATTICE",
+      "fromFn": "gaussReduce",
+      "toModule": "MAIN",
+      "toFn": "main",
+      "label": "gaussReduce -\u003E (3,1),(-1,4)",
+      "value": "(3,1),(-1,4)",
+      "bits": "1010",
+      "depth": 1,
+      "stackCounts": {
+        "LATTICE.gaussReduce": 1
+      },
+      "bitOp": {
+        "op": "sub",
+        "lhsLabel": "|v|^2",
+        "lhsVal": 1154,
+        "lhsBits": "10010000010",
+        "rhsLabel": "|v\u0027|^2",
+        "rhsVal": 61,
+        "rhsBits": "111101",
+        "resLabel": "drop",
+        "resVal": 1093,
+        "resBits": "10001000101",
+        "note": "Vector shrunk: 1154 -\u003E 61"
+      },
+      "geoKind": "lattice_reduce",
+      "geoData": {
+        "r1": [
+          3,
+          1
+        ],
+        "r2": [
+          -1,
+          4
+        ]
+      }
+    },
+    {
+      "step": 19,
       "kind": "Enter",
       "fromModule": "MAIN",
       "fromFn": "main",
@@ -459,6 +915,10 @@
       "value": "1",
       "bits": "1",
       "depth": 1,
+      "stackCounts": {
+        "LATTICE.lweEncrypt": 1
+      },
+      "bitOp": null,
       "geoKind": "lwe_crypto",
       "geoData": {
         "bit": 1,
@@ -467,7 +927,7 @@
       }
     },
     {
-      "step": 14,
+      "step": 20,
       "kind": "Enter",
       "fromModule": "LATTICE",
       "fromFn": "lweEncrypt",
@@ -477,6 +937,11 @@
       "value": "89",
       "bits": "1011001",
       "depth": 2,
+      "stackCounts": {
+        "LATTICE.lweDecrypt": 1,
+        "LATTICE.lweEncrypt": 1
+      },
+      "bitOp": null,
       "geoKind": "lwe_crypto",
       "geoData": {
         "b": 89,
@@ -484,7 +949,7 @@
       }
     },
     {
-      "step": 15,
+      "step": 21,
       "kind": "Exit",
       "fromModule": "LATTICE",
       "fromFn": "lweDecrypt",
@@ -494,6 +959,23 @@
       "value": "1",
       "bits": "1",
       "depth": 2,
+      "stackCounts": {
+        "LATTICE.lweDecrypt": 1,
+        "LATTICE.lweEncrypt": 1
+      },
+      "bitOp": {
+        "op": "comp",
+        "lhsLabel": "diff",
+        "lhsVal": 51,
+        "lhsBits": "110011",
+        "rhsLabel": "q/2",
+        "rhsVal": 48,
+        "rhsBits": "110000",
+        "resLabel": "bit",
+        "resVal": 1,
+        "resBits": "1",
+        "note": "Snap noisy diff=51 near q/2=48 -\u003E bit 1"
+      },
       "geoKind": "lwe_crypto",
       "geoData": {
         "decoded": 1,
@@ -501,7 +983,7 @@
       }
     },
     {
-      "step": 16,
+      "step": 22,
       "kind": "Exit",
       "fromModule": "LATTICE",
       "fromFn": "lweEncrypt",
@@ -511,6 +993,22 @@
       "value": "c=89 -\u003E 1",
       "bits": "1011001",
       "depth": 1,
+      "stackCounts": {
+        "LATTICE.lweEncrypt": 1
+      },
+      "bitOp": {
+        "op": "xor",
+        "lhsLabel": "\u003Ca,s\u003E\u002Be",
+        "lhsVal": 429,
+        "lhsBits": "110101101",
+        "rhsLabel": "m*q/2",
+        "rhsVal": 48,
+        "rhsBits": "110000",
+        "resLabel": "c",
+        "resVal": 89,
+        "resBits": "1011001",
+        "note": "LWE: (426 \u002B 3 \u002B 48) mod 97 = 89"
+      },
       "geoKind": "lwe_crypto",
       "geoData": {
         "cipher": 89,
