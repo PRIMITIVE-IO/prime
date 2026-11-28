@@ -130,9 +130,10 @@ html, body {
   background: rgba(0, 35, 110, 0.75);
   border: 1px solid var(--tron-border);
   color: var(--tron-bright);
-  padding: 6px 12px;
+  padding: 6px 11px;
   font-size: 12px;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
   cursor: pointer;
   border-radius: 3px;
 }
