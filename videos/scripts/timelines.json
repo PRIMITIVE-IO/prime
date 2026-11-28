@@ -176,7 +176,7 @@
         {
           "id": "double_and_add",
           "mode": "ecc_alice",
-          "caption": "Alice's secret 19 (10011\u2082) jumps G(0,10) \u2192 A = 19\u00b7G = (85,26).",
+          "caption": "Alice's secret 19 (0b10011) jumps G(0,10) \u2192 A = 19\u00b7G = (85,26).",
           "narration": "Now watch scalar multiplication. Alice chooses secret nineteen\u2014binary one zero zero one one\u2014and our recursive function doubles and adds generator G across the field to reach public point A.",
           "audio_file": "audio/02_elliptic_curve_cryptography/05_double_and_add_dbd28a1d1620.mp3",
           "start_s": 52.569,

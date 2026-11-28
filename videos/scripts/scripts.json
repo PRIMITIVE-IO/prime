@@ -101,7 +101,7 @@
         {
           "id": "double_and_add",
           "mode": "ecc_alice",
-          "caption": "Alice's secret 19 (10011₂) jumps G(0,10) → A = 19·G = (85,26).",
+          "caption": "Alice's secret 19 (0b10011) jumps G(0,10) → A = 19·G = (85,26).",
           "narration": "Now watch scalar multiplication. Alice chooses secret nineteen—binary one zero zero one one—and our recursive function doubles and adds generator G across the field to reach public point A."
         },
         {
